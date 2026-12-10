@@ -376,7 +376,7 @@ export const routeMeta: Record<string, RouteMeta> = {
       "The $430-500B cold chain market, 526Mt of annual food loss, and why the next decade belongs to intelligence, not hardware.",
     ogUrl: `${BASE}/cold-chain-2026`,
     ogLocale: "en_GB",
-    ogImage: `${BASE}/og-cold-chain-2026.jpg`,
+    ogImage: `${BASE}/og-cold-chain-2026-report.jpg`,
   },
   "/sustainability": {
     title: "Sustainability — Suply",

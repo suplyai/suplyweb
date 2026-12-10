@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Globe } from "lucide-react";
 import {
+  CONTACT_EMAIL,
   LOGIN_URL,
   counterpart,
   href as hrefFor,
@@ -68,6 +69,21 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
               {group.overview.label[lang]}
               <Arrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </SmartLink>
+          )}
+          {group.address && (
+            <address className="mt-6 text-sm not-italic leading-relaxed text-gray-60">
+              {group.address.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+              <a
+                href={`mailto:${CONTACT_EMAIL}`}
+                className="mt-3 inline-block text-[0.9375rem] font-medium text-ink underline decoration-gray-30 underline-offset-4 transition-colors hover:decoration-ink"
+              >
+                {CONTACT_EMAIL}
+              </a>
+            </address>
           )}
         </div>
         <ul className="col-span-6 grid grid-cols-2 gap-3">

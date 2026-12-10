@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
-import { motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { useSubmitPartnerApplication } from "@workspace/api-client-react";
 import { useLang } from "@/i18n/LangContext";
 import { partnerCopy } from "@/i18n/partners";
@@ -12,6 +12,7 @@ import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { GrowFrame } from "@/components/company/parts";
 import { LOGIN_URL, ui } from "@/content/nav";
 import { cn } from "@/lib/utils";
+import "@/components/tools/tools.css";
 
 const HERO_IMAGES = ["/pexels-kelly-6572479.jpg", "/cargopl1.webp", "/truckhero.webp"];
 /** One scene per story paragraph: the readings, the port records, the introduction. */
@@ -164,23 +165,215 @@ function StorySteps({ paragraphs }: { paragraphs: readonly string[] }) {
   );
 }
 
-/** Twelve months of cumulative commission in the earnings example, drawn as rising bars. */
-function EarningsBars() {
+type PartnerCopy = (typeof partnerCopy)[keyof typeof partnerCopy];
+
+/**
+ * Partner earnings. A partner earns 10% of Suply's net margin on a client's
+ * paid shipments for 12 months, then 5% for months 13 to 24. At a typical net
+ * margin of US$10 a shipment that is US$1.00, then US$0.50, per shipment.
+ */
+const PER_SHIPMENT = { yearOne: 1, yearTwo: 0.5 };
+const STOPS = [1000, 2500, 5000, 10000, 25000, 50000, 100000];
+const TABLE_ROWS = [5000, 10000, 25000, 50000, 100000];
+const DEFAULT_STOP = 3;
+
+function earningsFor(shipments: number) {
+  const yearOne = shipments * PER_SHIPMENT.yearOne;
+  const yearTwo = shipments * PER_SHIPMENT.yearTwo;
+  return { yearOne, yearTwo, total: yearOne + yearTwo };
+}
+
+/** Whole numbers grouped the local way: 10,000 in English, 10.000 in Spanish. */
+function groupDigits(n: number, language: "en" | "es") {
+  const s = Math.round(n).toLocaleString("en-US");
+  return language === "es" ? s.replace(/,/g, ".") : s;
+}
+
+const usd = (n: number, language: "en" | "es") => `US$${groupDigits(n, language)}`;
+
+/** A money figure that glides to each new value, counting up from zero the first time it's seen. */
+function GlidingMoney({ value, language }: { value: number; language: "en" | "es" }) {
   const reduced = useReducedMotion();
+  const ref = useRef<HTMLSpanElement>(null);
+  const seen = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  const shown = useRef(0);
+  const [display, setDisplay] = useState(reduced ? value : 0);
+
+  useEffect(() => {
+    if (reduced) {
+      shown.current = value;
+      setDisplay(value);
+      return;
+    }
+    if (!seen) return;
+    const controls = animate(shown.current, value, {
+      duration: shown.current === 0 ? 1.6 : 0.6,
+      ease: EASE_EXPO,
+      onUpdate: (n) => {
+        shown.current = n;
+        setDisplay(n);
+      },
+    });
+    return () => controls.stop();
+  }, [value, seen, reduced]);
+
   return (
-    <div aria-hidden className="flex h-28 items-end gap-1.5 md:h-32">
-      {Array.from({ length: 12 }, (_, i) => (
-        <motion.span
-          key={i}
-          className={cn("flex-1 origin-bottom rounded-t-[3px]", i === 11 ? "bg-signal" : "bg-white/20")}
-          style={{ height: `${((i + 1) / 12) * 100}%` }}
-          initial={reduced ? false : { scaleY: 0 }}
-          whileInView={{ scaleY: 1 }}
-          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-          transition={{ duration: 1.1, ease: EASE_EXPO, delay: 0.15 + i * 0.05 }}
-        />
-      ))}
+    <span ref={ref} className="tabular-nums" aria-hidden>
+      {usd(display, language)}
+    </span>
+  );
+}
+
+/** Cumulative commission over a client's 24 months: it climbs faster in year one, then at half the pace. */
+function EarningsBars({ yearOne, yearTwo }: { yearOne: string; yearTwo: string }) {
+  const reduced = useReducedMotion();
+  const total = PER_SHIPMENT.yearOne + PER_SHIPMENT.yearTwo;
+  const height = (m: number) =>
+    m <= 12 ? (m / 12) * PER_SHIPMENT.yearOne : PER_SHIPMENT.yearOne + ((m - 12) / 12) * PER_SHIPMENT.yearTwo;
+  return (
+    <div aria-hidden>
+      <div className="flex h-28 items-end gap-1 md:h-32 md:gap-1.5">
+        {Array.from({ length: 24 }, (_, i) => (
+          <motion.span
+            key={i}
+            className={cn(
+              "flex-1 origin-bottom rounded-t-[3px]",
+              i === 23 ? "bg-signal" : i < 12 ? "bg-white/25" : "bg-white/15",
+              i === 12 && "ml-1.5 md:ml-2",
+            )}
+            style={{ height: `${(height(i + 1) / total) * 100}%` }}
+            initial={reduced ? false : { scaleY: 0 }}
+            whileInView={{ scaleY: 1 }}
+            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+            transition={{ duration: 1.1, ease: EASE_EXPO, delay: 0.15 + i * 0.03 }}
+          />
+        ))}
+      </div>
+      <div className="mt-3 flex gap-1.5 text-[0.8125rem] text-white/50 md:gap-2">
+        <span className="flex-1">{yearOne}</span>
+        <span className="flex-1">{yearTwo}</span>
+      </div>
     </div>
+  );
+}
+
+/** The earnings slider, the terms with reference figures, and the claims share. */
+function PartnerEarnings({ c, language }: { c: PartnerCopy; language: "en" | "es" }) {
+  const [stop, setStop] = useState(DEFAULT_STOP);
+  const shipments = STOPS[stop];
+  const e = earningsFor(shipments);
+  const fill = (stop / (STOPS.length - 1)) * 100;
+  const summary = `${groupDigits(shipments, language)} ${c.shipmentsUnit}: ${usd(e.total, language)} · ${c.yearOne} ${usd(e.yearOne, language)} · ${c.yearTwo} ${usd(e.yearTwo, language)}`;
+
+  return (
+    <Stagger className="mt-14 grid gap-4 md:mt-20 lg:grid-cols-12" stagger={0.1}>
+      <StaggerItem className="card relative flex min-h-[28rem] flex-col overflow-hidden bg-ink text-white lg:col-span-5 lg:p-9">
+        <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60 mask-fade-b" />
+        <div className="relative flex flex-1 flex-col">
+          <p className="text-sm font-medium text-white/70">{c.total}</p>
+          <p className="mt-5 whitespace-nowrap text-[3.25rem] leading-none tracking-[-0.04em] sm:text-[4.25rem] lg:text-[3.5rem] xl:text-[4.25rem] 2xl:text-[4.75rem]">
+            <GlidingMoney value={e.total} language={language} />
+          </p>
+          <p className="sr-only" aria-live="polite">{summary}</p>
+          <dl className="mt-6 grid grid-cols-2 gap-4 text-sm" aria-hidden>
+            <div>
+              <dt className="text-white/50">{c.yearOne}</dt>
+              <dd className="mt-1 text-[1.0625rem] tabular-nums text-white">{usd(e.yearOne, language)}</dd>
+            </div>
+            <div>
+              <dt className="text-white/50">{c.yearTwo}</dt>
+              <dd className="mt-1 text-[1.0625rem] tabular-nums text-white">{usd(e.yearTwo, language)}</dd>
+            </div>
+          </dl>
+          <div className="mt-auto pt-10">
+            <EarningsBars yearOne={c.yearOne} yearTwo={c.yearTwo} />
+            <div className="mt-6 border-t border-white/15 pt-5">
+              <div className="flex items-baseline justify-between gap-4">
+                <label htmlFor="partner-volume" className="text-sm text-white/70">{c.sliderLabel}</label>
+                <span className="text-[1.0625rem] tabular-nums text-white">{groupDigits(shipments, language)}</span>
+              </div>
+              <input
+                id="partner-volume"
+                type="range"
+                min={0}
+                max={STOPS.length - 1}
+                step={1}
+                value={stop}
+                onChange={(ev) => setStop(Number(ev.target.value))}
+                aria-valuetext={`${groupDigits(shipments, language)} ${c.shipmentsUnit}`}
+                className="volume-range mt-2 w-full"
+                style={{ "--fill": `${fill}%` } as React.CSSProperties}
+              />
+              <div className="flex justify-between text-[0.8125rem] tabular-nums text-white/40" aria-hidden>
+                <span>{groupDigits(STOPS[0], language)}</span>
+                <span>{groupDigits(STOPS[STOPS.length - 1], language)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </StaggerItem>
+
+      <StaggerItem className="card flex flex-col bg-gray-5 lg:col-span-7 lg:p-9">
+        <p className="text-l-body max-w-[38rem] text-gray-70">{c.termsIntro}</p>
+        <table className="mt-8 w-full border-collapse text-left">
+          <thead>
+            <tr className="border-b border-gray-30 text-sm text-gray-60">
+              <th scope="col" className="pb-3 pr-4 font-medium">{c.tableShipments}</th>
+              <th scope="col" className="pb-3 pr-4 text-right font-medium">{c.yearOne}</th>
+              <th scope="col" className="pb-3 pr-4 text-right font-medium sm:pr-6">{c.yearTwo}</th>
+              <th scope="col" className="hidden pb-3 text-right font-medium sm:table-cell">{c.tableTotal}</th>
+            </tr>
+          </thead>
+          <tbody className="tabular-nums">
+            {TABLE_ROWS.map((n) => {
+              const row = earningsFor(n);
+              const active = n === shipments;
+              return (
+                <tr key={n} className="border-b border-gray-20">
+                  <td className="py-3.5 pr-4 md:py-4">
+                    <button
+                      type="button"
+                      onClick={() => setStop(STOPS.indexOf(n))}
+                      aria-pressed={active}
+                      className="group/row flex items-center gap-3 text-[1.0625rem]"
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "h-2 w-2 rounded-full transition-colors duration-300",
+                          active ? "bg-ink" : "bg-gray-30 group-hover/row:bg-gray-50",
+                        )}
+                      />
+                      <span className={cn("transition-colors duration-300", active ? "text-ink" : "text-gray-70 group-hover/row:text-ink")}>
+                        {groupDigits(n, language)}
+                      </span>
+                    </button>
+                  </td>
+                  <td className="py-3.5 pr-4 text-right md:py-4">{usd(row.yearOne, language)}</td>
+                  <td className="py-3.5 pr-4 text-right sm:pr-6 md:py-4">{usd(row.yearTwo, language)}</td>
+                  <td className="hidden py-3.5 text-right sm:table-cell md:py-4">
+                    <span className={cn("transition-colors duration-300", active ? "font-medium text-ink" : "text-gray-70")}>
+                      {usd(row.total, language)}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+        <p className="mt-auto pt-6 text-[0.8125rem] leading-relaxed text-gray-60">{c.assumption}</p>
+      </StaggerItem>
+
+      <StaggerItem className="card grid gap-6 bg-sage-20 md:grid-cols-12 md:items-center lg:col-span-12 lg:p-9">
+        <div className="flex items-center gap-4 md:col-span-5">
+          <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-signal">
+            <PlusIcon />
+          </span>
+          <h3 className="type-h3">{c.claimsTitle}</h3>
+        </div>
+        <p className="text-l-body text-sage-60 md:col-span-7">{c.claims}</p>
+      </StaggerItem>
+    </Stagger>
   );
 }
 
@@ -285,10 +478,10 @@ export default function PartnersPage() {
     <Layout lang={language}>
       <Helmet htmlAttributes={{ lang: language }}>
         <title>Founding Partners — Suply</title>
-        <meta name="description" content="Help exporters reduce shipment losses. Introduce them to Suply’s shipment intelligence, and earn recurring income on eligible paid shipments." />
+        <meta name="description" content="Help exporters and importers reduce shipment losses. Introduce them to Suply’s shipment intelligence, and earn recurring income on eligible paid shipments." />
         <link rel="canonical" href="https://suply.co/partners" />
         <meta property="og:title" content="Suply Founding Partners" />
-        <meta property="og:description" content="Help exporters reduce shipment losses. Earn recurring income as they ship." />
+        <meta property="og:description" content="Help exporters and importers reduce shipment losses. Earn recurring income on their shipments." />
       </Helmet>
 
       {/* Hero */}
@@ -372,68 +565,7 @@ export default function PartnersPage() {
             </Reveal>
           </div>
 
-          <Stagger className="mt-14 grid gap-4 md:mt-20 lg:grid-cols-12" stagger={0.1}>
-            <StaggerItem className="card relative flex min-h-[28rem] flex-col overflow-hidden bg-ink text-white lg:col-span-5 lg:p-9">
-              <div aria-hidden className="dot-grid pointer-events-none absolute inset-0 opacity-60 mask-fade-b" />
-              <div role="group" aria-label={c.earnings} className="relative flex flex-1 flex-col">
-                <div className="relative">
-                  <p className="text-sm font-medium text-white/70">{c.earnings}</p>
-                  <p className="mt-5 text-[3.5rem] leading-none tracking-[-0.04em] sm:text-[4.5rem] xl:text-[5.25rem]">
-                    <CountUp value={language === "es" ? "US$3.000" : "US$3,000"} />
-                  </p>
-                </div>
-                <div className="relative mt-auto pt-10">
-                  <EarningsBars />
-                  <div className="mt-6 space-y-1 border-t border-white/15 pt-5 text-sm leading-relaxed text-white/70">
-                    <p>{c.totalAssumptions}</p>
-                    <p>{c.annualVolume}</p>
-                  </div>
-                </div>
-              </div>
-            </StaggerItem>
-
-            <StaggerItem className="card flex flex-col bg-gray-5 lg:col-span-7 lg:p-9">
-              <p className="text-l-body max-w-[36rem] text-gray-70">{c.ratesIntro}</p>
-              <table className="mt-8 w-full border-collapse text-left">
-                <thead>
-                  <tr className="border-b border-gray-30">
-                    <th scope="col" className="pb-3 pr-4 text-sm font-medium text-gray-60">{c.volume}</th>
-                    <th scope="col" className="pb-3 text-right text-sm font-medium text-gray-60">{c.commission}</th>
-                  </tr>
-                </thead>
-                <tbody className="tabular-nums">
-                  {[
-                    [c.first, language === "es" ? "US$1,00" : "US$1.00"],
-                    [c.next, language === "es" ? "US$1,50" : "US$1.50"],
-                    [c.remaining, language === "es" ? "US$2,00" : "US$2.00"],
-                  ].map(([tier, rate], i) => (
-                    <tr key={tier} className="border-b border-gray-20">
-                      <td className="py-4 pr-4 text-[1.0625rem] md:py-5">
-                        <span className="flex items-center gap-3">
-                          <span aria-hidden className={cn("h-2 w-2 rounded-full", ["bg-gray-30", "bg-gray-50", "bg-ink"][i])} />
-                          {tier}
-                        </span>
-                      </td>
-                      <td className="py-4 text-right md:py-5">
-                        <span className="type-h4">{rate}</span> <span className="text-sm text-gray-60">{c.each}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              <p className="mt-auto pt-6 text-[0.8125rem] leading-relaxed text-gray-60">{c.assumption}</p>
-            </StaggerItem>
-
-            <StaggerItem className="card grid gap-6 bg-sage-20 md:grid-cols-12 md:items-center lg:col-span-12 lg:p-9">
-              <div className="flex items-center gap-4 md:col-span-5">
-                <span aria-hidden className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ink text-signal">
-                  <PlusIcon />
-                </span>
-                <h3 className="type-h3">{c.claimsTitle}</h3>
-              </div>
-              <p className="text-l-body text-sage-60 md:col-span-7">{c.claims}</p>
-            </StaggerItem>
-          </Stagger>
+          <PartnerEarnings c={c} language={language} />
         </div>
       </section>
 
