@@ -56,7 +56,7 @@ function Timeline({ stage, index, chainIcon, reveal }: { stage: StoryStage; inde
   const steps = stage.chain.slice(0, last);
   return (
     <>
-      <ol className="relative">
+      <ol className="relative flex flex-1 flex-col justify-between">
         <span aria-hidden className="absolute bottom-[1.875rem] left-[1.1875rem] top-[1.875rem] w-px bg-gray-20" />
         {steps.map((item, j) => {
           const text = chainText(item);
@@ -118,7 +118,8 @@ function Comparison({
   });
   const best = Math.max(0, ...bars.map((b) => b.value));
   return (
-    <>
+    <div className="flex flex-1 flex-col">
+      <div className="flex-1">
       {figures.length > 0 && (
         <div className="grid grid-cols-2 gap-3">
           {figures.map((f) => (
@@ -161,8 +162,9 @@ function Comparison({
           {note}
         </motion.p>
       ))}
+      </div>
       <ResultBanner text={chainText(stage.chain[last])} Icon={ArrowUpRight} reveal={reveal} />
-    </>
+    </div>
   );
 }
 
@@ -200,7 +202,7 @@ export function StageBody({
       : { initial: false as const, animate: reveal === "active" || reduceMotion ? "visible" : "hidden" };
 
   return (
-    <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
+    <div className="relative grid h-full grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12 xl:gap-16">
       <div className="lg:col-span-5 lg:pt-2">
         <h3 className="type-h2 text-balance">{stage.title}</h3>
         <p className="text-l-body mt-5 max-w-[32rem] text-gray-60 lg:mt-6">{stage.short}</p>
@@ -210,9 +212,10 @@ export function StageBody({
         </p>
       </div>
 
-      <motion.div className="lg:col-span-7" style={drift ? { y: drift } : undefined}>
+      {/* On desktop the card fills the panel's height, so every stage's card is the same size. */}
+      <motion.div className="flex flex-col lg:col-span-7" style={drift ? { y: drift } : undefined}>
         <motion.div
-          className="rounded-[1.25rem] bg-white p-5 shadow-[0_32px_64px_-32px_rgba(7,7,7,0.35)] ring-1 ring-ink/[0.05] sm:p-7 lg:p-8"
+          className="flex flex-1 flex-col rounded-[1.25rem] bg-white p-5 shadow-[0_32px_64px_-32px_rgba(7,7,7,0.35)] ring-1 ring-ink/[0.05] sm:p-7 lg:p-8"
           variants={sequenceReveal}
           {...chainMotion}
         >

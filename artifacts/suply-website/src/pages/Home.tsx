@@ -267,24 +267,25 @@ function HomeContent() {
     <Layout>
       <HomeHelmet />
 
-      {/* Hero: the website field is the one action. */}
-      <section className="px-2 pt-2 sm:px-3 sm:pt-3 md:px-4 md:pt-4">
+      {/* Hero: the website field is the one action. The frame fits the first screen with a gap below,
+          so it reads as a container with all four corners showing. */}
+      <section className="p-2 sm:p-3 md:px-4 md:pb-6 md:pt-4">
         <HeroMedia
           images={heroImages}
           alt=""
-          className="min-h-[calc(100svh-var(--header-h)-1rem)]"
+          className="min-h-[calc(100svh-var(--header-h)-1rem)] sm:min-h-[calc(100svh-var(--header-h)-1.5rem)] md:min-h-[calc(100svh-var(--header-h)-2.5rem)]"
           contentClassName="lg:col-span-9"
         >
           <SplitReveal
             as="h1"
             trigger="mount"
             text={`${t.hero.headlineLine1}\n${t.hero.headlineLine2}`}
-            className="type-display text-white"
+            className="type-display text-white lg:text-[min(6.25rem,10svh)]"
           />
           <Reveal delay={0.35} y={18}>
-            <p className="text-xl-body mt-6 max-w-[36rem] text-pretty text-white/85 md:mt-8">{t.hero.subtextLine1}</p>
+            <p className="text-xl-body mt-6 max-w-[36rem] text-pretty text-white/85 md:mt-[min(2rem,3svh)] lg:max-w-[40rem]">{t.hero.subtextLine1}</p>
           </Reveal>
-          <Reveal delay={0.5} y={24} className="mt-8 md:mt-10">
+          <Reveal delay={0.5} y={24} className="mt-8 md:mt-[min(2.5rem,3.5svh)]">
             <PersonaliseEntry />
           </Reveal>
         </HeroMedia>

@@ -77,7 +77,11 @@ function TileIcon({ kind, mode }: { kind?: TileKind; mode: Mode }) {
   return <Icon className="h-5 w-5 text-gray-40" strokeWidth={1.5} aria-hidden="true" />;
 }
 
-/** One fact about the company: on a phone a row in one sheet, from tablet up a card of its own. */
+/**
+ * One fact about the company: on a phone a row in one sheet, from tablet up a card of its own.
+ * Every value starts on the same line under its label, and every note sits on the card's bottom
+ * edge, so cards with more or less text still line up across the row.
+ */
 function FactTile({ tile, mode }: { tile: Tile; mode: Mode }) {
   return (
     <StaggerItem className="flex flex-col px-5 py-4 sm:min-h-[11.5rem] sm:rounded-[1.5rem] sm:bg-white sm:p-7">
@@ -87,10 +91,10 @@ function FactTile({ tile, mode }: { tile: Tile; mode: Mode }) {
           <TileIcon kind={tile.kind} mode={mode} />
         </span>
       </div>
-      <p className="mt-1.5 text-[1.1875rem] leading-[1.3] tracking-[-0.015em] text-ink sm:mt-auto sm:pt-8 sm:text-[1.375rem] sm:leading-[1.25] sm:tracking-[-0.02em]">
+      <p className="mt-1.5 text-[1.1875rem] leading-[1.3] tracking-[-0.015em] text-ink text-pretty sm:mt-6 sm:text-[1.375rem] sm:leading-[1.25] sm:tracking-[-0.02em]">
         {tile.value}
       </p>
-      {tile.note && <p className="mt-1.5 text-[0.9375rem] leading-[1.4] text-gray-50 sm:mt-2">{tile.note}</p>}
+      {tile.note && <p className="mt-1.5 text-[0.9375rem] leading-[1.4] text-gray-50 sm:mt-auto sm:pt-6">{tile.note}</p>}
     </StaggerItem>
   );
 }
@@ -1339,16 +1343,16 @@ export function BriefExample({ exampleView, example }: { exampleView: PersonalVi
     <section id="brief-example" data-track="brief_example" className="w-full bg-gray-5 py-16 sm:py-20 lg:py-28">
       <div className="container-x">
         <ExampleHeader body={c.exampleBody} cta={c.exampleCta} />
-        <div className="relative mt-14 lg:mt-20" aria-hidden="true">
+        <div className="relative mt-12 lg:mt-16" aria-hidden="true">
           <Reveal y={40} duration={1.1}>
-            <span className="absolute -top-[1.1rem] left-5 z-10 inline-flex items-center rounded-full bg-ink px-4 py-2 text-[0.9375rem] leading-[1.2] text-white sm:left-8">
-              {example.badge[lang]}
-            </span>
             <div className="pointer-events-none select-none rounded-[1.5rem] border border-dashed border-gray-30 p-2 sm:rounded-[2.25rem] sm:p-4">
-              {/* Where the visitor's own masthead will be. */}
-              <div className="flex items-center gap-4 px-3 pb-5 pt-7 sm:px-4 sm:pb-6 sm:pt-8">
+              {/* Where the visitor's own masthead will be: for now, who the example is. */}
+              <div className="flex items-center gap-4 px-3 pb-5 pt-4 sm:px-4 sm:pb-6 sm:pt-5">
                 <FramedMark favicon={null} initial="?" size={44} />
-                <p className="text-l-body text-gray-50">{c.exampleName}</p>
+                <div className="min-w-0">
+                  <p className="text-l-body text-pretty text-ink">{example.badge[lang]}</p>
+                  <p className="mt-0.5 text-[0.9375rem] leading-[1.4] text-gray-50">{c.exampleName}</p>
+                </div>
               </div>
               <div className="mb-2 sm:mb-3">
                 <FactGrid tiles={tiles} mode={exampleView.mode} />
