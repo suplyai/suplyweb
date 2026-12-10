@@ -83,7 +83,7 @@ export function HeroMedia({
           </div>
         )}
       </div>
-      <div className="relative z-[2] grid flex-1 min-h-[30rem] md:min-h-[34rem] grid-cols-1 lg:grid-cols-12 items-end gap-6 px-4 pb-5 pt-[12rem] sm:px-6 sm:pb-8 md:px-[max(1.5rem,calc(50%-40rem))] md:pb-14 lg:pb-[min(4rem,5svh)] lg:pt-[min(3.5rem,4svh)]">
+      <div className="relative z-[2] grid flex-1 min-h-[30rem] md:min-h-[34rem] grid-cols-1 lg:grid-cols-12 items-end gap-6 px-4 pb-5 pt-[12rem] sm:px-6 sm:pb-8 md:px-[max(1.5rem,calc(50%-40rem))] md:pb-14 lg:pb-[clamp(2.5rem,calc(18svh-5.5rem),7rem)] lg:pt-[min(3.5rem,4svh)]">
         <div className={contentClassName ?? "lg:col-span-6 xl:col-span-5"}>{children}</div>
       </div>
     </div>
