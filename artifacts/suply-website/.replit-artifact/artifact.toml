@@ -34,7 +34,6 @@ to = "/index.html"
 from = "/how-it-works"
 to = "/index.html"
 
-
 [[services.production.rewrites]]
 from = "/assessment"
 to = "/index.html"
@@ -92,16 +91,12 @@ from = "/faq"
 to = "/index.html"
 
 [[services.production.rewrites]]
-  from = "/es/faq"
-  to = "/index.html"
+from = "/es/faq"
+to = "/index.html"
 
-  [[services.production.rewrites]]
-  from = "/sustainability"
-  to = "/index.html"
-
-  [services.env]
-PORT = "18652"
-BASE_PATH = "/"
+[[services.production.rewrites]]
+from = "/sustainability"
+to = "/index.html"
 
 [[services.production.rewrites]]
 from = "/admin/presentations"
@@ -110,3 +105,7 @@ to = "/index.html"
 [[services.production.rewrites]]
 from = "/*"
 to = "/index.html"
+
+[services.env]
+PORT = "18652"
+BASE_PATH = "/"
