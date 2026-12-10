@@ -49,7 +49,7 @@ const en: SavingsCopy = {
   label: "Savings calculator",
   headline: (s) => (s ? `Where the savings are in your ${s}.` : "Where the savings are in your shipments."),
   intro:
-    "Suply in each shipment gives your team the visibility to answer questions about the condition of your cargo on its way to your customers. The same data then goes to work on your margin. Because we know what happened to every shipment, where and on whose watch, your claims go to carriers and insurers with the strongest evidence, compiled in minutes instead of days. Then come dwell and demurrage charges, freight bills and carrier performance: smaller, but they add up. That financial return never came with buying a thermograph. Start from conservative assumptions, then put in your own numbers.",
+    "Suply in each shipment gives your team the visibility to answer questions about the condition of your cargo, from origin to arrival. The same data then goes to work on your margin. Because we know what happened to every shipment, where and on whose watch, your claims go to carriers and insurers with the strongest evidence, ready in minutes instead of days. Then come dwell and demurrage charges, freight bills and carrier performance: smaller, but they add up. That financial return never came with buying a thermograph. Start from conservative assumptions, then put in your own numbers.",
   basics: "Your shipments",
   whatYouShip: "Your product",
   howItMoves: "How it moves",
@@ -149,7 +149,7 @@ const es: SavingsCopy = {
   label: "Calculadora de ahorro",
   headline: (s) => (s ? `Dónde está el ahorro en sus ${s}.` : "Dónde está el ahorro en sus envíos."),
   intro:
-    "Suply en cada envío le da a su equipo la visibilidad para responder preguntas sobre la condición de su carga camino a sus clientes. Esos mismos datos trabajan después para su margen. Como sabemos qué le pasó a cada envío, dónde y bajo la custodia de quién, sus reclamos llegan a transportistas y aseguradoras con la evidencia más sólida, armada en minutos en lugar de días. Después vienen los cargos por tiempos de espera y demoras, las facturas de flete y el desempeño de los transportistas: menores, pero suman. Ese retorno financiero nunca vino con la compra de un termógrafo. Parta de supuestos conservadores y luego ponga sus propias cifras.",
+    "Suply en cada envío le da a su equipo la visibilidad para responder preguntas sobre la condición de su carga, desde el origen hasta la llegada. Esos mismos datos trabajan después para su margen. Como sabemos qué le pasó a cada envío, dónde y bajo la custodia de quién, sus reclamos llegan a transportistas y aseguradoras con la evidencia más sólida, lista en minutos en lugar de días. Después vienen los cargos por tiempos de espera y demoras, las facturas de flete y el desempeño de los transportistas: menores, pero suman. Ese retorno financiero nunca vino con la compra de un termógrafo. Parta de supuestos conservadores y luego ponga sus propias cifras.",
   basics: "Sus envíos",
   whatYouShip: "Su producto",
   howItMoves: "Cómo se mueve",

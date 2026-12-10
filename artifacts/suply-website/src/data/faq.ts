@@ -90,7 +90,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "Do I need to be technical to use it?",
-          a: "No. You add Suply to the shipment, ship as normal, and read a clear report at the other end. There's nothing to configure and no app to wrestle with.",
+          a: "No. Suply goes in with the cargo, the shipment moves as normal, and you read a clear report at the other end. There's nothing to configure and no app to wrestle with.",
         },
         {
           q: "Does it track location as well as temperature?",
@@ -98,7 +98,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "Do I have to manage anything?",
-          a: "No. We look after the connectivity. Your team adds Suply to the shipment and ships as normal.",
+          a: "No. We look after the connectivity. Suply goes in with the cargo and the shipment moves as normal.",
         },
       ],
     },
@@ -117,7 +117,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "¿Necesito conocimientos técnicos para usarlo?",
-          a: "No. Usted añade Suply al envío, envía con normalidad y lee un informe claro al final. No hay nada que configurar ni ninguna aplicación con la que lidiar.",
+          a: "No. Suply va con la carga, el envío sigue con normalidad y usted lee un informe claro al final. No hay nada que configurar ni ninguna aplicación con la que lidiar.",
         },
         {
           q: "¿Rastrea la ubicación además de la temperatura?",
@@ -125,7 +125,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "¿Tengo que gestionar algo?",
-          a: "No. Nosotros nos ocupamos de la conectividad. Su equipo añade Suply al envío y envía con normalidad.",
+          a: "No. Nosotros nos ocupamos de la conectividad. Suply va con la carga y el envío sigue con normalidad.",
         },
       ],
     },
@@ -210,8 +210,8 @@ const BILINGUAL: BilingualCategory[] = [
           a: "Yes. You can follow the journey in progress, not just review it after arrival, so you can act while there's still time.",
         },
         {
-          q: "Can my buyer or carrier see the same information?",
-          a: "Yes. Everyone can be looking at the same neutral account of what happened, which is what keeps a dispute from turning into your word against theirs.",
+          q: "Can my customers, suppliers or carriers see the same information?",
+          a: "Yes, if you choose. You decide who follows each shipment and what they see, so everyone can be looking at the same neutral account of what happened, which is what keeps a dispute from turning into your word against theirs.",
         },
         {
           q: "Is the report available in other languages?",
@@ -240,8 +240,8 @@ const BILINGUAL: BilingualCategory[] = [
           a: "Sí. Puede seguir el trayecto en curso, no solo revisarlo después de la llegada, de modo que puede actuar mientras todavía hay tiempo.",
         },
         {
-          q: "¿Pueden mi comprador o transportista ver la misma información?",
-          a: "Sí. Todo el mundo puede ver el mismo relato neutral de lo que ocurrió, lo que evita que una disputa se convierta en su palabra contra la de ellos.",
+          q: "¿Pueden mis clientes, proveedores o transportistas ver la misma información?",
+          a: "Sí, si usted lo decide. Usted elige quién sigue cada envío y qué ve, así que todos pueden ver el mismo relato neutral de lo que ocurrió, lo que evita que una disputa se convierta en su palabra contra la de ellos.",
         },
         {
           q: "¿Está disponible el informe en otros idiomas?",
@@ -261,11 +261,11 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "How do I add Suply to a shipment?",
-          a: "Suply goes in with the cargo and you ship as normal. There's no setup step on your side.",
+          a: "Suply goes in with the cargo at origin, and the shipment moves as normal. There's no setup step on your side.",
         },
         {
           q: "How long does it take to get going on a shipment?",
-          a: "Seconds. You add Suply to the shipment and ship; there's nothing to configure.",
+          a: "Seconds. Suply goes in with the cargo and the shipment moves as normal; there's nothing to configure.",
         },
         {
           q: "Does it slow down packing or loading?",
@@ -277,7 +277,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "Who handles it through the journey, my team or yours?",
-          a: "Your team simply ships as usual. The connectivity and the intelligence are handled by us in the background.",
+          a: "Your team carries on as usual. The connectivity and the intelligence are handled by us in the background.",
         },
         {
           q: "What if I ship many different products and lanes?",
@@ -291,11 +291,11 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "¿Cómo añado Suply a un envío?",
-          a: "Suply va con la carga y usted envía con normalidad. No hay ningún paso de configuración por su parte.",
+          a: "Suply va con la carga desde el origen, y el envío sigue con normalidad. No hay ningún paso de configuración por su parte.",
         },
         {
           q: "¿Cuánto tarda en estar operativo para un envío?",
-          a: "Segundos. Se añade Suply al envío y se envía; no hay nada que configurar.",
+          a: "Segundos. Suply va con la carga y el envío sigue con normalidad; no hay nada que configurar.",
         },
         {
           q: "¿Ralentiza el embalaje o la carga?",
@@ -307,7 +307,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "¿Quién se encarga durante el trayecto, mi equipo o el de ustedes?",
-          a: "Su equipo simplemente envía como de costumbre. La conectividad y la inteligencia las gestionamos nosotros en segundo plano.",
+          a: "Su equipo sigue trabajando como de costumbre. La conectividad y la inteligencia las gestionamos nosotros en segundo plano.",
         },
         {
           q: "¿Qué pasa si envío muchos productos y rutas diferentes?",
@@ -323,7 +323,7 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "Does it need any special handling or paperwork from my team?",
-          a: "No. We take care of what Suply needs. Your team adds it to the shipment and ships as normal.",
+          a: "No. We take care of what Suply needs. It goes in with the cargo and the shipment moves as normal.",
         },
         {
           q: "Are there any restrictions on where I can send it?",
@@ -337,7 +337,7 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "¿Requiere algún manejo especial o documentación por parte de mi equipo?",
-          a: "No. Nosotros nos ocupamos de lo que Suply necesite. Su equipo lo añade al envío y envía con normalidad.",
+          a: "No. Nosotros nos ocupamos de lo que Suply necesite. Va con la carga y el envío sigue con normalidad.",
         },
         {
           q: "¿Hay restricciones sobre adónde puedo enviarlo?",
@@ -409,7 +409,7 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "I already use a sensor tag. Is switching a hassle?",
-          a: "No. You can start alongside what you use now: add Suply to the shipment and ship as normal. There's no configuration on your side.",
+          a: "No. You can start alongside what you use now: Suply goes in with the cargo and the shipment moves as normal. There's no configuration on your side.",
         },
         {
           q: "Can I run it alongside my current solution to compare?",
@@ -439,7 +439,7 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "Ya uso una etiqueta sensora. ¿Cambiar es complicado?",
-          a: "No. Puede empezar junto a lo que usa ahora: añade Suply al envío y envía con normalidad. No hay nada que configurar por su parte.",
+          a: "No. Puede empezar junto a lo que usa ahora: Suply va con la carga y el envío sigue con normalidad. No hay nada que configurar por su parte.",
         },
         {
           q: "¿Puedo usarlo junto con mi solución actual para comparar?",

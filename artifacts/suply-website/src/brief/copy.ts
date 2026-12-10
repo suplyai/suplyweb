@@ -315,7 +315,7 @@ const es: Copy = {
     oldPoints: [
       "Una gráfica tras la llegada, cuando ya es tarde para actuar",
       "Con suerte, un punto en un mapa, sin puertos, buques ni traspasos a la vista",
-      "Su equipo descarga PDF, persigue a las navieras y reconstruye lo que pasó a mano",
+      "Su equipo descarga PDF, persigue a los transportistas y reconstruye lo que pasó a mano",
       "Armar un reclamo lleva días, se pasa del plazo de aviso y se resuelve según la versión del transportista",
       "Luego va a la basura, y con él el dinero que podría haber recuperado",
     ],
@@ -363,7 +363,7 @@ const es: Copy = {
     rows: {
       product: "Producto",
       lane: "Ruta",
-      carriers: "Navieras",
+      carriers: "Transportistas",
       timing: "Cuándo",
       devices: "Monitoreo",
     },

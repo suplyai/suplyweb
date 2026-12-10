@@ -86,7 +86,7 @@ const COPY = {
       },
       demurrage: {
         what: "Charges for containers kept past their free days, avoided or disputed with the real dates.",
-        how: "Carriers bill on days at the terminal. Suply shows the days each container actually spent there, before the invoice arrives. When it does, every day of demurrage, detention, storage and reefer power is checked against the container's real time at port, and anything billed beyond it is flagged with the evidence. It also shows who normally pays each charge under your sale terms, so costs that belong to your buyer don't stay with you.",
+        how: "Carriers bill on days at the terminal. Suply shows the days each container actually spent there, before the invoice arrives. When it does, every day of demurrage, detention, storage and reefer power is checked against the container's real time at port, and anything billed beyond it is flagged with the evidence. It also shows who normally pays each charge under your sale terms, so costs that belong to your buyer or supplier don't stay with you.",
         proof: { stat: "$67k", text: "In demurrage, detention and freight overpayments found in nine months, for a grape exporter, Chile → Europe." },
       },
       audit: {
@@ -202,7 +202,7 @@ const COPY = {
       },
       demurrage: {
         what: "Cargos por contenedores retenidos más allá de sus días libres, evitados o disputados con las fechas reales.",
-        how: "Los transportistas cobran por días en la terminal. Suply muestra los días que cada contenedor pasó realmente allí, antes de que llegue la factura. Cuando llega, cada día de demora, detención, almacenaje y energía para el reefer se compara con el tiempo real del contenedor en el puerto, y lo cobrado de más queda marcado con la evidencia. También muestra quién paga normalmente cada cargo según sus términos de venta, para que los costos que le corresponden a su comprador no se queden con usted.",
+        how: "Los transportistas cobran por días en la terminal. Suply muestra los días que cada contenedor pasó realmente allí, antes de que llegue la factura. Cuando llega, cada día de demora, detención, almacenaje y energía para el reefer se compara con el tiempo real del contenedor en el puerto, y lo cobrado de más queda marcado con la evidencia. También muestra quién paga normalmente cada cargo según sus términos de venta, para que los costos que le corresponden a su comprador o proveedor no se queden con usted.",
         proof: { stat: "US$67k", text: "En sobrepagos de demoras, detenciones y fletes detectados en nueve meses, para un exportador de uvas, Chile → Europa." },
       },
       audit: {
@@ -238,7 +238,7 @@ const COPY = {
       byHandItems: ["PDF de registradores", "Portales de transportistas", "Correos", "Informes de inspección"],
       byHandValue: "Días",
       withSuply: "Con Suply",
-      withSuplyItems: ["Un paquete de reclamo, armado por usted", "Sin perseguir actualizaciones"],
+      withSuplyItems: ["Un paquete de reclamo, armado para usted", "Sin perseguir actualizaciones"],
       withSuplyValue: "Minutos",
     },
     demurrage: {

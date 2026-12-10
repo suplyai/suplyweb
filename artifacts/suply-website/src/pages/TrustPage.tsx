@@ -74,7 +74,7 @@ const collected = [
 const neverDo = [
   "We never sell customer data. To anyone. Under any circumstances.",
   "We never share customer-identified data with third parties without your written consent.",
-  "We never use customer data to train our own AI models or third-party AI models.",
+  "We never let third-party AI providers train their models on your data.",
   "We never access your data outside operational requirements — incident response, customer-requested support, or legally required disclosure. All access is logged.",
   "We never retain data after termination beyond the deletion windows above.",
 ];
@@ -340,7 +340,7 @@ export default function TrustPage() {
                 <h3 className="type-h4">{item.title}</h3>
                 {item.figure && (
                   <p className={cn("mt-8 text-[3.5rem] leading-none tracking-[-0.04em] md:text-[4.5rem]", dark ? "text-white" : "text-ink")} aria-hidden>
-                    <CountUp value={item.figure} />
+                    {/^\d/.test(item.figure) ? <CountUp value={item.figure} /> : item.figure}
                   </p>
                 )}
                 <p className={dark ? "text-body mt-auto max-w-[36rem] pt-6 text-white/75 md:pt-8" : "text-body mt-auto max-w-[36rem] pt-6 text-gray-60 md:pt-8"}>{item.body}</p>

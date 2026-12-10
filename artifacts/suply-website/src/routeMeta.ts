@@ -396,7 +396,7 @@ export const routeMeta: Record<string, RouteMeta> = {
     canonical: `${BASE}/how-it-works`,
     lang: "en",
     ogTitle: "How Suply Works",
-    ogDescription: "From a device on a shipment to the verdict a customer shares with an insurer.",
+    ogDescription: "From the first reading on a shipment to the verdict you share with a carrier, customer or insurer.",
     ogUrl: `${BASE}/how-it-works`,
     ogLocale: "en_GB",
     hreflang: [
@@ -411,7 +411,7 @@ export const routeMeta: Record<string, RouteMeta> = {
     canonical: `${BASE}/es/how-it-works`,
     lang: "es",
     ogTitle: "Cómo funciona Suply",
-    ogDescription: "De un dispositivo en un envío al veredicto que un cliente comparte con su asegurador.",
+    ogDescription: "De la primera lectura de un envío al veredicto que comparte con un transportista, un cliente o una aseguradora.",
     ogUrl: `${BASE}/es/how-it-works`,
     ogLocale: "es_ES",
     hreflang: [

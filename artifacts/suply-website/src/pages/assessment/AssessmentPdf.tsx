@@ -814,7 +814,7 @@ function relevanceLine(cat: Category, mode: Mode, lang: Lang): string {
 
 // ─── Optional add-ons ─────────────────────────────────────────────────────────
 
-/** The optional products that run on the same device data: carrier performance, claims assist, freight invoice audit. No price. */
+/** The optional products that run on the same shipment data: carrier performance, claims assist, freight invoice audit. No price. */
 function AddonsPage({ mode, lang }: { mode: Mode; lang: Lang }) {
   const c = COPY[lang].addons;
   const charges = c.charges[mode.key] ?? c.charges.ocean;
@@ -973,7 +973,7 @@ function NextStepsPage({ lang }: { lang: Lang }) {
     { en: 'Independent condition records on your active lanes', es: 'Registros de condición independientes en sus rutas activas' },
     { en: 'Excursions mapped to specific journey legs and milestones', es: 'Excursiones mapeadas a tramos y hitos específicos del trayecto' },
     { en: 'Named responsibility for each temperature or humidity event', es: 'Responsabilidad identificada para cada evento de temperatura o humedad' },
-    { en: 'Evidence ready to support carrier claims and buyer disputes', es: 'Evidencia lista para reclamaciones al transportista y disputas con compradores' },
+    { en: 'Evidence ready for carrier claims and customer or supplier disputes', es: 'Evidencia lista para reclamaciones al transportista y disputas con clientes o proveedores' },
     { en: 'A shared, multilingual record both sides can read and accept', es: 'Un registro compartido y multilingüe que ambas partes pueden leer y aceptar' },
     { en: 'A clear, evidenced answer for your leadership team before any wider rollout', es: 'Una respuesta clara y fundamentada para su equipo directivo antes de cualquier implantación más amplia' },
   ];
