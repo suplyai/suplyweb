@@ -32,6 +32,28 @@ import { Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/compone
 import { Mark } from "@/components/explainers/Marks";
 import { cn } from "@/lib/utils";
 
+/**
+ * Text with each "→" drawn as an arrow centred on the line, where the font's own sits low and
+ * small. The words either side stay on one line with it, so "Norway → Asia" never splits.
+ */
+function Arrowed({ text, className }: { text: string; className?: string }) {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(/(\S+)\s*→\s*(\S+)/g)) {
+    out.push(text.slice(last, m.index));
+    out.push(
+      <span key={m.index} className="whitespace-nowrap">
+        {m[1]}{" "}
+        <ArrowRight aria-hidden className={cn("inline-block align-[-0.06em]", className)} strokeWidth={1.5} />
+        <span className="sr-only">→</span> {m[2]}
+      </span>,
+    );
+    last = (m.index ?? 0) + m[0].length;
+  }
+  out.push(text.slice(last));
+  return <>{out}</>;
+}
+
 /** The icon for each source of data in "It's the combination that counts". */
 const SOURCE_ICONS: Record<string, LucideIcon> = {
   vessel: Ship,
@@ -532,18 +554,20 @@ function Outcome({ id, index, lang, c }: { id: LeverId; index: number; lang: Lan
           <Reveal delay={0.1}>
             <p className="text-xl-body mt-6 text-ink">{own?.what ?? lever.what("ocean")}</p>
             <p className="text-l-body mt-5 text-gray-60">{own?.how ?? lever.how("ocean")}</p>
+            {/* The proof: the figure on its own line, what it measures beneath, both on the text's left edge. */}
             {own?.proof && (
-              <p className="mt-8 flex flex-col gap-1 border-t border-gray-20 pt-6 sm:flex-row sm:items-baseline sm:gap-4">
-                <span className="shrink-0 text-[1.75rem] leading-none tracking-[-0.03em] tabular-nums text-ink">{own.proof.stat}</span>
-                <span className="text-[0.9375rem] leading-[1.5] text-gray-60">{own.proof.text}</span>
-              </p>
+              <div className="mt-8 border-t border-gray-20 pt-6">
+                <p className="text-[2rem] leading-none tracking-[-0.03em] tabular-nums text-ink">
+                  <Arrowed text={own.proof.stat} className="h-[0.72em] w-[0.72em]" />
+                </p>
+                <p className="mt-3 max-w-[30rem] text-pretty text-[0.9375rem] leading-[1.5] text-gray-60">
+                  <Arrowed text={own.proof.text} className="h-[0.85em] w-[0.85em]" />
+                </p>
+              </div>
             )}
-            <SmartLink
-              href="/calculator"
-              className="group mt-8 inline-flex items-center gap-2 border-b border-ink pb-1 text-[1rem] font-medium"
-            >
-              {c.calcLink}
-              <Arrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+            <SmartLink href="/calculator" className="group mt-7 inline-flex min-h-11 items-center gap-2 text-[1rem] font-medium text-ink">
+              <span className="link-draw">{c.calcLink}</span>
+              <Arrow className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-[3px]" />
             </SmartLink>
           </Reveal>
         </div>
