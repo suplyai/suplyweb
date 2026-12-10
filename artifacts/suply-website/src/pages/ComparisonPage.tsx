@@ -1,0 +1,399 @@
+import { useState } from "react";
+import type { Lang } from "../i18n/translations";
+import { Layout, PageHero, stripArrow } from "@/components/site/Layout";
+import { ButtonLink } from "@/components/site/primitives";
+import { Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { Accordion } from "@/components/explainers/Accordion";
+import { Mark, type MarkKind } from "@/components/explainers/Marks";
+import { stickyTop, useHeaderVisible } from "@/hooks/useHeaderVisible";
+import { cn } from "@/lib/utils";
+
+interface Row {
+  criterion: string;
+  logger: string;
+  tracker: string;
+  suply: string;
+}
+
+const COPY = {
+  en: {
+    title: "Data Loggers vs Real-Time Trackers vs Cold Chain Intelligence | Suply",
+    metaDescription:
+      "USB data loggers, real-time trackers, and cold chain intelligence compared: timing, journey context, claims evidence and coverage. Which cold chain monitoring is right for exporters?",
+    label: "COMPARISON",
+    headline: "Data loggers vs cold chain intelligence.",
+    directAnswer:
+      "A data logger records temperature but only reveals it after arrival: too late to act, and easy to dispute. A real-time tracker shows you readings as they happen, which is a big step up. Cold chain intelligence adds what the readings mean: what happened, where, in whose custody, and signed evidence a claim can rest on.",
+    tableCaption: "Cold chain monitoring options compared",
+    colCriterion: "Criterion",
+    colLogger: "USB data logger",
+    colTracker: "Real-time tracker",
+    colSuply: "Suply cold chain intelligence",
+    rows: [
+      {
+        criterion: "When you learn about a problem",
+        logger: "After arrival, once someone downloads it",
+        tracker: "In transit, as readings come in",
+        suply: "In transit, with an alert that says what it means for the cargo",
+      },
+      {
+        criterion: "Journey context",
+        logger: "None: a timestamp without a place",
+        tracker: "Where the cargo was, on a map",
+        suply: "The vessel or flight, the port milestone, the leg and the shipping document behind every reading",
+      },
+      {
+        criterion: "What you get back",
+        logger: "A file to interpret yourself",
+        tracker: "Live readings for your team to watch and interpret",
+        suply: "A verdict: what happened, where, in whose custody, and whether the cargo was affected",
+      },
+      {
+        criterion: "Responsibility",
+        logger: "Not shown",
+        tracker: "Where the cargo was, not whose custody it was in",
+        suply: "The leg and the custodian holding the cargo when it happened",
+      },
+      {
+        criterion: "Claims evidence",
+        logger: "A temperature trace, often challenged by insurers",
+        tracker: "Readings, without the cause or custodian attached",
+        suply: "Signed, timestamped record plus a ready-to-file claim pack",
+      },
+      {
+        criterion: "Which shipments",
+        logger: "Selected loads, read on arrival",
+        tracker: "Usually the loads you choose to track",
+        suply: "Every shipment: we choose the lowest-cost real-time device for each use case",
+      },
+      {
+        criterion: "A record everyone accepts",
+        logger: "One party's file",
+        tracker: "One party's view",
+        suply: "One neutral account every party can read, in their own language",
+      },
+    ] as Row[],
+    verdictLabel: "The bottom line",
+    verdict:
+      "Loggers give you data too late. Real-time trackers give you data in time, but every reading still has to be explained. Neither tells you who is responsible. If the goal is fewer losses and closed claims, not more dashboards, the monitoring layer has to explain outcomes, and that is what cold chain intelligence is.",
+    faqLabel: "Common questions",
+    faqs: [
+      {
+        q: "Is a data logger enough for insurance claims?",
+        a: "Usually not on its own. Logger files only show temperature, not location or custody, so insurers frequently challenge them. A signed record that ties each excursion to a leg and a custodian is far harder to dispute.",
+      },
+      {
+        q: "I already use real-time trackers. What would Suply add?",
+        a: "The layer above the readings. Live data tells you something moved; Suply tells you what it means for the cargo, where in the journey it happened and whose custody it was in, and gives you signed evidence to act on with a carrier, buyer or insurer. And because we choose the lowest-cost real-time device for each use case, monitoring can go on every shipment, not just the ones you chose to track.",
+      },
+      {
+        q: "What does cold chain intelligence cost compared to a tracker?",
+        a: "Suply is designed to go on every shipment: we choose the lowest-cost device that does the job for each use case, and the intelligence comes with it. Pricing is agreed with you, based on your shipments.",
+      },
+    ],
+    ctaHeadline: "See it on your own lanes.",
+    ctaSub: "Run Suply alongside whatever you use today and compare the reports.",
+    bookLabel: "Book a 30-min call →",
+    backLabel: "Back to site",
+    bookCta: "Book a call →",
+  },
+  es: {
+    title: "Registradores de datos vs rastreadores vs inteligencia de cadena de frío | Suply",
+    metaDescription:
+      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: oportunidad, contexto del trayecto, evidencia para reclamos y cobertura. ¿Qué monitoreo conviene a los exportadores?",
+    label: "COMPARACIÓN",
+    headline: "Registradores de datos vs inteligencia de cadena de frío.",
+    directAnswer:
+      "Un registrador de datos mide la temperatura pero solo la revela tras la llegada: demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real le muestra las lecturas a medida que ocurren, lo que ya es un gran avance. La inteligencia de cadena de frío añade lo que significan las lecturas: qué ocurrió, dónde, bajo la custodia de quién, y evidencia firmada sobre la que puede sostenerse un reclamo.",
+    tableCaption: "Opciones de monitoreo de cadena de frío comparadas",
+    colCriterion: "Criterio",
+    colLogger: "Registrador USB",
+    colTracker: "Rastreador en tiempo real",
+    colSuply: "Inteligencia de cadena de frío Suply",
+    rows: [
+      {
+        criterion: "Cuándo se entera de un problema",
+        logger: "Tras la llegada, cuando alguien lo descarga",
+        tracker: "En tránsito, a medida que llegan las lecturas",
+        suply: "En tránsito, con una alerta que dice qué significa para la carga",
+      },
+      {
+        criterion: "Contexto del trayecto",
+        logger: "Ninguno: una marca de tiempo sin lugar",
+        tracker: "Dónde estaba la carga, en un mapa",
+        suply: "El buque o vuelo, el hito portuario, el tramo y el documento de transporte detrás de cada lectura",
+      },
+      {
+        criterion: "Qué recibe",
+        logger: "Un archivo que interpretar usted mismo",
+        tracker: "Lecturas en vivo que su equipo debe vigilar e interpretar",
+        suply: "Un veredicto: qué ocurrió, dónde, bajo qué custodia y si la carga se vio afectada",
+      },
+      {
+        criterion: "Responsabilidad",
+        logger: "No se muestra",
+        tracker: "Dónde estaba la carga, no bajo qué custodia",
+        suply: "El tramo y el custodio que tenía la carga cuando ocurrió",
+      },
+      {
+        criterion: "Evidencia para reclamos",
+        logger: "Una traza de temperatura, a menudo cuestionada por las aseguradoras",
+        tracker: "Lecturas, sin la causa ni el custodio vinculados",
+        suply: "Registro firmado y con marcas de tiempo, más un expediente de reclamo listo para presentar",
+      },
+      {
+        criterion: "Qué envíos",
+        logger: "Cargas seleccionadas, leídas a la llegada",
+        tracker: "Normalmente las cargas que elige rastrear",
+        suply: "Todos los envíos: elegimos el dispositivo en tiempo real de menor costo para cada caso de uso",
+      },
+      {
+        criterion: "Un registro que todos aceptan",
+        logger: "El archivo de una parte",
+        tracker: "La vista de una parte",
+        suply: "Un relato neutral que todas las partes pueden leer, en su propio idioma",
+      },
+    ] as Row[],
+    verdictLabel: "En resumen",
+    verdict:
+      "Los registradores le dan datos demasiado tarde. Los rastreadores en tiempo real le dan datos a tiempo, pero cada lectura aún hay que explicarla. Ninguno le dice quién es responsable. Si el objetivo es menos pérdidas y reclamos cerrados, no más paneles, la capa de monitoreo tiene que explicar resultados, y eso es la inteligencia de cadena de frío.",
+    faqLabel: "Preguntas frecuentes",
+    faqs: [
+      {
+        q: "¿Es suficiente un registrador de datos para un reclamo de seguro?",
+        a: "Normalmente no por sí solo. Los archivos de los registradores solo muestran temperatura, no ubicación ni custodia, por lo que las aseguradoras los cuestionan con frecuencia. Un registro firmado que vincula cada excursión a un tramo y un custodio es mucho más difícil de disputar.",
+      },
+      {
+        q: "Ya uso rastreadores en tiempo real. ¿Qué añadiría Suply?",
+        a: "La capa por encima de las lecturas. Los datos en vivo le dicen que algo cambió; Suply le dice qué significa para la carga, dónde ocurrió en el trayecto y bajo la custodia de quién, y le da evidencia firmada para actuar ante un transportista, un comprador o una aseguradora. Y como elegimos el dispositivo en tiempo real de menor costo para cada caso de uso, el monitoreo puede ir en todos los envíos, no solo en los que eligió rastrear.",
+      },
+      {
+        q: "¿Cuánto cuesta la inteligencia de cadena de frío frente a un rastreador?",
+        a: "Suply está diseñado para ir en todos los envíos: elegimos el dispositivo de menor costo que hace el trabajo para cada caso de uso, y la inteligencia viene incluida. El precio se acuerda con usted, según sus envíos.",
+      },
+    ],
+    ctaHeadline: "Compruébelo en sus propias rutas.",
+    ctaSub: "Use Suply junto a lo que use hoy y compare los informes.",
+    bookLabel: "Reservar una llamada de 30 min →",
+    backLabel: "Volver al sitio",
+    bookCta: "Reservar llamada →",
+  },
+} as const;
+
+const CAL_URL = "https://cal.com/suply/30min";
+
+/** How each option fares on each row, in table order: [logger, tracker]. Suply is a check throughout. */
+const MARKS: [MarkKind, MarkKind][] = [
+  ["no", "yes"], // When you learn about a problem
+  ["no", "partly"], // Journey context
+  ["no", "partly"], // What you get back
+  ["no", "no"], // Responsibility
+  ["partly", "partly"], // Claims evidence
+  ["partly", "partly"], // Which shipments
+  ["no", "no"], // A record everyone accepts
+];
+
+type Copy = (typeof COPY)[Lang];
+
+/** Desktop: a table whose column headers stay pinned under the site header. */
+function ComparisonTable({ c }: { c: Copy }) {
+  const headerVisible = useHeaderVisible();
+  const top = stickyTop(headerVisible);
+  const last = c.rows.length - 1;
+  const stickyTh = "sticky z-10 transition-[top] duration-500 ease-expo";
+  return (
+    <table className="hidden w-full table-fixed border-separate border-spacing-0 text-left lg:table">
+      <caption className="sr-only">{c.tableCaption}</caption>
+      <colgroup>
+        <col className="w-[22%]" />
+        <col className="w-[25%]" />
+        <col className="w-[25%]" />
+        <col className="w-[28%]" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col" className={cn(stickyTh, "border-b border-gray-20 bg-white pb-5 pr-6 pt-6 align-bottom")} style={{ top }}>
+            <span className="text-[0.875rem] font-normal text-gray-50">{c.colCriterion}</span>
+          </th>
+          {[c.colLogger, c.colTracker].map((label) => (
+            <th
+              key={label}
+              scope="col"
+              className={cn(stickyTh, "border-b border-gray-20 bg-white px-6 pb-5 pt-6 align-bottom font-normal")}
+              style={{ top }}
+            >
+              <span className="type-h5 block font-normal text-gray-60">{label}</span>
+            </th>
+          ))}
+          <th scope="col" className={cn(stickyTh, "bg-white p-0 align-bottom font-normal")} style={{ top }}>
+            <span className="flex min-h-[5.5rem] flex-col justify-end rounded-t-[1.5rem] bg-ink px-7 pb-5 pt-6 text-white">
+              <span aria-hidden className="mb-3 block h-2 w-2 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.2)]" />
+              <span className="type-h5 block font-normal">{c.colSuply}</span>
+            </span>
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {c.rows.map((row, i) => {
+          const [loggerMark, trackerMark] = MARKS[i] ?? ["no", "no"];
+          return (
+            <tr key={row.criterion} className="group align-top">
+              <th
+                scope="row"
+                className="border-b border-gray-20 py-7 pr-6 text-[1.0625rem] font-normal leading-[1.4] tracking-[-0.01em] text-ink"
+              >
+                {row.criterion}
+              </th>
+              {[
+                [row.logger, loggerMark],
+                [row.tracker, trackerMark],
+              ].map(([text, mark], j) => (
+                <td
+                  key={j}
+                  className="border-b border-gray-20 px-6 py-7 transition-colors duration-300 group-hover:bg-gray-2"
+                >
+                  <span className="flex items-start gap-3">
+                    <Mark kind={mark as MarkKind} className="mt-0.5" />
+                    <span className="text-body text-gray-60">{text}</span>
+                  </span>
+                </td>
+              ))}
+              <td
+                className={cn(
+                  "border-b bg-sage-10 px-7 py-7 transition-colors duration-300 group-hover:bg-sage-20",
+                  i === last ? "rounded-b-[1.5rem] border-transparent" : "border-sage-20",
+                )}
+              >
+                <span className="flex items-start gap-3">
+                  <Mark kind="yes" className="mt-0.5" />
+                  <span className="text-body text-ink">{row.suply}</span>
+                </span>
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  );
+}
+
+/** Mobile and tablet: one card per criterion, Suply's answer last and highlighted. */
+function ComparisonCards({ c }: { c: Copy }) {
+  return (
+    <Stagger className="grid gap-4 lg:hidden" stagger={0.06}>
+      {c.rows.map((row, i) => {
+        const [loggerMark, trackerMark] = MARKS[i] ?? ["no", "no"];
+        return (
+          <StaggerItem key={row.criterion} as="article" className="card border border-gray-20 bg-white">
+            <h3 className="type-h4">{row.criterion}</h3>
+            <dl className="mt-5 grid gap-3 md:grid-cols-3">
+              {[
+                [c.colLogger, row.logger, loggerMark],
+                [c.colTracker, row.tracker, trackerMark],
+              ].map(([label, text, mark]) => (
+                <div key={label} className="rounded-[1rem] bg-gray-5 p-4">
+                  <dt className="text-[0.875rem] text-gray-50">{label}</dt>
+                  <dd className="mt-2.5 flex items-start gap-3">
+                    <Mark kind={mark as MarkKind} className="mt-0.5" />
+                    <span className="text-body text-gray-60">{text}</span>
+                  </dd>
+                </div>
+              ))}
+              <div className="rounded-[1rem] bg-ink p-4 text-white">
+                <dt className="text-[0.875rem] text-white/60">{c.colSuply}</dt>
+                <dd className="mt-2.5 flex items-start gap-3">
+                  <Mark kind="yes" onDark className="mt-0.5" />
+                  <span className="text-body text-white">{row.suply}</span>
+                </dd>
+              </div>
+            </dl>
+          </StaggerItem>
+        );
+      })}
+    </Stagger>
+  );
+}
+
+export default function ComparisonPage({ lang = "en" }: { lang?: Lang }) {
+  const c = COPY[lang];
+  const [openFaq, setOpenFaq] = useState<string | null>(null);
+
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: c.faqs.map(f => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+
+  return (
+    <Layout lang={lang}>
+      <title>{c.title}</title>
+      <meta name="description" content={c.metaDescription} />
+      <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
+
+      <PageHero title={c.headline} intro={c.directAnswer}>
+        <ButtonLink href={CAL_URL} target="_blank" rel="noopener noreferrer">
+          {stripArrow(c.bookCta)}
+        </ButtonLink>
+      </PageHero>
+
+      {/* Comparison */}
+      <section className="pb-24 md:pb-36">
+        <div className="container-x">
+          <Reveal>
+            <ComparisonTable c={c} />
+          </Reveal>
+          <ComparisonCards c={c} />
+        </div>
+      </section>
+
+      {/* The bottom line */}
+      <section aria-label={c.verdictLabel} className="border-t border-gray-20">
+        <div className="container-x section">
+          <ScrollFill text={c.verdict} className="type-h2 max-w-[66rem]" />
+        </div>
+      </section>
+
+      {/* Common questions */}
+      <section className="section-sm pt-0 md:pt-0">
+        <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-8">
+          <div className="lg:col-span-4">
+            <SplitReveal as="h2" text={c.faqLabel} className="type-h1" />
+          </div>
+          <Reveal className="lg:col-span-8">
+            <Accordion
+              items={c.faqs.map((f, i) => ({ id: `comparison-faq-${i}`, question: f.q, answer: f.a }))}
+              openId={openFaq}
+              onToggle={(id) => setOpenFaq((prev) => (prev === id ? null : id))}
+            />
+          </Reveal>
+        </div>
+      </section>
+
+      {/* Closing call to action */}
+      <section className="pb-24 pt-12 md:pb-32 md:pt-20">
+        <div className="container-x">
+          <div className="surface-panel relative overflow-hidden bg-sage-10 px-6 py-20 text-center md:py-28">
+            <div className="dot-grid-ink pointer-events-none absolute inset-0 opacity-60 mask-fade-b" aria-hidden />
+            <div className="relative mx-auto max-w-[46rem]">
+              <SplitReveal as="h2" text={c.ctaHeadline} className="type-h1" />
+              <Reveal delay={0.1}>
+                <p className="text-xl-body mx-auto mt-6 max-w-[34rem] text-gray-60">{c.ctaSub}</p>
+              </Reveal>
+              <Reveal delay={0.18}>
+                <div className="mt-9 flex justify-center">
+                  <ButtonLink href={CAL_URL} target="_blank" rel="noopener noreferrer">
+                    {stripArrow(c.bookLabel)}
+                  </ButtonLink>
+                </div>
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+    </Layout>
+  );
+}

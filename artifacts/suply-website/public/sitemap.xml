@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+
+  <url>
+    <loc>https://suply.co/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/"/>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/"/>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/carriers</loc>
+    <lastmod>2026-07-25</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/trust</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/sub-processors</loc>
+    <lastmod>2026-06-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/partners</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/connectivity</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/assessment</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/scan</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/install/android</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/echo-support</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/stay-connected</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/stay-connected"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/stay-connected"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/stay-connected"/>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/es/stay-connected</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/stay-connected"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/stay-connected"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/stay-connected"/>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/terms</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/privacy</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/cookies</loc>
+    <lastmod>2026-05-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/how-it-works</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/how-it-works"/>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/es/how-it-works</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/how-it-works"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/how-it-works"/>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/faq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/faq"/>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/es/faq</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/faq"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/faq"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/faq"/>
+    <lastmod>2026-10-11</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/data-loggers-vs-cold-chain-intelligence</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/data-loggers-vs-cold-chain-intelligence"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/data-loggers-vs-cold-chain-intelligence"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/data-loggers-vs-cold-chain-intelligence"/>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/es/data-loggers-vs-cold-chain-intelligence</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/data-loggers-vs-cold-chain-intelligence"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/data-loggers-vs-cold-chain-intelligence"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/data-loggers-vs-cold-chain-intelligence"/>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/calculator</loc>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/cold-chain-2026</loc>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/sustainability</loc>
+    <lastmod>2026-08-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+
+  <url>
+    <loc>https://suply.co/pilot/2</loc>
+    <changefreq>monthly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/pilot/2"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/pilot/2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/pilot/2"/>
+  </url>
+  <url>
+    <loc>https://suply.co/pilot/5</loc>
+    <changefreq>monthly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/pilot/5"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/pilot/5"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/pilot/5"/>
+  </url>
+  <url>
+    <loc>https://suply.co/pilot/10</loc>
+    <changefreq>monthly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/pilot/10"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/pilot/10"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/pilot/10"/>
+  </url>
+  <url>
+    <loc>https://suply.co/es/pilot/2</loc>
+    <changefreq>monthly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/pilot/2"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/pilot/2"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/pilot/2"/>
+  </url>
+  <url>
+    <loc>https://suply.co/es/pilot/5</loc>
+    <changefreq>monthly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/pilot/5"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/pilot/5"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/pilot/5"/>
+  </url>
+  <url>
+    <loc>https://suply.co/es/pilot/10</loc>
+    <changefreq>monthly</changefreq>
+    <xhtml:link rel="alternate" hreflang="en" href="https://suply.co/pilot/10"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://suply.co/es/pilot/10"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://suply.co/pilot/10"/>
+  </url>
+</urlset>

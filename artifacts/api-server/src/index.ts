@@ -1,5 +1,7 @@
 import app from "./app";
 import { logger } from "./lib/logger";
+import { runMigrations } from "./lib/runMigrations";
+import { seedPresentations } from "./lib/seedPresentations";
 
 const rawPort = process.env["PORT"];
 
@@ -22,4 +24,9 @@ app.listen(port, (err) => {
   }
 
   logger.info({ port }, "Server listening");
+
+  void (async () => {
+    await runMigrations();
+    await seedPresentations();
+  })();
 });

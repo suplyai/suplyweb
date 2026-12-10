@@ -7,12 +7,6 @@ out-tsc
 *.tsbuildinfo
 .expo
 .expo-shared
-.next
-.turbo
-.svelte-kit
-.nuxt
-.output
-.vercel
 
 # dependencies
 node_modules
@@ -53,3 +47,12 @@ Thumbs.db
 # Replit
 .cache/
 .local/
+/generated-artifacts/
+
+# Local credentials (use Replit Secrets for runtime values)
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key

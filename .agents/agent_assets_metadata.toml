@@ -1,0 +1,30 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "jdvObUN4k05kuptGtNs4r"
+uri = "file://attached_assets/stock_images/plants_1.jpg"
+type = "image"
+title = "green potted plants nursery houseplants"
+logical_id = "87eb5474-10c7-4ab9-b2dd-e2f08f2f7eb2"
+
+[[outputs]]
+id = "RnFr2S9Z9EqCmFK1fZF_a"
+uri = "file://attached_assets/stock_images/plants_2.jpg"
+type = "image"
+title = "green potted plants nursery houseplants"
+logical_id = "6b63a258-6638-40ae-b906-0b2d58a233d9"
+
+[[outputs]]
+id = "sGEd1HglxZbIk_BEX-Kqk"
+uri = "file://generated-artifacts/suply-seo-geo-review.pdf"
+type = "pdf"
+title = "Suply SEO & GEO review"
+description = "What changed for cold-chain visibility, AI agents and MCP, verification results, and remaining opportunities."
+logical_id = "01a473bc-0990-4e99-b239-c61f8fa885f5"
+content_hash = "sha256:4fcfe39208859922f20fd48ea05ce0f1e32040bd65d2c99e968af82495630dd0"
+size = 25831
+mtime_ms = 1791740859373
+storage_uri = "gcs://replit-rams-assets-janeway/rams/assets/repl:4c584812-6cfa-4e96-b07b-d3781d139ff0/01a473bc-0990-4e99-b239-c61f8fa885f5/bb37191a-16b5-4509-863a-6d3362050fe3"
+storage_version_token = "1791740872614485"
+content_type = "application/pdf"

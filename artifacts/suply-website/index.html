@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
+
+    <!-- ROUTE-META-START -->
+    <!-- Primary SEO (home-page defaults; overridden per route by the prerender step) -->
+    <title>Suply — Protecting cargo. Recovering margin.</title>
+    <meta name="description" content="Protecting cargo. Recovering margin." />
+    <meta name="robots" content="index, follow" />
+    <meta name="author" content="Suply Ltd" />
+    <link rel="canonical" href="https://suply.co/" />
+
+    <!-- hreflang -->
+    <link rel="alternate" hreflang="en" href="https://suply.co/" />
+    <link rel="alternate" hreflang="es" href="https://suply.co/es" />
+    <link rel="alternate" hreflang="x-default" href="https://suply.co/" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Suply" />
+    <meta property="og:title" content="Suply — Protecting cargo. Recovering margin." />
+    <meta property="og:description" content="Protecting cargo. Recovering margin." />
+    <meta property="og:url" content="https://suply.co/" />
+    <meta property="og:image" content="https://suply.co/opengraph.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:locale:alternate" content="es_ES" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@suplyco" />
+    <meta name="twitter:title" content="Suply — Protecting cargo. Recovering margin." />
+    <meta name="twitter:description" content="Protecting cargo. Recovering margin." />
+    <meta name="twitter:image" content="https://suply.co/opengraph.jpg" />
+    <!-- ROUTE-META-END -->
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "Suply",
+      "url": "https://suply.co",
+      "inLanguage": ["en", "es"]
+    }
+    </script>
+    <!-- Structured Data: Organisation (sitewide) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "Suply",
+      "legalName": "Suply Ltd",
+      "url": "https://suply.co",
+      "logo": "https://suply.co/logo_white (1).png",
+      "description": "Suply provides cold chain visibility and physical-world shipment intelligence for global trade. It combines temperature monitoring, sensor telemetry, vessel positions and carrier milestones to explain cargo conditions, operational risk and supporting evidence for exporters of produce, seafood, flowers and pharmaceuticals. AI agents and enterprise systems access Suply intelligence through Model Context Protocol (MCP), REST APIs or supported enterprise integrations.",
+      "foundingDate": "2023",
+      "founders": [
+        { "@type": "Person", "name": "Barry Rollins" },
+        { "@type": "Person", "name": "Simon Porter" }
+      ],
+      "address": [
+        { "@type": "PostalAddress", "addressLocality": "London", "addressCountry": "GB" },
+        { "@type": "PostalAddress", "addressLocality": "Copenhagen", "addressCountry": "DK" },
+        { "@type": "PostalAddress", "addressLocality": "Nairobi", "addressCountry": "KE" },
+        { "@type": "PostalAddress", "addressLocality": "Santiago", "addressCountry": "CL" }
+      ],
+      "contactPoint": {
+        "@type": "ContactPoint",
+        "email": "hello@suply.ai",
+        "contactType": "sales"
+      },
+      "sameAs": []
+    }
+    </script>
+
+    <!--app-head-->
+
+    <!-- Favicons -->
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Cal.com embed -->
+    <script type="text/javascript">
+      (function (C, A, L) { let p = function (a, ar) { a.q.push(ar); }; let d = C.document; C.Cal = C.Cal || function () { let cal = C.Cal; let ar = arguments; if (!cal.loaded) { cal.ns = {}; cal.q = cal.q || []; d.head.appendChild(d.createElement("script")).src = A; cal.loaded = true; } if (ar[0] === L) { const api = function () { p(api, arguments); }; const namespace = ar[1]; api.q = api.q || []; if(typeof namespace === "string"){cal.ns[namespace] = cal.ns[namespace] || api;p(cal.ns[namespace], ar);p(cal, ["initNamespace", namespace]);} else p(cal, ar); return;} p(cal, ar); }; })(window, "https://app.cal.com/embed/embed.js", "init");
+      Cal("init", "30min", {origin:"https://app.cal.com"});
+      Cal.ns["30min"]("ui", {"hideEventTypeDetails":false,"layout":"month_view"});
+    </script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Azeret+Mono:wght@400;500&family=Anton&display=swap" rel="stylesheet">
+    <meta name="theme-color" content="#ffffff" />
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

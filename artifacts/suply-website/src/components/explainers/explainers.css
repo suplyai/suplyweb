@@ -1,0 +1,19 @@
+/*
+ * Layout helpers for the explainer pages (how it works and friends).
+ * Pinned storytelling: on wide, tall-enough screens the stage sticks to the
+ * viewport while the track scrolls past, one step per slice of the track.
+ * Keep the media query in step with PIN_QUERY in PinnedSteps.tsx.
+ */
+@media (min-width: 992px) and (min-height: 640px) {
+  .pin-track {
+    height: var(--pin-h, 250vh);
+  }
+  .pin-stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    padding-top: calc(var(--header-h) * 0.5);
+  }
+}

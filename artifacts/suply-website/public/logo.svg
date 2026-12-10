@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 228 56" role="img" aria-labelledby="title">
+  <title id="title">Suply</title>
+  <rect width="56" height="56" rx="12" fill="#0a0a0a"/>
+  <path d="M17 18.5c2.5-3.4 6.3-5.1 11.4-5.1 4.9 0 8.6 1.5 11.1 4.6l-5.3 4.2c-1.4-1.8-3.4-2.7-5.9-2.7-2.1 0-3.8.5-5 1.6-1.3 1.1-1.9 2.6-1.9 4.4 0 1.9.6 3.4 1.9 4.5 1.3 1.1 2.9 1.6 5 1.6 2.5 0 4.5-.9 5.9-2.7l5.3 4.2c-2.5 3.1-6.2 4.6-11.1 4.6-5.1 0-8.9-1.7-11.4-5.1-2.2-2.9-3.3-6.2-3.3-10 0-3.8 1.1-7.2 3.3-10.1Z" fill="#d3f5e9"/>
+  <text x="69" y="39" fill="#0a0a0a" font-family="Arial, Helvetica, sans-serif" font-size="37" font-weight="800" letter-spacing="-2">suply</text>
+</svg>

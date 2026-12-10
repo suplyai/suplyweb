@@ -1,0 +1,26 @@
+/*
+ * AgentResponsePanel: the terminal caret and the "thinking" shimmer.
+ * Unlayered: main.tsx imports App before index.css, so an @layer block here
+ * would reorder the cascade layers. Class names are unique to this panel.
+ */
+@keyframes agent-panel-caret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.agent-panel-caret {
+  animation: agent-panel-caret 1s steps(1) infinite;
+}
+.agent-panel-shimmer {
+  background: linear-gradient(90deg, rgb(255 255 255 / 0.35) 0%, #fff 40%, rgb(255 255 255 / 0.35) 80%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: var(--animate-shimmer);
+}
+@media (prefers-reduced-motion: reduce) {
+  .agent-panel-caret,
+  .agent-panel-shimmer {
+    animation: none;
+  }
+}

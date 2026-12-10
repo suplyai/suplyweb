@@ -1,0 +1,292 @@
+/*
+ * Styles for the interactive tools (assessment, savings calculator, pilot form,
+ * the brief's sliders) that the shared component layer does not cover: range
+ * sliders, selects with a drawn chevron and the custom checkbox.
+ *
+ * This file can load before index.css (it is imported by page modules), so it
+ * repeats the site's layer order first: otherwise "components" would be
+ * declared ahead of "base" and the reset would override every component class.
+ */
+@layer theme, base, clerk, components, utilities;
+
+@layer components {
+  /* Range slider: hairline track that fills in ink, white thumb with a signal core. */
+  .tool-range {
+    --fill: 0%;
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .tool-range:focus {
+    outline: none;
+  }
+  .tool-range::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      var(--color-ink) 0,
+      var(--color-ink) var(--fill),
+      var(--color-gray-20) var(--fill),
+      var(--color-gray-20) 100%
+    );
+  }
+  .tool-range::-moz-range-track {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-gray-20);
+  }
+  .tool-range::-moz-range-progress {
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--color-ink);
+  }
+  .tool-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.375rem;
+    height: 1.375rem;
+    margin-top: calc((4px - 1.375rem) / 2);
+    border-radius: 9999px;
+    border: 1.5px solid var(--color-ink);
+    background: radial-gradient(circle, var(--color-signal) 0 3px, #fff 3.5px);
+    box-shadow: 0 1px 2px rgb(7 7 7 / 0.12), 0 6px 14px -4px rgb(7 7 7 / 0.25);
+    transition: transform 0.3s var(--ease-brand), box-shadow 0.3s ease;
+  }
+  .tool-range::-moz-range-thumb {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 9999px;
+    border: 1.5px solid var(--color-ink);
+    background: radial-gradient(circle, var(--color-signal) 0 3px, #fff 3.5px);
+    box-shadow: 0 1px 2px rgb(7 7 7 / 0.12), 0 6px 14px -4px rgb(7 7 7 / 0.25);
+    transition: transform 0.3s var(--ease-brand), box-shadow 0.3s ease;
+  }
+  .tool-range:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+  .tool-range:hover::-moz-range-thumb {
+    transform: scale(1.08);
+  }
+  .tool-range:active::-webkit-slider-thumb {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 7px rgb(69 237 125 / 0.22), 0 6px 14px -4px rgb(7 7 7 / 0.25);
+  }
+  .tool-range:active::-moz-range-thumb {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 7px rgb(69 237 125 / 0.22), 0 6px 14px -4px rgb(7 7 7 / 0.25);
+  }
+  .tool-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-ink);
+  }
+  .tool-range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--color-ink);
+  }
+
+  /* Compact numeric entry that sits beside a slider. */
+  .tool-number {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 2.75rem;
+    border-radius: 0.875rem;
+    border: 1px solid var(--color-gray-20);
+    background: #fff;
+    padding-inline: 0.8rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .tool-number:hover {
+    border-color: var(--color-gray-30);
+  }
+  .tool-number:focus-within {
+    border-color: var(--color-ink);
+    box-shadow: 0 0 0 3px rgb(69 237 125 / 0.35);
+  }
+  .tool-number input {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--color-ink);
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .tool-number input:focus {
+    outline: none;
+  }
+  .tool-number input::-webkit-inner-spin-button,
+  .tool-number input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Number field without the browser's spin buttons. */
+  .tool-nospin {
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+  .tool-nospin::-webkit-inner-spin-button,
+  .tool-nospin::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  /* Native select styled as a field, with a drawn chevron. */
+  .tool-select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.75rem;
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m4 6 4 4 4-4' stroke='%23070707' stroke-width='1.6' stroke-linecap='square'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1rem 1rem;
+  }
+  .tool-select:invalid,
+  .tool-select[data-empty="true"] {
+    color: var(--color-gray-50);
+  }
+  .tool-select option {
+    color: var(--color-ink);
+  }
+
+  /* Square checkbox drawn in ink with a white tick. */
+  .tool-check {
+    -webkit-appearance: none;
+    appearance: none;
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0;
+    border-radius: 0.375rem;
+    border: 1.5px solid var(--color-gray-30);
+    background: #fff;
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .tool-check::after {
+    content: "";
+    width: 0.7rem;
+    height: 0.7rem;
+    transform: scale(0);
+    transition: transform 0.25s var(--ease-brand);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3 8.5 3.2 3.2L13 4.8' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='square'/%3E%3C/svg%3E")
+      center / contain no-repeat;
+  }
+  .tool-check:hover {
+    border-color: var(--color-gray-50);
+  }
+  .tool-check:checked {
+    background: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  .tool-check:checked::after {
+    transform: scale(1);
+  }
+
+  /*
+   * Range slider on a dark (ink) surface: the brief's volume and claims sliders.
+   * Markup sets --fill as a percentage. White fill on a faint track, white
+   * thumb with a signal core.
+   */
+  .volume-range {
+    --fill: 50%;
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+  }
+  .volume-range:focus {
+    outline: none;
+  }
+  .volume-range:disabled {
+    cursor: default;
+    opacity: 0.5;
+  }
+  .volume-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: linear-gradient(
+      to right,
+      #fff 0,
+      #fff var(--fill),
+      rgb(255 255 255 / 0.18) var(--fill),
+      rgb(255 255 255 / 0.18) 100%
+    );
+  }
+  .volume-range::-moz-range-track {
+    height: 6px;
+    border-radius: 9999px;
+    background: rgb(255 255 255 / 0.18);
+  }
+  .volume-range::-moz-range-progress {
+    height: 6px;
+    border-radius: 9999px;
+    background: #fff;
+  }
+  .volume-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 1.625rem;
+    height: 1.625rem;
+    margin-top: calc((6px - 1.625rem) / 2);
+    border-radius: 9999px;
+    border: 0;
+    background: radial-gradient(circle, var(--color-signal) 0 4px, #fff 4.5px);
+    box-shadow: 0 0 0 1px rgb(7 7 7 / 0.35), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+    transition: transform 0.3s var(--ease-brand), box-shadow 0.3s ease;
+  }
+  .volume-range::-moz-range-thumb {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 9999px;
+    border: 0;
+    background: radial-gradient(circle, var(--color-signal) 0 4px, #fff 4.5px);
+    box-shadow: 0 0 0 1px rgb(7 7 7 / 0.35), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+    transition: transform 0.3s var(--ease-brand), box-shadow 0.3s ease;
+  }
+  .volume-range:hover::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+  .volume-range:hover::-moz-range-thumb {
+    transform: scale(1.08);
+  }
+  .volume-range:active::-webkit-slider-thumb {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 8px rgb(69 237 125 / 0.22), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+  }
+  .volume-range:active::-moz-range-thumb {
+    transform: scale(1.14);
+    box-shadow: 0 0 0 8px rgb(69 237 125 / 0.22), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+  }
+  .volume-range:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 5px var(--color-signal);
+  }
+  .volume-range:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 3px var(--color-ink), 0 0 0 5px var(--color-signal);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tool-range::-webkit-slider-thumb,
+    .tool-range::-moz-range-thumb,
+    .volume-range::-webkit-slider-thumb,
+    .volume-range::-moz-range-thumb,
+    .tool-check::after {
+      transition: none;
+    }
+  }
+}

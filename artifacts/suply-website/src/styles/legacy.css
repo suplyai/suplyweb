@@ -1,0 +1,58 @@
+/*
+ * Legacy styles from the original suply.ai site.
+ *
+ * The redesigned public site does not use these. They remain for the client
+ * presentation decks, the admin tools and sign-in (wrapped in .suply-legacy).
+ */
+@layer base {
+  /* The original site's element styles, kept only for the client decks, admin
+     tools and sign-in, which render inside .suply-legacy. */
+  .suply-legacy {
+    @apply font-sans text-[17px] leading-[1.65];
+    font-family: "Inter", sans-serif;
+    letter-spacing: normal;
+  }
+  .suply-legacy :is(h1, h2, h3) {
+    @apply font-display uppercase font-extrabold;
+    letter-spacing: normal;
+  }
+  .suply-legacy h1 {
+    @apply text-[64px] lg:text-[112px] leading-[1.0] tracking-[-0.01em];
+  }
+  .suply-legacy h2 {
+    @apply text-[48px] lg:text-[80px] leading-[1.0];
+  }
+  .suply-legacy h3 {
+    @apply text-[24px];
+  }
+}
+
+/* ── Hero cinematic grain ────────────────────────────────── */
+.hero-grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='256' height='256' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 256px 256px;
+}
+
+/* Network section shimmer, used by the client decks */
+@keyframes network-glow {
+  0% { opacity: 0.2; transform: scale(1) translate(0%, 0%); }
+  33% { opacity: 0.9; transform: scale(1.3) translate(-10%, 8%); }
+  66% { opacity: 0.55; transform: scale(1.15) translate(12%, -6%); }
+  100% { opacity: 0.2; transform: scale(1) translate(0%, 0%); }
+}
+.network-sheen {
+  background: radial-gradient(45% 60% at 30% 65%, rgba(200, 255, 230, 0.55), transparent 70%);
+  animation: network-glow 10s ease-in-out infinite;
+  will-change: transform, opacity;
+  mix-blend-mode: screen;
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-sheen { animation: none; }
+}
