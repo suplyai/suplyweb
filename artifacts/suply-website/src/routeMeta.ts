@@ -189,18 +189,6 @@ export const routeMeta: Record<string, RouteMeta> = {
     ogUrl: `${BASE}/install/android`,
     ogLocale: "en_GB",
   },
-  "/echo-support": {
-    title: "Suply Echo App Support — iOS Help & FAQ",
-    description:
-      "Support and getting-started guide for the Suply Echo iOS app. Learn how to scan shipments, collect data, and troubleshoot common issues.",
-    canonical: `${BASE}/echo-support`,
-    lang: "en",
-    ogTitle: "Suply Echo iOS App Support",
-    ogDescription:
-      "Getting started guide and FAQ for the Suply Echo iOS app. Device setup, scanning, reports, and troubleshooting.",
-    ogUrl: `${BASE}/echo-support`,
-    ogLocale: "en_GB",
-  },
   "/stay-connected": {
     title: "Stay Connected to Every Shipment — Suply",
     description:
@@ -235,6 +223,42 @@ export const routeMeta: Record<string, RouteMeta> = {
       { lang: "x-default", href: `${BASE}/stay-connected` },
     ],
   },
+  "/outcomes": {
+    title: "Outcomes: recover claims, deductions, fees and overcharges | Suply",
+    description:
+      "Others sell you a thermograph and a graph. Suply finds where your margin leaks in real time, on cargo claims, buyer deductions, demurrage and detention, freight bills and staff time, and helps you get it back.",
+    canonical: `${BASE}/outcomes`,
+    lang: "en",
+    ogTitle: "Others give you a graph. We get your margin back. | Suply",
+    ogDescription:
+      "Cargo claims, buyer deductions, demurrage and detention, freight overcharges and staff time: Suply finds where your margin leaks and helps you get it back.",
+    ogUrl: `${BASE}/outcomes`,
+    ogLocale: "en_GB",
+    ogImage: `${BASE}/og-calculator.jpg`,
+    hreflang: [
+      { lang: "en", href: `${BASE}/outcomes` },
+      { lang: "es", href: `${BASE}/es/outcomes` },
+      { lang: "x-default", href: `${BASE}/outcomes` },
+    ],
+  },
+  "/es/outcomes": {
+    title: "Resultados: recupere reclamos, descuentos, cargos y sobrecargos | Suply",
+    description:
+      "Otros le venden un termógrafo y un gráfico. Suply encuentra en tiempo real dónde se escapa su margen, en reclamos de carga, descuentos del comprador, demoras y detenciones, facturas de flete y tiempo de su equipo, y le ayuda a recuperarlo.",
+    canonical: `${BASE}/es/outcomes`,
+    lang: "es",
+    ogTitle: "Otros le dan un gráfico. Nosotros recuperamos su margen. | Suply",
+    ogDescription:
+      "Reclamos de carga, descuentos del comprador, demoras y detenciones, sobrecargos de flete y tiempo de su equipo: Suply encuentra dónde se escapa su margen y le ayuda a recuperarlo.",
+    ogUrl: `${BASE}/es/outcomes`,
+    ogLocale: "es_ES",
+    ogImage: `${BASE}/og-calculator.jpg`,
+    hreflang: [
+      { lang: "en", href: `${BASE}/outcomes` },
+      { lang: "es", href: `${BASE}/es/outcomes` },
+      { lang: "x-default", href: `${BASE}/outcomes` },
+    ],
+  },
   "/data-loggers-vs-cold-chain-intelligence": {
     title: "Data Loggers vs Real-Time Trackers vs Cold Chain Intelligence | Suply",
     description:
@@ -243,7 +267,7 @@ export const routeMeta: Record<string, RouteMeta> = {
     lang: "en",
     ogTitle: "Data Loggers vs Cold Chain Intelligence — Suply",
     ogDescription:
-      "Loggers give you data too late. Real-time trackers give you readings. Cold chain intelligence explains what happened and produces signed claims evidence.",
+      "A logger gives you a graph. A tracker, a map if you're lucky. Suply finds where your margin leaks, in real time, and gives you the evidence to get it back.",
     ogUrl: `${BASE}/data-loggers-vs-cold-chain-intelligence`,
     ogLocale: "en_GB",
     hreflang: [
@@ -260,7 +284,7 @@ export const routeMeta: Record<string, RouteMeta> = {
     lang: "es",
     ogTitle: "Registradores de datos vs inteligencia de cadena de frío — Suply",
     ogDescription:
-      "Los registradores dan datos tarde. Los rastreadores en tiempo real dan lecturas. La inteligencia de cadena de frío explica qué ocurrió y produce evidencia firmada.",
+      "Un registrador le da un gráfico. Un rastreador, un mapa si tiene suerte. Suply encuentra en tiempo real dónde se escapa su margen y le da la evidencia para recuperarlo.",
     ogUrl: `${BASE}/es/data-loggers-vs-cold-chain-intelligence`,
     ogLocale: "es_ES",
     hreflang: [
@@ -368,7 +392,7 @@ export const routeMeta: Record<string, RouteMeta> = {
   },
   "/how-it-works": {
     title: "How Suply Works — Cold Chain Intelligence",
-    description: "From a matchbox-sized device to an evidence-grade verdict. See how Suply turns cold chain data into actionable outcomes.",
+    description: "From readings at the edge to an evidence-grade verdict. See how Suply turns cold chain data into actionable outcomes.",
     canonical: `${BASE}/how-it-works`,
     lang: "en",
     ogTitle: "How Suply Works",
@@ -383,7 +407,7 @@ export const routeMeta: Record<string, RouteMeta> = {
   },
   "/es/how-it-works": {
     title: "Cómo funciona Suply — Inteligencia de Cadena de Frío",
-    description: "De un dispositivo del tamaño de una caja de fósforos a un veredicto con calidad de evidencia. Descubra cómo Suply convierte los datos de la cadena de frío en resultados accionables.",
+    description: "De lecturas junto a la carga a un veredicto con calidad de evidencia. Descubra cómo Suply convierte los datos de la cadena de frío en resultados accionables.",
     canonical: `${BASE}/es/how-it-works`,
     lang: "es",
     ogTitle: "Cómo funciona Suply",

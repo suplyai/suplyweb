@@ -40,7 +40,7 @@ const PRODUCT_SCHEMA = {
   name: "Suply Cold Chain Monitor",
   brand: { "@type": "Brand", name: "Suply" },
   description:
-    "A single-use IoT environmental monitoring device that records temperature, humidity, and shock data throughout a shipment's journey. Data is transmitted through a global sensor network and presented as a signed digital record, including automatic excursion detection, carrier performance analytics, and a ready-to-file claim pack.",
+    "Cold chain intelligence that travels with the cargo, recording temperature and humidity from inside the shipment throughout its journey, in any country. The data is presented as a signed digital record, including automatic excursion detection, carrier performance analytics, and a ready-to-file claim pack.",
   category: "Cold Chain Monitoring",
 };
 
@@ -71,7 +71,8 @@ function HomeHelmet() {
 /*
  * The homepage follows the live site's order: the website field, the brief it
  * produces, Without / With Suply, the journey, the four stages, the pilot plan,
- * the founders, the device, customer stories and the close.
+ * the founders, the product range, customer stories and the close. The device
+ * section was taken out: the marketing pages no longer talk about hardware.
  *
  * Sections the live site hides at the client's request (device network, AI
  * integration, pricing, "from data to decisions", the arrival report, the
@@ -82,55 +83,6 @@ function HomeHelmet() {
 const HERO_IMAGES = ["/pexels-kelly-6572479.jpg", "/cargopl1.webp", "/truckhero.webp"];
 // A tailored view shows the visitor's own mode: container terminal, aircraft or truck.
 const MODE_IMAGE = { ocean: HERO_IMAGES[0], air: HERO_IMAGES[1], road: HERO_IMAGES[2] } as const;
-
-function DeviceSection() {
-  const { t } = useLang();
-  const sectionRef = useRef<HTMLElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end end"] });
-  const slideY = useTransform(scrollYProgress, [0, 0.6], ["70%", "0%"]);
-  const glow = useTransform(scrollYProgress, [0.2, 0.7], [0.2, 1]);
-
-  return (
-    <section id="device" ref={sectionRef} className="on-dark relative overflow-hidden bg-ink text-white">
-      <motion.div
-        aria-hidden="true"
-        style={reduced ? undefined : { opacity: glow }}
-        className="pointer-events-none absolute -bottom-[20rem] right-[-10rem] h-[48rem] w-[48rem] rounded-full bg-[radial-gradient(circle,rgba(69,237,125,0.18)_0%,rgba(69,237,125,0.05)_40%,transparent_70%)] lg:right-[2%]"
-      />
-      <div aria-hidden="true" className="pointer-events-none absolute bottom-[-14rem] right-[-6rem] hidden lg:block lg:right-[8%]">
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="device-ring absolute left-1/2 top-1/2 block h-[34rem] w-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/10"
-            style={{ animationDelay: `${i * 1.6}s` }}
-          />
-        ))}
-      </div>
-      <div className="container-x relative z-10 grid grid-cols-1 gap-10 pt-24 lg:grid-cols-12 lg:pb-40 lg:pt-36">
-        <div className="lg:col-span-6">
-          <SplitReveal as="h2" text={t.device.headline} className="type-h1 mb-10 max-w-[34rem]" />
-          <Reveal delay={0.15}>
-            <p className="type-h3 mb-8 max-w-[30rem] whitespace-pre-line text-white">{t.device.p2}</p>
-            <p className="text-l-body max-w-[30rem] text-white/60">
-              {t.device.p3}
-              <br />
-              {t.device.p4}
-            </p>
-          </Reveal>
-        </div>
-        {/* Mobile image: in the document flow. */}
-        <div className="flex justify-center lg:hidden">
-          <img src="/handecho.webp" alt="Suply Eco tracker" className="pointer-events-none block h-[320px] w-auto select-none object-contain sm:h-[420px]" />
-        </div>
-      </div>
-      {/* Desktop image: rises into place as the section scrolls in. */}
-      <motion.div style={reduced ? undefined : { y: slideY }} className="absolute bottom-0 right-[8%] hidden lg:block xl:right-[12%]">
-        <img src="/handecho.webp" alt="Suply Eco tracker" className="pointer-events-none block h-[600px] w-auto select-none object-contain" />
-      </motion.div>
-    </section>
-  );
-}
 
 const LinkedInIcon = () => (
   <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="shrink-0" aria-hidden="true">
@@ -310,10 +262,11 @@ function HomeContent() {
       {/* Every shipment tells a story: the four stages. */}
       <section data-track="story" className="section bg-gray-5">
         <div className="container-x">
-          <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-            <SplitReveal as="h2" text={story ? story.headline : t.story.headline} className="type-h1 whitespace-pre-line lg:col-span-7" />
-            <Reveal delay={0.1} className="lg:col-span-5 lg:pt-3">
-              <p className="text-l-body text-pretty text-gray-60">{story ? story.sub : t.story.sub}</p>
+          {/* Heading and intro share one left edge with the story panel's text below. */}
+          <div className="max-w-[52rem]">
+            <SplitReveal as="h2" text={story ? story.headline : t.story.headline} className="type-h1 whitespace-pre-line" />
+            <Reveal delay={0.1}>
+              <p className="text-l-body mt-6 max-w-[44rem] text-pretty text-gray-60 lg:mt-8">{story ? story.sub : t.story.sub}</p>
             </Reveal>
           </div>
           <Reveal delay={0.1} className="mt-14 lg:mt-20">
@@ -337,9 +290,6 @@ function HomeContent() {
 
       {/* The range we carry, on the general page only (a tailored page is already about their cargo). */}
       {!view && <ProductMarquee />}
-
-      {/* The device, then the results: near the end, just before the close. */}
-      <DeviceSection />
 
       <SectionBoundary name="stories">
         <CustomerStories

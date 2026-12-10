@@ -1,7 +1,8 @@
-import { forwardRef, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
-import { Link } from "wouter";
+import { forwardRef, type ButtonHTMLAttributes, type ComponentProps, type MouseEvent, type ReactNode } from "react";
+import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 import { openCal as openBooking } from "@/lib/booking";
+import { getLenis } from "./SmoothScroll";
 
 export function Arrow({ className }: { className?: string }) {
   return (
@@ -123,6 +124,13 @@ export function SmartLink({
   children,
   ...rest
 }: { href: string; className?: string; children: ReactNode } & Omit<ComponentProps<"a">, "href" | "className" | "children">) {
+  if (!isExternal(href) && href.startsWith("/") && href.includes("#") && !href.includes("?") && rest.download === undefined) {
+    return (
+      <HashLink href={href} className={className} {...rest}>
+        {children}
+      </HashLink>
+    );
+  }
   if (isExternal(href) || href.includes("?") || href.includes("#") || rest.download !== undefined) {
     return (
       <a href={href} className={className} {...rest}>
@@ -134,6 +142,46 @@ export function SmartLink({
     <Link href={href} className={className} {...rest}>
       {children}
     </Link>
+  );
+}
+
+/**
+ * An in-site link to a section of a page (/outcomes#claims). On the same page
+ * it scrolls there smoothly; from another page it navigates without a reload,
+ * and the layout scrolls to the section once the page has rendered.
+ */
+function HashLink({
+  href,
+  className,
+  children,
+  onClick,
+  ...rest
+}: { href: string; className?: string; children: ReactNode } & Omit<ComponentProps<"a">, "href" | "className" | "children">) {
+  const [, navigate] = useLocation();
+  const handle = (e: MouseEvent<HTMLAnchorElement>) => {
+    onClick?.(e);
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || rest.target) return;
+    const [path, hash] = href.split("#");
+    e.preventDefault();
+    if (path === window.location.pathname.replace(/\/$/, "") || (path === "/" && window.location.pathname === "/")) {
+      window.history.pushState(null, "", `${path}#${hash}`);
+      // Let an open menu close and release the page before scrolling.
+      window.setTimeout(() => {
+        const el = document.getElementById(decodeURIComponent(hash));
+        if (!el) return;
+        // Both respect the page's scroll-padding, which clears the fixed header.
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(el, { duration: 1.2, force: true });
+        else el.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 60);
+      return;
+    }
+    navigate(`${path}#${hash}`);
+  };
+  return (
+    <a href={href} className={className} onClick={handle} {...rest}>
+      {children}
+    </a>
   );
 }
 

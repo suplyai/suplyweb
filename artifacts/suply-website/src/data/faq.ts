@@ -25,7 +25,7 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "What is agentic cold chain intelligence?",
-          a: "Agentic cold chain intelligence gives AI agents access to shipment visibility, sensor readings and operational context so they can help assess a shipment and support a workflow. Suply combines vessel positions, carrier milestones, cargo conditions and supporting evidence, then makes that intelligence available through MCP, REST APIs or supported enterprise integrations. Access to intelligence is not the same as permission to take autonomous action.",
+          a: "Agentic cold chain intelligence gives AI agents access to shipment visibility, readings from inside the shipment and operational context so they can help assess a shipment and support a workflow. Suply combines vessel positions, carrier milestones, cargo conditions and supporting evidence, then makes that intelligence available through MCP, REST APIs or supported enterprise integrations. Access to intelligence is not the same as permission to take autonomous action.",
         },
         {
           q: "What is MCP, and how does it connect AI agents to Suply?",
@@ -38,11 +38,11 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "What cold chain data can an AI agent retrieve from Suply?",
-          a: "Suply intelligence covers shipment locations, vessel positions, carrier milestones and ETAs alongside temperature, cargo condition, transshipments, port dwell and operational risk. It can provide supporting evidence and recommended actions, with the available detail depending on the shipment's records and sensor coverage. A last observed vessel position is not a confirmed current cargo location, and an illustrative agent response is not live shipment data.",
+          a: "Suply intelligence covers shipment locations, vessel positions, carrier milestones and ETAs alongside temperature, cargo condition, transshipments, port dwell and operational risk. It can provide supporting evidence and recommended actions, with the available detail depending on the shipment's records and monitoring coverage. A last observed vessel position is not a confirmed current cargo location, and an illustrative agent response is not live shipment data.",
         },
         {
           q: "Does AI-agent integration replace cold chain monitoring or shipment tracking?",
-          a: "No. Cold chain visibility remains the foundation: Suply's tracking, carrier milestones and sensor telemetry supply the evidence. MCP and REST APIs make that shipment intelligence accessible to existing AI agents and enterprise systems; they do not replace the devices, create missing readings or remove connectivity gaps. Suply provides the physical-world intelligence layer, while your business keeps its own AI stack.",
+          a: "No. Cold chain visibility remains the foundation: Suply's tracking, carrier milestones and readings from inside the shipment supply the evidence. MCP and REST APIs make that shipment intelligence accessible to existing AI agents and enterprise systems; they do not replace the monitoring itself, create missing readings or remove connectivity gaps. Suply provides the physical-world intelligence layer, while your business keeps its own AI stack.",
         },
       ],
     },
@@ -52,7 +52,7 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "¿Qué es la inteligencia de cadena de frío para agentes de IA?",
-          a: "La inteligencia de cadena de frío para agentes de IA permite que estos accedan a la visibilidad de envíos, lecturas de sensores y contexto operativo para ayudar a evaluar un envío y apoyar un flujo de trabajo. Suply combina posiciones de buques, hitos de transportistas, condiciones de la carga y evidencia, y ofrece esa inteligencia mediante MCP, APIs REST o integraciones empresariales compatibles. Acceder a inteligencia no equivale a tener permiso para actuar de forma autónoma.",
+          a: "La inteligencia de cadena de frío para agentes de IA permite que estos accedan a la visibilidad de envíos, lecturas desde dentro del envío y contexto operativo para ayudar a evaluar un envío y apoyar un flujo de trabajo. Suply combina posiciones de buques, hitos de transportistas, condiciones de la carga y evidencia, y ofrece esa inteligencia mediante MCP, APIs REST o integraciones empresariales compatibles. Acceder a inteligencia no equivale a tener permiso para actuar de forma autónoma.",
         },
         {
           q: "¿Qué es MCP y cómo conecta los agentes de IA con Suply?",
@@ -65,11 +65,11 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "¿Qué datos de cadena de frío puede consultar un agente de IA en Suply?",
-          a: "La inteligencia de Suply incluye ubicaciones de envíos, posiciones de buques, hitos de transportistas y ETAs, junto con temperatura, condiciones de la carga, transbordos, espera en puerto y riesgo operativo. Puede aportar evidencia y acciones recomendadas; el detalle disponible depende de los registros del envío y la cobertura de sensores. La última posición observada de un buque no confirma la ubicación actual de la carga, y una respuesta ilustrativa de un agente no es información en vivo.",
+          a: "La inteligencia de Suply incluye ubicaciones de envíos, posiciones de buques, hitos de transportistas y ETAs, junto con temperatura, condiciones de la carga, transbordos, espera en puerto y riesgo operativo. Puede aportar evidencia y acciones recomendadas; el detalle disponible depende de los registros del envío y la cobertura del monitoreo. La última posición observada de un buque no confirma la ubicación actual de la carga, y una respuesta ilustrativa de un agente no es información en vivo.",
         },
         {
           q: "¿La integración con agentes de IA reemplaza el monitoreo de cadena de frío o el seguimiento?",
-          a: "No. La visibilidad de cadena de frío sigue siendo la base: el seguimiento, los hitos de transportistas y los datos de sensores de Suply aportan la evidencia. MCP y las APIs REST permiten que los agentes de IA y sistemas empresariales existentes accedan a esa inteligencia; no reemplazan los dispositivos, crean lecturas faltantes ni eliminan las brechas de conectividad. Suply aporta la capa de inteligencia del mundo físico, mientras su empresa mantiene sus propias herramientas de IA.",
+          a: "No. La visibilidad de cadena de frío sigue siendo la base: el seguimiento, los hitos de transportistas y las lecturas desde dentro del envío de Suply aportan la evidencia. MCP y las APIs REST permiten que los agentes de IA y sistemas empresariales existentes accedan a esa inteligencia; no reemplazan el monitoreo en sí, crean lecturas faltantes ni eliminan las brechas de conectividad. Suply aporta la capa de inteligencia del mundo físico, mientras su empresa mantiene sus propias herramientas de IA.",
         },
       ],
     },
@@ -80,29 +80,25 @@ const BILINGUAL: BilingualCategory[] = [
       slug: "how-it-works",
       items: [
         {
-          q: "What does Suply put in my shipment?",
-          a: "A real-time device that travels with your cargo. We choose the device for each use case: the best for the job, at the lowest cost. It records condition through the journey and sends it to our platform, which tells you what happened in plain language.",
+          q: "How does Suply work?",
+          a: "Suply travels with your cargo and records temperature and humidity from inside the shipment, through the whole journey. Our platform turns that record into answers in plain language: what happened, where, how, and who's responsible.",
         },
         {
           q: "How is this different from the tracker I use now?",
-          a: "Your tracker gives you readings: where the cargo was and what the temperature did. Suply turns readings into answers: what happened, where, when, and in whose custody, and the evidence to act on it with a carrier, buyer or insurer. The device is the simple part; the intelligence is the product.",
+          a: "Your tracker gives you readings: where the cargo was and what the temperature did. Suply turns readings into answers: what happened, where, when, and in whose custody, and the evidence to act on it with a carrier, buyer or insurer. Recording the data is the simple part; the intelligence is the product.",
           link: { href: "/data-loggers-vs-cold-chain-intelligence", label: "Data loggers vs cold chain intelligence →" },
         },
         {
           q: "Do I need to be technical to use it?",
-          a: "No. You place the device, ship as normal, and read a clear report at the other end. There's nothing to configure and no app to wrestle with.",
+          a: "No. You add Suply to the shipment, ship as normal, and read a clear report at the other end. There's nothing to configure and no app to wrestle with.",
         },
         {
           q: "Does it track location as well as temperature?",
           a: "Yes. Suply ties condition to the journey, so an excursion isn't just \"the temperature moved\": it's tied to a leg, a moment, and a custodian.",
         },
         {
-          q: "Do I have to manage the devices?",
-          a: "No. We choose the devices and look after the connectivity. Your team places one with the cargo and ships as normal.",
-        },
-        {
-          q: "Is this hardware or software?",
-          a: "Both, but the value is the software. The device gathers the data; our platform turns it into understanding you can act on.",
+          q: "Do I have to manage anything?",
+          a: "No. We look after the connectivity. Your team adds Suply to the shipment and ships as normal.",
         },
       ],
     },
@@ -111,29 +107,25 @@ const BILINGUAL: BilingualCategory[] = [
       slug: "como-funciona",
       items: [
         {
-          q: "¿Qué pone Suply en mi envío?",
-          a: "Un dispositivo en tiempo real que viaja con su carga. Elegimos el dispositivo para cada caso de uso: el mejor para el trabajo, al menor costo. Registra las condiciones a lo largo del trayecto y las envía a nuestra plataforma, que le dice en lenguaje claro qué ocurrió.",
+          q: "¿Cómo funciona Suply?",
+          a: "Suply viaja con su carga y registra la temperatura y la humedad desde el interior del envío, durante todo el trayecto. Nuestra plataforma convierte ese registro en respuestas en lenguaje claro: qué ocurrió, dónde, cómo y quién es responsable.",
         },
         {
           q: "¿En qué se diferencia del rastreador que uso ahora?",
-          a: "Su rastreador le da lecturas: dónde estaba la carga y qué hizo la temperatura. Suply convierte las lecturas en respuestas: qué ocurrió, dónde, cuándo y bajo la custodia de quién, y la evidencia para actuar ante un transportista, un comprador o una aseguradora. El dispositivo es la parte sencilla; la inteligencia es el producto.",
+          a: "Su rastreador le da lecturas: dónde estaba la carga y qué hizo la temperatura. Suply convierte las lecturas en respuestas: qué ocurrió, dónde, cuándo y bajo la custodia de quién, y la evidencia para actuar ante un transportista, un comprador o una aseguradora. Registrar los datos es la parte sencilla; la inteligencia es el producto.",
           link: { href: "/es/data-loggers-vs-cold-chain-intelligence", label: "Data loggers vs inteligencia de cadena de frío →" },
         },
         {
           q: "¿Necesito conocimientos técnicos para usarlo?",
-          a: "No. Usted coloca el dispositivo, envía con normalidad y lee un informe claro al final. No hay nada que configurar ni ninguna aplicación con la que lidiar.",
+          a: "No. Usted añade Suply al envío, envía con normalidad y lee un informe claro al final. No hay nada que configurar ni ninguna aplicación con la que lidiar.",
         },
         {
           q: "¿Rastrea la ubicación además de la temperatura?",
           a: "Sí. Suply vincula las condiciones con el trayecto, de modo que una excursión no es solo «la temperatura cambió», sino que está ligada a un tramo, un momento y un responsable de la custodia.",
         },
         {
-          q: "¿Tengo que gestionar los dispositivos?",
-          a: "No. Nosotros elegimos los dispositivos y nos ocupamos de la conectividad. Su equipo coloca uno con la carga y envía con normalidad.",
-        },
-        {
-          q: "¿Es hardware o software?",
-          a: "Ambos, pero el valor está en el software. El dispositivo recoge los datos; nuestra plataforma los convierte en conocimiento sobre el que puede actuar.",
+          q: "¿Tengo que gestionar algo?",
+          a: "No. Nosotros nos ocupamos de la conectividad. Su equipo añade Suply al envío y envía con normalidad.",
         },
       ],
     },
@@ -145,23 +137,23 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "Does it report in real time?",
-          a: "Yes. Every Suply device is real-time. We choose the one that fits each use case, so it reports through the parts of the journey where your cargo is handled: load-out, port or airport, warehouse and final delivery.",
+          a: "Yes. Suply reports in real time through the parts of the journey where your cargo is handled: load-out, port or airport, warehouse and final delivery.",
         },
         {
           q: "What about mid-ocean or mid-flight?",
-          a: "No monitoring device connects mid-ocean on a container ship, and none connects mid-flight: that's true of every device in the world. It's also not where damage usually happens. Damage happens at the milestones: load-out, departure, arrival, warehouse handling, final delivery. That's where Suply's devices report.",
+          a: "No cold chain monitoring connects mid-ocean on a container ship, and none connects mid-flight: that's true across the industry. It's also not where damage usually happens. Damage happens at the milestones: load-out, departure, arrival, warehouse handling, final delivery. That's where Suply reports.",
         },
         {
           q: "What happens during stretches with no coverage?",
-          a: "The device keeps recording and reports as soon as it's back in range, so you get a complete picture rather than a gap at the moment the risk was highest.",
+          a: "Suply keeps recording and reports as soon as it's back in range, so you get a complete picture rather than a gap at the moment the risk was highest.",
         },
         {
-          q: "Do I need to install anything?",
-          a: "No. The devices connect on their own. You set up nothing at your sites or your customers'.",
+          q: "Is there anything to set up?",
+          a: "No. Suply connects on its own, in any country. There's nothing to set up at your sites or your customers'.",
         },
         {
           q: "Does it work across ocean, air, and road?",
-          a: "Yes, all three. We choose the device for the mode and the lane, and the platform reads the journey the right way for each mode.",
+          a: "Yes, all three. The platform reads the journey the right way for each mode and lane.",
         },
         {
           q: "How often does it record?",
@@ -175,23 +167,23 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "¿Reporta en tiempo real?",
-          a: "Sí. Todos los dispositivos de Suply son en tiempo real. Elegimos el que mejor se adapta a cada caso de uso, para que reporte en los tramos donde se manipula su carga: la carga en origen, el puerto o aeropuerto, el almacén y la entrega final.",
+          a: "Sí. Suply reporta en tiempo real en los tramos donde se manipula su carga: la carga en origen, el puerto o aeropuerto, el almacén y la entrega final.",
         },
         {
           q: "¿Y en alta mar o en pleno vuelo?",
-          a: "Ningún dispositivo de monitoreo se conecta en alta mar en un buque portacontenedores, ni en pleno vuelo: eso vale para cualquier dispositivo del mundo. Tampoco es donde suele ocurrir el daño. El daño ocurre en los hitos: la carga en origen, la salida, la llegada, la manipulación en almacén y la entrega final. Ahí es donde reportan los dispositivos de Suply.",
+          a: "Ningún monitoreo de cadena de frío se conecta en alta mar en un buque portacontenedores, ni en pleno vuelo: eso vale para toda la industria. Tampoco es donde suele ocurrir el daño. El daño ocurre en los hitos: la carga en origen, la salida, la llegada, la manipulación en almacén y la entrega final. Ahí es donde reporta Suply.",
         },
         {
           q: "¿Qué ocurre durante tramos sin cobertura?",
-          a: "El dispositivo sigue registrando e informa en cuanto vuelve a tener cobertura, de modo que obtiene una imagen completa en lugar de una laguna en el momento en que el riesgo era mayor.",
+          a: "Suply sigue registrando e informa en cuanto vuelve a tener cobertura, de modo que obtiene una imagen completa en lugar de una laguna en el momento en que el riesgo era mayor.",
         },
         {
-          q: "¿Tengo que instalar algo?",
-          a: "No. Los dispositivos se conectan por sí solos. No configura nada en sus instalaciones ni en las de sus clientes.",
+          q: "¿Hay algo que configurar?",
+          a: "No. Suply se conecta por sí solo, en cualquier país. No hay nada que configurar ni en sus sedes ni en las de sus clientes.",
         },
         {
           q: "¿Funciona en transporte marítimo, aéreo y por carretera?",
-          a: "Sí, los tres. Elegimos el dispositivo según el modo y la ruta, y la plataforma interpreta el trayecto de la forma adecuada para cada modo.",
+          a: "Sí, los tres. La plataforma interpreta el trayecto de la forma adecuada para cada modo y cada ruta.",
         },
         {
           q: "¿Con qué frecuencia registra?",
@@ -268,20 +260,20 @@ const BILINGUAL: BilingualCategory[] = [
       slug: "day-to-day",
       items: [
         {
-          q: "How do I deploy it? Where does it go?",
-          a: "You place it with the cargo and ship as normal. There's no setup step on your side.",
+          q: "How do I add Suply to a shipment?",
+          a: "Suply goes in with the cargo and you ship as normal. There's no setup step on your side.",
         },
         {
           q: "How long does it take to get going on a shipment?",
-          a: "Seconds. You place the device with the cargo and ship; there's nothing to configure.",
+          a: "Seconds. You add Suply to the shipment and ship; there's nothing to configure.",
         },
         {
           q: "Does it slow down packing or loading?",
           a: "No. It adds essentially nothing to your existing process.",
         },
         {
-          q: "Can I put one on every shipment, or only the important ones?",
-          a: "Every shipment. Because we choose the lowest-cost device that does the job for each use case, monitoring can go on all of them, so you're never blind on the one that fails, and you don't have to guess in advance which that'll be.",
+          q: "Can I use it on every shipment, or only the important ones?",
+          a: "Every shipment. Because we keep monitoring at the lowest cost that does the job for each use case, it can go on all of them, so you're never blind on the one that fails, and you don't have to guess in advance which that'll be.",
         },
         {
           q: "Who handles it through the journey, my team or yours?",
@@ -298,20 +290,20 @@ const BILINGUAL: BilingualCategory[] = [
       slug: "uso-diario",
       items: [
         {
-          q: "¿Cómo lo despliego? ¿Dónde va?",
-          a: "Lo coloca con la carga y envía con normalidad. No hay ningún paso de configuración por su parte.",
+          q: "¿Cómo añado Suply a un envío?",
+          a: "Suply va con la carga y usted envía con normalidad. No hay ningún paso de configuración por su parte.",
         },
         {
           q: "¿Cuánto tarda en estar operativo para un envío?",
-          a: "Segundos. Se coloca el dispositivo con la carga y se envía; no hay nada que configurar.",
+          a: "Segundos. Se añade Suply al envío y se envía; no hay nada que configurar.",
         },
         {
           q: "¿Ralentiza el embalaje o la carga?",
           a: "No. Prácticamente no añade nada a su proceso existente.",
         },
         {
-          q: "¿Puedo ponerlo en todos los envíos o solo en los importantes?",
-          a: "En todos los envíos. Como elegimos el dispositivo de menor costo que hace el trabajo en cada caso de uso, el monitoreo puede ir en todos, de modo que nunca está a ciegas en el que falla, y no tiene que adivinar de antemano cuál será.",
+          q: "¿Puedo usarlo en todos los envíos o solo en los importantes?",
+          a: "En todos los envíos. Como mantenemos el monitoreo al menor costo que cumple con cada caso de uso, puede ir en todos, de modo que nunca está a ciegas en el que falla, y no tiene que adivinar de antemano cuál será.",
         },
         {
           q: "¿Quién se encarga durante el trayecto, mi equipo o el de ustedes?",
@@ -326,20 +318,12 @@ const BILINGUAL: BilingualCategory[] = [
   },
   {
     en: {
-      label: "Safety & handling",
+      label: "Handling & coverage",
       slug: "safety",
       items: [
         {
-          q: "Can it fly?",
-          a: "Yes. We choose the device for each use case, and air freight is one of them: the device on an air shipment is one that's fit to fly. If your lane needs anything special, we'll tell you before the pilot starts.",
-        },
-        {
           q: "Does it need any special handling or paperwork from my team?",
-          a: "No. We choose the device and handle what it needs. Your team places it with the cargo and ships.",
-        },
-        {
-          q: "Is it safe around food and perishable cargo?",
-          a: "Yes. Every device we use is chosen to travel with cargo, including perishable goods.",
+          a: "No. We take care of what Suply needs. Your team adds it to the shipment and ships as normal.",
         },
         {
           q: "Are there any restrictions on where I can send it?",
@@ -348,20 +332,12 @@ const BILINGUAL: BilingualCategory[] = [
       ],
     },
     es: {
-      label: "Seguridad y manejo",
+      label: "Manejo y cobertura",
       slug: "seguridad",
       items: [
         {
-          q: "¿Puede viajar en avión?",
-          a: "Sí. Elegimos el dispositivo para cada caso de uso, y el flete aéreo es uno de ellos: el dispositivo de un envío aéreo es uno apto para volar. Si su ruta necesita algo especial, se lo diremos antes de empezar el piloto.",
-        },
-        {
           q: "¿Requiere algún manejo especial o documentación por parte de mi equipo?",
-          a: "No. Nosotros elegimos el dispositivo y nos ocupamos de lo que necesite. Su equipo lo coloca con la carga y envía.",
-        },
-        {
-          q: "¿Es seguro junto a alimentos y carga perecedera?",
-          a: "Sí. Cada dispositivo que usamos está elegido para viajar con la carga, incluidos los productos perecederos.",
+          a: "No. Nosotros nos ocupamos de lo que Suply necesite. Su equipo lo añade al envío y envía con normalidad.",
         },
         {
           q: "¿Hay restricciones sobre adónde puedo enviarlo?",
@@ -381,7 +357,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "What evidence do insurers actually accept for spoiled cargo?",
-          a: "A continuous condition log from an independent device, timestamps that match the shipment's journey, and proof the record wasn't edited. Suply records are cryptographically signed, so the insurer can verify the data is original — it's a neutral account, not your word against the carrier's.",
+          a: "A continuous condition log from an independent source, timestamps that match the shipment's journey, and proof the record wasn't edited. Suply records are cryptographically signed, so the insurer can verify the data is original — it's a neutral account, not your word against the carrier's.",
         },
         {
           q: "Who is liable when cargo spoils in transit — the carrier, the forwarder, or me?",
@@ -389,7 +365,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "What's the best cold chain monitoring for exporters?",
-          a: "For exporters shipping at scale, the practical criteria are: it can go on every shipment (not just the valuable ones), it reports in real time, it ties condition to the journey and custody, and it produces reports your buyer and insurer will accept. Suply is built around those four: real-time devices chosen for each use case at the lowest cost, an intelligence layer that explains what happened and on whose watch, and a signed record at the end of every trip.",
+          a: "For exporters shipping at scale, the practical criteria are: it can go on every shipment (not just the valuable ones), it reports in real time, it ties condition to the journey and custody, and it produces reports your buyer and insurer will accept. Suply is built around those four: real-time monitoring at the lowest cost for each use case, an intelligence layer that explains what happened and on whose watch, and a signed record at the end of every trip.",
           link: { href: "/data-loggers-vs-cold-chain-intelligence", label: "Data loggers vs cold chain intelligence →" },
         },
         {
@@ -408,7 +384,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "¿Qué evidencia aceptan realmente las aseguradoras por carga estropeada?",
-          a: "Un registro de condiciones continuo de un dispositivo independiente, marcas de tiempo que coinciden con el trayecto del envío y prueba de que el registro no fue editado. Los registros de Suply están firmados criptográficamente, de modo que la aseguradora puede verificar que los datos son originales — es un relato neutral, no su palabra contra la del transportista.",
+          a: "Un registro de condiciones continuo de una fuente independiente, marcas de tiempo que coinciden con el trayecto del envío y prueba de que el registro no fue editado. Los registros de Suply están firmados criptográficamente, de modo que la aseguradora puede verificar que los datos son originales — es un relato neutral, no su palabra contra la del transportista.",
         },
         {
           q: "¿Quién es responsable cuando la carga se estropea en tránsito: el transportista, el agente de carga o yo?",
@@ -416,7 +392,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "¿Cuál es el mejor monitoreo de cadena de frío para exportadores?",
-          a: "Para exportadores que envían a escala, los criterios prácticos son: puede ir en todos los envíos (no solo en los valiosos), reporta en tiempo real, vincula las condiciones con el trayecto y la custodia, y produce informes que su comprador y su aseguradora aceptarán. Suply está construido en torno a esos cuatro: dispositivos en tiempo real elegidos para cada caso de uso al menor costo, una capa de inteligencia que explica qué ocurrió y bajo la custodia de quién, y un registro firmado al final de cada viaje.",
+          a: "Para exportadores que envían a escala, los criterios prácticos son: puede ir en todos los envíos (no solo en los valiosos), reporta en tiempo real, vincula las condiciones con el trayecto y la custodia, y produce informes que su comprador y su aseguradora aceptarán. Suply está construido en torno a esos cuatro: monitoreo en tiempo real al menor costo para cada caso de uso, una capa de inteligencia que explica qué ocurrió y bajo la custodia de quién, y un registro firmado al final de cada viaje.",
           link: { href: "/es/data-loggers-vs-cold-chain-intelligence", label: "Data loggers vs inteligencia de cadena de frío →" },
         },
         {
@@ -433,7 +409,7 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "I already use a sensor tag. Is switching a hassle?",
-          a: "No. You can start alongside what you use now: place a Suply device with the cargo and ship as normal. There's no configuration on your side.",
+          a: "No. You can start alongside what you use now: add Suply to the shipment and ship as normal. There's no configuration on your side.",
         },
         {
           q: "Can I run it alongside my current solution to compare?",
@@ -449,7 +425,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "How quickly can I be up and running?",
-          a: "Quickly. Once we have your lanes, getting devices onto your next shipments is straightforward.",
+          a: "Quickly. Once we have your lanes, adding Suply to your next shipments is straightforward.",
         },
         {
           q: "Who do I talk to?",
@@ -463,7 +439,7 @@ const BILINGUAL: BilingualCategory[] = [
       items: [
         {
           q: "Ya uso una etiqueta sensora. ¿Cambiar es complicado?",
-          a: "No. Puede empezar junto a lo que usa ahora: coloca un dispositivo Suply con la carga y envía con normalidad. No hay nada que configurar por su parte.",
+          a: "No. Puede empezar junto a lo que usa ahora: añade Suply al envío y envía con normalidad. No hay nada que configurar por su parte.",
         },
         {
           q: "¿Puedo usarlo junto con mi solución actual para comparar?",
@@ -479,7 +455,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "¿Con qué rapidez puedo estar operativo?",
-          a: "Rápidamente. Una vez que tenemos sus rutas, poner los dispositivos en sus próximos envíos es sencillo.",
+          a: "Rápidamente. Una vez que tenemos sus rutas, añadir Suply a sus próximos envíos es sencillo.",
         },
         {
           q: "¿Con quién hablo?",

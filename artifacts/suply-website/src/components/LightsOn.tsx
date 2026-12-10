@@ -46,7 +46,7 @@ const COPY = {
     litBody: (p: LightsPersonal | null) => {
       const noun = p?.noun ?? "cargo";
       const [they, them] = plural(noun) ? ["they were", "them"] : ["it was", "it"];
-      return `Our devices recorded what your ${noun} went through. Our intelligence matched it to where ${they}, who had ${them} and what your contract says. You know what happened, where, and who's responsible, and you can act straight away.`;
+      return `Suply recorded what your ${noun} went through. Our intelligence matched it to where ${they}, who had ${them} and what your contract says. You know what happened, where, and who's responsible, and you can act straight away.`;
     },
     answer: "Ready for action.",
     recordTitle: "One clear record",
@@ -67,7 +67,7 @@ const COPY = {
     turn: "Con Suply.",
     litLead: (_p: LightsPersonal | null) => "La evidencia ya lo está esperando.",
     litBody: (p: LightsPersonal | null) =>
-      `Nuestros dispositivos registraron lo que vivió su carga${p?.noun ? ` de ${p.noun}` : ""}. Nuestra inteligencia lo cruzó con dónde estaba, quién la tenía y lo que dice su contrato. Usted sabe qué pasó, dónde y quién es responsable, y puede actuar de inmediato.`,
+      `Suply registró lo que vivió su carga${p?.noun ? ` de ${p.noun}` : ""}. Nuestra inteligencia lo cruzó con dónde estaba, quién la tenía y lo que dice su contrato. Usted sabe qué pasó, dónde y quién es responsable, y puede actuar de inmediato.`,
     answer: "Todo listo para actuar.",
     recordTitle: "Un solo registro claro",
     lined: (p: LightsPersonal | null) => [

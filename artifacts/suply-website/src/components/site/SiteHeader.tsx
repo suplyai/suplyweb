@@ -58,6 +58,16 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
             <p className="type-h4">{group.label[lang]}</p>
             <p className="mt-3 text-sm leading-relaxed text-gray-60">{group.intro[lang]}</p>
           </div>
+          {group.overview && (
+            <SmartLink
+              href={hrefFor(group.overview, lang)}
+              onClick={onNavigate}
+              className="group mt-6 inline-flex items-center gap-2 self-start text-[0.9375rem] font-medium"
+            >
+              {group.overview.label[lang]}
+              <Arrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </SmartLink>
+          )}
         </div>
         <ul className="col-span-6 grid grid-cols-2 gap-3">
           {group.links.map((l, i) => (
@@ -176,6 +186,18 @@ function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                             </SmartLink>
                           </li>
                         ))}
+                        {item.overview && (
+                          <li>
+                            <SmartLink
+                              href={hrefFor(item.overview, lang)}
+                              onClick={onClose}
+                              className="flex items-center justify-between gap-4 rounded-2xl px-1 py-3 font-medium"
+                            >
+                              <span className="text-[1.0625rem]">{item.overview.label[lang]}</span>
+                              <Arrow className="h-4 w-4" />
+                            </SmartLink>
+                          </li>
+                        )}
                         <li className="h-3" aria-hidden />
                       </motion.ul>
                     )}

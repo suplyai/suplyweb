@@ -23,13 +23,19 @@ const COPY = {
     label: "COMPARISON",
     headline: "Data loggers vs cold chain intelligence.",
     directAnswer:
-      "A data logger records temperature but only reveals it after arrival: too late to act, and easy to dispute. A real-time tracker shows you readings as they happen, which is a big step up. Cold chain intelligence adds what the readings mean: what happened, where, in whose custody, and signed evidence a claim can rest on.",
+      "A data logger gives you a graph after arrival: too late to act, and easy to dispute. A real-time tracker shows you readings as they happen, on a map if you're lucky. That's where Suply starts. We put the readings from inside your shipment together with the vessel, the carrier milestones, the physics of the cold chain and the biology of what you ship, and it all compounds: in real time, Suply finds where carriers, buyers and insurers are eroding your margin, and gives you the evidence to get it back.",
     tableCaption: "Cold chain monitoring options compared",
     colCriterion: "Criterion",
     colLogger: "USB data logger",
     colTracker: "Real-time tracker",
     colSuply: "Suply cold chain intelligence",
     rows: [
+      {
+        criterion: "Where your margin leaks",
+        logger: "Not shown: you find out when the money's already gone",
+        tracker: "Not shown: readings, but no link to what they cost you",
+        suply: "Found in real time: claims, buyer deductions, demurrage and detention, and freight bills that don't match what happened, with the evidence to recover them",
+      },
       {
         criterion: "When you learn about a problem",
         logger: "After arrival, once someone downloads it",
@@ -64,7 +70,7 @@ const COPY = {
         criterion: "Which shipments",
         logger: "Selected loads, read on arrival",
         tracker: "Usually the loads you choose to track",
-        suply: "Every shipment: we choose the lowest-cost real-time device for each use case",
+        suply: "Every shipment: we choose the lowest-cost real-time monitoring for each use case",
       },
       {
         criterion: "A record everyone accepts",
@@ -75,7 +81,7 @@ const COPY = {
     ] as Row[],
     verdictLabel: "The bottom line",
     verdict:
-      "Loggers give you data too late. Real-time trackers give you data in time, but every reading still has to be explained. Neither tells you who is responsible. If the goal is fewer losses and closed claims, not more dashboards, the monitoring layer has to explain outcomes, and that is what cold chain intelligence is.",
+      "Loggers give you data too late. Trackers give you data in time, but every reading still has to be explained, and neither shows you who is responsible or where your money goes. Suply puts the data from inside the shipment together with the vessel, the milestones, the physics and the biology, and the result compounds: real-time answers on where your margin is eroding, and the evidence to recover it.",
     faqLabel: "Common questions",
     faqs: [
       {
@@ -84,11 +90,11 @@ const COPY = {
       },
       {
         q: "I already use real-time trackers. What would Suply add?",
-        a: "The layer above the readings. Live data tells you something moved; Suply tells you what it means for the cargo, where in the journey it happened and whose custody it was in, and gives you signed evidence to act on with a carrier, buyer or insurer. And because we choose the lowest-cost real-time device for each use case, monitoring can go on every shipment, not just the ones you chose to track.",
+        a: "The layer above the readings. Live data tells you something moved; Suply tells you what it means for the cargo, where in the journey it happened and whose custody it was in, and gives you signed evidence to act on with a carrier, buyer or insurer. And because we choose the lowest-cost real-time monitoring for each use case, monitoring can go on every shipment, not just the ones you chose to track.",
       },
       {
         q: "What does cold chain intelligence cost compared to a tracker?",
-        a: "Suply is designed to go on every shipment: we choose the lowest-cost device that does the job for each use case, and the intelligence comes with it. Pricing is agreed with you, based on your shipments.",
+        a: "Suply is designed to go on every shipment: we choose the lowest-cost monitoring that does the job for each use case, and the intelligence comes with it. Pricing is agreed with you, based on your shipments.",
       },
     ],
     ctaHeadline: "See it on your own lanes.",
@@ -104,13 +110,19 @@ const COPY = {
     label: "COMPARACIÓN",
     headline: "Registradores de datos vs inteligencia de cadena de frío.",
     directAnswer:
-      "Un registrador de datos mide la temperatura pero solo la revela tras la llegada: demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real le muestra las lecturas a medida que ocurren, lo que ya es un gran avance. La inteligencia de cadena de frío añade lo que significan las lecturas: qué ocurrió, dónde, bajo la custodia de quién, y evidencia firmada sobre la que puede sostenerse un reclamo.",
+      "Un registrador de datos le da una gráfica tras la llegada: demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real le muestra las lecturas a medida que ocurren, en un mapa si tiene suerte. Ahí es donde Suply empieza. Unimos las lecturas desde dentro de su envío con el buque, los hitos del transportista, la física de la cadena de frío y la biología de lo que exporta, y todo suma: en tiempo real, Suply encuentra dónde transportistas, compradores y aseguradoras están erosionando su margen, y le da la evidencia para recuperarlo.",
     tableCaption: "Opciones de monitoreo de cadena de frío comparadas",
     colCriterion: "Criterio",
     colLogger: "Registrador USB",
     colTracker: "Rastreador en tiempo real",
     colSuply: "Inteligencia de cadena de frío Suply",
     rows: [
+      {
+        criterion: "Dónde se escapa su margen",
+        logger: "No se ve: se entera cuando el dinero ya se fue",
+        tracker: "No se ve: lecturas, pero sin relación con lo que le cuestan",
+        suply: "Detectado en tiempo real: reclamos, descuentos del comprador, demoras y detenciones, y facturas de flete que no cuadran con lo que pasó, con la evidencia para recuperarlo",
+      },
       {
         criterion: "Cuándo se entera de un problema",
         logger: "Tras la llegada, cuando alguien lo descarga",
@@ -145,7 +157,7 @@ const COPY = {
         criterion: "Qué envíos",
         logger: "Cargas seleccionadas, leídas a la llegada",
         tracker: "Normalmente las cargas que elige rastrear",
-        suply: "Todos los envíos: elegimos el dispositivo en tiempo real de menor costo para cada caso de uso",
+        suply: "Todos los envíos: elegimos el monitoreo en tiempo real de menor costo para cada caso de uso",
       },
       {
         criterion: "Un registro que todos aceptan",
@@ -156,7 +168,7 @@ const COPY = {
     ] as Row[],
     verdictLabel: "En resumen",
     verdict:
-      "Los registradores le dan datos demasiado tarde. Los rastreadores en tiempo real le dan datos a tiempo, pero cada lectura aún hay que explicarla. Ninguno le dice quién es responsable. Si el objetivo es menos pérdidas y reclamos cerrados, no más paneles, la capa de monitoreo tiene que explicar resultados, y eso es la inteligencia de cadena de frío.",
+      "Los registradores le dan datos demasiado tarde. Los rastreadores le dan datos a tiempo, pero cada lectura aún hay que explicarla, y ninguno le muestra quién es responsable ni adónde se va su dinero. Suply une los datos desde dentro del envío con el buque, los hitos, la física y la biología, y el resultado suma: respuestas en tiempo real sobre dónde se erosiona su margen, y la evidencia para recuperarlo.",
     faqLabel: "Preguntas frecuentes",
     faqs: [
       {
@@ -165,11 +177,11 @@ const COPY = {
       },
       {
         q: "Ya uso rastreadores en tiempo real. ¿Qué añadiría Suply?",
-        a: "La capa por encima de las lecturas. Los datos en vivo le dicen que algo cambió; Suply le dice qué significa para la carga, dónde ocurrió en el trayecto y bajo la custodia de quién, y le da evidencia firmada para actuar ante un transportista, un comprador o una aseguradora. Y como elegimos el dispositivo en tiempo real de menor costo para cada caso de uso, el monitoreo puede ir en todos los envíos, no solo en los que eligió rastrear.",
+        a: "La capa por encima de las lecturas. Los datos en vivo le dicen que algo cambió; Suply le dice qué significa para la carga, dónde ocurrió en el trayecto y bajo la custodia de quién, y le da evidencia firmada para actuar ante un transportista, un comprador o una aseguradora. Y como elegimos el monitoreo en tiempo real de menor costo para cada caso de uso, el monitoreo puede ir en todos los envíos, no solo en los que eligió rastrear.",
       },
       {
         q: "¿Cuánto cuesta la inteligencia de cadena de frío frente a un rastreador?",
-        a: "Suply está diseñado para ir en todos los envíos: elegimos el dispositivo de menor costo que hace el trabajo para cada caso de uso, y la inteligencia viene incluida. El precio se acuerda con usted, según sus envíos.",
+        a: "Suply está diseñado para ir en todos los envíos: elegimos el monitoreo de menor costo que hace el trabajo para cada caso de uso, y la inteligencia viene incluida. El precio se acuerda con usted, según sus envíos.",
       },
     ],
     ctaHeadline: "Compruébelo en sus propias rutas.",
@@ -184,6 +196,7 @@ const CAL_URL = "https://cal.com/suply/30min";
 
 /** How each option fares on each row, in table order: [logger, tracker]. Suply is a check throughout. */
 const MARKS: [MarkKind, MarkKind][] = [
+  ["no", "no"], // Where your margin leaks
   ["no", "yes"], // When you learn about a problem
   ["no", "partly"], // Journey context
   ["no", "partly"], // What you get back

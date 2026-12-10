@@ -6,6 +6,12 @@
 /* The four-stage story breaks out of the content column on desktop, up to 95rem. */
 @media (min-width: 1024px) {
   .story-breakout {
-    margin-inline: min(0px, calc((min(83rem, 100vw) - 3rem - min(95rem, 100vw - 6rem)) / 2));
+    --story-bleed: min(0px, calc((min(83rem, 100vw) - 3rem - min(95rem, 100vw - 6rem)) / 2));
+    margin-inline: var(--story-bleed);
+  }
+  /* Where the panel breaks out, its padding matches the bleed, so the stage
+     text inside lines up with the page's content edge. */
+  .story-breakout .story-panel {
+    padding-inline: max(2.5rem, calc(-1 * var(--story-bleed)));
   }
 }

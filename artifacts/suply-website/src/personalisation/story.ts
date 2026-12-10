@@ -182,7 +182,7 @@ function en(x: Ctx, base: BaseStory): PersonalStory {
   const box = { ocean: "container", air: "shipment", road: "truck" }[x.mode];
   return {
     headline: `Others monitor your ${x.shipments}.\nWe protect their value.`,
-    sub: `For years, the thermograph has been treated as a consumable. Put one in the ${box}, get a graph at the other end. Suply works while your cargo is still moving. Our devices and intelligence follow every shipment in real time, on any lane in the world, and pick out where your margin is at risk as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to answer a buyer's deduction or recover a loss from the carrier.`,
+    sub: `For years, the thermograph has been treated as a consumable. Put one in the ${box}, get a graph at the other end. Suply works while your cargo is still moving. It follows every shipment in real time, on any lane in the world, and finds where your margin is leaking as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to answer a buyer's deduction or recover a loss from the carrier.`,
     stages,
     outcomesLabel: base.outcomesLabel,
     outcomes: base.outcomes,
@@ -276,7 +276,7 @@ function es(x: Ctx, base: BaseStory): PersonalStory {
   const box = { ocean: "el contenedor", air: "el envío", road: "el camión" }[x.mode];
   return {
     headline: `Otros monitorean sus ${x.shipments}.\nNosotros protegemos su valor.`,
-    sub: `Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en ${box} y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Nuestros dispositivos e inteligencia siguen cada envío en tiempo real, en cualquier ruta del mundo, y detectan en el momento dónde está en riesgo su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para responder a un descuento del comprador o recuperar del transportista una pérdida.`,
+    sub: `Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en ${box} y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Sigue cada envío en tiempo real, en cualquier ruta del mundo, y detecta en el momento dónde se escapa su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para responder a un descuento del comprador o recuperar del transportista una pérdida.`,
     stages,
     outcomesLabel: base.outcomesLabel,
     outcomes: base.outcomes,

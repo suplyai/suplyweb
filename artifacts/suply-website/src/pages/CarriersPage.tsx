@@ -87,16 +87,6 @@ const FAQS: { q: string; a: string; paragraphs?: string[] }[] = [
     q: "How quickly can I start tracking shipments with a new carrier?",
     a: "Immediately. Because Suply is pre-connected to carrier systems, there is no setup time when you switch carriers or add a new one. Every carrier listed on this page is ready to go today.",
   },
-  {
-    q: "Does the Suply Echo tracker need dangerous goods paperwork, airline approval, or flight mode?",
-    a: "No dangerous goods paperwork. No airline approval. No flight mode. Most connected trackers run on large rechargeable lithium batteries to power their cellular radios. That comes with a cost: those batteries can push the device into dangerous goods territory, which means classification, declarations, and handling paperwork before the shipment can fly. Many also have to be individually approved by the airline and switched into flight mode in the air, leaving a blind spot for the whole journey. ECHO is built differently. It runs on a small single-use cell, the same kind found in a car key or a watch, and it broadcasts over Bluetooth rather than transmitting over a cellular network. That means no dangerous goods classification, no special documentation, and no airline approval to arrange. It travels as ordinary cargo and keeps recording throughout the flight, including the moments in the air where cellular devices go dark. Activate it, ship it, and it does the rest.",
-    paragraphs: [
-      "No dangerous goods paperwork. No airline approval. No flight mode.",
-      "Most connected trackers run on large rechargeable lithium batteries to power their cellular radios. That comes with a cost: those batteries can push the device into dangerous goods territory, which means classification, declarations, and handling paperwork before the shipment can fly. Many also have to be individually approved by the airline and switched into flight mode in the air, leaving a blind spot for the whole journey.",
-      "ECHO is built differently. It runs on a small single-use cell, the same kind found in a car key or a watch, and it broadcasts over Bluetooth rather than transmitting over a cellular network. That means no dangerous goods classification, no special documentation, and no airline approval to arrange. It travels as ordinary cargo and keeps recording throughout the flight, including the moments in the air where cellular devices go dark.",
-      "Activate it, ship it, and it does the rest.",
-    ],
-  },
 ];
 
 function CarrierLogo({ carrier, size = "md" }: { carrier: CompatCarrier; size?: "sm" | "md" }) {
@@ -458,8 +448,9 @@ export default function CarriersPage() {
                   const Icon = TYPE_ICON[t];
                   return (
                     <section key={t} aria-labelledby={`carriers-${t}`}>
-                      <div className="mb-8 grid gap-5 border-t border-gray-20 pt-8 lg:grid-cols-12 lg:gap-8 lg:pt-10">
-                        <div className="lg:col-span-5">
+                      {/* Same columns and gap as the logo grid below, so the blurb starts on a logo column. */}
+                      <div className="mb-8 grid gap-5 border-t border-gray-20 pt-8 lg:grid-cols-3 lg:gap-x-2.5 lg:pt-10 xl:grid-cols-4">
+                        <div className="xl:col-span-2">
                           <div className="flex items-center gap-3">
                             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-5 text-ink" aria-hidden>
                               <Icon className="h-4 w-4" strokeWidth={1.5} />
@@ -470,7 +461,7 @@ export default function CarriersPage() {
                             {CATEGORY_META[t].title}
                           </h2>
                         </div>
-                        <p className="text-body max-w-[40rem] text-gray-60 lg:col-span-7 lg:pt-14">
+                        <p className="text-body max-w-[40rem] text-gray-60 lg:col-span-2 lg:pt-14">
                           {CATEGORY_META[t].blurb}
                         </p>
                       </div>

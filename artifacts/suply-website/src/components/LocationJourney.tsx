@@ -44,18 +44,19 @@ export function LocationJourney({ personal }: { personal?: PersonalJourney | nul
     >
       <div className="container-x">
         {/* Top-aligned: on a tailored page the intro runs to several lines and must not push the heading down. */}
-        <header className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+        {/* Heading and intro share the content's left edge, as the cards below do. */}
+        <header className="max-w-[52rem]">
           <SplitReveal
             as="h2"
             id="location-journey-title"
-            className="type-h1 text-balance lg:col-span-7"
+            className="type-h1 text-balance"
             text={[`${personal?.headlineTop ?? copy.headlineTop}\n`, { text: copy.headlineBottom, className: "text-sage-50" }]}
           />
-          <Reveal className="lg:col-span-5 lg:pt-3">
+          <Reveal className="mt-6 lg:mt-8">
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
                 key={routeIntro}
-                className="text-l-body max-w-[32rem] text-gray-60"
+                className="text-l-body max-w-[44rem] text-gray-60"
                 initial={reduceMotion ? false : { opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}

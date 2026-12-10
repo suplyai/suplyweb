@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useMotionValueEvent, useScroll } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { scrollToTarget } from "@/components/site/SmoothScroll";
@@ -13,6 +13,10 @@ export const PIN_QUERY = "(min-width: 992px) and (min-height: 640px)";
  * changes as the page scrolls. On wide screens the stage pins while the track
  * scrolls past and each step gets its own slice; elsewhere it lays out
  * normally and shows `staticIndex`.
+ *
+ * The stage is as tall as its content (measured into --stage-h) and pins in
+ * the middle of the screen, so when it lets go the next content follows
+ * straight on, with no empty half-screen below it.
  */
 export function PinnedSteps({
   count,
@@ -30,7 +34,19 @@ export function PinnedSteps({
   children: (state: { active: number; pinned: boolean; goTo: (i: number) => void }) => ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
   const pinned = useMediaQuery(PIN_QUERY);
+
+  useEffect(() => {
+    const el = stage.current;
+    const host = track.current;
+    if (!el || !host) return;
+    const measure = () => host.style.setProperty("--stage-h", `${el.offsetHeight}px`);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
   const [scrolled, setScrolled] = useState(0);
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
 
@@ -55,9 +71,11 @@ export function PinnedSteps({
     <div
       ref={track}
       className={cn("pin-track relative", className)}
-      style={{ ["--pin-h" as string]: `calc(100vh + ${count * stepVh}vh)` }}
+      style={{ ["--pin-h" as string]: `calc(var(--stage-h, 100vh) + ${count * stepVh}vh)` }}
     >
-      <div className="pin-stage">{children({ active, pinned, goTo })}</div>
+      <div ref={stage} className="pin-stage">
+        {children({ active, pinned, goTo })}
+      </div>
     </div>
   );
 }

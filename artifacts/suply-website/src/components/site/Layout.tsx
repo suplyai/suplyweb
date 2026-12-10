@@ -16,7 +16,11 @@ function ScrollManager() {
     if (hash) {
       requestAnimationFrame(() => {
         const el = document.getElementById(decodeURIComponent(hash));
-        if (el) el.scrollIntoView({ block: "start" });
+        if (!el) return;
+        // Through Lenis where it runs, so its own scroll position agrees; both respect scroll-padding.
+        const lenis = getLenis();
+        if (lenis) lenis.scrollTo(el, { immediate: true, force: true });
+        else el.scrollIntoView({ block: "start" });
       });
       return;
     }

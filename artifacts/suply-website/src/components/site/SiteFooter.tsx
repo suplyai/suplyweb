@@ -8,10 +8,10 @@ const copy = {
     es: "Protege tu carga. Recupera tu margen.",
   },
   talk: { en: "Talk to us", es: "Habla con nosotros" },
-  device: { en: "Received a device?", es: "¿Has recibido un dispositivo?" },
+  device: { en: "Receiving a Suply shipment?", es: "¿Recibes un envío con Suply?" },
   deviceBody: {
-    en: "Download the Suply app to sync data from devices placed in the shipment.",
-    es: "Descarga la app de Suply para sincronizar los datos de los dispositivos del envío.",
+    en: "Download the Suply app to collect the shipment's data and send the arrival report.",
+    es: "Descarga la app de Suply para recoger los datos del envío y enviar el informe de llegada.",
   },
   trust: { en: "Trust", es: "Confianza" },
   offices: { en: "London · Copenhagen · Nairobi · Santiago", es: "Londres · Copenhague · Nairobi · Santiago" },

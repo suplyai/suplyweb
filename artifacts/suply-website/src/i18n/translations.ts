@@ -5,7 +5,7 @@ const en = {
   hero: {
     headlineLine1: "Protect your cargo.",
     headlineLine2: "Recover your margin.",
-    subtextLine1: "Every shipment makes you smarter. Suply's sensors and intelligence give you the real-time evidence your carriers hoped you'd never have, so you can settle disputes, catch hidden charges and negotiate rates on your terms.",
+    subtextLine1: "Every shipment makes you smarter. Suply gives you the real-time evidence your carriers hoped you'd never have, so you can settle disputes, catch hidden charges and negotiate rates on your terms.",
     subtextLine2: "",
     subtextLine3: "",
     subtextLine4: "Suply changes the equation.",
@@ -120,7 +120,7 @@ const en = {
   story: {
     label: "From data to action",
     headline: "Others monitor your cargo.\nWe protect its value.",
-    sub: "For years, the thermograph has been treated as a consumable. Put one in the container, get a graph at the other end. Suply works while your cargo is still moving. Our devices and intelligence follow every shipment in real time, on any lane in the world, and pick out where your margin is at risk as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to answer a buyer's deduction or recover a loss from the carrier.",
+    sub: "For years, the thermograph has been treated as a consumable. Put one in the container, get a graph at the other end. Suply works while your cargo is still moving. It follows every shipment in real time, on any lane in the world, and finds where your margin is leaking as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to answer a buyer's deduction or recover a loss from the carrier.",
     stages: [
       {
         num: "01",
@@ -214,8 +214,8 @@ const en = {
   },
   device: {
     label: "The device",
-    headline: "Smaller than a matchbox. Built for the journey.",
-    p2: "No devices to recover.\nNo data to chase.",
+    headline: "Built for the journey. Connected in any country.",
+    p2: "Temperature and humidity,\nfrom inside the shipment.",
     p3: "You ship it with the cargo.",
     p4: "And you never have to think about it again.",
   },
@@ -550,7 +550,7 @@ const es: typeof en = {
   hero: {
     headlineLine1: "Proteja su carga.",
     headlineLine2: "Recupere su margen.",
-    subtextLine1: "Cada envío lo hace más inteligente. Los sensores y la inteligencia de Suply le dan, en tiempo real, la evidencia que sus transportistas esperaban que nunca tuviera, para que resuelva disputas, detecte cargos ocultos y negocie tarifas en sus propios términos.",
+    subtextLine1: "Cada envío lo hace más inteligente. Suply le da, en tiempo real, la evidencia que sus transportistas esperaban que nunca tuviera, para que resuelva disputas, detecte cargos ocultos y negocie tarifas en sus propios términos.",
     subtextLine2: "",
     subtextLine3: "",
     subtextLine4: "Suply cambia la ecuaci\u00f3n.",
@@ -665,7 +665,7 @@ const es: typeof en = {
   story: {
     label: "De datos a acción",
     headline: "Otros monitorean su carga.\nNosotros protegemos su valor.",
-    sub: "Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en el contenedor y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Nuestros dispositivos e inteligencia siguen cada envío en tiempo real, en cualquier ruta del mundo, y detectan en el momento dónde está en riesgo su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para responder a un descuento del comprador o recuperar del transportista una pérdida.",
+    sub: "Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en el contenedor y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Sigue cada envío en tiempo real, en cualquier ruta del mundo, y detecta en el momento dónde se escapa su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para responder a un descuento del comprador o recuperar del transportista una pérdida.",
     stages: [
       {
         num: "01",
@@ -759,8 +759,8 @@ const es: typeof en = {
   },
   device: {
     label: "El dispositivo",
-    headline: "Más pequeño que una caja de fósforos. Diseñado para el trayecto.",
-    p2: "Sin dispositivos que recuperar.\nSin datos que perseguir.",
+    headline: "Diseñado para el trayecto. Conectado en cualquier país.",
+    p2: "Temperatura y humedad,\ndesde dentro del envío.",
     p3: "Lo env\u00eda con la carga.",
     p4: "Y no tiene que volver a pensar en ello.",
   },

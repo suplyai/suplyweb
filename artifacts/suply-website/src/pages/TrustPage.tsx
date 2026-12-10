@@ -178,7 +178,7 @@ export default function TrustPage() {
         <GrowFrame>
           <div className="relative aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/7]">
             <Parallax amount={40} scale={[1.12, 1]} className="absolute inset-0">
-              <img src="/warehouse_gw.webp" alt="" className="h-full w-full object-cover" fetchPriority="high" />
+              <img src="/aircargol.webp" alt="" className="h-full w-full object-cover" fetchPriority="high" />
             </Parallax>
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink/40 via-ink/0 to-transparent" />
             <div aria-hidden className="glass-light absolute bottom-4 left-4 right-4 rounded-[1.25rem] p-4 sm:right-auto sm:w-[22rem] md:bottom-8 md:left-8 md:p-5">
@@ -202,11 +202,15 @@ export default function TrustPage() {
           {compliance.map((item) => {
             const dark = item.tone.includes("bg-ink");
             return (
-              <StaggerItem key={item.title} className={cn("card flex min-h-[17rem] flex-col lg:p-9", item.tone, item.span)}>
+              // Wider screens: three shared rows per card, so titles in a row line up whatever the body length.
+              <StaggerItem
+                key={item.title}
+                className={cn("card flex min-h-[17rem] flex-col md:row-span-3 md:grid md:min-h-0 md:grid-rows-subgrid md:gap-y-0 lg:p-9", item.tone, item.span)}
+              >
                 <div>
                   <Badge status={item.status} dark={dark} />
                 </div>
-                <h3 className="type-h2 mt-auto pt-12">{item.title}</h3>
+                <h3 className="type-h2 mt-auto pt-12 md:mt-0 md:pt-28">{item.title}</h3>
                 <p className={dark ? "text-body mt-4 max-w-[34rem] text-white/75" : "text-body mt-4 max-w-[34rem] text-gray-60"}>{item.body}</p>
               </StaggerItem>
             );
