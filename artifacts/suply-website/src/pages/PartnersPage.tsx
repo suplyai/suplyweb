@@ -342,15 +342,12 @@ export default function PartnersPage() {
         </Reveal>
       </section>
 
-      {/* What Suply does and what partners do */}
+      {/* What Suply does and what partners do: the statement and its paragraph share the page's left edge. */}
       <section className="section">
-        <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-6">
-          <ScrollFill key={language} text={c.productIntro} className="type-h2 lg:col-span-10 lg:col-start-2" />
-          <Reveal className="lg:col-span-6 lg:col-start-6">
-            <div className="flex gap-4">
-              <span aria-hidden className="mt-3 h-2 w-2 shrink-0 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.2)]" />
-              <p className="text-l-body text-gray-60">{c.partnerIntro}</p>
-            </div>
+        <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-6">
+          <ScrollFill key={language} text={c.productIntro} className="type-h2 lg:col-span-10" />
+          <Reveal className="lg:col-span-7">
+            <p className="text-xl-body text-gray-60">{c.partnerIntro}</p>
           </Reveal>
         </div>
       </section>

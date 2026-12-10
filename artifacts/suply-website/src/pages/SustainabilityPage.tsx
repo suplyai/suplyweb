@@ -370,18 +370,15 @@ export default function SustainabilityPage() {
 
       {/* The thesis */}
       <section className="section">
-        <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-6">
+        <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-6">
           <ScrollFill
             text="Cold chain has a waste problem before it has a carbon problem. Around an eighth of the world's food is lost to insufficient refrigeration, and a large share of that is lost in transit, after all the water, land, energy and freight that went into producing and moving it. Every spoiled load is emissions already spent for nothing."
             className="type-h2 lg:col-span-11"
           />
-          <Reveal className="lg:col-span-6 lg:col-start-6">
-            <div className="flex gap-4">
-              <span aria-hidden className="mt-3 h-2 w-2 shrink-0 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.2)]" />
-              <p className="text-xl-body text-gray-60">
-                That makes spoilage prevention the single largest sustainability lever in our industry. And it's the one we're built around.
-              </p>
-            </div>
+          <Reveal className="lg:col-span-7">
+            <p className="text-xl-body text-gray-60">
+              That makes spoilage prevention the single largest sustainability lever in our industry. And it's the one we're built around.
+            </p>
           </Reveal>
         </div>
       </section>
