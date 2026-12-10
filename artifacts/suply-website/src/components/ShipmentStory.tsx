@@ -1,312 +1,396 @@
-import React from "react";
-import { motion, AnimatePresence, useInView, useMotionValue, useReducedMotion } from "framer-motion";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
+import { Check } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
+import { cn } from "@/lib/utils";
+import { EASE, EASE_EXPO } from "@/components/site/motion";
+import { Arrow } from "@/components/site/primitives";
+import { StageBody } from "./home/ShipmentStoryScene";
+import "./home/shipment-story.css";
 
-const TAB_DURATION_MS = 12000;
+/** A step in a stage's chain: plain text, or text with a logo. */
+export type StoryChainItem = string | { text: string; icon?: string; mark?: boolean };
 
-export function ShipmentStory() {
+export interface StoryStage {
+  num: string;
+  tab: string;
+  title: string;
+  short: string;
+  chainLabel: string;
+  chain: StoryChainItem[];
+  takeaway: string;
+}
+
+export interface StoryContent {
+  headline: string;
+  stages: StoryStage[];
+  outcomesLabel: string;
+  outcomes: string[];
+}
+
+export const chainText = (item: StoryChainItem) => (typeof item === "string" ? item : item.text);
+
+/** The site's own story, with carrier logos on the comparison steps. */
+function defaultStory(story: StoryContent): StoryContent {
+  const icons: Record<number, string> = { 2: "/maersk-favicon.png", 3: "/msc-favicon.png" };
+  return {
+    ...story,
+    stages: story.stages.map((st, i) =>
+      i === 2 ? { ...st, chain: st.chain.map((item, j) => (icons[j] ? { text: chainText(item), icon: icons[j] } : item)) } : st,
+    ),
+  };
+}
+
+/** Scroll, in viewport heights, that each stage holds the screen for on desktop. */
+const STAGE_SCROLL_VH = 45;
+const OUTCOME_MS = 2200;
+
+/** The fill on a desktop tab: how far the visitor has scrolled through that stage. */
+function TabFill({ progress, i, n, done }: { progress: MotionValue<number>; i: number; n: number; done: boolean }) {
+  const scaleX = useTransform(progress, (p) => Math.min(1, Math.max(0, p * n - i)));
+  return (
+    <motion.span
+      aria-hidden
+      className={cn("pointer-events-none absolute inset-0 origin-left", done ? "bg-sage-10" : "bg-sage-20")}
+      style={{ scaleX }}
+    />
+  );
+}
+
+/** A desktop stage in the shared panel cell, its card drifting through the stage's stretch of scroll. */
+function StagePane({
+  stage,
+  i,
+  n,
+  active,
+  progress,
+  chainIcon,
+  reduceMotion,
+}: {
+  stage: StoryStage;
+  i: number;
+  n: number;
+  active: number;
+  progress: MotionValue<number>;
+  chainIcon: (item: StoryChainItem) => ReactNode;
+  reduceMotion: boolean;
+}) {
+  const drift = useTransform(progress, (p) => (reduceMotion ? 0 : (0.5 - Math.min(1, Math.max(0, p * n - i))) * 28));
+  const isActive = active === i;
+  return (
+    <motion.div
+      className={cn("[grid-area:1/1]", !isActive && "pointer-events-none")}
+      aria-hidden={!isActive}
+      initial={false}
+      animate={{ opacity: isActive ? 1 : 0, y: isActive || reduceMotion ? 0 : 12 }}
+      transition={{ duration: reduceMotion ? 0 : 0.35, ease: EASE }}
+    >
+      <StageBody stage={stage} index={i} chainIcon={chainIcon} reveal={isActive ? "active" : "inactive"} drift={drift} />
+    </motion.div>
+  );
+}
+
+/**
+ * Analyze, audit, compare, claim. Pass `story` for tailored content and
+ * `mark` for the company's logo on the steps that carry `mark: true`.
+ * `cta` replaces the assessment link under the outcomes; `backdrop` fades
+ * the visitor's own product in behind them.
+ *
+ * The stages follow the visitor's scroll, never a timer. On desktop the tabs
+ * and panel stay pinned while the page scrolls through the four stages; on
+ * smaller screens the four stages are stacked.
+ */
+export function ShipmentStory({
+  story,
+  mark,
+  cta,
+  backdrop,
+}: { story?: StoryContent; mark?: ReactNode; cta?: ReactNode; backdrop?: string | null } = {}) {
   const { t, lang } = useLang();
-  const s = t.story;
-  const [active, setActive] = React.useState(0);
-  const [outcome, setOutcome] = React.useState(0);
-  const [userTouched, setUserTouched] = React.useState(false);
-  const rootRef = React.useRef<HTMLDivElement>(null);
-  const inView = useInView(rootRef, { amount: 0.5 });
-  const reduceMotion = useReducedMotion();
+  const s = useMemo(() => story ?? defaultStory(t.story), [story, t.story]);
+  const n = s.stages.length;
+  const listLabel = s.headline.replace(/\n/g, " ");
+  const [active, setActive] = useState(0);
+  const reduceMotion = Boolean(useReducedMotion());
+  const trackRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const progress = useMotionValue(0);
-  const elapsed = React.useRef(0);
-  const stage = s.stages[active];
-  const stepReveal = {
-    hidden: { opacity: 0, y: 8 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: reduceMotion ? 0 : 0.35 },
-    },
-  };
-  const sequenceReveal = {
-    hidden: {},
-    visible: {
-      transition: {
-        delayChildren: reduceMotion ? 0 : 0.1,
-        staggerChildren: reduceMotion ? 0 : 0.45,
-      },
-    },
+  const { scrollY } = useScroll();
+
+  const chainIcon = (item: StoryChainItem) => {
+    if (typeof item === "string") return null;
+    if (item.mark && mark) return <span className="inline-flex shrink-0">{mark}</span>;
+    if (item.icon) return <img src={item.icon} alt="" className="h-7 w-7 shrink-0 object-contain" />;
+    return null;
   };
 
-  // One clock drives both the mint fill and the tab change. Preserve progress
-  // offscreen, and exclude time spent in a background browser tab.
-  React.useEffect(() => {
-    if (userTouched || !inView || reduceMotion) return;
-    let frame: number;
-    let previous = performance.now();
-    const resetClock = () => { previous = performance.now(); };
-    const tick = (now: number) => {
-      if (!document.hidden) {
-        elapsed.current += now - previous;
-        progress.set(Math.min(elapsed.current / TAB_DURATION_MS, 1));
-        if (elapsed.current >= TAB_DURATION_MS) {
-          elapsed.current = 0;
-          progress.set(0);
-          setActive((i) => (i + 1) % s.stages.length);
-          return;
-        }
-      }
-      previous = now;
-      frame = requestAnimationFrame(tick);
-    };
-    document.addEventListener("visibilitychange", resetClock);
-    frame = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(frame);
-      document.removeEventListener("visibilitychange", resetClock);
-    };
-  }, [active, userTouched, inView, reduceMotion, progress, s.stages.length]);
+  /** Where the visitor is in the pinned stretch: 0 as it pins, 1 as it lets go. */
+  const measure = useCallback(() => {
+    const track = trackRef.current;
+    const pin = pinRef.current;
+    if (!track || !pin || track.offsetParent === null) return null;
+    const rect = track.getBoundingClientRect();
+    const top = parseFloat(getComputedStyle(pin).top) || 0;
+    const pinned = Math.max(1, rect.height - pin.offsetHeight);
+    return { rect, top, pinned };
+  }, []);
 
-  const selectStage = (i: number) => {
-    setUserTouched(true);
-    elapsed.current = 0;
-    progress.set(1);
-    setActive(i);
+  const update = useCallback(() => {
+    const m = measure();
+    if (!m) return;
+    const q = Math.min(1, Math.max(0, (m.top - m.rect.top) / m.pinned));
+    progress.set(q);
+    setActive(Math.min(n - 1, Math.floor(q * n)));
+  }, [measure, progress, n]);
+
+  useMotionValueEvent(scrollY, "change", update);
+  useEffect(() => {
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [update]);
+
+  /** A tab click scrolls to that stage rather than switching it, so the scroll and the stage never disagree. */
+  const goToStage = (i: number) => {
+    const m = measure();
+    if (!m) return;
+    const target = window.scrollY + m.rect.top - m.top + ((i + 0.08) / n) * m.pinned;
+    window.scrollTo({ top: Math.ceil(target), behavior: reduceMotion ? "auto" : "smooth" });
   };
-
-  React.useEffect(() => {
-    const id = setInterval(() => setOutcome((i) => (i + 1) % s.outcomes.length), 2200);
-    return () => clearInterval(id);
-  }, [s.outcomes.length]);
 
   return (
-    <div className="w-full">
-      {/* Stage selector */}
-      <div ref={rootRef} className="relative grid grid-cols-1 lg:grid-cols-4 gap-3 lg:gap-6 mb-4 lg:mb-6" role="tablist" aria-label={s.headline}>
-        {/* Connecting flow line (desktop) */}
-        <div className="hidden lg:block absolute top-1/2 left-[8%] right-[8%] h-px bg-suply-black/15 -z-0 pointer-events-none" aria-hidden="true" />
+    <div className="story-breakout w-full lg:w-auto">
+      {/* Desktop: pinned while the page scrolls through the stages */}
+      <div ref={trackRef} className="relative mb-20 hidden lg:block">
+        <div ref={pinRef} className="sticky z-10" style={{ top: "max(6.5rem, calc(50vh - 21rem))" }}>
+          <div className="relative mb-4 grid grid-cols-4 gap-4" role="tablist" aria-label={listLabel}>
+            {s.stages.map((st, i) => {
+              const isActive = active === i;
+              const done = i < active;
+              return (
+                <button
+                  key={st.num}
+                  type="button"
+                  role="tab"
+                  id={`shipment-story-tab-${i}`}
+                  aria-selected={isActive}
+                  aria-controls="shipment-story-panel"
+                  onClick={() => goToStage(i)}
+                  className={cn(
+                    "relative flex min-h-[4.5rem] items-center gap-4 overflow-hidden rounded-2xl border bg-white px-5 py-4 text-left transition-[border-color,box-shadow] duration-300 ease-brand",
+                    isActive ? "border-ink shadow-[0_18px_40px_-24px_rgba(7,7,7,0.35)]" : "border-gray-20 hover:border-gray-40",
+                  )}
+                >
+                  <TabFill progress={progress} i={i} n={n} done={done} />
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border text-sm tabular-nums transition-colors duration-300",
+                      isActive ? "border-ink bg-ink text-white" : done ? "border-transparent bg-sage-50 text-white" : "border-gray-30 text-gray-50",
+                    )}
+                  >
+                    {done ? <Check className="h-4 w-4" strokeWidth={2.5} /> : i + 1}
+                  </span>
+                  <span
+                    className={cn(
+                      "relative min-w-0 text-[1.25rem] leading-tight tracking-[-0.02em] transition-colors duration-300",
+                      isActive || done ? "text-ink" : "text-gray-50",
+                    )}
+                  >
+                    {st.tab}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-        {s.stages.map((st, i) => {
-          const isActive = active === i;
-          return (
-            <button
-              key={st.num}
-              type="button"
-              role="tab"
-              id={`shipment-story-tab-${i}`}
-              aria-selected={isActive}
-              aria-controls="shipment-story-panel"
-              onClick={() => selectStage(i)}
-              className={`relative z-10 overflow-hidden flex items-center gap-4 text-left rounded-[14px] border px-5 py-4 lg:px-6 lg:py-5 cursor-pointer transition-all duration-300 ${
-                isActive
-                  ? "bg-suply-white border-suply-mint text-suply-black"
-                  : "bg-suply-white border-suply-black/10 text-suply-black hover:border-suply-black/40"
-              }`}
-            >
-              {isActive && (
-                <motion.span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 origin-left bg-suply-mint"
-                  style={{ scaleX: userTouched || reduceMotion ? 1 : progress }}
-                />
-              )}
-              <span
-                aria-hidden="true"
-                className={`relative z-10 flex items-center justify-center shrink-0 w-9 h-9 rounded-full font-display text-[14px] border transition-colors duration-300 ${
-                  isActive ? "bg-suply-black text-suply-white border-suply-black" : "border-suply-black/20 text-suply-black/50"
-                }`}
-              />
-              <span className="relative z-10 min-w-0">
-                <span className="block font-display font-extrabold uppercase text-[18px] lg:text-[21px] leading-[1.1]">
-                  {st.tab}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Detail panel */}
-      <div
-        id="shipment-story-panel"
-        role="tabpanel"
-        aria-labelledby={`shipment-story-tab-${active}`}
-        className="rounded-[16px] bg-suply-mint text-suply-black p-8 lg:p-12 mb-14 lg:mb-20 overflow-hidden"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={active}
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : -8 }}
-            transition={{ duration: reduceMotion ? 0 : 0.25, ease: [0.4, 0, 0.2, 1] }}
+          <div
+            id="shipment-story-panel"
+            role="tabpanel"
+            aria-labelledby={`shipment-story-tab-${active}`}
+            className="surface-panel relative grid overflow-hidden bg-sage-20 px-10 py-10 xl:px-14 xl:py-12"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
-              {/* Left: framing */}
-              <div className="lg:col-span-5">
-                <h3 className="font-display font-extrabold uppercase text-[26px] lg:text-[34px] leading-[1.05] mb-4">
-                  {stage.title}
-                </h3>
-                <p className="text-suply-black/70 text-[15px] lg:text-[16px] leading-[1.65] mb-6 max-w-[420px]">
-                  {stage.short}
-                </p>
-                <p className="font-sans font-semibold text-[16px] lg:text-[17px] text-suply-black border-t border-suply-black/15 pt-5 max-w-[420px] mb-8">
-                  {stage.takeaway}
-                </p>
-                <div className="flex flex-wrap gap-2">
-                  {stage.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="inline-flex items-center bg-suply-black/10 text-suply-black/70 text-[12px] px-3 py-1.5 rounded-full leading-none"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Right: the story chain */}
-              <motion.div
-                className="lg:col-span-7"
-                initial={reduceMotion ? false : "hidden"}
-                whileInView="visible"
-                viewport={{ once: true, amount: 0.15 }}
-                variants={sequenceReveal}
-              >
-                <span className="block font-display text-[12px] tracking-[0.12em] text-suply-black/50 mb-5">
-                  {stage.chainLabel}
-                </span>
-                {active === 2 ? (
-                  <div className="max-w-[480px] space-y-3">
-                    {stage.chain.map((insight, j) => (
-                      <motion.div
-                        key={insight}
-                        variants={stepReveal}
-                        className={`rounded-[12px] px-5 py-3.5 ${
-                          j === stage.chain.length - 1
-                            ? "bg-suply-black text-suply-white"
-                            : j === 0 || j === stage.chain.length - 2
-                              ? "bg-suply-white text-suply-black"
-                              : "bg-suply-black/10 text-suply-black/80"
-                        }`}
-                      >
-                        <p className="flex items-center gap-3 font-sans text-[15px] font-medium leading-[1.4]">
-                          {(j === 2 || j === 3) && (
-                            <img
-                              src={j === 2 ? "/maersk-favicon.png" : "/msc-favicon.png"}
-                              alt=""
-                              className="w-7 h-7 shrink-0 object-contain"
-                            />
-                          )}
-                          {insight}
-                        </p>
-                      </motion.div>
-                    ))}
-                  </div>
-                ) : (
-                <div>
-                  {stage.chain.map((step, j) => {
-                    const isFirst = j === 0;
-                    const isLast = j === stage.chain.length - 1;
-                    const isPivot = active === 1 && j === 2;
-                    return (
-                      <motion.div key={step} variants={stepReveal} className="flex items-stretch gap-4 max-w-[480px]">
-                        {/* Timeline rail */}
-                        <div className="relative w-6 shrink-0 flex justify-center" aria-hidden="true">
-                          {/* spine segments */}
-                          {!isFirst && (
-                            <span className="absolute top-0 bottom-1/2 w-[2px] bg-suply-black/30" />
-                          )}
-                          {!isLast && (
-                            <span className="absolute top-1/2 bottom-0 w-[2px] bg-suply-black/30" />
-                          )}
-                          {/* flow chevron between nodes */}
-                          {!isLast && (
-                            <svg
-                              width="10"
-                              height="6"
-                              viewBox="0 0 10 6"
-                              fill="none"
-                              className="absolute left-1/2 -translate-x-1/2 bottom-[-3px] z-10 text-suply-black/40"
-                            >
-                              <path d="M1 1L5 5L9 1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-                            </svg>
-                          )}
-                          {/* node */}
-                          <span
-                            className={`absolute top-1/2 -translate-y-1/2 rounded-full ${
-                              isLast
-                                ? "w-[16px] h-[16px] bg-suply-black ring-4 ring-suply-black/15"
-                                : isPivot
-                                  ? "w-[14px] h-[14px] bg-suply-white border-[3px] border-suply-black"
-                                  : "w-[12px] h-[12px] bg-suply-mint border-2 border-suply-black/60"
-                            }`}
-                          />
-                        </div>
-                        {/* Card */}
-                        <div
-                          className={`flex-1 min-w-0 flex items-center rounded-[12px] border px-5 py-3.5 ${
-                            isFirst ? "" : "mt-2.5"
-                          } ${isLast ? "" : "mb-2.5"} ${
-                            isPivot
-                              ? "border-suply-white bg-suply-white text-suply-black"
-                              : isLast
-                                ? "border-suply-black bg-suply-black text-suply-white"
-                                : "border-transparent bg-suply-black/10 text-suply-black/80"
-                          }`}
-                        >
-                          <span className="text-[15px] font-sans font-medium leading-[1.4]">{step}</span>
-                        </div>
-                      </motion.div>
-                    );
-                  })}
-                </div>
-                )}
-              </motion.div>
-            </div>
-
-          </motion.div>
-        </AnimatePresence>
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-0 bg-[radial-gradient(90%_70%_at_100%_0%,rgba(255,255,255,0.55),transparent_62%)]"
+            />
+            {/* Every stage sits in the same cell, so the panel keeps the height of the tallest and never jumps. */}
+            {s.stages.map((st, i) => (
+              <StagePane
+                key={st.num}
+                stage={st}
+                i={i}
+                n={n}
+                active={active}
+                progress={progress}
+                chainIcon={chainIcon}
+                reduceMotion={reduceMotion}
+              />
+            ))}
+          </div>
+        </div>
+        {/* The scroll the stages play out over */}
+        <div aria-hidden style={{ height: `${n * STAGE_SCROLL_VH}vh` }} />
       </div>
 
-      {/* Rotating outcomes */}
-      <div className="relative overflow-hidden rounded-[16px] bg-suply-white border border-suply-black/10 px-8 py-14 lg:px-12 lg:py-24 flex flex-col items-center text-center">
-        <div className="absolute inset-0 bg-[url('/outcome_bg.webp')] bg-cover bg-center" aria-hidden="true" />
-        <span className="relative font-display text-[12px] lg:text-[13px] tracking-[0.18em] text-suply-white/60 mb-5 lg:mb-7">
-          {s.outcomesLabel}
-        </span>
+      {/* Phones and tablets: the four stages, one after another */}
+      <ol className="mb-14 space-y-4 lg:hidden" aria-label={listLabel}>
+        {s.stages.map((st, i) => (
+          <li key={st.num} className="surface-panel bg-sage-20 p-5 sm:p-8">
+            <p className="mb-6 flex items-center gap-3 text-[1.25rem] leading-none tracking-[-0.02em]">
+              <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-sm tabular-nums text-white">
+                {i + 1}
+              </span>
+              {st.tab}
+            </p>
+            <StageBody stage={st} index={i} chainIcon={chainIcon} reveal="inView" />
+          </li>
+        ))}
+      </ol>
+
+      <Outcomes
+        label={s.outcomesLabel}
+        outcomes={s.outcomes}
+        backdrop={backdrop ?? null}
+        cta={cta}
+        href={lang === "es" ? "/assessment?lang=es" : "/assessment"}
+        assessLabel={t.s3.assessLabel}
+        assessSub={t.s3.assessSub}
+      />
+    </div>
+  );
+}
+
+/**
+ * The visitor's own product, soft and muted, fading in over the standard
+ * background once the picture arrives. If it never does, the standard
+ * background simply stays.
+ */
+function ProductBackdrop({ src }: { src: string }) {
+  const [shown, setShown] = useState<string | null>(null);
+  const visible = shown === src;
+  return (
+    <div className="absolute inset-0 -z-10 overflow-hidden" aria-hidden>
+      <img
+        key={src}
+        src={src}
+        alt=""
+        decoding="async"
+        onLoad={() => setShown(src)}
+        className="absolute inset-0 h-full w-full object-cover transition-opacity duration-[1600ms] ease-out"
+        style={{ opacity: visible ? 1 : 0 }}
+      />
+      <div
+        className="absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/25 to-ink/50 transition-opacity duration-[1600ms] ease-out"
+        style={{ opacity: visible ? 1 : 0 }}
+      />
+    </div>
+  );
+}
+
+function Outcomes({
+  label,
+  outcomes,
+  backdrop,
+  cta,
+  href,
+  assessLabel,
+  assessSub,
+}: {
+  label: string;
+  outcomes: string[];
+  backdrop: string | null;
+  cta?: ReactNode;
+  href: string;
+  assessLabel: string;
+  assessSub: string;
+}) {
+  const [i, setI] = useState(0);
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { amount: 0.3 });
+  const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    if (!inView) return;
+    const id = setInterval(() => setI((n) => (n + 1) % outcomes.length), OUTCOME_MS);
+    return () => clearInterval(id);
+  }, [inView, outcomes.length]);
+
+  const current = outcomes[i % outcomes.length] ?? "";
+
+  return (
+    <div ref={ref} className="surface-panel grain relative isolate overflow-hidden bg-ink text-white">
+      <motion.img
+        src="/outcome_bg.webp"
+        alt=""
+        aria-hidden
+        className="absolute inset-0 -z-20 h-full w-full object-cover"
+        initial={reduceMotion ? false : { scale: 1.12 }}
+        whileInView={{ scale: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 2.2, ease: EASE_EXPO }}
+      />
+      <div aria-hidden className="absolute inset-0 -z-20 bg-gradient-to-b from-ink/35 via-ink/10 to-ink/55" />
+      {backdrop && <ProductBackdrop src={backdrop} />}
+
+      <div className="flex flex-col items-center px-3 py-14 text-center sm:px-5 md:px-10 md:py-20 lg:py-24">
+        <ul className="sr-only" aria-label={label}>
+          {outcomes.map((o) => (
+            <li key={o}>{o}</li>
+          ))}
+        </ul>
         <div
-          className="relative overflow-hidden w-full mb-9 lg:mb-12 h-[2.3em] lg:h-[1.15em] flex items-center justify-center"
-          style={{ fontSize: "clamp(34px, 9vw, 76px)" }}
-          aria-live="polite"
+          aria-hidden
+          className="relative h-[2.3em] w-full overflow-hidden text-[clamp(2.125rem,7vw,4.5rem)] leading-[1.05] tracking-[-0.035em] lg:h-[1.2em]"
         >
-          <AnimatePresence mode="popLayout" initial={false}>
+          <AnimatePresence initial={false}>
             <motion.span
-              key={s.outcomes[outcome]}
-              className="block w-full text-center font-display font-extrabold uppercase leading-[1.1] text-suply-white whitespace-normal lg:whitespace-nowrap"
-              initial={{ y: "100%", opacity: 0 }}
+              key={current}
+              className="absolute inset-0 flex items-center justify-center text-balance [text-shadow:0_2px_28px_rgba(0,0,0,0.45)] lg:whitespace-nowrap"
+              // The longer outcomes ("Stronger customer relationships.") step down a size so they stay on one line.
+              style={{ fontSize: `${Math.min(1, 26 / Math.max(1, current.length))}em` }}
+              initial={reduceMotion ? { opacity: 0 } : { y: "105%", opacity: 0 }}
               animate={{ y: "0%", opacity: 1 }}
-              exit={{ y: "-100%", opacity: 0 }}
-              transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
+              exit={reduceMotion ? { opacity: 0 } : { y: "-105%", opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0.3 : 0.75, ease: EASE_EXPO }}
             >
-              {s.outcomes[outcome]}
+              {current}
             </motion.span>
           </AnimatePresence>
         </div>
-        <a
-              href={lang === "es" ? "/assessment?lang=es" : "/assessment"}
-              className="relative flex flex-col items-center text-center gap-3 px-6 py-5 lg:inline-flex lg:flex-row lg:items-center lg:text-left lg:gap-3 lg:px-4 lg:py-3.5 bg-suply-black text-suply-white rounded-[12px] hover:bg-suply-black/85 transition-colors group w-full max-w-[340px] lg:w-auto lg:max-w-fit"
+
+        <div className="mt-10 flex w-full justify-center md:mt-12">
+          {cta ?? (
+            <a
+              href={href}
+              className="glass group flex w-full max-w-[22rem] items-center gap-4 rounded-2xl p-2.5 pr-3 text-left transition-colors duration-300 hover:bg-white/[0.16] md:w-auto md:max-w-none md:pr-4"
             >
-              <div className="w-9 h-9 lg:w-8 lg:h-8 rounded-[8px] bg-suply-white/15 flex items-center justify-center shrink-0">
-                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M2 13L6 9M6 9L8 11L13 4" stroke="#ffffff" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-                  <circle cx="12" cy="4" r="1.5" fill="#ffffff" />
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-ink">
+                <svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden>
+                  <path d="M2 13L6 9M6 9L8 11L13 4" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+                  <circle cx="12.5" cy="3.8" r="1.5" fill="currentColor" />
                 </svg>
-              </div>
-              <div className="text-center lg:text-left">
-                <p className="font-sans font-semibold text-[14px] text-suply-white leading-snug lg:leading-none mb-1 lg:mb-0.5">{t.s3.assessLabel}</p>
-                <p className="font-sans text-[12px] text-suply-white/60 leading-snug lg:leading-none">{t.s3.assessSub}</p>
-              </div>
-              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" className="hidden lg:block ml-2 text-suply-white/40 group-hover:text-suply-white/80 transition-colors">
-                <path d="M3 11L11 3M11 3H6M11 3V8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[0.9375rem] font-medium leading-snug">{assessLabel}</span>
+                <span className="block text-sm leading-snug text-white/70">{assessSub}</span>
+              </span>
+              <span className="icon-btn icon-btn-light ml-1 h-11 w-11 group-hover:translate-x-0.5">
+                <Arrow className="h-3.5 w-3.5" />
+              </span>
             </a>
+          )}
+        </div>
       </div>
     </div>
   );

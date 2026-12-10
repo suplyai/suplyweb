@@ -1,236 +1,266 @@
-import React, { useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { forwardRef, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import { useLang } from "../i18n/LangContext";
+import { cn } from "@/lib/utils";
+import { EASE_EXPO, Reveal } from "@/components/site/motion";
+import { ConnectedRecordLinks } from "./home/ConnectedRecordLinks";
 
-const GREEN = "hsl(157 58% 45%)";
-const GREEN_LIGHT = "hsl(157 58% 92%)";
-
-function PartyTile({
-  role, company, action, time, isActive,
-}: {
-  role: string; company: string; action: string; time: string; isActive: boolean;
-}) {
-  return (
-    <motion.div
-      animate={isActive ? { scale: 1.025, borderColor: "hsl(157 58% 45% / 0.5)" } : { scale: 1, borderColor: "hsl(0 0% 4% / 0.08)" }}
-      transition={{ duration: 0.3, ease: "easeOut" }}
-      className="bg-suply-white border rounded-[14px] p-4 flex flex-col gap-1 relative overflow-hidden"
-      style={{ borderWidth: 1 }}
-    >
-      <AnimatePresence>
-        {isActive && (
-          <motion.div
-            key="glow"
-            className="absolute inset-0 rounded-[14px] pointer-events-none"
-            style={{ background: `radial-gradient(ellipse at 50% 0%, ${GREEN_LIGHT} 0%, transparent 70%)` }}
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
-          />
-        )}
-      </AnimatePresence>
-      <div className="flex items-center gap-2 mb-0.5 relative">
-        <span className="relative flex w-2 h-2 flex-shrink-0">
-          <span
-            className="relative inline-flex rounded-full w-2 h-2 transition-colors duration-300"
-            style={{ backgroundColor: isActive ? GREEN : "hsl(0 0% 4% / 0.20)" }}
-          />
-          {isActive && (
-            <span
-              className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-60"
-              style={{ backgroundColor: GREEN }}
-            />
-          )}
-        </span>
-        <span className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/40">{role}</span>
-      </div>
-      <p className="font-sans font-semibold text-[13px] text-suply-black leading-snug relative">{company}</p>
-      <p className="font-sans text-[12px] text-suply-black/60 leading-snug relative">{action}</p>
-      <p className="font-sans text-[11px] text-suply-black/35 mt-0.5 relative">{time}</p>
-    </motion.div>
-  );
-}
+type Party = { role: string; company: string; action: string; time: string };
 
 const AVATARS = [
-  { initial: "A", bg: "bg-suply-mint" },
-  { initial: "M", bg: "bg-suply-peach" },
-  { initial: "O", bg: "bg-suply-cream" },
-  { initial: "+2", bg: "bg-[hsl(0_0%_90%)]", muted: true },
+  { initial: "A", bg: "bg-sage-20" },
+  { initial: "M", bg: "bg-signal-soft" },
+  { initial: "O", bg: "bg-gray-10" },
+  { initial: "+2", bg: "bg-gray-5", muted: true },
 ];
 
-function CentralCard({ broadcasting }: { broadcasting: boolean }) {
+const PartyTile = forwardRef<HTMLDivElement, Party & { isActive: boolean; className?: string }>(function PartyTile(
+  { role, company, action, time, isActive, className },
+  ref,
+) {
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "relative rounded-2xl border bg-white p-4 transition-[border-color,box-shadow,transform] duration-500 ease-brand md:p-5",
+        isActive
+          ? "border-sage-40/60 shadow-[0_24px_40px_-28px_rgb(7_7_7/0.45)] motion-safe:-translate-y-0.5"
+          : "border-gray-20 shadow-[0_1px_0_rgb(7_7_7/0.03)]",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-sm font-medium text-gray-50">{role}</span>
+        <span className="relative flex h-2 w-2 shrink-0" aria-hidden>
+          {isActive && <span className="absolute inset-0 animate-ping-slow rounded-full bg-signal" />}
+          <span className={cn("relative h-2 w-2 rounded-full transition-colors duration-500", isActive ? "bg-signal" : "bg-gray-30")} />
+        </span>
+      </div>
+      <p className="mt-3 text-[0.9375rem] font-medium leading-snug tracking-[-0.01em]">{company}</p>
+      <p className="mt-1 text-sm leading-snug text-gray-60">{action}</p>
+      <p className="mt-3 text-[0.8125rem] tabular-nums text-gray-50">{time}</p>
+    </div>
+  );
+});
+
+const CentralCard = forwardRef<HTMLDivElement, { broadcasting: boolean }>(function CentralCard({ broadcasting }, ref) {
   const { t } = useLang();
   const cr = t.connectedRecord;
+  const reduce = useReducedMotion();
   return (
-    <div className="relative">
-      {broadcasting && (
-        <>
-          <motion.div
-            key="ring1"
-            className="absolute inset-0 rounded-[24px] pointer-events-none"
-            style={{ border: `1.5px solid ${GREEN}` }}
-            initial={{ opacity: 0.7, scale: 1 }}
-            animate={{ opacity: 0, scale: 1.06 }}
-            transition={{ duration: 0.65, ease: "easeOut" }}
-          />
-          <motion.div
-            key="ring2"
-            className="absolute inset-0 rounded-[24px] pointer-events-none"
-            style={{ border: `1px solid ${GREEN}` }}
-            initial={{ opacity: 0.4, scale: 1 }}
-            animate={{ opacity: 0, scale: 1.12 }}
-            transition={{ duration: 0.9, ease: "easeOut", delay: 0.1 }}
-          />
-        </>
-      )}
-      <div className="bg-suply-off-white rounded-[20px] p-6 border border-suply-black/[0.06]">
-        <div className="flex items-center justify-between mb-5">
-          <span className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/40">{cr.signedRecord}</span>
-          <span className="flex items-center gap-1.5 bg-suply-mint rounded-full px-2.5 py-1">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(157_58%_45%)] opacity-50" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(157_58%_40%)]" />
+    <div ref={ref} className="relative">
+      <AnimatePresence>
+        {broadcasting && !reduce && (
+          <>
+            <motion.div
+              key="ring1"
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-[1.5rem] border-[1.5px] border-signal"
+              initial={{ opacity: 0.7, scale: 1 }}
+              animate={{ opacity: 0, scale: 1.06 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.7, ease: "easeOut" }}
+            />
+            <motion.div
+              key="ring2"
+              aria-hidden
+              className="pointer-events-none absolute inset-0 rounded-[1.5rem] border border-signal"
+              initial={{ opacity: 0.4, scale: 1 }}
+              animate={{ opacity: 0, scale: 1.12 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.95, ease: "easeOut", delay: 0.1 }}
+            />
+          </>
+        )}
+      </AnimatePresence>
+      <div className="relative rounded-[1.5rem] bg-white p-5 shadow-[0_1px_0_rgb(7_7_7/0.04),0_40px_80px_-40px_rgb(7_7_7/0.45)] ring-1 ring-ink/[0.05] md:p-7">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-[0.9375rem] font-medium text-gray-60">{cr.signedRecord}</span>
+          <span className="flex items-center gap-1.5 rounded-full bg-signal-soft px-2.5 py-1">
+            <span className="relative flex h-1.5 w-1.5" aria-hidden>
+              <span className="absolute inset-0 animate-ping-slow rounded-full bg-signal-deep" />
+              <span className="relative h-1.5 w-1.5 rounded-full bg-signal-deep" />
             </span>
-            <span className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black">{cr.live}</span>
+            <span className="text-[0.8125rem] font-medium leading-none text-signal-deep">{cr.live}</span>
           </span>
         </div>
 
-        <p className="font-sans text-[12px] font-medium text-suply-black/50 mb-5 leading-snug">
-          {cr.missionLine}
-        </p>
+        <p className="mono mt-4 text-[0.8125rem] leading-snug text-gray-50">{cr.missionLine}</p>
 
-        <div className="flex flex-col gap-3.5 mb-5">
+        <dl className="mt-5 divide-y divide-gray-20 border-y border-gray-20">
           {[
             { label: cr.whatLabel, answer: cr.whatValue },
             { label: cr.whereLabel, answer: cr.whereValue },
             { label: cr.whoLabel, answer: cr.whoValue },
           ].map(({ label, answer }) => (
-            <div key={label}>
-              <span className="font-display font-medium text-[9px] tracking-[0.12em] uppercase text-suply-black/35 block mb-0.5">{label}</span>
-              <span className="font-sans font-semibold text-[13px] text-suply-black leading-snug">{answer}</span>
+            <div key={label} className="grid grid-cols-[4.25rem_minmax(0,1fr)] items-baseline gap-3 py-3">
+              <dt className="text-sm text-gray-50">{label}</dt>
+              <dd className="text-[0.9375rem] font-medium leading-snug tracking-[-0.01em]">{answer}</dd>
             </div>
           ))}
-        </div>
+        </dl>
 
-        <div className="border-t border-suply-black/[0.08] pt-4 flex items-center gap-3">
-          <div className="flex -space-x-2">
-            {AVATARS.map((a, i) => (
-              <div key={i} className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-bold border-2 border-[hsl(36_13%_95%)] ${a.bg} ${a.muted ? "text-suply-black/40" : "text-suply-black"}`}>
+        <div className="mt-5 flex items-center gap-3">
+          <div className="flex -space-x-2" aria-hidden>
+            {AVATARS.map((a) => (
+              <span
+                key={a.initial}
+                className={cn(
+                  "flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-[0.6875rem] font-medium",
+                  a.bg,
+                  a.muted ? "text-gray-50" : "text-ink",
+                )}
+              >
                 {a.initial}
-              </div>
+              </span>
             ))}
           </div>
-          <span className="font-sans text-[12px] text-suply-black/50">{cr.partiesAccess}</span>
+          <span className="text-[0.8125rem] text-gray-60">{cr.partiesAccess}</span>
         </div>
       </div>
     </div>
   );
-}
+});
 
-function ConnectorCol({ side, activeRow }: { side: "left" | "right"; activeRow: number | null }) {
-  return (
-    <div className="hidden lg:flex flex-col justify-around self-stretch py-1 gap-3">
-      {[0, 1, 2].map((row) => {
-        const isActive = activeRow === row;
-        return (
-          <div key={row} className="flex-1 flex items-center">
-            <div className="relative w-10 flex items-center">
-              <div className="w-full h-px bg-suply-black/[0.08]" />
-              <AnimatePresence>
-                {isActive && (
-                  <motion.div
-                    key="pulse"
-                    className="absolute w-2 h-2 rounded-full"
-                    style={{ backgroundColor: GREEN }}
-                    initial={{
-                      x: side === "left" ? 40 : -8,
-                      opacity: 0,
-                      scale: 0.5,
-                    }}
-                    animate={{
-                      x: side === "left" ? -8 : 40,
-                      opacity: [0, 1, 1, 0],
-                      scale: [0.5, 1, 1, 0.5],
-                    }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.55, ease: "easeInOut" }}
-                  />
-                )}
-              </AnimatePresence>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
+/**
+ * One signed record at the centre, the parties around it. The record
+ * broadcasts in turn to each party: a pulse runs down the connecting line and
+ * that party's card lights up. On small screens the parties follow as a feed.
+ */
 export function ConnectedRecord() {
   const { t } = useLang();
   const cr = t.connectedRecord;
-  const parties = cr.parties;
+  const parties: Party[] = cr.parties;
 
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [broadcasting, setBroadcasting] = useState(false);
   const tickRef = useRef(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef, { amount: 0.2 });
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const tileRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   useEffect(() => {
+    if (!inView) return;
+    let inner: ReturnType<typeof setTimeout> | undefined;
     function fire() {
       setBroadcasting(true);
-      setTimeout(() => {
+      inner = setTimeout(() => {
         setBroadcasting(false);
         setActiveIdx(tickRef.current);
-        tickRef.current = (tickRef.current + 1) % 6;
+        tickRef.current = (tickRef.current + 1) % parties.length;
       }, 500);
     }
-
-    const init = setTimeout(fire, 1200);
+    const init = setTimeout(fire, 700);
     const interval = setInterval(fire, 2600);
-    return () => { clearTimeout(init); clearInterval(interval); };
-  }, []);
+    return () => {
+      clearTimeout(init);
+      clearInterval(interval);
+      if (inner) clearTimeout(inner);
+    };
+  }, [inView, parties.length]);
 
-  const leftActiveRow = activeIdx !== null && activeIdx < 3 ? activeIdx : null;
-  const rightActiveRow = activeIdx !== null && activeIdx >= 3 ? activeIdx - 3 : null;
+  const left = parties.slice(0, 3);
+  const right = parties.slice(3);
 
   return (
-    <div className="w-full max-w-[1000px] mx-auto">
-      <div className="hidden lg:grid grid-cols-[1fr_40px_320px_40px_1fr] gap-x-1 items-stretch">
-        <div className="flex flex-col gap-3">
-          {parties.slice(0, 3).map((p, i) => (
-            <PartyTile key={i} {...p} isActive={activeIdx === i} />
-          ))}
-        </div>
-        <ConnectorCol side="left" activeRow={leftActiveRow} />
-        <CentralCard broadcasting={broadcasting} />
-        <ConnectorCol side="right" activeRow={rightActiveRow} />
-        <div className="flex flex-col gap-3">
-          {parties.slice(3).map((p, i) => (
-            <PartyTile key={i} {...p} isActive={activeIdx === i + 3} />
-          ))}
-        </div>
-      </div>
+    <div ref={rootRef} className="w-full">
+      <Reveal className="surface-panel relative isolate overflow-hidden bg-gray-5 px-3 py-6 sm:px-6 md:px-10 md:py-12 lg:px-12 lg:py-16">
+        <div aria-hidden className="dot-grid-ink absolute inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,#000_30%,transparent_75%)]" />
 
-      <div className="lg:hidden flex flex-col gap-5">
-        <div className="max-w-[420px] mx-auto w-full">
-          <CentralCard broadcasting={broadcasting} />
-        </div>
-        <div>
-          <p className="font-display font-medium text-[10px] tracking-[0.14em] uppercase text-suply-black/35 mb-3">{cr.partiesLive}</p>
-          <div className="-mx-8 sm:-mx-12">
-            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-8 sm:px-12 scrollbar-hide pb-1">
-              {parties.map((p, i) => (
-                <div key={i} className="snap-start flex-shrink-0 w-[62vw] sm:w-[220px]">
-                  <PartyTile {...p} isActive={activeIdx === i} />
-                </div>
-              ))}
-              <div className="flex-shrink-0 w-4" />
-            </div>
+        {/* Desktop: parties either side of the record, joined by live lines */}
+        <div
+          ref={stageRef}
+          className="relative hidden grid-cols-[minmax(0,1fr)_minmax(0,23rem)_minmax(0,1fr)] items-center gap-x-20 lg:grid xl:gap-x-28"
+        >
+          <ConnectedRecordLinks
+            stageRef={stageRef}
+            cardRef={cardRef}
+            tileRefs={tileRefs}
+            count={parties.length}
+            activeIdx={activeIdx}
+          />
+          <div className="relative flex flex-col gap-4">
+            {left.map((p, i) => (
+              <PartyTile
+                key={p.company}
+                ref={(el) => {
+                  tileRefs.current[i] = el;
+                }}
+                {...p}
+                isActive={activeIdx === i}
+              />
+            ))}
+          </div>
+          <CentralCard ref={cardRef} broadcasting={broadcasting} />
+          <div className="relative flex flex-col gap-4">
+            {right.map((p, i) => (
+              <PartyTile
+                key={p.company}
+                ref={(el) => {
+                  tileRefs.current[i + 3] = el;
+                }}
+                {...p}
+                isActive={activeIdx === i + 3}
+              />
+            ))}
           </div>
         </div>
-      </div>
 
-      <p className="text-center font-sans text-[12px] text-suply-black/38 mt-6">
+        {/* Mobile and tablet: the record, then the parties as a live feed */}
+        <div className="lg:hidden">
+          <div className="mx-auto max-w-[26rem]">
+            <CentralCard broadcasting={broadcasting} />
+          </div>
+          <div className="mx-auto mt-6 max-w-[26rem]">
+            <div className="flex items-center gap-2 px-1">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />
+              <p className="text-[0.9375rem] font-medium text-gray-60">{cr.partiesLive}</p>
+            </div>
+            <ul className="mt-3 overflow-hidden rounded-2xl border border-gray-20 bg-white">
+              {parties.map((p, i) => {
+                const on = activeIdx === i;
+                return (
+                  <li
+                    key={p.company}
+                    className={cn(
+                      "flex items-start gap-3 border-b border-gray-20 px-4 py-3.5 transition-colors duration-500 last:border-b-0",
+                      on && "bg-sage-5",
+                    )}
+                  >
+                    <span className="relative mt-1.5 flex h-2 w-2 shrink-0" aria-hidden>
+                      {on && <span className="absolute inset-0 animate-ping-slow rounded-full bg-signal" />}
+                      <span className={cn("relative h-2 w-2 rounded-full transition-colors duration-500", on ? "bg-signal" : "bg-gray-30")} />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-[0.9375rem] font-medium tracking-[-0.01em]">{p.company}</span>
+                        <span className="shrink-0 text-[0.8125rem] tabular-nums text-gray-50">{p.time}</span>
+                      </span>
+                      <span className="mt-0.5 block text-sm leading-snug text-gray-60">
+                        <span className="mr-1.5 font-medium text-gray-50">{p.role}</span>
+                        {p.action}
+                      </span>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+      </Reveal>
+
+      <motion.p
+        className="mt-6 text-center text-sm text-gray-50"
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true }}
+        transition={{ duration: 1, ease: EASE_EXPO, delay: 0.2 }}
+      >
         {cr.footer}
-      </p>
+      </motion.p>
     </div>
   );
 }

@@ -17,7 +17,7 @@ export function CompanyMark({
   const box = { width: size, height: size };
   if (favicon && !broken) {
     return (
-      <span className="inline-flex items-center justify-center rounded-[7px] bg-suply-white overflow-hidden shrink-0" style={box}>
+      <span className="inline-flex items-center justify-center rounded-[0.5rem] bg-white border border-gray-10 overflow-hidden shrink-0" style={box}>
         <img
           src={favicon}
           alt=""
@@ -33,8 +33,8 @@ export function CompanyMark({
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex items-center justify-center rounded-[7px] font-display shrink-0 ${
-        tone === "light" ? "bg-suply-mint text-suply-black" : "bg-suply-black text-suply-white"
+      className={`inline-flex items-center justify-center rounded-[0.5rem] font-medium shrink-0 ${
+        tone === "light" ? "bg-sage-20 text-ink" : "bg-ink text-white"
       }`}
       style={{ ...box, fontSize: Math.round(size * 0.55) }}
     >

@@ -1,189 +1,113 @@
-import { useEffect, useRef, useState } from "react";
-import { Anchor, ArrowRight, Clock3, Container, MapPin, Plane, Ship, Thermometer } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Plane, Ship } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
+import type { PersonalJourney } from "../personalisation/journey";
+import { curatedTrace } from "../personalisation/trace";
+import { JourneyTrace } from "./JourneyTrace";
+import { LaneChooser } from "../brief/LaneChooser";
+import { BuyerView } from "./BuyerView";
+import { cn } from "@/lib/utils";
+import { EASE, Reveal, SplitReveal } from "@/components/site/motion";
 
-type JourneyStop = {
-  type: string;
-  location: string;
-  address: string;
-  summary: string;
-  operator: string;
-  time: string;
-  conditions: string;
-  exception?: boolean;
-  observation?: string;
-};
-
-export function LocationJourney() {
-  const { t } = useLang();
+/**
+ * "Your cargo has a story": the condition record across a route (the company's
+ * own lane on a tailored page, or a curated one), then the same shipment as the
+ * buyer sees it. Renders its own section.
+ */
+export function LocationJourney({ personal }: { personal?: PersonalJourney | null } = {}) {
+  const { t, lang } = useLang();
   const copy = t.locationJourney;
-  const [mode, setMode] = useState<"air" | "ocean">("air");
-  const [active, setActive] = useState(0);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hoverTarget = useRef<number | null>(null);
-  const pointerPosition = useRef({ x: -1, y: -1 });
-
-  const cancelHover = () => {
-    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
-    hoverTimer.current = null;
-    hoverTarget.current = null;
-  };
-
-  useEffect(() => () => {
-    if (hoverTimer.current !== null) clearTimeout(hoverTimer.current);
-  }, []);
-
+  const reduceMotion = useReducedMotion();
+  const [mode, setMode] = useState<"air" | "ocean">(personal?.mode ?? "air");
   const isOcean = mode === "ocean";
-  const stops: JourneyStop[] = isOcean ? copy.oceanJourney.stops : copy.stops;
-  const oceanIcons = [Container, Anchor, null, Anchor, null];
-  const oceanIconBrands = ["contecon", "mit", "", "rwg", ""];
-  const favicons = [
-    "/company-icons/united.jpg",
-    "/company-icons/swissport.png",
-    "/company-icons/fedex.png",
-    "/company-icons/lineage.png",
-    "/company-icons/walmart.png",
-  ];
-  const logos = [
-    <img key="united" src="/United_Airlines_Logo.svg" alt="United Airlines" className="lj-logo lj-logo--united" />,
-    <img key="swissport" src="/330px-Swissport_logo.svg.webp" alt="Swissport" className="lj-logo" />,
-    <img key="fedex" src="/fedex-seeklogo.svg" alt="FedEx" className="lj-logo lj-logo--fedex" />,
-    <img key="lineage" src="/330px-Lineage_Logistics_logo.svg.webp" alt="Lineage Logistics" className="lj-logo" />,
-    <img key="walmart" src="/330px-Walmart_logo_(2008).svg.webp" alt="Walmart" className="lj-logo" />,
-  ];
-  const oceanLogos = [
-    <img key="export" src="/logo-solid-contecon-1.svg" alt="Contecon Guayaquil" className="lj-logo" />,
-    <img key="transshipment" src="/6aaab97cc439d42d0533387f_6aaab3d1c6861eeaade599a6_manzanillo-international-terminal-logo.png" alt="Manzanillo International Terminal" className="lj-logo" />,
-    <img key="maersk" src="/960px-Maersk_Group_Logo.svg%20(1).webp" alt="Maersk" className="lj-logo" />,
-    <img key="destination" src="/logo-rwg-color.webp" alt="Rotterdam World Gateway" className="lj-logo" />,
-    logos[3],
-  ];
+  // A tailored page opens on the company's own mode.
+  useEffect(() => {
+    if (personal?.mode) setMode(personal.mode);
+  }, [personal?.mode]);
+  // The condition record: the company's own lane, or the curated route led by the company.
+  const onMode = personal?.mode === mode;
+  const ownLane = Boolean(onMode && personal?.trace);
+  const curatedOrigin = !ownLane && onMode && personal?.company ? personal.originShort : null;
+  const carrier = onMode ? personal?.carrier ?? null : null;
+  const trace = useMemo(
+    () => (ownLane ? personal?.trace ?? null : curatedTrace(isOcean, curatedOrigin, lang === "es" ? "es" : "en", carrier)),
+    [ownLane, personal?.trace, isOcean, curatedOrigin, lang, carrier],
+  );
+  const routeIntro = ownLane && personal?.routeIntro ? personal.routeIntro : isOcean ? copy.oceanJourney.routeIntro : copy.routeIntro;
 
   return (
-    <section id="location-intelligence" className="location-journey" aria-labelledby="location-journey-title">
-      <div className="location-journey__inner">
-        <header className="location-journey__header">
-          <div>
-            <h2 id="location-journey-title" className="location-journey__title">
-              {copy.headlineTop}<br />
-              <span>{copy.headlineBottom}</span>
-            </h2>
-          </div>
-          <div className="location-journey__intro">
-            <p className="location-journey__route-intro">{isOcean ? copy.oceanJourney.routeIntro : copy.routeIntro}</p>
-          </div>
+    <section
+      id="location-intelligence"
+      className="section relative isolate overflow-clip bg-white"
+      aria-labelledby="location-journey-title"
+    >
+      <div className="container-x">
+        {/* Top-aligned: on a tailored page the intro runs to several lines and must not push the heading down. */}
+        <header className="grid gap-8 lg:grid-cols-12 lg:items-start lg:gap-12">
+          <SplitReveal
+            as="h2"
+            id="location-journey-title"
+            className="type-h1 text-balance lg:col-span-7"
+            text={[`${personal?.headlineTop ?? copy.headlineTop}\n`, { text: copy.headlineBottom, className: "text-sage-50" }]}
+          />
+          <Reveal className="lg:col-span-5 lg:pt-3">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.p
+                key={routeIntro}
+                className="text-l-body max-w-[32rem] text-gray-60"
+                initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.3, ease: EASE }}
+              >
+                {routeIntro}
+              </motion.p>
+            </AnimatePresence>
+            {ownLane && personal?.company && (
+              <div className="mt-5">
+                <LaneChooser tone="light" />
+              </div>
+            )}
+          </Reveal>
         </header>
 
-        <div className="lj-mode-switch" role="group" aria-label={copy.modesLabel}>
-          {(["air", "ocean"] as const).map((value) => (
-            <button
-              type="button"
-              key={value}
-              aria-pressed={mode === value}
-              aria-controls="location-journey-stops"
-              onClick={() => {
-                cancelHover();
-                setMode(value);
-                setActive(0);
-              }}
-            >
-              {value === "air" ? <Plane size={15} aria-hidden="true" /> : <Ship size={15} aria-hidden="true" />}
-              {copy[value]}
-            </button>
-          ))}
-        </div>
-        <div className="lj-journey">
+        {!personal?.locked && (
           <div
-            id="location-journey-stops"
-            className="lj-stops"
-            aria-label={copy.journeyLabel}
-            onPointerLeave={cancelHover}
+            className="mx-auto mt-10 flex w-fit gap-1 rounded-full bg-gray-5 p-1 ring-1 ring-gray-10 md:mt-14"
+            role="group"
+            aria-label={copy.modesLabel}
           >
-            {stops.map((stop, index) => {
-              const StopIcon = isOcean ? oceanIcons[index] : null;
+            {(["air", "ocean"] as const).map((value) => {
+              const on = mode === value;
               return (
-              <button
-                type="button"
-                key={stop.location}
-                data-stop-index={index}
-                onPointerMove={(event) => {
-                  if (event.pointerType !== "mouse" || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-                  const { clientX: x, clientY: y } = event;
-                  // Layout moving beneath a stationary cursor must not select another row.
-                  if (x === pointerPosition.current.x && y === pointerPosition.current.y) return;
-                  pointerPosition.current = { x, y };
-                  if (hoverTarget.current === index) return;
-                  cancelHover();
-                  if (active === index) return;
-                  hoverTarget.current = index;
-                  hoverTimer.current = setTimeout(() => {
-                    setActive(index);
-                    hoverTimer.current = null;
-                  }, 140);
-                }}
-                onPointerLeave={cancelHover}
-                onFocus={(event) => {
-                  if (event.currentTarget.matches(":focus-visible")) {
-                    cancelHover();
-                    setActive(index);
-                  }
-                }}
-                onClick={() => {
-                  cancelHover();
-                  setActive(index);
-                }}
-                aria-pressed={active === index}
-                aria-expanded={active === index}
-                aria-controls={`journey-stop-details-${index}`}
-                aria-label={`${copy.stopLabel} ${index + 1}: ${stop.location}`}
-                className={`lj-stop ${active === index ? "is-active" : ""}`}
-                data-testid={`button-journey-stop-${index + 1}`}
-              >
-                <span className={`lj-stop__index${isOcean && oceanIconBrands[index] ? ` lj-stop__index--${oceanIconBrands[index]}` : ""}`} aria-hidden="true">
-                  {StopIcon ? <StopIcon size={21} strokeWidth={1.4} /> : (
-                    <img src={isOcean ? (index === 2 ? "/maersk-com-logo.png" : "/company-icons/lineage.png") : favicons[index]} alt="" className={`lj-stop__favicon${isOcean && index === 2 ? " lj-stop__favicon--maersk" : ""}`} />
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={on}
+                  onClick={() => setMode(value)}
+                  className={cn(
+                    "inline-flex min-h-11 min-w-[6.5rem] items-center justify-center gap-2 rounded-full px-5 text-[0.9375rem] font-medium transition-colors duration-300 ease-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
+                    on ? "bg-ink text-white" : "text-gray-60 hover:text-ink",
                   )}
-                </span>
-                <span className="lj-stop__content">
-                  <span className="lj-stop__topline">
-                    <span className="lj-stop__type">{stop.type}</span>
-                    <span className="lj-stop__brand">{isOcean ? oceanLogos[index] : logos[index]}</span>
-                  </span>
-                  <span className="lj-stop__location">{stop.location}</span>
-                  <span className="lj-stop__address">{stop.address}</span>
-                  <span className="lj-stop__summary">{stop.summary}</span>
-                  <span className="lj-stop__expansion" aria-hidden={active !== index}>
-                    <span className="lj-stop__clip">
-                    <span id={`journey-stop-details-${index}`} className="lj-stop__details">
-                      {stop.time && <span className="lj-fact">
-                        <span className="lj-fact__label"><Clock3 size={13} aria-hidden="true" />{copy.timeHere}</span>
-                        <span className="lj-fact__value">{stop.time}</span>
-                      </span>}
-                      {stop.conditions && <span className={`lj-fact ${stop.exception ? "lj-fact--exception" : ""}`}>
-                        <span className="lj-fact__label"><Thermometer size={13} aria-hidden="true" />{copy.conditionsHere}</span>
-                        <span className="lj-fact__value">{stop.conditions}</span>
-                      </span>}
-                      <span className="lj-fact">
-                        <span className="lj-fact__label"><MapPin size={13} aria-hidden="true" />{copy.operator}</span>
-                        <span className="lj-fact__value">{stop.operator}</span>
-                      </span>
-                      {stop.exception && <span className="lj-exception-tag">{copy.exceptionTag}</span>}
-                      {stop.observation && (
-                        <span className="lj-stop__observation">
-                          <span className="lj-fact__label">{copy.oceanJourney.observationLabel}</span>
-                          <span className="lj-fact__value">{stop.observation}</span>
-                        </span>
-                      )}
-                    </span>
-                    </span>
-                  </span>
-                </span>
-                <span className="lj-stop__arrow" aria-hidden="true"><ArrowRight size={18} /></span>
-              </button>
-            ); })}
+                >
+                  {value === "air" ? <Plane size={16} aria-hidden="true" /> : <Ship size={16} aria-hidden="true" />}
+                  {copy[value]}
+                </button>
+              );
+            })}
           </div>
-        </div>
-        <p className="lj-custody-note">{isOcean ? copy.oceanJourney.custodyNote : copy.custodyNote}</p>
+        )}
+        {trace && <JourneyTrace trace={trace} />}
+        {/* Then the same shipment as the buyer sees it, from the point they take responsibility. */}
+        {trace && (
+          <BuyerView
+            key={`${mode}-${personal?.buyer.receiving ? "in" : "out"}`}
+            trace={trace}
+            buyer={personal ? { ...personal.buyer, country: onMode ? personal.buyer.country : null } : null}
+            companyShort={onMode ? personal?.originShort ?? null : null}
+          />
+        )}
       </div>
     </section>
   );

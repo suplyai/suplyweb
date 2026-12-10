@@ -10,6 +10,8 @@ import NotFound from "@/pages/not-found";
 import PresentationPage from "@/pages/presentations/PresentationPage";
 import AdminPresentationsPage from "@/pages/presentations/AdminPresentationsPage";
 import PilotsPage from "@/pages/admin/PilotsPage";
+import OutboundPage from "@/pages/admin/OutboundPage";
+import ClaimsRoiPage from "@/pages/admin/ClaimsRoiPage";
 import Home from "@/pages/Home";
 import TermsPage from "@/pages/TermsPage";
 import PrivacyPage from "@/pages/PrivacyPage";
@@ -31,8 +33,9 @@ import CarriersPage from "@/pages/CarriersPage";
 import StayConnectedPage from "@/pages/StayConnectedPage";
 import ComparisonPage from "@/pages/ComparisonPage";
 import { LangProvider } from "@/i18n/LangContext";
-import { LangBanner } from "@/components/LangBanner";
+import { LangSwitch } from "@/components/LangSwitch";
 import { ScrollProgress } from "@/components/ScrollProgress";
+import { AfterHydration } from "@/components/AfterHydration";
 import { EngageWidget } from "@/components/EngageWidget";
 import EchoPilotPage from "@/pages/EchoPilotPage";
 
@@ -172,24 +175,28 @@ function Router() {
           <PilotsPage />
         </div>
       </Route>
+      <Route path="/admin/outbound">
+        <div className="suply-legacy">
+          <OutboundPage />
+        </div>
+      </Route>
+      <Route path="/admin/claims">
+        <div className="suply-legacy">
+          <ClaimsRoiPage />
+        </div>
+      </Route>
       <Route path="/es">
         <LangProvider lang="es">
           <Home />
-          <LangBanner />
         </LangProvider>
       </Route>
       <Route path="/">
         <LangProvider lang="en">
           <Home />
-          <LangBanner />
         </LangProvider>
       </Route>
       <Route path="/:slug">
-        {(params) => (
-          <div className="suply-legacy">
-            <PresentationPage slug={params.slug} />
-          </div>
-        )}
+        {(params) => <PresentationPage slug={params.slug} />}
       </Route>
       <Route component={NotFound} />
     </Switch>
@@ -225,10 +232,15 @@ function App() {
     >
       <QueryClientProvider client={queryClient}>
         <TooltipProvider>
-          <ScrollProgress />
+          <AfterHydration>
+            <ScrollProgress />
+          </AfterHydration>
           <Router />
-          <EngageWidget />
-          <Toaster />
+          <AfterHydration>
+            <LangSwitch />
+            <EngageWidget />
+            <Toaster />
+          </AfterHydration>
         </TooltipProvider>
       </QueryClientProvider>
     </ClerkProvider>

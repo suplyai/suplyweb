@@ -1,20 +1,25 @@
 import { LangProvider } from "@/i18n/LangContext";
+import { Layout } from "@/components/site/Layout";
+import { Reveal, SplitReveal } from "@/components/site/motion";
 import { SavingsPanel } from "@/savings/SavingsPanel";
+import { SAVINGS_COPY } from "@/savings/copy";
 
 /** /calculator: the savings calculator as a page of its own. */
 export default function CalculatorPage() {
+  const c = SAVINGS_COPY.en;
   return (
     <LangProvider lang="en">
-      <main className="min-h-screen bg-suply-white pb-[56px] lg:pb-[80px]">
-        <header className="px-[32px] md:px-[48px] lg:px-[80px] pt-8">
-          <div className="max-w-[1280px] mx-auto">
-            <a href="/" aria-label="Suply home" className="inline-block">
-              <img src="/logo_white (1).png" alt="Suply" className="h-[28px] w-auto" style={{ filter: "invert(1)" }} />
-            </a>
+      <Layout lang="en">
+        <section className="pb-12 pt-14 md:pb-16 md:pt-24">
+          <div className="container-x grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
+            <SplitReveal as="h1" trigger="mount" text={c.headline(null)} className="type-display lg:col-span-7" />
+            <Reveal delay={0.25} y={16} className="lg:col-span-5">
+              <p className="text-body text-pretty text-gray-60">{c.intro}</p>
+            </Reveal>
           </div>
-        </header>
-        <SavingsPanel surface="section" />
-      </main>
+        </section>
+        <SavingsPanel surface="section" showHead={false} />
+      </Layout>
     </LangProvider>
   );
 }

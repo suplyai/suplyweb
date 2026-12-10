@@ -1,5 +1,5 @@
 /** Display strings derived from a resolved view, shared by every section. */
-import { COMMODITIES, LOAD_NOUN, MODE_LABEL } from "./commodities";
+import { LOAD_NOUN, MODE_LABEL } from "./commodities";
 import { PERSONALISE_COPY } from "./copy";
 import { countryName, placeName, type Place } from "./geo";
 import type { LaneOption, PersonalView } from "./resolve";
@@ -8,22 +8,29 @@ type Lang = "en" | "es";
 
 export const placeLabel = (p: Place | null, lang: Lang, fallback: string) => (p ? placeName(p, lang) : fallback);
 
+/** The company's "other" goods in the visitor's language: research names them in both; older research has only its own wording. */
+export function otherGoodsName(view: Pick<PersonalView, "otherNames" | "commodityDetails">, lang: Lang): string | null {
+  return view.otherNames?.[lang] ?? view.commodityDetails.other?.toLowerCase() ?? null;
+}
+
+function viewGoodsName(view: PersonalView, lang: Lang): string | null {
+  if (view.commodity !== "other") return null;
+  return view.otherNames?.[lang] ?? view.commodityDetail?.toLowerCase() ?? null;
+}
+
 export function commodityLabel(view: PersonalView, lang: Lang): string {
-  const base = COMMODITIES[view.commodity].label[lang];
-  // "Other" with a specific detail (e.g. pitahaya) reads better as the detail.
-  if (view.commodity === "other" && view.commodityDetail) return capitalise(view.commodityDetail);
-  return base;
+  // "Other" with a specific name (e.g. pitahaya) reads better as that name.
+  const goods = viewGoodsName(view, lang);
+  return goods ? capitalise(goods) : view.preset.label[lang];
 }
 
 export function commodityNoun(view: PersonalView, lang: Lang): string {
-  if (view.commodity === "other" && view.commodityDetail) return view.commodityDetail.toLowerCase();
-  return view.preset.noun[lang];
+  return viewGoodsName(view, lang) ?? view.preset.noun[lang];
 }
 
 export function shipmentsNoun(view: PersonalView, lang: Lang): string {
-  if (view.commodity === "other" && view.commodityDetail) {
-    return lang === "es" ? `envíos de ${view.commodityDetail.toLowerCase()}` : `${view.commodityDetail.toLowerCase()} shipments`;
-  }
+  const goods = viewGoodsName(view, lang);
+  if (goods) return lang === "es" ? `envíos de ${goods}` : `${goods} shipments`;
   return view.preset.shipments[lang];
 }
 
@@ -64,28 +71,6 @@ export function destinationLabel(lane: LaneOption, lang: Lang): string {
   return lane.destinationNamed ? placeName(lane.destination, lang) : countryName(lane.destination.country, lang);
 }
 
-/**
- * Hero headline. Ports are named only when research supports them; otherwise
- * countries; with no researched destination, only the origin.
- */
-export function heroHeadline(view: PersonalView, lang: Lang): string {
-  const c = PERSONALISE_COPY[lang].hero;
-  const noun = commodityNoun(view, lang);
-  const lane = view.lane;
-  if (lane && !lane.illustrative) {
-    const { a, b } = laneEnds(lane, lang, true);
-    return c.lane(noun, a, b);
-  }
-  if (view.originCountry) return c.origin(noun, countryName(view.originCountry, lang));
-  return c.none(noun);
-}
-
-export function heroSub(view: PersonalView, lang: Lang): string {
-  const c = PERSONALISE_COPY[lang].hero;
-  const shipments = shipmentsNoun(view, lang);
-  return view.company ? c.sub(view.company.name, shipments) : c.subNoCompany(shipments);
-}
-
 /** The compact summary line: "Exportval · Bananas · Ocean · Ecuador". */
 export function summaryParts(view: PersonalView, lang: Lang): string[] {
   return [
@@ -97,12 +82,12 @@ export function summaryParts(view: PersonalView, lang: Lang): string[] {
 }
 
 /** Plain-text context carried into the enquiry flows. */
-export function enquiryLine(view: PersonalView, lang: Lang): string {
+export function enquiryLine(view: PersonalView, lang: Lang, laneText?: string): string {
   const parts = [
     view.company ? `${view.company.name} (${view.company.domain})` : null,
     commodityLabel(view, lang),
     modeLabel(view, lang),
-    view.lane ? laneArrow(view.lane, lang) + (view.lane.illustrative ? (lang === "es" ? " (ejemplo)" : " (example)") : "") : view.originCountry ? countryName(view.originCountry, lang) : null,
+    laneText ? laneText : view.lane ? laneArrow(view.lane, lang) + (view.lane.illustrative ? (lang === "es" ? " (ejemplo)" : " (example)") : "") : view.originCountry ? countryName(view.originCountry, lang) : null,
   ].filter(Boolean);
   return parts.join(" · ");
 }

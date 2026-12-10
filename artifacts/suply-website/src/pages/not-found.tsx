@@ -7,7 +7,6 @@ export default function NotFound() {
       <title>Page Not Found — Suply</title>
       <meta name="robots" content="noindex" />
       <PageHero
-        eyebrow="404"
         title="This shipment went off route."
         intro="The page you were looking for doesn’t exist or has moved."
         className="min-h-[60vh] pb-32 md:pb-40"

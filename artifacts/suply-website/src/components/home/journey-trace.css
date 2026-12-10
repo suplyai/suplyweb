@@ -1,0 +1,397 @@
+/*
+ * JourneyTrace: the condition record on the "Your cargo has a story" route.
+ * Restyled from the live branch's .lj-trace / .lj-finding rules (index.css).
+ * Deliberately unlayered: main.tsx imports App before index.css, so an
+ * @layer block here would be declared first and reorder the site's layers.
+ */
+
+.journey-trace {
+  --jt-axis: 3.5rem;
+  --jt-ink: var(--color-ink);
+  --jt-alert: var(--color-warning);
+  --jt-alert-deep: var(--color-warning-deep);
+  margin-top: clamp(2.5rem, 4vw, 3.5rem);
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border-radius: 2rem;
+  background: var(--color-gray-5);
+  color: var(--jt-ink);
+}
+.journey-trace__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.875rem 1.5rem;
+}
+.journey-trace__title {
+  max-width: 34rem;
+  font-size: clamp(1.3125rem, 2vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.journey-trace__found {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  background: var(--color-warning-light);
+  color: var(--jt-alert-deep);
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.journey-trace__chart {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--jt-axis) minmax(0, 1fr);
+  height: clamp(11.25rem, 24vw, 17.5rem);
+  margin-top: 3rem;
+}
+.journey-trace__axis { position: relative; }
+.journey-trace__axis span {
+  position: absolute;
+  right: 0.75rem;
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  line-height: 1;
+  color: var(--color-gray-50);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.journey-trace__plot { position: relative; cursor: crosshair; touch-action: pan-y; }
+.journey-trace__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.journey-trace__band { fill: var(--color-sage-20); }
+.journey-trace__window { fill: var(--jt-alert); opacity: 0.12; }
+.journey-trace__line { fill: none; stroke: var(--jt-ink); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
+.journey-trace__over-area { fill: var(--jt-alert); opacity: 0.32; }
+.journey-trace__over-line { fill: none; stroke: var(--jt-alert-deep); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.journey-trace__tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px dashed var(--color-gray-30);
+  pointer-events: none;
+}
+.journey-trace__band-label {
+  position: absolute;
+  right: 0.75rem;
+  transform: translateY(-150%);
+  pointer-events: none;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--color-sage-50);
+}
+.journey-trace__peak { position: absolute; transform: translate(-50%, -50%); pointer-events: none; z-index: 1; }
+.journey-trace__peak-inner { position: relative; display: block; }
+.journey-trace__peak-dot {
+  position: relative;
+  display: block;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--jt-alert-deep);
+  box-shadow: 0 0 0 4px rgb(255 162 91 / 0.35);
+}
+.journey-trace__peak-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--jt-alert);
+  animation: journey-trace-ping 1.9s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes journey-trace-ping {
+  0% { transform: scale(1); opacity: 0.8; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+.journey-trace__peak-label {
+  position: absolute;
+  bottom: calc(100% + 0.75rem);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.625rem;
+  background: var(--jt-ink);
+  color: #fff;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.journey-trace__cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  border-left: 1px solid rgb(7 7 7 / 0.4);
+  pointer-events: none;
+}
+.journey-trace__cursor-dot {
+  position: absolute;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid var(--jt-ink);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 2;
+}
+.journey-trace__tip {
+  position: absolute;
+  top: 0.375rem;
+  transform: translateX(0.875rem);
+  z-index: 3;
+  pointer-events: none;
+  white-space: nowrap;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  box-shadow: 0 12px 32px -8px rgb(7 7 7 / 0.22), 0 0 0 1px rgb(7 7 7 / 0.04);
+  font-size: 0.8125rem;
+  line-height: 1.3;
+  color: var(--color-gray-60);
+}
+.journey-trace__tip--left { transform: translateX(calc(-100% - 0.875rem)); }
+.journey-trace__tip strong {
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--jt-ink);
+  font-variant-numeric: tabular-nums;
+}
+.journey-trace__tip strong.is-over { color: var(--jt-alert-deep); }
+
+/* Milestones as a carrier's tracking names them, on a route line, each under its own stretch of the chart. */
+.journey-trace__milestones {
+  position: relative;
+  height: 7.5rem;
+  margin: 1rem 0 0 var(--jt-axis);
+  padding: 0;
+  list-style: none;
+}
+.journey-trace__milestones::before {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  left: var(--first);
+  right: var(--last);
+  border-top: 1px solid var(--color-gray-30);
+}
+.journey-trace__milestone {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(11rem, calc(var(--w) - 0.625rem));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+.journey-trace__num {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 2rem;
+  height: 2rem;
+  margin-bottom: 0.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--color-gray-30);
+  background: #fff;
+  color: var(--color-gray-60);
+}
+.journey-trace__milestone.is-incident .journey-trace__num {
+  background: var(--jt-alert);
+  border-color: var(--jt-alert);
+  color: var(--jt-ink);
+  box-shadow: 0 0 0 4px rgb(255 162 91 / 0.3);
+}
+.journey-trace__text { display: flex; flex-direction: column; align-items: center; gap: 0.1875rem; min-width: 0; max-width: 100%; }
+.journey-trace__event {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  color: var(--color-gray-50);
+}
+.journey-trace__milestone.is-incident .journey-trace__event { color: var(--jt-alert-deep); font-weight: 500; }
+/* A long name ("CMA CGM vessel") wraps within its own stretch rather than running into the next. */
+.journey-trace__short {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.journey-trace__when {
+  white-space: nowrap;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  color: var(--color-gray-50);
+  font-variant-numeric: tabular-nums;
+}
+/* The thread starts just under the stop's text and ends under the card's notch: the card's top sits
+   9.25rem below the milestones' top (7.5rem row + 1.75rem gap), and the notch covers the last few pixels. */
+.journey-trace__thread {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  left: calc(50% - 1px);
+  width: 2px;
+  height: calc(8.5rem - 100%);
+  border-radius: 2px;
+  background: linear-gradient(to bottom, rgb(255 162 91 / 0.35), var(--jt-alert));
+}
+/* …and a short stretch of the same thread joins the shaded stretch of the chart to the stop's marker. */
+.journey-trace__milestone.is-incident::before {
+  content: "";
+  position: absolute;
+  top: -1rem;
+  left: calc(50% - 1px);
+  width: 2px;
+  height: 1rem;
+  background: rgb(255 162 91 / 0.5);
+}
+
+.journey-finding {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1.75rem 2.75rem;
+  margin-top: 1.75rem;
+  padding: clamp(1.375rem, 3vw, 2.5rem);
+  border-radius: 1.5rem;
+  background: var(--jt-ink);
+  color: #fff;
+}
+/* The card's notch sits under the stop: the milestones start past the axis labels. */
+.journey-finding__notch {
+  position: absolute;
+  top: -7px;
+  left: calc(var(--jt-axis) + (100% - var(--jt-axis)) * var(--ix) - 8px);
+  width: 16px;
+  height: 16px;
+  border-radius: 3px 0 0 0;
+  background: var(--jt-ink);
+  transform: rotate(45deg);
+}
+/* The stop's marker opens the heading. */
+.journey-finding__mark {
+  position: relative;
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.25em;
+  vertical-align: 0.02em;
+  border-radius: 50%;
+  background: var(--jt-alert);
+  color: var(--jt-ink);
+  box-shadow: 0 0 0 0.09em rgb(255 162 91 / 0.3);
+}
+.journey-finding__mark svg { position: absolute; inset: 24%; width: 52%; height: 52%; }
+.journey-finding__title {
+  font-size: clamp(1.625rem, 3vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.journey-finding__body {
+  max-width: 36rem;
+  margin-top: 1rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: rgb(255 255 255 / 0.75);
+}
+.journey-finding__stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; gap: 0.625rem; margin: 0; }
+.journey-finding__stats div {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.1);
+}
+.journey-finding__stats dt { font-size: 0.875rem; line-height: 1.3; color: rgb(255 255 255 / 0.62); }
+.journey-finding__stats dd {
+  margin: 0.375rem 0 0;
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.journey-finding__stats div.is-over dd { color: var(--jt-alert); }
+
+.journey-trace__note {
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: var(--color-gray-50);
+}
+
+@media (max-width: 900px) {
+  .journey-finding { grid-template-columns: minmax(0, 1fr); }
+  /* The milestones run down the page here, so there's no stop above the card to point at. */
+  .journey-trace__thread,
+  .journey-finding__notch,
+  .journey-trace__milestone.is-incident::before { display: none; }
+
+  /* On a tablet or phone the milestones run down the page, like a tracking timeline. */
+  .journey-trace__milestones { height: auto; max-width: 35rem; margin: 1.5rem 0 0 var(--jt-axis); display: grid; }
+  .journey-trace__milestones::before {
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 1rem;
+    right: auto;
+    border-top: 0;
+    border-left: 1px solid var(--color-gray-30);
+  }
+  .journey-trace__milestone {
+    position: relative;
+    left: auto;
+    transform: none;
+    width: auto;
+    max-width: none;
+    padding: 0.4375rem 0;
+    display: grid;
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    text-align: left;
+  }
+  .journey-trace__num { margin: 0; }
+  .journey-trace__text { align-items: flex-start; gap: 0.125rem; }
+  .journey-trace__short { font-size: 0.9375rem; }
+}
+@media (max-width: 767px) {
+  .journey-trace { --jt-axis: 2.75rem; border-radius: 1.25rem; }
+  .journey-trace__chart { margin-top: 2.5rem; }
+  .journey-trace__milestones { margin-left: 0; }
+  .journey-trace__band-label { display: none; }
+  .journey-finding { border-radius: 1rem; padding: 1.25rem; }
+  .journey-finding__stats div { padding: 0.875rem; }
+  .journey-finding__stats dd { font-size: 1.1875rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .journey-trace__peak-dot::after { animation: none; }
+}

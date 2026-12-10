@@ -30,7 +30,7 @@ export function shipmentIntelligenceSchema(lang: Lang) {
     "@type": "SoftwareApplication",
     "@id": "https://suply.co/#shipment-intelligence",
     name: "Suply Shipment Intelligence",
-    url: lang === "es" ? "https://suply.co/es#ai-integration" : "https://suply.co/#ai-integration",
+    url: lang === "es" ? "https://suply.co/es" : "https://suply.co/",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     inLanguage: lang,

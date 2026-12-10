@@ -183,18 +183,18 @@ function launchEmail(row: Row, firstName: string, trackingNumber: string, langua
 
     return `Hola ${firstName.trim()},
 
-Te damos la bienvenida a Suply y gracias por acompañarnos en este piloto.
+Le damos la bienvenida a Suply y gracias por acompañarnos en este piloto.
 
-Es posible que ya hayas usado sensores anteriormente. Este piloto no se trata de recopilar más datos, sino de convertir los datos de tus embarques en información que ayude a tu equipo a entender qué ocurrió, dónde ocurrió, por qué ocurrió y qué hacer después.
+Es posible que ya haya usado sensores anteriormente. Este piloto no se trata de recopilar más datos, sino de convertir los datos de sus embarques en información que ayude a su equipo a entender qué ocurrió, dónde ocurrió, por qué ocurrió y qué hacer después.
 
-Nuestro objetivo es sencillo: ayudarte a identificar riesgos, reducir pérdidas, fortalecer reclamaciones y tomar mejores decisiones operativas en toda tu cadena de suministro.
+Nuestro objetivo es sencillo: ayudarle a identificar riesgos, reducir pérdidas, fortalecer reclamaciones y tomar mejores decisiones operativas en toda su cadena de suministro.
 
-Ya enviamos tus primeros ${deviceCount} ${deviceLabel} Suply por DHL.
+Ya enviamos sus primeros ${deviceCount} ${deviceLabel} Suply por DHL.
 
-Rastrea tu envío: ${dhlTrackingUrl(trackingNumber)}
+Rastree su envío: ${dhlTrackingUrl(trackingNumber)}
 Número de rastreo DHL: ${trackingNumber.trim()}
 
-Para que conozcas mejor el piloto y lo que estamos construyendo, preparamos una breve presentación que cubre:
+Para que conozca mejor el piloto y lo que estamos construyendo, preparamos una breve presentación que cubre:
 
 Cómo funcionará el piloto
 Cómo Suply captura e interpreta los eventos de los embarques
@@ -204,9 +204,9 @@ Cómo se verá el éxito durante el piloto
 Presentación: ${presentationUrl}
 Código de acceso: ${row.password}
 
-Nos emociona mostrarte lo que es posible cuando los datos de los embarques se convierten en información accionable.
+Nos emociona mostrarle lo que es posible cuando los datos de los embarques se convierten en información accionable.
 
-Si tienes alguna pregunta, simplemente responde a este correo y con gusto te ayudaremos.
+Si tiene alguna pregunta, simplemente responda a este correo y con gusto le ayudaremos.
 
 Saludos cordiales,
 ${row.accountManagerName?.trim() || "El equipo de Suply"}`;

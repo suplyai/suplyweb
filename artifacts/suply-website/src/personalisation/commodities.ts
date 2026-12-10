@@ -11,11 +11,17 @@ export interface CommodityPreset {
   id: CommodityId;
   /** Chip label. */
   label: L;
-  /** Plural noun in a sentence: "your bananas", "tus bananos". */
+  /** Plural noun in a sentence: "your bananas", "sus bananos". */
   noun: L;
   /** Singular adjective-ish form: "banana shipments", "envíos de banano". */
   shipments: L;
   defaultMode: Mode;
+  /**
+   * Most of it flies. Public shipment records (bills of lading, customs data)
+   * only cover sea freight, so for these goods they show that some goes by
+   * sea, not how most of it moves.
+   */
+  mostlyFlown?: boolean;
   /** Agreed carrying range for the illustrative timeline, in °C. */
   range: [number, number];
   setpoint: number;
@@ -168,6 +174,7 @@ export const COMMODITIES: Record<CommodityId, CommodityPreset> = {
     noun: { en: "flowers", es: "flores" },
     shipments: { en: "flower shipments", es: "envíos de flores" },
     defaultMode: "air",
+    mostlyFlown: true,
     range: [1, 4],
     setpoint: 2,
     receiverIssue: { en: "short vase life", es: "menor vida en florero" },
@@ -233,6 +240,7 @@ export const COMMODITIES: Record<CommodityId, CommodityPreset> = {
     noun: { en: "pharmaceuticals", es: "productos farmacéuticos" },
     shipments: { en: "pharma shipments", es: "envíos farmacéuticos" },
     defaultMode: "air",
+    mostlyFlown: true,
     range: [2, 8],
     setpoint: 5,
     receiverIssue: { en: "a temperature excursion on arrival", es: "una excursión de temperatura a la llegada" },

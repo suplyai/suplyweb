@@ -7,7 +7,6 @@ import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 import { SmoothScroll, getLenis } from "./SmoothScroll";
 import { Reveal, SplitReveal, type SplitPart } from "./motion";
-import { Eyebrow } from "./primitives";
 
 /** Scrolls to the top on navigation, or to the #hash target when there is one. */
 function ScrollManager() {
@@ -60,13 +59,13 @@ export function Layout({
 
 /** The centred page opening used on inner pages, as on trustly.com. */
 export function PageHero({
-  eyebrow,
   title,
   intro,
   children,
   className,
   align = "center",
 }: {
+  /** Ignored: the client does not want kicker labels above headings. Kept so old call sites compile. */
   eyebrow?: ReactNode;
   title: string | SplitPart[];
   intro?: ReactNode;
@@ -78,13 +77,6 @@ export function PageHero({
   return (
     <section className={cn("pb-14 pt-14 md:pb-20 md:pt-24", className)}>
       <div className={cn("container-x", center && "text-center")}>
-        {eyebrow && (
-          <Reveal y={12}>
-            <Eyebrow dot className={cn("mb-6", center && "justify-center")}>
-              {eyebrow}
-            </Eyebrow>
-          </Reveal>
-        )}
         <SplitReveal
           as="h1"
           trigger="mount"
@@ -108,9 +100,8 @@ export function PageHero({
   );
 }
 
-/** A section opening: eyebrow, headline that slides in, intro, optional action. */
+/** A section opening: headline that slides in, intro, optional action. No eyebrow labels. */
 export function SectionHeader({
-  eyebrow,
   title,
   intro,
   action,
@@ -119,6 +110,7 @@ export function SectionHeader({
   dark = false,
   size = "h1",
 }: {
+  /** Ignored: the client does not want kicker labels above headings. Kept so old call sites compile. */
   eyebrow?: ReactNode;
   title: string | SplitPart[];
   intro?: ReactNode;
@@ -134,7 +126,6 @@ export function SectionHeader({
     return (
       <div className={cn("grid gap-8 lg:grid-cols-12 lg:items-end", className)}>
         <div className="lg:col-span-7">
-          {eyebrow && <Eyebrow dot className={cn("mb-6", dark && "text-white/60")}>{eyebrow}</Eyebrow>}
           <SplitReveal text={title} className={typeClass} />
         </div>
         <div className="lg:col-span-5 lg:pb-2">
@@ -161,11 +152,6 @@ export function SectionHeader({
       )}
     >
       <div className={cn(!center && "max-w-[48rem]")}>
-        {eyebrow && (
-          <Eyebrow dot className={cn("mb-6", center && "justify-center", dark && "text-white/60")}>
-            {eyebrow}
-          </Eyebrow>
-        )}
         <SplitReveal text={title} className={typeClass} />
         {intro && (
           <Reveal delay={0.1}>

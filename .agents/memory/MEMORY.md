@@ -1,4 +1,4 @@
-- [Suply design language](suply-design-language.md) — mint panels + black/10 tint accents preferred; bilingual EN/ES copy rule; user is non-technical, remind to republish.
+- [Suply design language](suply-design-language.md) — Basalt design system since Dec 2026 (ink/white/grey/sage, no mint, no eyebrow labels, one-colour logo); bilingual EN/ES copy rule; user is non-technical, remind to republish.
 - [Suply new-page checklist](suply-new-pages.md) — new public pages must also be added to routeMeta.ts and sitemap.xml, not just App.tsx routes.
 - [Client presentations](client-presentations.md) — password-protected client decks: deck component + registry + DB row; /:slug catch-all must stay last; admin at /admin/presentations.
 - [Resend sender domain](resend-sender-domain.md) — Suply's domain was rejected as an unverified Resend sender; use a verified sender until domain setup is confirmed.

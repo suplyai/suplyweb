@@ -1,18 +1,37 @@
-import React, { useState, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Link } from "wouter";
-import { ChevronRight, ChevronLeft, ArrowRight, ArrowLeft, ShieldCheck, MapPin, FileText, CheckCircle2, AlertTriangle, AlertOctagon, Plus, Minus, Radio, Smartphone, Plane, Ship } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  AlertOctagon,
+  AlertTriangle,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  FileText,
+  MapPin,
+  Plane,
+  Radio,
+  ShieldCheck,
+  Ship,
+  Smartphone,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
 import { useLang } from "@/i18n/LangContext";
-
-const CAL_LINK = "suply/30min";
-function openCal() {
-  const cal = (window as unknown as Record<string, unknown>)["Cal"] as
-    | ({ ns: Record<string, (...a: unknown[]) => void> } & ((...a: unknown[]) => void))
-    | undefined;
-  cal?.ns?.["30min"]?.("modal", { calLink: CAL_LINK });
-}
+import { Layout } from "@/components/site/Layout";
+import {
+  Arrow,
+  Button,
+  ButtonLink,
+  CheckIcon,
+  DiagonalArrow,
+  MediaFrame,
+  PlusIcon,
+  openCal,
+} from "@/components/site/primitives";
+import { EASE, EASE_EXPO, Parallax, Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { scrollToTarget } from "@/components/site/SmoothScroll";
+import { GrowMedia } from "@/components/explainers/GrowMedia";
+import { PinnedSteps } from "@/components/explainers/PinnedSteps";
 
 // Data types
 type CargoType = "roses" | "blueberries" | "avocados" | null;
@@ -94,69 +113,380 @@ const CARGO_SPECS_ES: Record<NonNullable<CargoType>, CargoSpec> = {
   },
 };
 
-const SCENES = [
-  "intro",
-  "picker",
-  "paths",
-  "onboarding",
-  "profile",
-  "alert",
-  "phase",
-  "verdict",
-  "report",
-  "cta"
-];
 
-function LearnMore({ children }: { children: React.ReactNode }) {
+/** The ten scenes of the original walkthrough, now sections of one long page. */
+const SCENES = ["intro", "picker", "paths", "onboarding", "profile", "alert", "phase", "verdict", "report", "cta"] as const;
+type Scene = (typeof SCENES)[number];
+const sceneId = (s: Scene) => `hiw-${s}`;
+/** Scenes 2–8 are the seven chapters. */
+const FIRST_CHAPTER = 2;
+const LAST_CHAPTER = 8;
+
+const PHOTO = {
+  hero: "/pexels-kelly-6572479.jpg",
+  air: "/cargopl1.webp",
+  ocean: "/pexels-njeromin-12378286%20(1).jpg",
+  network: "/warehouse_gw.webp",
+  scan: "/portwork_scan.webp",
+};
+
+/** "Cut Roses" → "Cut roses": cargo and phase names read as sentence-case headings. */
+const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+
+/** Chapter opening: headline, with the intro beside (split) or below (center). */
+function ChapterHeader({
+  title,
+  intro,
+  align = "split",
+  className,
+}: {
+  title: string;
+  intro?: ReactNode;
+  align?: "split" | "center";
+  className?: string;
+}) {
+  if (align === "center") {
+    return (
+      <div className={cn("mx-auto max-w-[52rem] text-center", className)}>
+        <SplitReveal as="h2" text={title} className="type-h1" />
+        {intro && (
+          <Reveal delay={0.1}>
+            <div className="text-xl-body mx-auto mt-6 max-w-[44rem] text-gray-60">{intro}</div>
+          </Reveal>
+        )}
+      </div>
+    );
+  }
+  return (
+    <div className={cn("grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8", className)}>
+      <div className="lg:col-span-7">
+        <SplitReveal as="h2" text={title} className="type-h1" />
+      </div>
+      {intro && (
+        <Reveal delay={0.1} className="lg:col-span-5 lg:pb-1">
+          <div className="text-xl-body text-gray-60">{intro}</div>
+        </Reveal>
+      )}
+    </div>
+  );
+}
+
+function LearnMore({ children }: { children: ReactNode }) {
   const { lang } = useLang();
   const [open, setOpen] = useState(false);
+  const reduced = useReducedMotion();
+  const id = `learn-more-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
     <div className="mt-6">
       <button
-        onClick={() => setOpen(o => !o)}
+        type="button"
+        onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-widest text-suply-black/60 hover:text-suply-black transition-colors border-b border-suply-black/20 hover:border-suply-black pb-1"
+        aria-controls={id}
+        className="group inline-flex min-h-11 items-center gap-3 text-[0.9375rem] font-medium text-ink"
       >
-        {open ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+        <span
+          aria-hidden
+          className={cn(
+            "flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-300 ease-brand",
+            open ? "border-ink bg-ink text-white" : "border-gray-30 group-hover:border-ink",
+          )}
+        >
+          <PlusIcon className={cn("h-3.5 w-3.5 transition-transform duration-500 ease-brand", open && "rotate-45")} />
+        </span>
         {lang === "es" ? "Saber más" : "Learn more"}
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
+      <motion.div
+        id={id}
+        initial={false}
+        animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+        transition={reduced ? { duration: 0 } : { duration: 0.5, ease: EASE_EXPO, opacity: { duration: 0.3 } }}
+        aria-hidden={!open}
+        inert={!open}
+        className="overflow-hidden"
+      >
+        <div className="text-body max-w-[36rem] pt-4 text-gray-60">{children}</div>
+      </motion.div>
+    </div>
+  );
+}
+
+function Outcome({ children, className, tone = "sage" }: { children: ReactNode; className?: string; tone?: "sage" | "white" }) {
+  return (
+    <Reveal
+      className={cn(
+        "mt-10 flex max-w-[44rem] items-start gap-4 rounded-[1.25rem] p-5 text-left md:gap-5 md:p-6",
+        tone === "sage" ? "bg-sage-10" : "bg-white/75",
+        className,
+      )}
+    >
+      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-signal">
+        <Arrow className="h-4 w-4" />
+      </span>
+      <p className="text-l-body pt-1 text-ink">{children}</p>
+    </Reveal>
+  );
+}
+
+function Chips({ items, className, dark }: { items: string[]; className?: string; dark?: boolean }) {
+  return (
+    <Stagger as="ul" className={cn("flex flex-wrap gap-2", className)} stagger={0.035}>
+      {items.map((item) => (
+        <StaggerItem
+          as="li"
+          key={item}
+          y={10}
+          className={cn(
+            "rounded-full border px-3.5 py-2 text-[0.875rem] leading-tight",
+            dark ? "border-white/15 bg-white/10 text-white" : "border-gray-20 bg-white text-ink",
+          )}
+        >
+          {item}
+        </StaggerItem>
+      ))}
+    </Stagger>
+  );
+}
+
+function IconBadge({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <span aria-hidden className={cn("flex h-12 w-12 items-center justify-center rounded-full [&_svg]:h-5 [&_svg]:w-5", className)}>
+      {children}
+    </span>
+  );
+}
+
+type Step = { title: ReactNode; body?: ReactNode; flag?: boolean };
+
+/** The numbered list beside a pinned scene. Titles jump to their step while pinned. */
+function StepList({
+  steps,
+  active,
+  pinned,
+  goTo,
+  icon,
+}: {
+  steps: Step[];
+  active: number;
+  pinned: boolean;
+  goTo: (i: number) => void;
+  icon?: ReactNode;
+}) {
+  return (
+    <ol className="relative">
+      {steps.map((s, i) => {
+        const current = i === active;
+        const done = pinned && i < active;
+        const lit = !pinned || current;
+        const titleClass = cn(
+          "type-h4 text-left transition-colors duration-500",
+          lit || done ? "text-ink" : "text-gray-40",
+        );
+        return (
+          <li key={i} className="relative flex gap-5 pb-8 last:pb-0" aria-current={pinned && current ? "step" : undefined}>
+            {i < steps.length - 1 && (
+              <span aria-hidden className="absolute bottom-0 left-5 top-12 w-px -translate-x-1/2 bg-gray-20">
+                <span
+                  className={cn(
+                    "absolute inset-0 origin-top bg-ink transition-transform duration-700 ease-expo",
+                    !pinned || i < active ? "scale-y-100" : "scale-y-0",
+                  )}
+                />
+              </span>
+            )}
+            <span
+              aria-hidden
+              className={cn(
+                "mono relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-[0.8125rem] transition-colors duration-500",
+                s.flag && lit
+                  ? "bg-warning text-ink"
+                  : current || !pinned
+                    ? "bg-ink text-white"
+                    : done
+                      ? "bg-ink text-signal"
+                      : "border border-gray-30 bg-white text-gray-50",
+              )}
+            >
+              {icon ?? (done ? <CheckIcon className="h-3.5 w-3.5" /> : i + 1)}
+            </span>
+            <div className="min-w-0 pt-1.5">
+              {pinned ? (
+                <button type="button" onClick={() => goTo(i)} className={cn(titleClass, "block hover:text-ink")}>
+                  {s.title}
+                </button>
+              ) : (
+                <p className={titleClass}>{s.title}</p>
+              )}
+              {s.body && (
+                <div
+                  className={cn(
+                    "text-body mt-2 max-w-[30rem] transition-[color,opacity] duration-500",
+                    lit ? "text-gray-60" : "text-gray-60 opacity-45",
+                  )}
+                >
+                  {s.body}
+                </div>
+              )}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** A small reading trace for the three filters: defrost dip, brief spike, sustained deviation. */
+function Trace({ kind }: { kind: "defrost" | "spike" | "sustained" }) {
+  const reduced = useReducedMotion();
+  const base = {
+    defrost: "M0 46 C30 46 60 44 92 46 S112 47 120 52 S134 68 146 66 S158 48 172 46 S240 45 280 46",
+    spike: "M0 48 C40 48 80 46 120 47 S138 48 142 40 S148 10 152 12 S158 44 164 47 S240 48 280 46",
+    sustained: "M0 47 C30 47 60 46 84 47 S100 44 110 30 S124 14 140 15 S200 16 230 14 S262 15 280 16",
+  }[kind];
+  const alert = kind === "sustained";
+  const draw = reduced
+    ? {}
+    : {
+        initial: { pathLength: 0 },
+        whileInView: { pathLength: 1 },
+        viewport: { once: true, margin: "0px 0px -10% 0px" },
+        transition: { duration: 1.6, ease: EASE_EXPO, delay: 0.2 },
+      };
+  return (
+    <svg viewBox="0 0 280 80" fill="none" aria-hidden className="h-20 w-full overflow-visible">
+      <rect x="0" y="28" width="280" height="32" rx="4" fill="currentColor" opacity="0.06" />
+      <path d="M0 28H280M0 60H280" stroke="currentColor" strokeOpacity="0.28" strokeDasharray="2 4" />
+      {alert && <rect x="110" y="6" width="170" height="22" fill="var(--color-error)" opacity="0.14" />}
+      <motion.path
+        d={base}
+        stroke={alert ? "var(--color-error)" : "currentColor"}
+        strokeOpacity={alert ? 1 : 0.8}
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        {...draw}
+      />
+      {!alert && (
+        <circle
+          cx={kind === "defrost" ? 140 : 150}
+          cy={kind === "defrost" ? 64 : 14}
+          r="9"
+          stroke="currentColor"
+          strokeOpacity="0.45"
+          strokeDasharray="2 3"
+        />
+      )}
+    </svg>
+  );
+}
+
+/** Floating chapter control: previous and next, progress, and the cargo in play. */
+function ChapterDock({
+  visible,
+  chapter,
+  labels,
+  onPrev,
+  onNext,
+  prevLabel,
+  nextLabel,
+  cargo,
+  cargoOptions,
+  onCargo,
+  cargoGroupLabel,
+}: {
+  visible: boolean;
+  chapter: number;
+  labels: string[];
+  onPrev: () => void;
+  onNext: () => void;
+  prevLabel: string;
+  nextLabel: string;
+  cargo: CargoType;
+  cargoOptions: { id: NonNullable<CargoType>; label: string }[];
+  onCargo: (c: NonNullable<CargoType>) => void;
+  cargoGroupLabel: string;
+}) {
+  const reduced = useReducedMotion();
+  // Portalled to <body>: the page's <main> keeps a transform from its entry animation,
+  // which would otherwise pin this "fixed" bar to the page instead of the viewport.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!mounted) return null;
+  return createPortal(
+    <div className="pointer-events-none fixed inset-x-0 bottom-5 z-40 hidden justify-center lg:flex">
+      <AnimatePresence>
+        {visible && (
           <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
+            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
+            transition={{ duration: 0.5, ease: EASE_EXPO }}
+            className="glass-light pointer-events-auto flex items-center gap-1 rounded-full p-1.5"
           >
-            <div className="pt-4 text-[15px] leading-relaxed text-suply-black/70 max-w-xl">
-              {children}
+            <button
+              type="button"
+              onClick={onPrev}
+              aria-label={prevLabel}
+              className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-gray-10"
+            >
+              <ChevronLeft className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+            <div className="w-[20rem] px-2">
+              <div className="relative h-5 overflow-hidden">
+                <AnimatePresence initial={false} mode="popLayout">
+                  <motion.p
+                    key={chapter}
+                    initial={reduced ? false : { y: 14, opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={reduced ? undefined : { y: -14, opacity: 0 }}
+                    transition={{ duration: 0.4, ease: EASE_EXPO }}
+                    className="truncate text-[0.875rem] leading-5 text-ink"
+                  >
+                    {labels[chapter]}
+                  </motion.p>
+                </AnimatePresence>
+              </div>
+              <div className="mt-1.5 flex gap-1" aria-hidden>
+                {labels.map((l, i) => (
+                  <span
+                    key={l}
+                    className={cn(
+                      "h-[3px] flex-1 rounded-full transition-colors duration-500",
+                      i < chapter ? "bg-ink/45" : i === chapter ? "bg-ink" : "bg-gray-20",
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={onNext}
+              aria-label={nextLabel}
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-gray-80"
+            >
+              <ChevronRight className="h-4 w-4" strokeWidth={1.75} />
+            </button>
+            <span aria-hidden className="mx-1.5 h-6 w-px bg-gray-20" />
+            <div role="group" aria-label={cargoGroupLabel} className="flex gap-0.5">
+              {cargoOptions.map((o) => (
+                <button
+                  key={o.id}
+                  type="button"
+                  aria-pressed={cargo === o.id}
+                  onClick={() => onCargo(o.id)}
+                  className={cn(
+                    "h-10 rounded-full px-3.5 text-[0.875rem] transition-colors duration-300",
+                    cargo === o.id ? "bg-ink text-white" : "text-gray-60 hover:bg-gray-10 hover:text-ink",
+                  )}
+                >
+                  {o.label}
+                </button>
+              ))}
             </div>
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
-  );
-}
-
-function Kicker({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
-  return (
-    <p className={cn("text-xs font-bold uppercase tracking-[0.25em] mb-4", dark ? "text-white/40" : "text-suply-black/40")}>
-      {children}
-    </p>
-  );
-}
-
-function Outcome({ children }: { children: React.ReactNode }) {
-  const { lang } = useLang();
-  return (
-    <div className="mt-8 flex items-start gap-3 rounded-2xl bg-suply-mint/25 border border-suply-mint/50 p-4 md:p-5 max-w-2xl text-left">
-      <ArrowRight className="w-5 h-5 shrink-0 mt-1" />
-      <div>
-        <span className="font-bold uppercase tracking-widest text-[11px] block mb-1 text-suply-black/50">{lang === "es" ? "El resultado" : "The outcome"}</span>
-        <p className="text-[15px] md:text-base font-medium leading-relaxed text-suply-black">{children}</p>
-      </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -166,20 +496,12 @@ export default function HowItWorksPage() {
   const L = useCallback((en: string, esStr: string) => (es ? esStr : en), [es]);
   const CARGO_SPECS = es ? CARGO_SPECS_ES : CARGO_SPECS_EN;
   const homeHref = es ? "/es" : "/";
+  const reduced = useReducedMotion();
 
-  const [currentSceneIdx, setCurrentSceneIdx] = useState(0);
   const [cargo, setCargo] = useState<CargoType>(null);
-  const [introHeroImage] = useState(() => {
-    const images = ["/pexels-kelly-6572479.jpg", "/cargopl1.webp"];
-    return images[Math.floor(Math.random() * images.length)];
-  });
-  const [direction, setDirection] = useState(1);
-  const advanceTimer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mainRef = React.useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    mainRef.current?.scrollTo({ top: 0 });
-  }, [currentSceneIdx]);
+  const [activeScene, setActiveScene] = useState(0);
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sceneEls = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
     return () => {
@@ -187,21 +509,35 @@ export default function HowItWorksPage() {
     };
   }, []);
 
-  const currentScene = SCENES[currentSceneIdx];
-
-  const goNext = useCallback(() => {
-    setDirection(1);
-    setCurrentSceneIdx(prev => Math.min(prev + 1, SCENES.length - 1));
+  // Track the scene that crosses the middle of the viewport.
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const i = sceneEls.current.indexOf(e.target as HTMLElement);
+          if (i >= 0) setActiveScene(i);
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    sceneEls.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
   }, []);
 
-  const goPrev = useCallback(() => {
-    setDirection(-1);
-    setCurrentSceneIdx(prev => Math.max(prev - 1, 0));
+  const goTo = useCallback((i: number) => {
+    const el = sceneEls.current[Math.max(0, Math.min(SCENES.length - 1, i))];
+    if (el) scrollToTarget(el);
   }, []);
+  const goNext = useCallback(() => goTo(activeScene + 1), [goTo, activeScene]);
+  const goPrev = useCallback(() => goTo(activeScene - 1), [goTo, activeScene]);
 
-  // Keyboard navigation
+  // Keyboard navigation: the arrow keys step between scenes.
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
       if (e.key === "ArrowRight") goNext();
       if (e.key === "ArrowLeft") goPrev();
     };
@@ -209,806 +545,985 @@ export default function HowItWorksPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [goNext, goPrev]);
 
-  // Swipe handlers
-  const [touchStart, setTouchStart] = useState<{ x: number; y: number } | null>(null);
-  const [touchEnd, setTouchEnd] = useState<{ x: number; y: number } | null>(null);
-  const minSwipeDistance = 50;
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    const target = e.target as HTMLElement;
-    if (target.closest("button, a, input, [data-no-swipe]")) {
-      setTouchStart(null);
-      setTouchEnd(null);
-      return;
-    }
-    setTouchEnd(null);
-    setTouchStart({ x: e.targetTouches[0].clientX, y: e.targetTouches[0].clientY });
-  };
-  const onTouchMove = (e: React.TouchEvent) => {
-    if (!touchStart) return;
-    setTouchEnd({ x: e.targetTouches[0].clientX, y: e.targetTouches[0].clientY });
-  };
-  const onTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-    const dx = touchStart.x - touchEnd.x;
-    const dy = touchStart.y - touchEnd.y;
-    // Only navigate when horizontal intent clearly dominates
-    if (Math.abs(dx) < minSwipeDistance || Math.abs(dx) <= Math.abs(dy) * 1.5) return;
-    if (dx > 0) goNext();
-    else goPrev();
+  const sceneRef = (s: Scene) => (el: HTMLElement | null) => {
+    sceneEls.current[SCENES.indexOf(s)] = el;
   };
 
-  const variants = {
-    enter: (direction: number) => ({
-      x: direction > 0 ? 50 : -50,
-      opacity: 0,
-      scale: 0.98
-    }),
-    center: {
-      z: 0,
-      x: 0,
-      opacity: 1,
-      scale: 1
-    },
-    exit: (direction: number) => ({
-      x: direction < 0 ? 50 : -50,
-      opacity: 0,
-      scale: 0.98
-    })
+  const pickCargo = (c: NonNullable<CargoType>, advance: boolean) => {
+    setCargo(c);
+    if (advanceTimer.current) clearTimeout(advanceTimer.current);
+    if (!advance) return;
+    advanceTimer.current = setTimeout(() => {
+      advanceTimer.current = null;
+      goTo(SCENES.indexOf("paths"));
+    }, 400);
   };
 
   const spec = cargo ? CARGO_SPECS[cargo] : null;
   const isAir = spec?.mode === "air";
+  const cargoIds = ["roses", "blueberries", "avocados"] as NonNullable<CargoType>[];
+
+  const chapterTitles = [
+    es ? "Uno vigila. Uno demuestra." : "One watches. One proves.",
+    es ? "Tres identificadores. Todo el trayecto." : "Three identifiers. The whole journey.",
+    es ? "No todos los picos son iguales." : "Not all spikes are created equal.",
+    es ? "Solo alertas que importan" : "Meaningful alerts only",
+    es ? "Dónde ocurrió lo cambia todo." : "Where it happened changes everything.",
+    L("The verdict", "El veredicto"),
+    es ? "La evidencia que su asegurador necesita." : "The evidence your insurer needs.",
+  ];
+
+  const questions = es
+    ? ["¿Qué salió mal?", "¿Dónde ocurrió?", "¿Por qué importa?", "¿Quién cobra?"]
+    : ["What went wrong?", "Where did it happen?", "Why does it matter?", "Who gets paid?"];
+
+  const identifiers = [
+    {
+      title: isAir ? L("Airway bill", "Guía aérea") : L("Container number", "Número de contenedor"),
+      body: isAir
+        ? L("Resolves to flight numbers and airport-to-airport tracking.", "Se resuelve en números de vuelo y tracking de aeropuerto a aeropuerto.")
+        : L("Resolves to carrier milestones and deep-sea AIS tracking.", "Se resuelve en hitos del transportista y tracking AIS de alta mar."),
+    },
+    {
+      title: L("Device ID", "ID del dispositivo"),
+      body: L("Connects the physical Echo device to the digital twin.", "Conecta el dispositivo Echo físico con su gemelo digital."),
+    },
+    {
+      title: L("Commodity type", "Tipo de producto"),
+      body: cargo ? (
+        <span className="inline-flex items-center gap-2 rounded-full bg-signal-soft py-1 pl-1.5 pr-3 text-ink">
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-ink text-signal">
+            <CheckIcon className="h-3 w-3" />
+          </span>
+          <span className="text-[0.875rem] font-medium">{es ? `Perfil de ${spec?.name} aplicado` : `${spec?.name} Profile Applied`}</span>
+        </span>
+      ) : (
+        L("e.g. Roses, Blueberries, Avocados", "p. ej. rosas, arándanos, aguacates")
+      ),
+    },
+  ];
+
+  const reconstructed = isAir
+    ? es
+      ? [
+          "Hitos del transportista",
+          "Tracking de vuelo, del despegue al aterrizaje",
+          "Detección de reprogramación entre vuelos",
+          "Medición de tránsito en aeropuerto y espera en pista",
+        ]
+      : [
+          "Carrier milestones",
+          "Flight tracking, departure to touchdown",
+          "Rebooking detection between flights",
+          "Airport transit and tarmac dwell measurement",
+        ]
+    : es
+      ? [
+          "Hitos del transportista",
+          "Posiciones AIS por satélite: alta mar, no solo cerca de costa",
+          "Detección de transbordos",
+          "Medición de espera en puerto",
+        ]
+      : [
+          "Carrier milestones",
+          "Satellite AIS vessel positions: deep sea, not just near shore",
+          "Transshipment detection",
+          "Port dwell measurement",
+        ];
+
+  const phases = (isAir
+    ? es
+      ? [
+          ["Aeropuerto de origen", "De la creación al despegue del primer vuelo", false],
+          ["Tramo de vuelo", "Mientras está confirmado a bordo de un vuelo identificado", false],
+          ["Tránsito en aeropuerto", "Entre vuelos, en pista y en terminales de carga. Aquí se esconden la mayoría de las excursiones.", true],
+          ["Post-llegada", "Se excluye automáticamente del veredicto. Lo que pasa después de la entrega es problema del receptor. Viene de fábrica, no es un ajuste.", false],
+        ]
+      : [
+          ["Origin Airport", "Creation to wheels-up on the first flight", false],
+          ["Flight Leg", "While confirmed aboard a named flight", false],
+          ["Airport Transit", "Between flights, on the tarmac and in cargo terminals. This is where most excursions hide.", true],
+          ["Post-Arrival", "Automatically excluded from the verdict. What happens after delivery is the receiver's problem. Baked in, not a setting.", false],
+        ]
+    : es
+      ? [
+          ["Puerto de origen", "De la creación a la primera salida confirmada", false],
+          ["Tramo de buque", "Mientras está confirmado a bordo de un buque identificado", false],
+          ["Espera en puerto", "Durante el transbordo entre tramos. Aquí se esconden la mayoría de las excursiones.", true],
+          ["Post-llegada", "Se excluye automáticamente del veredicto. Lo que pasa después de la entrega es problema del receptor. Viene de fábrica, no es un ajuste.", false],
+        ]
+      : [
+          ["Origin Port", "Creation to first confirmed departure", false],
+          ["Vessel Leg", "While confirmed aboard a named vessel", false],
+          ["Port Dwell", "During transshipment between legs. This is where most excursions hide.", true],
+          ["Post-Arrival", "Automatically excluded from the verdict. What happens after delivery is the receiver's problem. Baked in, not a setting.", false],
+        ]) as [string, string, boolean][];
+
+  const ModeIcon = isAir ? Plane : Ship;
+  const chapterIndex = activeScene - FIRST_CHAPTER;
 
   return (
-    <div 
-      className="fixed inset-0 bg-suply-off-white text-suply-black overflow-hidden flex flex-col font-sans"
-      onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
-      onTouchEnd={onTouchEnd}
-    >
-      <div className="hero-grain" />
-
-      {/* Progress Bar */}
-      <div className="absolute top-0 left-0 right-0 h-1.5 bg-suply-black/5 z-50 flex">
-        {SCENES.map((scene, idx) => (
-          <div 
-            key={scene} 
-            className="flex-1 border-r border-suply-black/10 last:border-0 h-full relative"
+    <Layout lang={lang}>
+      {/* Intro */}
+      <section id={sceneId("intro")} ref={sceneRef("intro")} className="pt-14 md:pt-24">
+        <div className="container-x text-center">
+          <SplitReveal
+            as="h1"
+            trigger="mount"
+            text={es ? "Resultados.\nNo más paneles." : "Outcomes.\nNot more dashboards."}
+            className="type-display mx-auto max-w-[64rem]"
+          />
+          <Reveal delay={0.25} y={16}>
+            <p className="text-xl-body mx-auto mt-7 max-w-[42rem] text-gray-60">
+              {L(
+                "We are not a sensor company. We are not a tracking company. Sensors and tracking are inputs. What we sell is the judgment layer that answers four questions:",
+                "No somos una empresa de sensores. No somos una empresa de tracking. Los sensores y el tracking son insumos. Lo que vendemos es la capa de juicio que responde cuatro preguntas:"
+              )}
+            </p>
+          </Reveal>
+          <Stagger
+            as="ul"
+            delay={0.35}
+            stagger={0.07}
+            className="mx-auto mt-8 grid max-w-[46rem] grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-center"
           >
-            {idx <= currentSceneIdx && (
-              <motion.div 
-                className="absolute inset-0 bg-suply-mint"
-                initial={idx === currentSceneIdx ? { scaleX: 0, transformOrigin: "left" } : { scaleX: 1 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.4 }}
-              />
+            {questions.map((q) => (
+              <StaggerItem
+                as="li"
+                key={q}
+                y={12}
+                className="flex items-center justify-center rounded-[1rem] border border-gray-20 bg-white px-3.5 py-3 text-center text-[0.9375rem] leading-tight sm:rounded-full sm:px-4 sm:py-2.5"
+              >
+                {q}
+              </StaggerItem>
+            ))}
+          </Stagger>
+          <Reveal delay={0.55} y={12}>
+            <div className="mt-10 flex justify-center">
+              <Button onClick={() => goTo(SCENES.indexOf("picker"))}>{L("See how it works", "Ver cómo funciona")}</Button>
+            </div>
+          </Reveal>
+        </div>
+        <div className="container-wide mt-14 md:mt-20">
+          <GrowMedia from={0.92}>
+            <MediaFrame innerClassName="aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/7.5]">
+              <Parallax amount={40} scale={[1.12, 1]} className="absolute inset-0">
+                <img
+                  src={PHOTO.hero}
+                  alt={L("Suply cold chain freight", "Carga de cadena de frío Suply")}
+                  className="h-full w-full object-cover object-center"
+                />
+              </Parallax>
+              <div aria-hidden className="grain pointer-events-none absolute inset-0" />
+            </MediaFrame>
+          </GrowMedia>
+        </div>
+        <div className="container-x section">
+          <ScrollFill
+            text={L(
+              "How does Suply work? A single-use sensor travels with the cargo and records temperature, humidity and shock continuously. The platform judges the data against 120+ commodity profiles, tags every excursion to a journey phase and custodian, and issues a signed verdict — in a $430–500B cold chain market losing 526Mt of food a year.",
+              "¿Cómo funciona Suply? Un sensor de un solo uso viaja con la carga y registra temperatura, humedad e impactos de forma continua. La plataforma juzga los datos contra más de 120 perfiles de producto, etiqueta cada excursión con una fase del trayecto y un custodio, y emite un veredicto firmado — en un mercado de cadena de frío de $430–500B que pierde 526Mt de alimentos al año."
+            )}
+            className="mx-auto max-w-[62rem] text-[1.75rem] leading-[1.18] tracking-[-0.03em] md:text-[2.5rem] md:leading-[1.12]"
+          />
+        </div>
+      </section>
+
+      {/* Picker */}
+      <section id={sceneId("picker")} ref={sceneRef("picker")} className="pb-24 md:pb-36">
+        <div className="container-x">
+          <div className="mx-auto max-w-[52rem] text-center">
+            <SplitReveal as="h2" text={L("Choose your cargo", "Elija su carga")} className="type-h1" />
+            <Reveal delay={0.1}>
+              <p className="text-xl-body mx-auto mt-6 max-w-[40rem] text-gray-60">
+                {L("Temperature means nothing without biology. What are we shipping?", "La temperatura no significa nada sin biología. ¿Qué vamos a enviar?")}
+              </p>
+            </Reveal>
+          </div>
+          <Stagger className="mt-12 grid gap-3 md:mt-16 md:grid-cols-3 md:gap-4" stagger={0.08}>
+            {cargoIds.map((c) => {
+              const s = CARGO_SPECS[c];
+              const selected = cargo === c;
+              const Icon = s.mode === "air" ? Plane : Ship;
+              return (
+                <StaggerItem key={c}>
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => pickCargo(c, true)}
+                    className={cn(
+                      "group relative flex h-full min-h-[15rem] w-full flex-col rounded-[1.5rem] p-6 text-left transition-[background-color,color,box-shadow] duration-500 ease-brand md:min-h-[21rem] md:p-7",
+                      selected ? "bg-ink text-white" : "bg-gray-5 text-ink hover:bg-gray-10",
+                    )}
+                  >
+                    <span className={cn("flex items-center gap-2 text-[0.875rem]", selected ? "text-white/60" : "text-gray-50")}>
+                      <Icon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
+                      {s.modeLabel}
+                    </span>
+                    <span className="mt-auto block pt-10">
+                      <span className="type-h2 block">{sentence(s.name)}</span>
+                      <span className={cn("mt-2 block text-[0.9375rem]", selected ? "text-white/70" : "text-gray-60")}>{s.risk}</span>
+                    </span>
+                    <span className="mt-6 flex items-center justify-between gap-4">
+                      <span
+                        className={cn(
+                          "mono rounded-full px-3 py-1.5 text-[0.8125rem]",
+                          selected ? "bg-white/10 text-white" : "bg-white text-ink",
+                        )}
+                      >
+                        {s.temp}
+                      </span>
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "icon-btn transition-[background-color,color,transform] duration-500 ease-brand",
+                          selected ? "bg-signal text-ink" : "bg-white text-ink group-hover:bg-ink group-hover:text-white",
+                        )}
+                      >
+                        {selected ? (
+                          <CheckIcon />
+                        ) : (
+                          <DiagonalArrow className="transition-transform duration-500 ease-brand group-hover:rotate-45" />
+                        )}
+                      </span>
+                    </span>
+                  </button>
+                </StaggerItem>
+              );
+            })}
+          </Stagger>
+          <div className="mt-8 flex h-5 justify-center" aria-live="polite">
+            {!cargo && (
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[0.875rem] text-gray-50">
+                {L("Select one to continue", "Seleccione una para continuar")}
+              </motion.p>
             )}
           </div>
-        ))}
-      </div>
-
-      {/* Navigation Top Bar */}
-      <header className="absolute top-6 left-6 right-6 z-50 flex justify-between items-center mix-blend-difference text-white">
-        <Link href={homeHref} className="hover:opacity-70 transition-opacity">
-          <img src="/logo_white (1).png" alt="Suply" className="h-[28px] w-auto" />
-        </Link>
-        <div className="flex items-center gap-4">
-          <button 
-            onClick={goPrev} 
-            disabled={currentSceneIdx === 0}
-            aria-label={L("Previous step", "Paso anterior")}
-            className="p-2 rounded-full hover:bg-white/10 disabled:opacity-30 transition-colors"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-          <span className="font-sans text-sm font-medium tracking-widest uppercase opacity-80">
-            {currentSceneIdx + 1} / {SCENES.length}
-          </span>
-          <button 
-            onClick={goNext} 
-            disabled={currentSceneIdx === SCENES.length - 1}
-            aria-label={L("Next step", "Paso siguiente")}
-            className="p-2 rounded-full hover:bg-white/10 disabled:opacity-30 transition-colors"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </button>
         </div>
-      </header>
+      </section>
 
-      {/* Main Content Area */}
-      <main ref={mainRef} className="flex-1 relative z-10 flex px-6 pb-16 pt-24 md:px-12 md:pb-12 lg:px-24 lg:pb-16 h-full min-h-0 overflow-y-auto">
-        <AnimatePresence mode="wait" custom={direction}>
-          <motion.div
-            key={currentScene}
-            custom={direction}
-            variants={variants}
-            initial="enter"
-            animate="center"
-            exit="exit"
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full max-w-5xl m-auto"
-          >
-            
-            {currentScene === "intro" && (
-              <div className="grid md:grid-cols-2 gap-12 lg:gap-24 items-center">
-                <div>
-                  <h1 className="text-[44px] md:text-[64px] lg:text-[84px] leading-[0.9] font-display uppercase tracking-[-0.02em] mb-5">
-                    {es ? <>Resultados.<br />No más<br />paneles.</> : <>Outcomes.<br />Not more<br />dashboards.</>}
-                  </h1>
-                  <p className="text-lg md:text-xl leading-relaxed text-suply-black/80 font-medium mb-5">
-                    {L(
-                      "We are not a sensor company. We are not a tracking company. Sensors and tracking are inputs. What we sell is the judgment layer that answers four questions:",
-                      "No somos una empresa de sensores. No somos una empresa de tracking. Los sensores y el tracking son insumos. Lo que vendemos es la capa de juicio que responde cuatro preguntas:"
-                    )}
-                  </p>
-                  <div className="grid grid-cols-2 gap-2 mb-6 max-w-md">
-                    {(es
-                      ? ["¿Qué salió mal?", "¿Dónde ocurrió?", "¿Por qué importa?", "¿Quién cobra?"]
-                      : ["What went wrong?", "Where did it happen?", "Why does it matter?", "Who gets paid?"]
-                    ).map((q, i) => (
-                      <motion.div
-                        key={q}
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.2 + i * 0.12 }}
-                        className="bg-white border border-black/5 rounded-xl px-4 py-3 text-sm font-bold"
-                      >
-                        {q}
-                      </motion.div>
-                    ))}
-                  </div>
-                  <p className="text-[15px] leading-relaxed text-suply-black/70 mb-6 max-w-md">
-                    {L(
-                      "How does Suply work? A single-use sensor travels with the cargo and records temperature, humidity and shock continuously. The platform judges the data against 120+ commodity profiles, tags every excursion to a journey phase and custodian, and issues a signed verdict — in a $430–500B cold chain market losing 526Mt of food a year.",
-                      "¿Cómo funciona Suply? Un sensor de un solo uso viaja con la carga y registra temperatura, humedad e impactos de forma continua. La plataforma juzga los datos contra más de 120 perfiles de producto, etiqueta cada excursión con una fase del trayecto y un custodio, y emite un veredicto firmado — en un mercado de cadena de frío de $430–500B que pierde 526Mt de alimentos al año."
-                    )}
-                  </p>
-                  <Button onClick={goNext} size="lg" className="bg-suply-black text-suply-off-white hover:bg-suply-black/80 rounded-full px-8 py-6 text-lg font-bold group">
-                    {L("See How It Works", "Ver cómo funciona")} <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </div>
-                <motion.div
-                  initial={{ y: 20, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.3 }}
-                  className="relative aspect-square rounded-[40px] overflow-hidden"
-                >
-                  <img src={introHeroImage} alt={L("Suply cold chain freight", "Carga de cadena de frío Suply")} className="absolute inset-0 w-full h-full object-cover object-center" />
-                  <div className="hero-sun-rays opacity-50" />
-                  <div className="hero-grain opacity-30" />
-                </motion.div>
-              </div>
+      {/* Chapter 01: the signal */}
+      <section id={sceneId("paths")} ref={sceneRef("paths")} className="border-t border-gray-20">
+        <div className="container-x section">
+          <ChapterHeader
+            title={es ? "Uno vigila.\nUno demuestra." : "One watches.\nOne proves."}
+            intro={L(
+              "Every shipment carries an Echo, a matchbox-sized sensor that just broadcasts. From there, two paths work together.",
+              "Cada envío lleva un Echo, un sensor del tamaño de una caja de fósforos que simplemente transmite. A partir de ahí, dos caminos trabajan juntos."
             )}
+          />
+          <div className="mt-14 grid gap-4 md:mt-20 lg:grid-cols-12 lg:gap-5">
+            <Reveal className="lg:col-span-7">
+              <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-gray-5">
+                <div className="p-6 md:p-9">
+                  <IconBadge className="bg-white text-ink">
+                    <Radio strokeWidth={1.6} />
+                  </IconBadge>
+                  <h3 className="type-h3 mt-8">{L("The Suply network", "La red Suply")}</h3>
+                  <p className="text-body mt-4 max-w-[32rem] text-gray-60">
+                    {L(
+                      "120 million gateways worldwide pick up the Echo in transit. Wherever your shipment goes, something is listening. If a reading drifts, you know while there's still time to react.",
+                      "120 millones de gateways en todo el mundo captan el Echo en tránsito. Vaya donde vaya su envío, algo está escuchando. Si una lectura se desvía, usted lo sabe mientras aún hay tiempo para reaccionar."
+                    )}
+                  </p>
+                </div>
+                <div className="relative mt-auto min-h-[16rem] flex-1 overflow-hidden md:min-h-[20rem]">
+                  <img
+                    src={PHOTO.network}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-brand group-hover:scale-[1.04]"
+                  />
+                </div>
+              </article>
+            </Reveal>
+            <Reveal delay={0.08} className="lg:col-span-5">
+              <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-ink text-white">
+                <div className="p-6 md:p-9">
+                  <IconBadge className="bg-white/10 text-signal">
+                    <Smartphone strokeWidth={1.6} />
+                  </IconBadge>
+                  <h3 className="type-h3 mt-8">{L("The arrival scan", "El escaneo de llegada")}</h3>
+                  <p className="text-body mt-4 max-w-[30rem] text-white/70">
+                    {L(
+                      "When the network flags something, anyone walks within range with the app and pulls the complete history straight off the device. The definitive, evidence-grade record, exactly when you need it.",
+                      "Cuando la red marca algo, cualquiera se acerca con la app y descarga el historial completo directamente del dispositivo. El registro definitivo, con calidad de evidencia, justo cuando lo necesita."
+                    )}
+                  </p>
+                </div>
+                <div className="relative mt-auto min-h-[16rem] flex-1 overflow-hidden md:min-h-[20rem]">
+                  <img
+                    src={PHOTO.scan}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover object-[70%_center] transition-transform duration-[1.4s] ease-brand group-hover:scale-[1.04]"
+                  />
+                </div>
+              </article>
+            </Reveal>
+          </div>
+          <Outcome>
+            {L(
+              "The network watches everywhere and tells you when to look closer. You act in transit, and land holding the record a claim rests on.",
+              "La red vigila en todas partes y le dice cuándo mirar más de cerca. Usted actúa en tránsito y aterriza con el registro sobre el que se sostiene un reclamo."
+            )}
+          </Outcome>
+        </div>
+      </section>
 
-            {currentScene === "picker" && (
-              <div className="text-center w-full max-w-4xl mx-auto">
-                <h2 className="text-[40px] md:text-[64px] font-display uppercase mb-4">{L("Choose your cargo", "Elige tu carga")}</h2>
-                <p className="text-xl text-suply-black/70 mb-12">{L("Temperature means nothing without biology. What are we shipping?", "La temperatura no significa nada sin biología. ¿Qué vamos a enviar?")}</p>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {(["roses", "blueberries", "avocados"] as NonNullable<CargoType>[]).map((c) => (
-                    <button
-                      key={c}
-                      onClick={() => {
-                        setCargo(c);
-                        if (advanceTimer.current) clearTimeout(advanceTimer.current);
-                        advanceTimer.current = setTimeout(() => {
-                          advanceTimer.current = null;
-                          goNext();
-                        }, 400);
-                      }}
+      {/* Chapter 02: the setup */}
+      <section id={sceneId("onboarding")} ref={sceneRef("onboarding")} className="bg-gray-5">
+        <div className="container-x pt-24 lg:pt-36">
+          <ChapterHeader
+            title={es ? "Tres identificadores.\nTodo el trayecto." : "Three identifiers.\nThe whole journey."}
+            intro={
+              isAir
+                ? L(
+                    "Airway bill, device ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
+                    "Guía aérea, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
+                  )
+                : L(
+                    "Container number, device ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
+                    "Número de contenedor, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
+                  )
+            }
+          />
+        </div>
+        <PinnedSteps count={3} staticIndex={2}>
+          {({ active, pinned, goTo: goToStep }) => (
+            <div className="container-x w-full pt-14 lg:pt-0">
+              <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-8">
+                <div className="lg:col-span-5">
+                  <StepList steps={identifiers} active={active} pinned={pinned} goTo={goToStep} />
+                </div>
+                <div className="lg:col-span-7">
+                  <MediaFrame innerClassName="h-[34rem] md:h-[36rem] lg:h-[min(38rem,72vh)]">
+                    <AnimatePresence initial={false}>
+                      <motion.img
+                        key={isAir ? "air" : "ocean"}
+                        src={isAir ? PHOTO.air : PHOTO.ocean}
+                        alt=""
+                        loading="lazy"
+                        className="absolute inset-0 h-full w-full object-cover"
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.06 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: reduced ? 0 : 1.1, ease: EASE_EXPO }}
+                      />
+                    </AnimatePresence>
+                    <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-ink/35 via-ink/0 to-ink/85" />
+                    <ul className="absolute left-3 top-3 flex flex-col items-start gap-2 md:left-6 md:top-6">
+                      {identifiers.map((idf, i) => {
+                        const state = i < active ? "done" : i === active ? "active" : "todo";
+                        return (
+                          <li
+                            key={i}
+                            className={cn(
+                              "flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-[0.875rem] transition-[background-color,color,box-shadow] duration-500",
+                              state === "todo" ? "glass text-white/80" : "bg-white text-ink shadow-[0_12px_30px_-16px_rgba(7,7,7,0.6)]",
+                            )}
+                          >
+                            <span
+                              aria-hidden
+                              className={cn(
+                                "mono flex h-7 w-7 items-center justify-center rounded-full text-[0.6875rem] transition-colors duration-500",
+                                state === "done" ? "bg-ink text-signal" : state === "active" ? "bg-signal text-ink" : "bg-white/15 text-white",
+                              )}
+                            >
+                              {state === "done" ? <CheckIcon className="h-3 w-3" /> : i + 1}
+                            </span>
+                            {idf.title}
+                          </li>
+                        );
+                      })}
+                    </ul>
+                    <div
                       className={cn(
-                        "p-8 rounded-[32px] border-2 transition-all duration-300 text-left flex flex-col items-center justify-center aspect-square",
-                        cargo === c ? "border-suply-black bg-suply-black text-white" : "border-suply-black/10 bg-white hover:border-suply-black/30 hover:-translate-y-2"
+                        "absolute inset-x-3 bottom-3 rounded-[1.25rem] border border-white/10 bg-ink/70 p-5 text-white backdrop-blur-xl transition-opacity duration-700 md:inset-x-6 md:bottom-6 md:p-6",
+                        active >= 2 ? "opacity-100" : "opacity-60",
                       )}
                     >
-                      <span className={cn("text-xs font-bold uppercase tracking-[0.25em] mb-3 flex items-center gap-1.5", cargo === c ? "text-white/50" : "text-suply-black/40")}>
-                        {CARGO_SPECS[c!].mode === "air" ? <Plane className="w-3.5 h-3.5" /> : <Ship className="w-3.5 h-3.5" />}
-                        {CARGO_SPECS[c!].modeLabel}
-                      </span>
-                      <span className="font-display text-3xl uppercase mb-2">
-                        {CARGO_SPECS[c!].name}
-                      </span>
-                      <span className={cn("text-sm font-medium mb-3", cargo === c ? "text-white/70" : "text-suply-black/60")}>
-                        {CARGO_SPECS[c!].risk}
-                      </span>
-                      <span className={cn("px-3 py-1 rounded-full text-xs font-bold tracking-wider", cargo === c ? "bg-white/15 text-white" : "bg-suply-mint/30 text-suply-black")}>
-                        {CARGO_SPECS[c!].temp}
-                      </span>
-                    </button>
-                  ))}
+                      <p className="text-[0.9375rem] text-white/75">
+                        {L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}
+                      </p>
+                      <Chips key={isAir ? "air" : "ocean"} items={reconstructed} dark className="mt-4" />
+                    </div>
+                  </MediaFrame>
                 </div>
-                {!cargo && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-8 text-sm font-bold uppercase tracking-widest text-suply-black/40">
-                    {L("Select one to continue", "Selecciona una para continuar")}
-                  </motion.p>
+              </div>
+            </div>
+          )}
+        </PinnedSteps>
+        <div className="container-x pb-24 lg:pb-36">
+          <Outcome className="lg:mt-4">
+            {isAir
+              ? L(
+                  "The entire journey is reconstructed for you, which flight, which airport, which leg, without your team lifting a finger or connecting a single system.",
+                  "Todo el trayecto se reconstruye por usted, qué vuelo, qué aeropuerto, qué tramo, sin que su equipo mueva un dedo ni conecte un solo sistema."
+                )
+              : L(
+                  "The entire journey is reconstructed for you, which vessel, which port, which leg, without your team lifting a finger or connecting a single system.",
+                  "Todo el trayecto se reconstruye por usted, qué buque, qué puerto, qué tramo, sin que su equipo mueva un dedo ni conecte un solo sistema."
                 )}
-              </div>
-            )}
+          </Outcome>
+          <LearnMore>
+            {isAir
+              ? L(
+                  "When your freight is rebooked onto another flight, we detect it automatically because we are already tracking that flight. That is how we identify rebookings and measure airport transit time. Satellite device connectivity, reading device data from anywhere on Earth, is on the roadmap for the next 12 to 24 months.",
+                  "Cuando su carga se reprograma en otro vuelo, lo detectamos automáticamente porque ya estamos siguiendo ese vuelo. Así identificamos reprogramaciones y medimos el tiempo de tránsito en aeropuerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
+                )
+              : L(
+                  "When the carrier moves your container onto another vessel, we detect it automatically because we are already tracking that vessel. That is how we identify transshipments and measure port dwell. Satellite device connectivity, reading device data from anywhere on Earth, is on the roadmap for the next 12 to 24 months.",
+                  "Cuando el transportista mueve su contenedor a otro buque, lo detectamos automáticamente porque ya estamos siguiendo ese buque. Así identificamos transbordos y medimos la espera en puerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
+                )}
+          </LearnMore>
+        </div>
+      </section>
 
-            {currentScene === "paths" && (
-              <div className="w-full">
-                <div className="max-w-3xl mb-8">
-                  <Kicker>{L("Chapter 01: The Signal", "Capítulo 01: La señal")}</Kicker>
-                  <h2 className="text-[36px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>Uno vigila.<br/>Uno demuestra.</> : <>One watches.<br/>One proves.</>}</h2>
-                  <p className="text-lg md:text-xl text-suply-black/80">
-                    {L(
-                      "Every shipment carries an Echo, a matchbox-sized sensor that just broadcasts. From there, two paths work together.",
-                      "Cada envío lleva un Echo, un sensor del tamaño de una caja de fósforos que simplemente transmite. A partir de ahí, dos caminos trabajan juntos."
-                    )}
-                  </p>
-                </div>
-                <div className="grid md:grid-cols-2 gap-6 max-w-4xl">
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15 }} className="bg-white p-8 rounded-[32px] border border-black/5">
-                    <div className="w-12 h-12 bg-suply-mint/40 rounded-full flex items-center justify-center mb-6">
-                      <Radio className="w-6 h-6" />
-                    </div>
-                    <p className="text-xs font-bold uppercase tracking-[0.25em] text-suply-black/40 mb-2">{L("The Watch", "La vigilancia")}</p>
-                    <h3 className="font-display text-2xl uppercase mb-3">{L("The Suply Network", "La red Suply")}</h3>
-                    <p className="text-suply-black/70">{L(
-                      "120 million gateways worldwide pick up the Echo in transit. Wherever your shipment goes, something is listening. If a reading drifts, you know while there's still time to react.",
-                      "120 millones de gateways en todo el mundo captan el Echo en tránsito. Vaya donde vaya tu envío, algo está escuchando. Si una lectura se desvía, lo sabes mientras aún hay tiempo para reaccionar."
-                    )}</p>
-                  </motion.div>
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="bg-suply-black text-white p-8 rounded-[32px] relative overflow-hidden">
-                    <div className="hero-grain opacity-20" />
-                    <div className="relative z-10">
-                      <div className="w-12 h-12 bg-suply-peach text-suply-black rounded-full flex items-center justify-center mb-6">
-                        <Smartphone className="w-6 h-6" />
-                      </div>
-                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/40 mb-2">{L("The Proof", "La prueba")}</p>
-                      <h3 className="font-display text-2xl uppercase mb-3">{L("The Arrival Scan", "El escaneo de llegada")}</h3>
-                      <p className="text-white/75">{L(
-                        "When the network flags something, anyone walks within range with the app and pulls the complete history straight off the device. The definitive, evidence-grade record, exactly when you need it.",
-                        "Cuando la red marca algo, cualquiera se acerca con la app y descarga el historial completo directamente del dispositivo. El registro definitivo, con calidad de evidencia, justo cuando lo necesitas."
-                      )}</p>
-                    </div>
-                  </motion.div>
-                </div>
-                <Outcome>
-                  {L(
-                    "The network watches everywhere and tells you when to look closer. You act in transit, and land holding the record a claim rests on.",
-                    "La red vigila en todas partes y te dice cuándo mirar más de cerca. Actúas en tránsito y aterrizas con el registro sobre el que se sostiene un reclamo."
+      {/* Chapter 03: the rulebook */}
+      <section id={sceneId("profile")} ref={sceneRef("profile")}>
+        <div className="container-x section grid gap-12 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <div className="order-2 lg:sticky lg:top-[max(6rem,calc(50vh-19rem))] lg:order-1 lg:col-span-6">
+            <Reveal>
+              <div className="relative overflow-hidden rounded-[2rem] bg-sage-10 px-4 py-14 sm:px-10 md:py-20 lg:px-14">
+                <div aria-hidden className="dot-grid-ink absolute inset-0 opacity-80 mask-fade-b" />
+                <AnimatePresence initial={false}>
+                  {spec && (
+                    <motion.span
+                      key={spec.mode}
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0 }}
+                      className="absolute left-5 top-5 inline-flex items-center gap-2 rounded-full bg-white px-3 py-1.5 text-[0.875rem] text-gray-60"
+                    >
+                      <ModeIcon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
+                      {spec.modeLabel}
+                    </motion.span>
                   )}
-                </Outcome>
-              </div>
-            )}
-
-            {currentScene === "onboarding" && (
-              <div className="w-full">
-                <div className="max-w-3xl">
-                  <Kicker>{L("Chapter 02: The Setup", "Capítulo 02: La configuración")}</Kicker>
-                  <h2 className="text-[40px] md:text-[64px] font-display uppercase leading-[0.9] mb-4">{es ? <>Tres identificadores.<br/>Todo el trayecto.</> : <>Three identifiers.<br/>The whole journey.</>}</h2>
-                  <p className="text-lg md:text-xl text-suply-black/80 mb-8">
-                    {isAir
-                      ? L(
-                          "Airway bill, device ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
-                          "Guía aérea, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de ti. Sin integraciones, sin feeds de datos, sin proyectos de IT."
-                        )
-                      : L(
-                          "Container number, device ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
-                          "Número de contenedor, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de ti. Sin integraciones, sin feeds de datos, sin proyectos de IT."
-                        )}
-                  </p>
+                </AnimatePresence>
+                <div className="relative mx-auto max-w-[26rem] rounded-[1.5rem] bg-white p-6 shadow-[0_40px_80px_-48px_rgba(7,7,7,0.55)] md:p-8">
+                  <div className="flex items-center justify-end gap-4">
+                    <ShieldCheck className="h-5 w-5 text-signal-deep" strokeWidth={1.6} aria-hidden />
+                  </div>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={cargo ?? "none"}
+                      initial={reduced ? false : { opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                      transition={{ duration: 0.4, ease: EASE }}
+                    >
+                      <h3 className="type-h2 mt-3">{spec ? sentence(spec.name) : L("Cargo", "Carga")}</h3>
+                      <dl className="mt-8">
+                        <div className="flex items-baseline justify-between gap-4 border-b border-gray-20 pb-4">
+                          <dt className="text-[0.875rem] text-gray-50">{L("Target Range", "Rango objetivo")}</dt>
+                          <dd className="mono text-[1.25rem] tracking-[-0.02em]">{spec?.temp || "0°C - 2°C"}</dd>
+                        </div>
+                        <div className="flex items-baseline justify-between gap-4 border-b border-gray-20 py-4">
+                          <dt className="shrink-0 text-[0.875rem] text-gray-50">{L("Spike Tolerance", "Tolerancia a picos")}</dt>
+                          <dd className="mono text-right text-[0.9375rem]">{spec?.spike || "30 min"}</dd>
+                        </div>
+                        <div className="pt-4">
+                          <dt className="text-[0.875rem] text-gray-50">{L("Biology", "Biología")}</dt>
+                          <dd className="text-body mt-2 text-gray-60">
+                            {spec?.biology || L("Specific biological traits dictate the alert rules.", "Los rasgos biológicos específicos dictan las reglas de alerta.")}
+                          </dd>
+                        </div>
+                      </dl>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
-                <div className="grid md:grid-cols-3 gap-6">
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="bg-white p-8 rounded-3xl">
-                    <div className="w-12 h-12 bg-suply-mint/30 text-suply-black rounded-full flex items-center justify-center mb-6">
-                      <span className="font-display text-xl">1</span>
+              </div>
+            </Reveal>
+          </div>
+          <div className="order-1 lg:order-2 lg:col-span-5 lg:col-start-8 lg:pt-6">
+            <SplitReveal as="h2" text={es ? "No todos los picos\nson iguales." : "Not all spikes\nare created equal."} className="type-h1" />
+            <Reveal delay={0.1}>
+              <p className="text-xl-body mt-6 text-gray-60">
+                {L(
+                  "A temperature reading on its own is meaningless. 28°C is fine for dry goods and catastrophic for live lobster. So every shipment is judged against a commodity profile: 120+ of them, across nine product categories.",
+                  "Una lectura de temperatura por sí sola no significa nada. 28°C está bien para carga seca y es catastrófico para langosta viva. Por eso cada envío se juzga contra un perfil de producto: más de 120, en nueve categorías."
+                )}
+              </p>
+            </Reveal>
+            <Reveal delay={0.12}>
+              <p className="mb-4 mt-10 text-[0.9375rem] font-medium text-ink">{L("Each profile carries", "Cada perfil incluye")}</p>
+            </Reveal>
+            <Chips
+              items={
+                es
+                  ? [
+                      "Setpoint del reefer",
+                      "Bandas de alerta",
+                      "Rango de humedad",
+                      "Vida útil",
+                      "Tasa de respiración",
+                      "Sensibilidad al etileno",
+                      "Riesgo de daño por frío",
+                      "Reglas de picos y sostenidos",
+                      "Specs de mar vs aire",
+                    ]
+                  : [
+                      "Reefer setpoint",
+                      "Alert bands",
+                      "Humidity range",
+                      "Shelf life",
+                      "Respiration rate",
+                      "Ethylene sensitivity",
+                      "Chilling-injury risk",
+                      "Spike & sustained rules",
+                      "Ocean vs air specs",
+                    ]
+              }
+            />
+            <Outcome>
+              {L(
+                "When we say \"in breach\", we mean outside the thresholds this specific commodity requires, with tolerance for its biology. That is what turns readings into evidence.",
+                "Cuando decimos \"en incumplimiento\", queremos decir fuera de los umbrales que este producto específico requiere, con tolerancia para su biología. Eso es lo que convierte lecturas en evidencia."
+              )}
+            </Outcome>
+            <LearnMore>
+              {L(
+                "You can override any field if your spec is tighter than standard, or create a fully private custom profile for a novel packaging format, a proprietary blend, or a pharmaceutical product. When a shipment is created, the platform resolves its spec through a hierarchy: master profile with your overrides applied, then custom profile, then a simple fallback.",
+                "Puede sobrescribir cualquier campo si su spec es más estricta que la estándar, o crear un perfil personalizado totalmente privado para un formato de empaque nuevo, una mezcla propietaria o un producto farmacéutico. Cuando se crea un envío, la plataforma resuelve su spec por jerarquía: perfil maestro con sus ajustes aplicados, luego perfil personalizado, luego un respaldo simple."
+              )}
+            </LearnMore>
+          </div>
+        </div>
+      </section>
+
+      {/* Chapter 04: the filter */}
+      <section id={sceneId("alert")} ref={sceneRef("alert")} className="section bg-sage-20">
+        <div className="container-x">
+          <ChapterHeader
+            align="center"
+            title={es ? "Solo alertas que importan" : "Meaningful alerts only"}
+            intro={L(
+              "Most platforms alert on every reading over threshold. That is noise, and noise gets ignored. Every reading we receive passes through three filters before anyone gets paged.",
+              "La mayoría de las plataformas alertan con cada lectura fuera de umbral. Eso es ruido, y el ruido se ignora. Cada lectura que recibimos pasa por tres filtros antes de que alguien reciba un aviso."
+            )}
+          />
+          <Stagger className="mt-14 grid gap-3 md:mt-20 md:grid-cols-3 md:gap-4" stagger={0.1}>
+            {[
+              {
+                kind: "defrost" as const,
+                title: L("1. Defrost cycles", "1. Ciclos de descongelamiento"),
+                body: L(
+                  "Below-minimum readings within 2.5°C of the floor, lasting under 60 minutes. That's the reefer's normal cooling cycle. Otherwise every frozen shipment would \"breach\" daily.",
+                  "Lecturas por debajo del mínimo dentro de 2,5°C del piso, con duración menor a 60 minutos. Ese es el ciclo normal de enfriamiento del reefer. De lo contrario, cada envío congelado estaría \"en incumplimiento\" a diario."
+                ),
+              },
+              {
+                kind: "spike" as const,
+                title: L("2. Brief spikes", "2. Picos breves"),
+                body: es
+                  ? `Excursiones por debajo de la tolerancia a picos del producto (${spec ? spec.spike.toLowerCase() : "normalmente 30 minutos"}). Una puerta que se abre o un fallo del sensor, no una falla.`
+                  : `Excursions under the commodity's spike tolerance (${spec ? spec.spike : "typically 30 minutes"}). A door opening or a sensor glitch, not a failure.`,
+              },
+              {
+                kind: "sustained" as const,
+                title: L("3. Sustained deviations", "3. Desviaciones sostenidas"),
+                body: es
+                  ? `Excursiones que superan el umbral sostenido (${spec ? spec.sustained.toLowerCase() : "normalmente 2 horas"}). Territorio real, material, de reclamos de alto riesgo.`
+                  : `Excursions past the sustained threshold (${spec ? spec.sustained : "typically 2 hours"}). Real, material, high-risk claim territory.`,
+              },
+            ].map((f) => {
+              const alert = f.kind === "sustained";
+              return (
+                <StaggerItem
+                  as="article"
+                  key={f.kind}
+                  className={cn(
+                    "flex flex-col rounded-[1.5rem] p-6 text-white md:min-h-[23rem] md:p-7",
+                    alert ? "bg-ink shadow-[0_40px_80px_-50px_rgba(7,7,7,0.8)]" : "bg-sage-60/90",
+                  )}
+                >
+                  <div className={alert ? "text-white" : "text-white/90"}>
+                    <Trace kind={f.kind} />
+                  </div>
+                  <h3 className="type-h4 mt-8">{f.title}</h3>
+                  <p className={cn("text-body mt-3", alert ? "text-white/75" : "text-white/70")}>{f.body}</p>
+                  <div className="mt-auto pt-8">
+                    {alert ? (
+                      <span className="inline-flex items-center gap-2 rounded-full bg-error px-3 py-1.5 text-[0.875rem] font-medium text-ink">
+                        <AlertTriangle className="h-3.5 w-3.5" strokeWidth={2} aria-hidden />
+                        {L("Alert Sent", "Alerta enviada")}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-1.5 text-[0.875rem] font-medium text-white/75">
+                        {L("Filtered Out", "Filtrado")}
+                      </span>
+                    )}
+                  </div>
+                </StaggerItem>
+              );
+            })}
+          </Stagger>
+          <Reveal className="mt-6 flex flex-wrap justify-center gap-2">
+            {[
+              L("4-hour dedup: one alert per shipment breach, you already know", "Dedup de 4 horas: una alerta por incumplimiento por envío, ya lo sabe"),
+              L("Per-recipient throttle: no one gets paged twice for the same thing", "Límite por destinatario: nadie recibe dos avisos por lo mismo"),
+            ].map((t) => (
+              <span key={t} className="rounded-full bg-white/60 px-4 py-2.5 text-[0.875rem] leading-tight text-ink">
+                {t}
+              </span>
+            ))}
+          </Reveal>
+          <div className="flex justify-center">
+            <Outcome tone="white">
+              {L(
+                "If we send an alert, act on it. If we don't, trust that nothing warranting your attention has happened. This is where the intelligence layer earns its keep.",
+                "Si enviamos una alerta, actúe. Si no, confíe en que no ha pasado nada que merezca su atención. Aquí es donde la capa de inteligencia se gana su lugar."
+              )}
+            </Outcome>
+          </div>
+        </div>
+      </section>
+
+      {/* Chapter 05: the map */}
+      <section id={sceneId("phase")} ref={sceneRef("phase")}>
+        <div className="container-x pt-24 lg:pt-36">
+          <ChapterHeader
+            title={es ? "Dónde ocurrió\nlo cambia todo." : "Where it happened\nchanges everything."}
+            intro={L(
+              "Every journey is split into a formal phase model, and every excursion is tagged to the phase it happened in, because a 6°C spike in Houston in July with 38°C ambient is not the same event as an identical spike in Rotterdam in November.",
+              "Cada trayecto se divide en un modelo formal de fases, y cada excursión se etiqueta con la fase en la que ocurrió, porque un pico de 6°C en Houston en julio con 38°C de ambiente no es el mismo evento que un pico idéntico en Róterdam en noviembre."
+            )}
+          />
+        </div>
+        <PinnedSteps count={4} staticIndex={2}>
+          {({ active, pinned, goTo: goToStep }) => (
+            <div className="container-x w-full pt-14 lg:pt-0">
+              <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-8">
+                <div className="lg:col-span-5">
+                  <StepList
+                    steps={phases.map(([name, desc, highlight]) => ({ title: sentence(name), body: desc, flag: highlight }))}
+                    active={active}
+                    pinned={pinned}
+                    goTo={goToStep}
+                    icon={<MapPin className="h-4 w-4" strokeWidth={1.75} />}
+                  />
+                </div>
+                <div className="lg:col-span-7">
+                  <div className="relative flex min-h-[27rem] flex-col overflow-hidden rounded-[2rem] bg-ink p-6 text-white md:min-h-[32rem] md:p-10 lg:h-[min(34rem,70vh)]">
+                    <div aria-hidden className="dot-grid absolute inset-0 opacity-70 mask-fade-b" />
+                    <div className="relative flex items-center justify-end gap-4">
+                      <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[0.875rem] text-white/80">
+                        <ModeIcon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
+                        {isAir ? L("Air Freight", "Carga aérea") : L("Ocean Freight", "Carga marítima")}
+                      </span>
                     </div>
-                    <h3 className="text-xl font-bold mb-2">{isAir ? L("Airway Bill", "Guía aérea") : L("Container Number", "Número de contenedor")}</h3>
-                    <p className="text-suply-black/60">{isAir
-                      ? L("Resolves to flight numbers and airport-to-airport tracking.", "Se resuelve en números de vuelo y tracking de aeropuerto a aeropuerto.")
-                      : L("Resolves to carrier milestones and deep-sea AIS tracking.", "Se resuelve en hitos del transportista y tracking AIS de alta mar.")}</p>
-                  </motion.div>
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="bg-white p-8 rounded-3xl">
-                    <div className="w-12 h-12 bg-suply-mint/30 text-suply-black rounded-full flex items-center justify-center mb-6">
-                      <span className="font-display text-xl">2</span>
+                    <div className="relative mt-auto pt-16">
+                      <div className="flex justify-between text-[0.875rem] text-white/50">
+                        <span>{L("Origin", "Origen")}</span>
+                        <span>{L("Arrival", "Llegada")}</span>
+                      </div>
+                      <div className="relative mt-12 h-12">
+                        <div className="absolute inset-x-0 top-1/2 flex -translate-y-1/2 gap-1.5">
+                          {phases.map(([name, , highlight], i) => (
+                            <span
+                              key={name}
+                              className={cn(
+                                "h-1.5 flex-1 rounded-full transition-colors duration-700",
+                                highlight
+                                  ? i <= active
+                                    ? "bg-warning"
+                                    : "bg-warning/40"
+                                  : i < active
+                                    ? "bg-white/60"
+                                    : i === active
+                                      ? "bg-white"
+                                      : "bg-white/15",
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <span className="absolute left-[62.5%] top-1/2 -translate-x-1/2 -translate-y-1/2">
+                          <span className="absolute -inset-3 animate-ping-slow rounded-full bg-warning/50" aria-hidden />
+                          <span className="relative block h-3 w-3 rounded-full border-2 border-ink bg-warning" aria-hidden />
+                          <span className="absolute bottom-full left-1/2 mb-5 -translate-x-1/2 whitespace-nowrap rounded-full bg-warning px-3 py-1 text-[0.875rem] font-medium text-ink">
+                            {isAir ? L("Airport transit", "Tránsito en aeropuerto") : L("Transshipment", "Transbordo")}
+                          </span>
+                        </span>
+                        <motion.span
+                          aria-hidden
+                          className="absolute top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-ink shadow-[0_10px_30px_-10px_rgba(0,0,0,0.8)]"
+                          initial={false}
+                          animate={{ left: `${((active + 0.5) / phases.length) * 100}%` }}
+                          transition={{ duration: reduced ? 0 : 0.9, ease: EASE_EXPO }}
+                        >
+                          <ModeIcon className="h-4 w-4" strokeWidth={1.75} />
+                        </motion.span>
+                      </div>
+                      <p className="mt-4 text-[0.875rem] leading-snug text-white sm:hidden">{sentence(phases[active][0])}</p>
+                      <div className="mt-4 hidden grid-cols-4 gap-1.5 sm:grid">
+                        {phases.map(([name], i) => (
+                          <span
+                            key={name}
+                            className={cn(
+                              "text-[0.875rem] leading-snug transition-colors duration-500",
+                              i === active ? "text-white" : "text-white/45",
+                            )}
+                          >
+                            {sentence(name)}
+                          </span>
+                        ))}
+                      </div>
                     </div>
-                    <h3 className="text-xl font-bold mb-2">{L("Device ID", "ID del dispositivo")}</h3>
-                    <p className="text-suply-black/60">{L("Connects the physical Echo device to the digital twin.", "Conecta el dispositivo Echo físico con su gemelo digital.")}</p>
-                  </motion.div>
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="bg-white p-8 rounded-3xl border-2 border-suply-black">
-                    <div className="w-12 h-12 bg-suply-black text-white rounded-full flex items-center justify-center mb-6">
-                      <span className="font-display text-xl">3</span>
-                    </div>
-                    <h3 className="text-xl font-bold mb-2">{L("Commodity Type", "Tipo de producto")}</h3>
-                    <p className="font-bold text-suply-black">
-                      {cargo
-                        ? (es ? `Perfil de ${spec?.name} aplicado` : `${spec?.name} Profile Applied`)
-                        : L("e.g. Roses, Blueberries, Avocados", "p. ej. rosas, arándanos, aguacates")}
+                    <p className="type-h4 relative mt-10 flex items-start gap-3 text-white">
+                      <span aria-hidden className="mt-2.5 h-2 w-2 shrink-0 rounded-full bg-warning" />
+                      {isAir
+                        ? L("Excursion detected during airport transit.", "Excursión detectada durante el tránsito en aeropuerto.")
+                        : L("Excursion detected during port dwell.", "Excursión detectada durante la espera en puerto.")}
                     </p>
-                  </motion.div>
-                </div>
-                <div className="mt-6 bg-suply-black text-white rounded-[28px] p-6 md:p-8 relative overflow-hidden max-w-4xl">
-                  <div className="hero-grain opacity-20" />
-                  <div className="relative z-10">
-                    <p className="font-display uppercase tracking-widest text-white/50 text-sm mb-4">{L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {(isAir
-                        ? (es
-                            ? [
-                                "Hitos del transportista",
-                                "Tracking de vuelo, del despegue al aterrizaje",
-                                "Detección de reprogramación entre vuelos",
-                                "Medición de tránsito en aeropuerto y espera en pista",
-                              ]
-                            : [
-                                "Carrier milestones",
-                                "Flight tracking, departure to touchdown",
-                                "Rebooking detection between flights",
-                                "Airport transit and tarmac dwell measurement",
-                              ])
-                        : (es
-                            ? [
-                                "Hitos del transportista",
-                                "Posiciones AIS por satélite: alta mar, no solo cerca de costa",
-                                "Detección de transbordos",
-                                "Medición de espera en puerto",
-                              ]
-                            : [
-                                "Carrier milestones",
-                                "Satellite AIS vessel positions: deep sea, not just near shore",
-                                "Transshipment detection",
-                                "Port dwell measurement",
-                              ])
-                      ).map((item) => (
-                        <span key={item} className="px-3 py-1.5 bg-white/10 rounded-full text-xs md:text-sm font-medium">{item}</span>
-                      ))}
-                    </div>
                   </div>
-                </div>
-                <Outcome>
-                  {isAir
-                    ? L(
-                        "The entire journey is reconstructed for you, which flight, which airport, which leg, without your team lifting a finger or connecting a single system.",
-                        "Todo el trayecto se reconstruye por ti, qué vuelo, qué aeropuerto, qué tramo, sin que tu equipo mueva un dedo ni conecte un solo sistema."
-                      )
-                    : L(
-                        "The entire journey is reconstructed for you, which vessel, which port, which leg, without your team lifting a finger or connecting a single system.",
-                        "Todo el trayecto se reconstruye por ti, qué buque, qué puerto, qué tramo, sin que tu equipo mueva un dedo ni conecte un solo sistema."
-                      )}
-                </Outcome>
-                <LearnMore>
-                  {isAir
-                    ? L(
-                        "When your freight is rebooked onto another flight, we detect it automatically because we are already tracking that flight. That is how we identify rebookings and measure airport transit time. Satellite device connectivity, reading device data from anywhere on Earth, is on the roadmap for the next 12 to 24 months.",
-                        "Cuando tu carga se reprograma en otro vuelo, lo detectamos automáticamente porque ya estamos siguiendo ese vuelo. Así identificamos reprogramaciones y medimos el tiempo de tránsito en aeropuerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
-                      )
-                    : L(
-                        "When the carrier moves your container onto another vessel, we detect it automatically because we are already tracking that vessel. That is how we identify transshipments and measure port dwell. Satellite device connectivity, reading device data from anywhere on Earth, is on the roadmap for the next 12 to 24 months.",
-                        "Cuando el transportista mueve tu contenedor a otro buque, lo detectamos automáticamente porque ya estamos siguiendo ese buque. Así identificamos transbordos y medimos la espera en puerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
-                      )}
-                </LearnMore>
-              </div>
-            )}
-
-            {currentScene === "profile" && (
-              <div className="grid md:grid-cols-2 gap-16 items-center">
-                <div className="order-2 md:order-1 relative aspect-square bg-white rounded-[40px] p-8 md:p-12 shadow-sm border border-black/5 flex flex-col justify-center">
-                  <div className="absolute top-6 left-6 right-6 flex justify-between items-start">
-                    <span className="font-display text-sm uppercase tracking-widest text-suply-black/40">{L("Commodity Profile", "Perfil del producto")}</span>
-                    <ShieldCheck className="w-6 h-6 text-suply-mint" />
-                  </div>
-                  <h3 className="font-display text-[48px] uppercase leading-none mb-8">{spec?.name || L("Cargo", "Carga")}</h3>
-                  <div className="space-y-6">
-                    <div className="flex justify-between items-end border-b border-black/10 pb-4">
-                      <span className="font-bold text-lg">{L("Target Range", "Rango objetivo")}</span>
-                      <span className="font-display text-2xl">{spec?.temp || "0°C - 2°C"}</span>
-                    </div>
-                    <div className="flex justify-between items-end border-b border-black/10 pb-4">
-                      <span className="font-bold text-lg">{L("Spike Tolerance", "Tolerancia a picos")}</span>
-                      <span className="font-display text-2xl">{spec?.spike || "30 min"}</span>
-                    </div>
-                    <div>
-                      <span className="font-bold text-lg block mb-2">{L("Biology", "Biología")}</span>
-                      <p className="text-suply-black/70 leading-relaxed">{spec?.biology || L("Specific biological traits dictate the alert rules.", "Los rasgos biológicos específicos dictan las reglas de alerta.")}</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="order-1 md:order-2">
-                  <Kicker>{L("Chapter 03: The Rulebook", "Capítulo 03: El reglamento")}</Kicker>
-                  <h2 className="text-[40px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>No todos los picos<br/>son iguales.</> : <>Not all spikes<br/>are created equal.</>}</h2>
-                  <p className="text-lg md:text-xl text-suply-black/80 mb-4">
-                    {L(
-                      "A temperature reading on its own is meaningless. 28°C is fine for dry goods and catastrophic for live lobster. So every shipment is judged against a commodity profile: 120+ of them, across nine product categories.",
-                      "Una lectura de temperatura por sí sola no significa nada. 28°C está bien para carga seca y es catastrófico para langosta viva. Por eso cada envío se juzga contra un perfil de producto: más de 120, en nueve categorías."
-                    )}
-                  </p>
-                  <p className="text-sm font-bold uppercase tracking-widest text-suply-black/40 mb-3">{L("Each profile carries", "Cada perfil incluye")}</p>
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {(es
-                      ? [
-                          "Setpoint del reefer",
-                          "Bandas de alerta",
-                          "Rango de humedad",
-                          "Vida útil",
-                          "Tasa de respiración",
-                          "Sensibilidad al etileno",
-                          "Riesgo de daño por frío",
-                          "Reglas de picos y sostenidos",
-                          "Specs de mar vs aire",
-                        ]
-                      : [
-                          "Reefer setpoint",
-                          "Alert bands",
-                          "Humidity range",
-                          "Shelf life",
-                          "Respiration rate",
-                          "Ethylene sensitivity",
-                          "Chilling-injury risk",
-                          "Spike & sustained rules",
-                          "Ocean vs air specs",
-                        ]
-                    ).map((item) => (
-                      <span key={item} className="px-3 py-1.5 bg-white border border-black/5 rounded-full text-xs md:text-sm font-medium">{item}</span>
-                    ))}
-                  </div>
-                  <Outcome>
-                    {L(
-                      "When we say \"in breach\", we mean outside the thresholds this specific commodity requires, with tolerance for its biology. That is what turns readings into evidence.",
-                      "Cuando decimos \"en incumplimiento\", queremos decir fuera de los umbrales que este producto específico requiere, con tolerancia para su biología. Eso es lo que convierte lecturas en evidencia."
-                    )}
-                  </Outcome>
-                  <LearnMore>
-                    {L(
-                      "You can override any field if your spec is tighter than standard, or create a fully private custom profile for a novel packaging format, a proprietary blend, or a pharmaceutical product. When a shipment is created, the platform resolves its spec through a hierarchy: master profile with your overrides applied, then custom profile, then a simple fallback.",
-                      "Puedes sobrescribir cualquier campo si tu spec es más estricta que la estándar, o crear un perfil personalizado totalmente privado para un formato de empaque nuevo, una mezcla propietaria o un producto farmacéutico. Cuando se crea un envío, la plataforma resuelve su spec por jerarquía: perfil maestro con tus ajustes aplicados, luego perfil personalizado, luego un respaldo simple."
-                    )}
-                  </LearnMore>
                 </div>
               </div>
+            </div>
+          )}
+        </PinnedSteps>
+        <div className="container-x pb-24 lg:pb-36">
+          <Outcome className="lg:mt-4">
+            {L(
+              "Every excursion is placed at sea, in a port, or on the tarmac, then cross-referenced against our ports database and enriched with ambient weather. That placement is what determines who is responsible.",
+              "Cada excursión se ubica en el mar, en un puerto o en la pista, luego se cruza con nuestra base de datos de puertos y se enriquece con el clima ambiente. Esa ubicación es lo que determina quién es responsable."
             )}
+          </Outcome>
+          <LearnMore>
+            {isAir
+              ? L(
+                  "Phases are computed automatically from carrier milestones and live flight tracking, so we know which flight your freight is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the device is somewhere expected. For ocean freight the phases are origin port, vessel leg, port dwell, and post-arrival.",
+                  "Las fases se calculan automáticamente a partir de los hitos del transportista y el tracking de vuelos en vivo, así que sabemos en qué vuelo va su carga en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga marítima las fases son puerto de origen, tramo de buque, espera en puerto y post-llegada."
+                )
+              : L(
+                  "Phases are computed automatically from carrier milestones and our own satellite-AIS vessel tracking, so we know which vessel your container is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the device is somewhere expected. For air freight the phases are origin airport, flight leg, airport transit, and post-arrival.",
+                  "Las fases se calculan automáticamente a partir de los hitos del transportista y nuestro propio tracking AIS satelital de buques, así que sabemos en qué buque va su contenedor en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga aérea las fases son aeropuerto de origen, tramo de vuelo, tránsito en aeropuerto y post-llegada."
+                )}
+          </LearnMore>
+        </div>
+      </section>
 
-            {currentScene === "alert" && (
-              <div className="w-full text-center">
-                <Kicker>{L("Chapter 04: The Filter", "Capítulo 04: El filtro")}</Kicker>
-                <h2 className="text-[40px] md:text-[64px] font-display uppercase leading-[0.9] mb-6">{es ? <>Solo alertas<br/>que importan</> : <>Meaningful Alerts<br/>Only</>}</h2>
-                <div className="max-w-3xl mx-auto mb-10">
-                  <p className="text-lg md:text-xl text-suply-black/80">
-                    {L(
-                      "Most platforms alert on every reading over threshold. That is noise, and noise gets ignored. Every reading we receive passes through three filters before anyone gets paged.",
-                      "La mayoría de las plataformas alertan con cada lectura fuera de umbral. Eso es ruido, y el ruido se ignora. Cada lectura que recibimos pasa por tres filtros antes de que alguien reciba un aviso."
-                    )}
-                  </p>
-                </div>
-                
-                <div className="grid md:grid-cols-3 gap-6 max-w-5xl mx-auto text-left items-stretch">
-                  <div className="bg-white p-8 rounded-[32px] opacity-60 flex flex-col">
-                    <h3 className="font-bold text-xl mb-2">{L("1. Defrost Cycles", "1. Ciclos de descongelamiento")}</h3>
-                    <p className="text-suply-black/70 mb-6">{L(
-                      "Below-minimum readings within 2.5°C of the floor, lasting under 60 minutes. That's the reefer's normal cooling cycle. Otherwise every frozen shipment would \"breach\" daily.",
-                      "Lecturas por debajo del mínimo dentro de 2,5°C del piso, con duración menor a 60 minutos. Ese es el ciclo normal de enfriamiento del reefer. De lo contrario, cada envío congelado estaría \"en incumplimiento\" a diario."
-                    )}</p>
-                    <span className="mt-auto inline-flex items-center w-max px-3 py-1 bg-black/5 rounded-full text-sm font-bold uppercase tracking-wider">{L("Filtered Out", "Filtrado")}</span>
+      {/* Chapter 06: the judgment */}
+      <section id={sceneId("verdict")} ref={sceneRef("verdict")} className="section bg-gray-5">
+        <div className="container-x">
+          <ChapterHeader
+            align="center"
+            title={L("The verdict", "El veredicto")}
+            intro={L(
+              "Three levels, precisely defined, computed automatically from the data. No one at Suply decides it.",
+              "Tres niveles, definidos con precisión, calculados automáticamente a partir de los datos. Nadie en Suply lo decide."
+            )}
+          />
+          <Stagger className="mt-14 grid gap-3 md:mt-20 md:grid-cols-3 md:gap-4" stagger={0.1}>
+            {[
+              {
+                key: "spec",
+                icon: <CheckCircle2 strokeWidth={1.6} />,
+                badge: "bg-signal-soft text-signal-deep",
+                card: "bg-white",
+                title: L("In spec", "En spec"),
+                body: L(
+                  "No excursions survived the noise filter. Shipment arrived exactly as intended.",
+                  "Ninguna excursión sobrevivió al filtro de ruido. El envío llegó exactamente como debía."
+                ),
+              },
+              {
+                key: "borderline",
+                icon: <AlertOctagon strokeWidth={1.6} />,
+                badge: "bg-warning-light text-warning-deep",
+                card: "bg-white",
+                title: L("Borderline", "Al límite"),
+                body: L(
+                  "At least one real excursion, but every one was spike-only, under 30 minutes each. Inspect on receipt.",
+                  "Al menos una excursión real, pero todas fueron solo picos, de menos de 30 minutos cada una. Inspeccione al recibir."
+                ),
+              },
+              {
+                key: "compromised",
+                icon: <AlertTriangle strokeWidth={1.6} />,
+                badge: "bg-error text-ink",
+                card: "bg-ink text-white",
+                title: L("Compromised", "Comprometido"),
+                body: L(
+                  "Any excursion of 30 minutes or more, or one that ended without temperature ever recovering into range.",
+                  "Cualquier excursión de 30 minutos o más, o una que terminó sin que la temperatura volviera nunca al rango."
+                ),
+              },
+            ].map((v) => (
+              <StaggerItem as="article" key={v.key} className={cn("flex min-h-[14rem] flex-col rounded-[1.5rem] p-6 md:min-h-[24rem] md:p-8", v.card)}>
+                <IconBadge className={v.badge}>{v.icon}</IconBadge>
+                <h3 className="type-h2 mt-auto pt-12">{v.title}</h3>
+                <p className={cn("text-body mt-3", v.key === "compromised" ? "text-white/75" : "text-gray-60")}>{v.body}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+          <div className="mx-auto max-w-[44rem]">
+            <Outcome>
+              {L(
+                "You, your counterparty, and your insurer all read the same verdict, computed the same way, from the same data. Nothing to argue about.",
+                "Usted, su contraparte y su asegurador leen el mismo veredicto, calculado de la misma forma, con los mismos datos. No hay nada que discutir."
+              )}
+            </Outcome>
+            <LearnMore>
+              {L(
+                "For pallets or reefer containers with multiple devices, device verdicts roll up: by default the worst-performing device sets the unit verdict, and the overall shipment verdict is the worst of its units. This is tunable for high-density deployments.",
+                "Para pallets o contenedores reefer con varios dispositivos, los veredictos se consolidan: por defecto el dispositivo con peor desempeño define el veredicto de la unidad, y el veredicto general del envío es el peor de sus unidades. Esto es ajustable para despliegues de alta densidad."
+              )}
+            </LearnMore>
+          </div>
+        </div>
+      </section>
+
+      {/* Chapter 07: the evidence */}
+      <section id={sceneId("report")} ref={sceneRef("report")}>
+        <div className="container-x section grid gap-14 lg:grid-cols-12 lg:items-start lg:gap-8">
+          <div className="lg:sticky lg:top-[max(6rem,calc(50vh-20rem))] lg:col-span-6">
+            <Reveal>
+              <div className="relative overflow-hidden rounded-[2rem] bg-gray-5 px-5 pb-24 pt-12 sm:px-12 md:pb-28 md:pt-16">
+                <div className="relative mx-auto flex aspect-[3/4] max-w-[23rem] flex-col rounded-[1.25rem] border border-gray-20 bg-white p-6 shadow-[0_40px_80px_-50px_rgba(7,7,7,0.6)] md:p-8">
+                  <div className="flex items-center justify-between border-b border-ink pb-4">
+                    <span className="type-h4">{L("Suply report", "Informe Suply")}</span>
+                    <FileText className="h-5 w-5" strokeWidth={1.6} aria-hidden />
                   </div>
-                  <div className="bg-white p-8 rounded-[32px] opacity-60 flex flex-col">
-                    <h3 className="font-bold text-xl mb-2">{L("2. Brief Spikes", "2. Picos breves")}</h3>
-                    <p className="text-suply-black/70 mb-6">{es
-                      ? `Excursiones por debajo de la tolerancia a picos del producto (${spec ? spec.spike.toLowerCase() : "normalmente 30 minutos"}). Una puerta que se abre o un fallo del sensor, no una falla.`
-                      : `Excursions under the commodity's spike tolerance (${spec ? spec.spike : "typically 30 minutes"}). A door opening or a sensor glitch, not a failure.`}</p>
-                    <span className="mt-auto inline-flex items-center w-max px-3 py-1 bg-black/5 rounded-full text-sm font-bold uppercase tracking-wider">{L("Filtered Out", "Filtrado")}</span>
+                  <div className="mt-6 space-y-3" aria-hidden>
+                    <div className="h-2.5 w-1/3 rounded-full bg-gray-10" />
+                    <div className="h-2.5 w-1/2 rounded-full bg-gray-10" />
                   </div>
-                  <div className="bg-suply-peach p-8 rounded-[32px] shadow-lg border border-red-500/20 flex flex-col">
-                    <h3 className="font-bold text-xl mb-2">{L("3. Sustained Deviations", "3. Desviaciones sostenidas")}</h3>
-                    <p className="text-suply-black/80 mb-6">{es
-                      ? `Excursiones que superan el umbral sostenido (${spec ? spec.sustained.toLowerCase() : "normalmente 2 horas"}). Territorio real, material, de reclamos de alto riesgo.`
-                      : `Excursions past the sustained threshold (${spec ? spec.sustained : "typically 2 hours"}). Real, material, high-risk claim territory.`}</p>
-                    <span className="mt-auto inline-flex items-center gap-2 w-max px-3 py-1 bg-red-500 text-white rounded-full text-sm font-bold uppercase tracking-wider">
-                      <AlertTriangle className="w-4 h-4" /> {L("Alert Sent", "Alerta enviada")}
+                  <div className="mt-7 rounded-[1rem] bg-signal-soft p-5">
+                    <span className="block text-[0.875rem] font-medium text-signal-deep">{L("Verdict", "Veredicto")}</span>
+                    <span className="type-h2 mt-2 flex items-center gap-3">
+                      <CheckCircle2 className="h-7 w-7 text-signal-deep" strokeWidth={1.6} aria-hidden />
+                      {L("In spec", "En spec")}
                     </span>
                   </div>
-                </div>
-                <div className="flex flex-wrap justify-center gap-2 mt-6">
-                  <span className="px-3 py-1.5 bg-white border border-black/5 rounded-full text-xs md:text-sm font-medium">{L("4-hour dedup: one alert per shipment breach, you already know", "Dedup de 4 horas: una alerta por incumplimiento por envío, ya lo sabes")}</span>
-                  <span className="px-3 py-1.5 bg-white border border-black/5 rounded-full text-xs md:text-sm font-medium">{L("Per-recipient throttle: no one gets paged twice for the same thing", "Límite por destinatario: nadie recibe dos avisos por lo mismo")}</span>
-                </div>
-                <div className="max-w-2xl mx-auto flex justify-center">
-                  <Outcome>
-                    {L(
-                      "If we send an alert, act on it. If we don't, trust that nothing warranting your attention has happened. This is where the intelligence layer earns its keep.",
-                      "Si enviamos una alerta, actúa. Si no, confía en que no ha pasado nada que merezca tu atención. Aquí es donde la capa de inteligencia se gana su lugar."
-                    )}
-                  </Outcome>
-                </div>
-              </div>
-            )}
-
-            {currentScene === "phase" && (
-              <div className="grid md:grid-cols-2 gap-16 items-center">
-                <div>
-                  <Kicker>{L("Chapter 05: The Map", "Capítulo 05: El mapa")}</Kicker>
-                  <h2 className="text-[40px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>Dónde ocurrió<br/>lo cambia todo.</> : <>Where it happened<br/>changes everything.</>}</h2>
-                  <p className="text-lg md:text-xl text-suply-black/80 mb-6">
-                    {L(
-                      "Every journey is split into a formal phase model, and every excursion is tagged to the phase it happened in, because a 6°C spike in Houston in July with 38°C ambient is not the same event as an identical spike in Rotterdam in November.",
-                      "Cada trayecto se divide en un modelo formal de fases, y cada excursión se etiqueta con la fase en la que ocurrió, porque un pico de 6°C en Houston en julio con 38°C de ambiente no es el mismo evento que un pico idéntico en Róterdam en noviembre."
-                    )}
-                  </p>
-                  <div className="space-y-3">
-                    {((isAir
-                      ? (es
-                          ? [
-                              ["Aeropuerto de origen", "De la creación al despegue del primer vuelo", false],
-                              ["Tramo de vuelo", "Mientras está confirmado a bordo de un vuelo identificado", false],
-                              ["Tránsito en aeropuerto", "Entre vuelos, en pista y en terminales de carga. Aquí se esconden la mayoría de las excursiones.", true],
-                              ["Post-llegada", "Se excluye automáticamente del veredicto. Lo que pasa después de la entrega es problema del receptor. Viene de fábrica, no es un ajuste.", false],
-                            ]
-                          : [
-                              ["Origin Airport", "Creation to wheels-up on the first flight", false],
-                              ["Flight Leg", "While confirmed aboard a named flight", false],
-                              ["Airport Transit", "Between flights, on the tarmac and in cargo terminals. This is where most excursions hide.", true],
-                              ["Post-Arrival", "Automatically excluded from the verdict. What happens after delivery is the receiver's problem. Baked in, not a setting.", false],
-                            ])
-                      : (es
-                          ? [
-                              ["Puerto de origen", "De la creación a la primera salida confirmada", false],
-                              ["Tramo de buque", "Mientras está confirmado a bordo de un buque identificado", false],
-                              ["Espera en puerto", "Durante el transbordo entre tramos. Aquí se esconden la mayoría de las excursiones.", true],
-                              ["Post-llegada", "Se excluye automáticamente del veredicto. Lo que pasa después de la entrega es problema del receptor. Viene de fábrica, no es un ajuste.", false],
-                            ]
-                          : [
-                              ["Origin Port", "Creation to first confirmed departure", false],
-                              ["Vessel Leg", "While confirmed aboard a named vessel", false],
-                              ["Port Dwell", "During transshipment between legs. This is where most excursions hide.", true],
-                              ["Post-Arrival", "Automatically excluded from the verdict. What happens after delivery is the receiver's problem. Baked in, not a setting.", false],
-                            ])) as [string, string, boolean][]).map(([name, desc, highlight]) => (
-                      <div key={name} className={cn("flex items-center gap-4 p-4 rounded-2xl", highlight ? "bg-suply-peach" : "bg-white")}>
-                        <MapPin className="text-suply-black w-5 h-5 shrink-0" />
-                        <div>
-                          <p className="font-bold text-sm uppercase tracking-wider">{name}</p>
-                          <p className="text-suply-black/60 text-sm">{desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <Outcome>
-                    {L(
-                      "Every excursion is placed at sea, in a port, or on the tarmac, then cross-referenced against our ports database and enriched with ambient weather. That placement is what determines who is responsible.",
-                      "Cada excursión se ubica en el mar, en un puerto o en la pista, luego se cruza con nuestra base de datos de puertos y se enriquece con el clima ambiente. Esa ubicación es lo que determina quién es responsable."
-                    )}
-                  </Outcome>
-                  <LearnMore>
-                    {isAir
-                      ? L(
-                          "Phases are computed automatically from carrier milestones and live flight tracking, so we know which flight your freight is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the device is somewhere expected. For ocean freight the phases are origin port, vessel leg, port dwell, and post-arrival.",
-                          "Las fases se calculan automáticamente a partir de los hitos del transportista y el tracking de vuelos en vivo, así que sabemos en qué vuelo va tu carga en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga marítima las fases son puerto de origen, tramo de buque, espera en puerto y post-llegada."
-                        )
-                      : L(
-                          "Phases are computed automatically from carrier milestones and our own satellite-AIS vessel tracking, so we know which vessel your container is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the device is somewhere expected. For air freight the phases are origin airport, flight leg, airport transit, and post-arrival.",
-                          "Las fases se calculan automáticamente a partir de los hitos del transportista y nuestro propio tracking AIS satelital de buques, así que sabemos en qué buque va tu contenedor en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga aérea las fases son aeropuerto de origen, tramo de vuelo, tránsito en aeropuerto y post-llegada."
-                        )}
-                  </LearnMore>
-                </div>
-                <div className="relative aspect-[4/3] bg-suply-black text-white rounded-[40px] p-8 overflow-hidden flex flex-col justify-between">
-                  <div className="hero-grain opacity-20" />
-                  <div className="flex justify-between items-center relative z-10">
-                    <span className="font-display uppercase tracking-widest text-white/50">{L("Phase Model", "Modelo de fases")}</span>
-                    <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-bold uppercase tracking-wider">{isAir ? L("Air Freight", "Carga aérea") : L("Ocean Freight", "Carga marítima")}</span>
-                  </div>
-                  <div className="relative z-10 space-y-6 mt-12">
-                    <div className="h-1 w-full bg-white/10 rounded-full relative">
-                      <div className="absolute top-0 left-[20%] right-[40%] h-full bg-suply-peach rounded-full" />
-                      {/* Nodes */}
-                      <div className="absolute top-1/2 left-[20%] -translate-y-1/2 w-3 h-3 bg-white rounded-full" />
-                      <div className="absolute top-1/2 left-[60%] -translate-y-1/2 w-4 h-4 bg-suply-peach rounded-full shadow-[0_0_15px_rgba(255,180,150,0.5)] border-2 border-white" />
-                    </div>
-                    <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-white/50">
-                      <span>{L("Origin", "Origen")}</span>
-                      <span className="text-suply-peach">{isAir ? L("Airport transit", "Tránsito en aeropuerto") : L("Transshipment", "Transbordo")}</span>
-                      <span>{L("Arrival", "Llegada")}</span>
-                    </div>
-                    <p className="text-2xl font-display uppercase text-suply-peach mt-8">{isAir
-                      ? L("Excursion detected during airport transit.", "Excursión detectada durante el tránsito en aeropuerto.")
-                      : L("Excursion detected during port dwell.", "Excursión detectada durante la espera en puerto.")}</p>
+                  <svg viewBox="0 0 200 48" fill="none" aria-hidden className="mt-6 h-12 w-full text-gray-30">
+                    <rect x="0" y="14" width="200" height="22" rx="3" fill="currentColor" opacity="0.18" />
+                    <path d="M0 26 C20 25 30 22 46 24 S70 30 88 26 S112 20 130 25 S170 27 200 24" stroke="var(--color-ink)" strokeWidth="1.4" />
+                  </svg>
+                  <div className="mt-auto space-y-2.5" aria-hidden>
+                    <div className="h-2 w-full rounded-full bg-gray-5" />
+                    <div className="h-2 w-5/6 rounded-full bg-gray-5" />
+                    <div className="h-2 w-4/6 rounded-full bg-gray-5" />
                   </div>
                 </div>
-              </div>
-            )}
-
-            {currentScene === "verdict" && (
-              <div className="w-full text-center">
-                <Kicker>{L("Chapter 06: The Judgment", "Capítulo 06: El juicio")}</Kicker>
-                <h2 className="text-[48px] md:text-[72px] font-display uppercase leading-[0.9] mb-4">{L("The Verdict", "El veredicto")}</h2>
-                <p className="text-lg md:text-xl text-suply-black/80 max-w-3xl mx-auto mb-10">
-                  {L(
-                    "Three levels, precisely defined, computed automatically from the data. No one at Suply decides it.",
-                    "Tres niveles, definidos con precisión, calculados automáticamente a partir de los datos. Nadie en Suply lo decide."
-                  )}
-                </p>
-                <div className="grid md:grid-cols-3 gap-6 text-left max-w-5xl mx-auto">
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="bg-white p-8 rounded-[32px] border border-black/5">
-                    <div className="w-12 h-12 bg-suply-mint text-suply-black rounded-full flex items-center justify-center mb-6">
-                      <CheckCircle2 className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-display text-3xl uppercase mb-2">{L("In Spec", "En spec")}</h3>
-                    <p className="text-suply-black/70">{L(
-                      "No excursions survived the noise filter. Shipment arrived exactly as intended.",
-                      "Ninguna excursión sobrevivió al filtro de ruido. El envío llegó exactamente como debía."
-                    )}</p>
-                  </motion.div>
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }} className="bg-white p-8 rounded-[32px] border border-black/5">
-                    <div className="w-12 h-12 bg-suply-cream text-suply-black rounded-full flex items-center justify-center mb-6">
-                      <AlertOctagon className="w-6 h-6" />
-                    </div>
-                    <h3 className="font-display text-3xl uppercase mb-2">{L("Borderline", "Al límite")}</h3>
-                    <p className="text-suply-black/70">{L(
-                      "At least one real excursion, but every one was spike-only, under 30 minutes each. Inspect on receipt.",
-                      "Al menos una excursión real, pero todas fueron solo picos, de menos de 30 minutos cada una. Inspecciona al recibir."
-                    )}</p>
-                  </motion.div>
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="bg-suply-black text-white p-8 rounded-[32px] shadow-xl relative overflow-hidden">
-                    <div className="hero-grain opacity-20" />
-                    <div className="relative z-10">
-                      <div className="w-12 h-12 bg-suply-peach text-suply-black rounded-full flex items-center justify-center mb-6">
-                        <AlertTriangle className="w-6 h-6" />
-                      </div>
-                      <h3 className="font-display text-3xl text-suply-peach uppercase mb-2">{L("Compromised", "Comprometido")}</h3>
-                      <p className="text-white/80">{L(
-                        "Any excursion of 30 minutes or more, or one that ended without temperature ever recovering into range.",
-                        "Cualquier excursión de 30 minutos o más, o una que terminó sin que la temperatura volviera nunca al rango."
-                      )}</p>
-                    </div>
-                  </motion.div>
-                </div>
-                <div className="max-w-2xl mx-auto flex justify-center">
-                  <Outcome>
-                    {L(
-                      "You, your counterparty, and your insurer all read the same verdict, computed the same way, from the same data. Nothing to argue about.",
-                      "Tú, tu contraparte y tu asegurador leen el mismo veredicto, calculado de la misma forma, con los mismos datos. No hay nada que discutir."
-                    )}
-                  </Outcome>
-                </div>
-                <div className="max-w-3xl mx-auto text-left flex justify-center">
-                  <LearnMore>
-                    {L(
-                      "For pallets or reefer containers with multiple devices, device verdicts roll up: by default the worst-performing device sets the unit verdict, and the overall shipment verdict is the worst of its units. This is tunable for high-density deployments.",
-                      "Para pallets o contenedores reefer con varios dispositivos, los veredictos se consolidan: por defecto el dispositivo con peor desempeño define el veredicto de la unidad, y el veredicto general del envío es el peor de sus unidades. Esto es ajustable para despliegues de alta densidad."
-                    )}
-                  </LearnMore>
-                </div>
-              </div>
-            )}
-
-            {currentScene === "report" && (
-              <div className="grid md:grid-cols-2 gap-16 items-center">
-                <div className="relative">
-                  <div className="aspect-[3/4] bg-white rounded-[24px] shadow-2xl border border-black/10 p-8 flex flex-col">
-                    <div className="flex justify-between items-center border-b-2 border-suply-black pb-4 mb-6">
-                      <span className="font-display text-2xl uppercase">{L("Suply Report", "Informe Suply")}</span>
-                      <FileText className="w-6 h-6" />
-                    </div>
-                    <div className="space-y-4 mb-8">
-                      <div className="h-4 w-1/3 bg-black/10 rounded-full" />
-                      <div className="h-4 w-1/2 bg-black/10 rounded-full" />
-                    </div>
-                    <div className="bg-suply-mint/20 p-6 rounded-xl border border-suply-mint mb-8">
-                      <span className="font-bold uppercase tracking-widest text-xs block mb-2">{L("Verdict", "Veredicto")}</span>
-                      <span className="font-display text-4xl uppercase text-suply-black">{L("In Spec", "En spec")}</span>
-                    </div>
-                    <div className="space-y-3 mt-auto">
-                      <div className="h-3 w-full bg-black/5 rounded-full" />
-                      <div className="h-3 w-5/6 bg-black/5 rounded-full" />
-                      <div className="h-3 w-4/6 bg-black/5 rounded-full" />
-                    </div>
+                <Reveal delay={0.35} y={24} className="absolute bottom-6 right-4 max-w-[17.5rem] sm:right-8 md:bottom-8">
+                  <div className="rounded-[1.25rem] bg-ink p-5 text-white shadow-[0_30px_60px_-30px_rgba(7,7,7,0.8)]">
+                    <p className="text-[0.9375rem] font-medium text-white">{L("AI Observations", "Observaciones de IA")}</p>
+                    <p className="mt-3 text-[0.875rem] leading-relaxed text-white/75">
+                      {L(
+                        "\"Temperature held well for 95% of the journey. Minor spike at origin port consistent with normal reefer defrost cycle.\"",
+                        "\"La temperatura se mantuvo bien durante el 95% del trayecto. Pico menor en el puerto de origen consistente con un ciclo normal de descongelamiento del reefer.\""
+                      )}
+                    </p>
                   </div>
-                  <motion.div 
-                    initial={{ scale: 0, opacity: 0 }}
-                    animate={{ scale: 1, opacity: 1 }}
-                    transition={{ delay: 0.5, type: "spring" }}
-                    className="absolute -bottom-8 -right-8 bg-suply-black text-white p-6 rounded-[24px] max-w-[280px] shadow-xl"
-                  >
-                    <p className="font-bold text-sm mb-2">{L("AI Observations", "Observaciones de IA")}</p>
-                    <p className="text-xs text-white/70">{L(
-                      "\"Temperature held well for 95% of the journey. Minor spike at origin port consistent with normal reefer defrost cycle.\"",
-                      "\"La temperatura se mantuvo bien durante el 95% del trayecto. Pico menor en el puerto de origen consistente con un ciclo normal de descongelamiento del reefer.\""
-                    )}</p>
-                  </motion.div>
-                </div>
-                <div>
-                  <Kicker>{L("Chapter 07: The Evidence", "Capítulo 07: La evidencia")}</Kicker>
-                  <h2 className="text-[40px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>La evidencia<br/>que tu asegurador necesita.</> : <>The evidence<br/>your insurer needs.</>}</h2>
-                  <p className="text-lg md:text-xl text-suply-black/80 mb-4">
-                    {L(
-                      "One PDF, designed for professional use. The document you send to your insurer, claims adjuster, auditor, or quality team.",
-                      "Un solo PDF, diseñado para uso profesional. El documento que envías a tu asegurador, ajustador de reclamos, auditor o equipo de calidad."
-                    )}
-                  </p>
-                  <p className="text-sm font-bold uppercase tracking-widest text-suply-black/40 mb-3">{L("Inside every report", "Dentro de cada informe")}</p>
-                  <div className="flex flex-wrap gap-2 mb-2">
-                    {(es
-                      ? [
-                          "Historial completo de lecturas, cada dispositivo",
-                          "Línea de tiempo de hitos del transportista",
-                          isAir ? "Posiciones de vuelo" : "Posiciones del buque",
-                          "Clima ambiente en cada evento",
-                          "Observaciones de IA: hallazgos vs contraevidencia",
-                          "Línea de tiempo del trayecto con marcadores de excursiones",
-                          "Exportación CSV",
-                        ]
-                      : [
-                          "Full readings history, every device",
-                          "Carrier milestone timeline",
-                          isAir ? "Flight positions" : "Vessel positions",
-                          "Ambient weather at each event",
-                          "AI observations: findings vs counter-evidence",
-                          "Journey timeline with excursion markers",
-                          "CSV export",
-                        ]
-                    ).map((item) => (
-                      <span key={item} className="px-3 py-1.5 bg-white border border-black/5 rounded-full text-xs md:text-sm font-medium">{item}</span>
-                    ))}
-                  </div>
-                  <Outcome>
-                    {L(
-                      "You don't have to explain the data. The report makes the case for you, and the counter-evidence keeps it honest, so the other side trusts it too.",
-                      "No tienes que explicar los datos. El informe presenta el caso por ti, y la contraevidencia lo mantiene honesto, así la otra parte también confía en él."
-                    )}
-                  </Outcome>
-                  <LearnMore>
-                    {es
-                      ? `La IA recibe la spec resuelta, las métricas de excursión, la clasificación de patrones, el contexto de fase y la posición y velocidad ${isAir ? "del vuelo" : "del buque"}. Tiene instrucciones de mantener un lenguaje mesurado, evitar recomendar acciones y nunca afirmar daño como un hecho salvo que los datos lo justifiquen claramente. La contraevidencia, como temperaturas que se mantuvieron el 95% del trayecto, se señala de forma explícita.`
-                      : <>The AI is given the resolved spec, excursion metrics, pattern classification, phase context, and {isAir ? "flight" : "vessel"} position and speed. It is instructed to keep language measured, to avoid recommending actions, and to never state damage as fact unless the data clearly warrants it. Counter-evidence, like temperatures holding for 95% of the journey, is called out explicitly.</>}
-                  </LearnMore>
-                </div>
+                </Reveal>
               </div>
-            )}
+            </Reveal>
+          </div>
+          <div className="lg:col-span-5 lg:col-start-8 lg:pt-6">
+            <SplitReveal as="h2" text={es ? "La evidencia\nque su asegurador necesita." : "The evidence\nyour insurer needs."} className="type-h1" />
+            <Reveal delay={0.1}>
+              <p className="text-xl-body mt-6 text-gray-60">
+                {L(
+                  "One PDF, designed for professional use. The document you send to your insurer, claims adjuster, auditor, or quality team.",
+                  "Un solo PDF, diseñado para uso profesional. El documento que envía a su asegurador, ajustador de reclamos, auditor o equipo de calidad."
+                )}
+              </p>
+            </Reveal>
+            <Reveal delay={0.12}>
+              <p className="mb-4 mt-10 text-[0.9375rem] font-medium text-ink">{L("Inside every report", "Dentro de cada informe")}</p>
+            </Reveal>
+            <Chips
+              items={
+                es
+                  ? [
+                      "Historial completo de lecturas, cada dispositivo",
+                      "Línea de tiempo de hitos del transportista",
+                      isAir ? "Posiciones de vuelo" : "Posiciones del buque",
+                      "Clima ambiente en cada evento",
+                      "Observaciones de IA: hallazgos vs contraevidencia",
+                      "Línea de tiempo del trayecto con marcadores de excursiones",
+                      "Exportación CSV",
+                    ]
+                  : [
+                      "Full readings history, every device",
+                      "Carrier milestone timeline",
+                      isAir ? "Flight positions" : "Vessel positions",
+                      "Ambient weather at each event",
+                      "AI observations: findings vs counter-evidence",
+                      "Journey timeline with excursion markers",
+                      "CSV export",
+                    ]
+              }
+            />
+            <Outcome>
+              {L(
+                "You don't have to explain the data. The report makes the case for you, and the counter-evidence keeps it honest, so the other side trusts it too.",
+                "No tiene que explicar los datos. El informe presenta el caso por usted, y la contraevidencia lo mantiene honesto, así la otra parte también confía en él."
+              )}
+            </Outcome>
+            <LearnMore>
+              {es
+                ? `La IA recibe la spec resuelta, las métricas de excursión, la clasificación de patrones, el contexto de fase y la posición y velocidad ${isAir ? "del vuelo" : "del buque"}. Tiene instrucciones de mantener un lenguaje mesurado, evitar recomendar acciones y nunca afirmar daño como un hecho salvo que los datos lo justifiquen claramente. La contraevidencia, como temperaturas que se mantuvieron el 95% del trayecto, se señala de forma explícita.`
+                : <>The AI is given the resolved spec, excursion metrics, pattern classification, phase context, and {isAir ? "flight" : "vessel"} position and speed. It is instructed to keep language measured, to avoid recommending actions, and to never state damage as fact unless the data clearly warrants it. Counter-evidence, like temperatures holding for 95% of the journey, is called out explicitly.</>}
+            </LearnMore>
+          </div>
+        </div>
+      </section>
 
-            {currentScene === "cta" && (
-              <div className="text-center w-full max-w-4xl mx-auto">
-                <div className="w-24 h-24 bg-suply-black text-white rounded-[32px] mx-auto flex items-center justify-center mb-8">
-                  <ShieldCheck className="w-10 h-10" />
-                </div>
-                <h2 className="text-[56px] md:text-[96px] font-display uppercase leading-[0.9] mb-8">{es ? <>La imagen,<br/>no el ruido.</> : <>The Picture,<br/>Not The Noise.</>}</h2>
-                <p className="text-xl md:text-2xl text-suply-black/80 mb-4">
-                  {L(
-                    "The cold chain loses tens of billions a year, not because data isn't captured, but because it lands as a PDF in an archive, disconnected from the decisions that need it. Excursions get filed, not resolved.",
-                    "La cadena de frío pierde decenas de miles de millones al año, no porque los datos no se capturen, sino porque terminan como un PDF en un archivo, desconectados de las decisiones que los necesitan. Las excursiones se archivan, no se resuelven."
-                  )}
-                </p>
-                <p className="text-lg md:text-xl font-bold text-suply-black mb-12">
-                  {L(
-                    "We give every party the same evidence-grade record of what happened, when, where, and why it matters.",
-                    "Le damos a cada parte el mismo registro con calidad de evidencia de qué pasó, cuándo, dónde y por qué importa."
-                  )}
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                  <Button onClick={openCal} size="lg" className="bg-suply-black text-suply-off-white hover:bg-suply-black/80 rounded-full px-12 py-8 text-xl font-bold">
-                    {L("Talk to us", "Habla con nosotros")} <ArrowRight className="w-5 h-5 ml-2" />
-                  </Button>
-                  <Button asChild size="lg" variant="outline" className="border-suply-black text-suply-black hover:bg-suply-black/5 rounded-full px-12 py-8 text-xl font-bold bg-transparent">
-                    <Link href={homeHref}>{L("Back to Home", "Volver al inicio")}</Link>
-                  </Button>
-                </div>
-              </div>
-            )}
+      {/* Closing */}
+      <section id={sceneId("cta")} ref={sceneRef("cta")} className="border-t border-gray-20">
+        <div className="container-x section text-center">
+          <Reveal y={16}>
+            <span aria-hidden className="mx-auto flex h-16 w-16 items-center justify-center rounded-[1.25rem] bg-ink text-signal">
+              <ShieldCheck className="h-7 w-7" strokeWidth={1.5} />
+            </span>
+          </Reveal>
+          <SplitReveal
+            as="h2"
+            text={es ? "La imagen,\nno el ruido." : "The picture,\nnot the noise."}
+            className="type-display mx-auto mt-10 max-w-[56rem]"
+          />
+          <Reveal delay={0.1}>
+            <p className="text-xl-body mx-auto mt-8 max-w-[46rem] text-gray-60">
+              {L(
+                "The cold chain loses tens of billions a year, not because data isn't captured, but because it lands as a PDF in an archive, disconnected from the decisions that need it. Excursions get filed, not resolved.",
+                "La cadena de frío pierde decenas de miles de millones al año, no porque los datos no se capturen, sino porque terminan como un PDF en un archivo, desconectados de las decisiones que los necesitan. Las excursiones se archivan, no se resuelven."
+              )}
+            </p>
+          </Reveal>
+          <Reveal delay={0.15}>
+            <p className="text-xl-body mx-auto mt-5 max-w-[46rem] text-ink">
+              {L(
+                "We give every party the same evidence-grade record of what happened, when, where, and why it matters.",
+                "Le damos a cada parte el mismo registro con calidad de evidencia de qué pasó, cuándo, dónde y por qué importa."
+              )}
+            </p>
+          </Reveal>
+          <Reveal delay={0.2}>
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+              <Button onClick={openCal}>{L("Talk to us", "Hable con nosotros")}</Button>
+              <ButtonLink href={homeHref} variant="outline-lg" arrow={false}>
+                {L("Back to home", "Volver al inicio")}
+              </ButtonLink>
+            </div>
+          </Reveal>
+        </div>
+      </section>
 
-          </motion.div>
-        </AnimatePresence>
-      </main>
-      
-      {/* Desktop Edge Navigation */}
-      <button
-        onClick={goPrev}
-        disabled={currentSceneIdx === 0}
-        aria-label={L("Previous step", "Paso anterior")}
-        className="hidden md:flex fixed left-5 lg:left-8 top-1/2 -translate-y-1/2 z-40 w-14 h-14 rounded-full bg-suply-black text-white items-center justify-center shadow-lg hover:scale-110 transition-transform disabled:opacity-0 disabled:pointer-events-none"
-      >
-        <ChevronLeft className="w-6 h-6" />
-      </button>
-      <button
-        onClick={goNext}
-        disabled={currentSceneIdx === SCENES.length - 1}
-        aria-label={L("Next step", "Paso siguiente")}
-        className="hidden md:flex fixed right-5 lg:right-8 top-1/2 -translate-y-1/2 z-40 w-14 h-14 rounded-full bg-suply-black text-white items-center justify-center shadow-lg hover:scale-110 transition-transform disabled:opacity-0 disabled:pointer-events-none"
-      >
-        <ChevronRight className="w-6 h-6" />
-      </button>
-
-      {/* Mobile Swipe Hint */}
-      <div className="absolute bottom-8 left-0 right-0 text-center md:hidden text-suply-black/40 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
-        <ArrowLeft className="w-3 h-3" /> {L("Swipe", "Desliza")} <ArrowRight className="w-3 h-3" />
-      </div>
-    </div>
+      <ChapterDock
+        visible={activeScene >= FIRST_CHAPTER && activeScene <= LAST_CHAPTER}
+        chapter={Math.max(0, Math.min(chapterTitles.length - 1, chapterIndex))}
+        labels={chapterTitles}
+        onPrev={goPrev}
+        onNext={goNext}
+        prevLabel={L("Previous step", "Paso anterior")}
+        nextLabel={L("Next step", "Paso siguiente")}
+        cargo={cargo}
+        cargoOptions={cargoIds.map((id) => ({ id, label: sentence(CARGO_SPECS[id].name) }))}
+        onCargo={(c) => pickCargo(c, false)}
+        cargoGroupLabel={L("Choose your cargo", "Elija su carga")}
+      />
+    </Layout>
   );
 }

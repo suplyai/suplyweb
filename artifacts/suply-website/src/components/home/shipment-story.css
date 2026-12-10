@@ -1,0 +1,11 @@
+/*
+ * ShipmentStory. Deliberately unlayered: main.tsx imports App before index.css,
+ * so an @layer block here would be declared first and reorder the site's layers.
+ */
+
+/* The four-stage story breaks out of the content column on desktop, up to 95rem. */
+@media (min-width: 1024px) {
+  .story-breakout {
+    margin-inline: min(0px, calc((min(83rem, 100vw) - 3rem - min(95rem, 100vw - 6rem)) / 2));
+  }
+}

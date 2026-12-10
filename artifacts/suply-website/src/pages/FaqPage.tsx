@@ -1,15 +1,22 @@
-import React, { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { getFaqCategories } from "../data/faq";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { getFaqCategories, type FaqCategory } from "../data/faq";
 import type { Lang } from "../i18n/translations";
 import { Helmet } from "react-helmet-async";
 import { routeMeta } from "../routeMeta";
+import { Layout, PageHero, stripArrow } from "@/components/site/Layout";
+import { ButtonLink } from "@/components/site/primitives";
+import { EASE, EASE_EXPO, Reveal } from "@/components/site/motion";
+import { scrollToTarget } from "@/components/site/SmoothScroll";
+import { Accordion } from "@/components/explainers/Accordion";
+import { stickyTop, useHeaderVisible } from "@/hooks/useHeaderVisible";
+import { cn } from "@/lib/utils";
 
 const UI = {
   en: {
     label: "FAQ",
     headline: "Common questions.",
-    sub: "Cold chain visibility, Suply ECHO, shipment intelligence and AI-agent integration through MCP and REST APIs — your questions answered.",
+    sub: "Cold chain visibility, real-time monitoring, shipment intelligence and AI-agent integration through MCP and REST APIs — your questions answered.",
     allLabel: "All",
     bookCta: "Book a call →",
     ctaHeadline: "Still have questions?",
@@ -23,11 +30,11 @@ const UI = {
   es: {
     label: "FAQ",
     headline: "Preguntas frecuentes.",
-    sub: "Visibilidad de cadena de frío, Suply ECHO, inteligencia de envíos e integración con agentes de IA mediante MCP y APIs REST — respuestas a tus preguntas.",
+    sub: "Visibilidad de cadena de frío, monitoreo en tiempo real, inteligencia de envíos e integración con agentes de IA mediante MCP y APIs REST — respuestas a sus preguntas.",
     allLabel: "Todo",
     bookCta: "Reservar llamada →",
-    ctaHeadline: "¿Aún tienes preguntas?",
-    ctaSub: "Somos un equipo pequeño. Hablarás directamente con las personas que construyeron esto.",
+    ctaHeadline: "¿Aún tiene preguntas?",
+    ctaSub: "Somos un equipo pequeño. Hablará directamente con las personas que construyeron esto.",
     bookLabel: "Reservar una llamada de 30 min →",
     emailLabel: "hello@suply.ai",
     termsLabel: "Términos",
@@ -36,31 +43,145 @@ const UI = {
   },
 } as const;
 
-function ChevronIcon({ open }: { open: boolean }) {
-  return (
-    <svg
-      width="16" height="16" viewBox="0 0 16 16" fill="none"
-      className={`shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
-    >
-      <path d="M4 6L8 10L12 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
+const CAL_URL = "https://cal.com/suply/30min";
 
-function FadeUp({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1], delay }}
-    >
-      {children}
-    </motion.div>
-  );
-}
+type UiCopy = (typeof UI)[Lang];
 
 interface FaqPageProps {
   lang?: Lang;
+}
+
+/** Category filter as a vertical list with a sliding marker (desktop). */
+function CategoryList({
+  categories,
+  active,
+  onSelect,
+  allLabel,
+  label,
+}: {
+  categories: FaqCategory[];
+  active: string | null;
+  onSelect: (slug: string | null) => void;
+  allLabel: string;
+  label: string;
+}) {
+  const reduced = useReducedMotion();
+  const entries: { slug: string | null; label: string }[] = [
+    { slug: null, label: allLabel },
+    ...categories.map((c) => ({ slug: c.slug, label: c.label })),
+  ];
+  return (
+    <nav aria-label={label}>
+      <ul className="border-l border-gray-20">
+        {entries.map((e) => {
+          const isActive = active === e.slug;
+          return (
+            <li key={e.slug ?? "all"} className="relative">
+              {isActive && (
+                <motion.span
+                  layoutId="faq-category-marker"
+                  aria-hidden
+                  className="absolute -left-px bottom-1 top-1 w-[2px] rounded-full bg-ink"
+                  transition={reduced ? { duration: 0 } : { duration: 0.5, ease: EASE_EXPO }}
+                />
+              )}
+              <button
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => onSelect(e.slug)}
+                className={cn(
+                  "flex min-h-10 w-full items-center py-1.5 pl-5 text-left text-[0.9375rem] leading-[1.35] transition-colors duration-300",
+                  isActive ? "text-ink" : "text-gray-50 hover:text-ink",
+                )}
+              >
+                <span>{e.label}</span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}
+
+/** Category filter as a horizontal row of chips (mobile and tablet). */
+function CategoryChips({
+  categories,
+  active,
+  onSelect,
+  allLabel,
+  label,
+}: {
+  categories: FaqCategory[];
+  active: string | null;
+  onSelect: (slug: string | null) => void;
+  allLabel: string;
+  label: string;
+}) {
+  const entries: { slug: string | null; label: string }[] = [
+    { slug: null, label: allLabel },
+    ...categories.map((c) => ({ slug: c.slug, label: c.label })),
+  ];
+  return (
+    <nav aria-label={label}>
+      <div
+        className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 md:-mx-6 md:px-6"
+        style={{
+          maskImage: "linear-gradient(to right, #000 86%, transparent)",
+          WebkitMaskImage: "linear-gradient(to right, #000 86%, transparent)",
+        }}
+        data-lenis-prevent
+      >
+        {entries.map((e) => (
+          <button
+            key={e.slug ?? "all"}
+            type="button"
+            aria-pressed={active === e.slug}
+            onClick={() => onSelect(e.slug)}
+            className="chip min-h-11 shrink-0 whitespace-nowrap px-4"
+          >
+            {e.label}
+          </button>
+        ))}
+        <span aria-hidden className="w-8 shrink-0" />
+      </div>
+    </nav>
+  );
+}
+
+/** "Still have questions?" with a photo, beside the questions on desktop. */
+function ContactCard({ u, className }: { u: UiCopy; className?: string }) {
+  return (
+    <div className={cn("relative overflow-hidden rounded-[1.5rem] bg-ink text-white", className)}>
+      <div className="relative aspect-[16/10] overflow-hidden md:aspect-[16/9] lg:aspect-[16/11]">
+        <img
+          src="/kenyafem.webp"
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 h-full w-full scale-[1.02] object-cover object-[50%_22%] transition-transform duration-[1.2s] ease-brand group-hover:scale-105"
+        />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-ink/0 via-ink/0 to-ink" />
+      </div>
+      <div className="relative -mt-10 p-6 pt-0 md:p-7 md:pt-0">
+        <h2 className="type-h3">{u.ctaHeadline}</h2>
+        <p className="text-body mt-3 text-white/70">{u.ctaSub}</p>
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <ButtonLink
+            href={CAL_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            variant="light"
+            className="min-h-11"
+          >
+            {stripArrow(u.bookLabel)}
+          </ButtonLink>
+          <a href="mailto:hello@suply.ai" className="btn btn-ghost-sm min-h-11">
+            {u.emailLabel}
+          </a>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export default function FaqPage({ lang = "en" }: FaqPageProps) {
@@ -69,6 +190,9 @@ export default function FaqPage({ lang = "en" }: FaqPageProps) {
   const categories = getFaqCategories(lang);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [openItem, setOpenItem] = useState<string | null>(null);
+  const headerVisible = useHeaderVisible();
+  const reduced = useReducedMotion();
+  const listRef = useRef<HTMLDivElement>(null);
 
   const filtered = activeCategory
     ? categories.filter(c => c.slug === activeCategory)
@@ -78,12 +202,19 @@ export default function FaqPage({ lang = "en" }: FaqPageProps) {
     setOpenItem(prev => (prev === key ? null : key));
   }
 
-  const homeHref = lang === "es" ? "/es" : "/";
-  const termsHref = lang === "es" ? "/terms" : "/terms";
-  const privacyHref = lang === "es" ? "/privacy" : "/privacy";
+  function selectCategory(slug: string | null) {
+    setActiveCategory(slug);
+    setOpenItem(null);
+    // If the reader is part-way down a long list, bring the new list's top into view.
+    const el = listRef.current;
+    if (el && el.getBoundingClientRect().top < 0) {
+      const chipsOffset = window.matchMedia("(min-width: 992px)").matches ? 0 : 72;
+      scrollToTarget(el, -(88 + chipsOffset));
+    }
+  }
 
   return (
-    <>
+    <Layout lang={lang}>
       <Helmet>
       <html lang={lang} />
       <title>{meta.title}</title>
@@ -115,187 +246,81 @@ export default function FaqPage({ lang = "en" }: FaqPageProps) {
         })}
       </script>
       </Helmet>
+      <PageHero title={u.headline} intro={u.sub} />
 
-      <div className="min-h-screen bg-suply-off-white">
-        {/* Nav */}
-        <nav className="w-full bg-suply-black px-[32px] md:px-[48px] lg:px-[80px] py-5 flex items-center justify-between">
-          <a href={homeHref}>
-            <img
-              src="/logo_white (1).png"
-              alt="Suply"
-              className="h-[24px] w-auto"
-              style={{ filter: "invert(1)" }}
-            />
-          </a>
-          <a
-            href="https://cal.com/suply/30min"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-sans font-semibold text-[13px] text-suply-white bg-suply-white/10 hover:bg-suply-white/20 transition-colors rounded-[8px] px-4 py-2"
+      <section className="pb-24 md:pb-36">
+        <div className="container-x">
+          {/* Category chips, pinned under the header on small screens */}
+          <div
+            className="sticky z-20 -mx-4 mb-6 border-b border-gray-10 bg-white/90 px-4 py-3 backdrop-blur-md transition-[top] duration-500 ease-expo md:-mx-6 md:px-6 lg:hidden"
+            style={{ top: stickyTop(headerVisible) }}
           >
-            {u.bookCta}
-          </a>
-        </nav>
-
-        {/* Hero */}
-        <div className="bg-suply-black px-[32px] md:px-[48px] lg:px-[80px] pt-16 pb-20">
-          <div className="max-w-[860px] mx-auto">
-            <FadeUp>
-              <span className="section-label block mb-5 text-suply-white/40">{u.label}</span>
-              <h1 className="font-display font-extrabold text-[40px] sm:text-[56px] lg:text-[72px] uppercase text-suply-white leading-[1.0] mb-5">
-                {u.headline}
-              </h1>
-              <p className="text-suply-white/60 text-[16px] lg:text-[18px] leading-[1.7] max-w-[520px]">
-                {u.sub}
-              </p>
-            </FadeUp>
+            <CategoryChips
+              categories={categories}
+              active={activeCategory}
+              onSelect={selectCategory}
+              allLabel={u.allLabel}
+              label={u.label}
+            />
           </div>
-        </div>
 
-        {/* Category pills */}
-        <div className="sticky top-0 z-10 bg-suply-off-white/95 backdrop-blur border-b border-suply-black/8 px-[32px] md:px-[48px] lg:px-[80px] py-4">
-          <div className="max-w-[860px] mx-auto flex gap-2 flex-wrap">
-            <button
-              onClick={() => { setActiveCategory(null); setOpenItem(null); }}
-              className={`text-[12px] font-sans font-semibold tracking-[0.04em] rounded-full px-4 py-1.5 transition-colors ${
-                activeCategory === null
-                  ? "bg-suply-black text-suply-white"
-                  : "bg-suply-black/8 text-suply-black/55 hover:bg-suply-black/14 hover:text-suply-black"
-              }`}
-            >
-              {u.allLabel}
-            </button>
-            {categories.map(cat => (
-              <button
-                key={cat.slug}
-                onClick={() => { setActiveCategory(cat.slug); setOpenItem(null); }}
-                className={`text-[12px] font-sans font-semibold tracking-[0.04em] rounded-full px-4 py-1.5 transition-colors ${
-                  activeCategory === cat.slug
-                    ? "bg-suply-black text-suply-white"
-                    : "bg-suply-black/8 text-suply-black/55 hover:bg-suply-black/14 hover:text-suply-black"
-                }`}
+          <div className="grid gap-16 lg:grid-cols-12 lg:gap-8">
+            <aside className="hidden lg:col-span-4 lg:block xl:col-span-4">
+              <div
+                className="transition-[top] duration-500 ease-expo [@media(min-height:760px)]:sticky"
+                style={{ top: stickyTop(headerVisible, "2rem") }}
               >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Questions */}
-        <div className="px-[32px] md:px-[48px] lg:px-[80px] py-12 max-w-[860px] mx-auto">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={activeCategory ?? "all"}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              className="flex flex-col gap-12"
-            >
-              {filtered.map(cat => (
-                <section key={cat.slug}>
-                  <h2 className="font-display font-extrabold text-[13px] uppercase tracking-[0.12em] text-suply-black/35 mb-5">
-                    {cat.label}
-                  </h2>
-                  <div className="flex flex-col divide-y divide-suply-black/8 border border-suply-black/8 rounded-[16px] bg-suply-white overflow-hidden">
-                    {cat.items.map((item, idx) => {
-                      const key = `${cat.slug}-${idx}`;
-                      const isOpen = openItem === key;
-                      return (
-                        <div key={key}>
-                          <button
-                            onClick={() => toggleItem(key)}
-                            aria-expanded={isOpen}
-                            aria-controls={`faq-answer-${key}`}
-                            className="w-full flex items-start justify-between gap-4 px-6 py-5 text-left hover:bg-suply-black/[0.02] transition-colors"
-                          >
-                            <span className="font-sans font-medium text-[15px] text-suply-black leading-[1.5]">
-                              {item.q}
-                            </span>
-                            <ChevronIcon open={isOpen} />
-                          </button>
-                              <motion.div
-                                id={`faq-answer-${key}`}
-                                initial={false}
-                                animate={{ height: isOpen ? "auto" : 0, opacity: isOpen ? 1 : 0 }}
-                                aria-hidden={!isOpen}
-                                inert={!isOpen}
-                                transition={{ duration: 0.2, ease: "easeOut" }}
-                                className="overflow-hidden"
-                              >
-                                <p className="px-6 pb-5 text-[14px] text-suply-black/60 leading-[1.75]">
-                                  {item.a}
-                                </p>
-                                {item.link && (
-                                  <div className="px-6 pb-5 -mt-2">
-                                    <a
-                                      href={item.link.href}
-                                      className="text-[13px] font-medium text-suply-black/70 hover:text-suply-black underline underline-offset-2 transition-colors"
-                                    >
-                                      {item.link.label}
-                                    </a>
-                                  </div>
-                                )}
-                              </motion.div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </section>
-              ))}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-
-        {/* CTA */}
-        <div className="px-[32px] md:px-[48px] lg:px-[80px] pb-24">
-          <div className="max-w-[860px] mx-auto">
-            <div className="bg-suply-black rounded-[20px] px-8 py-10 md:px-12 md:py-14 flex flex-col md:flex-row md:items-center gap-6 md:gap-0 md:justify-between">
-              <div>
-                <h2 className="font-display font-extrabold text-[28px] md:text-[36px] uppercase text-suply-white leading-[1.1] mb-2">
-                  {u.ctaHeadline}
-                </h2>
-                <p className="text-suply-white/55 text-[15px] leading-[1.6]">{u.ctaSub}</p>
+                <Reveal y={16}>
+                  <CategoryList
+                    categories={categories}
+                    active={activeCategory}
+                    onSelect={selectCategory}
+                    allLabel={u.allLabel}
+                    label={u.label}
+                  />
+                </Reveal>
+                <Reveal delay={0.1} y={16}>
+                  <ContactCard u={u} className="group mt-10 max-w-[24rem]" />
+                </Reveal>
               </div>
-              <div className="flex flex-col sm:flex-row gap-3 shrink-0">
-                <a
-                  href="https://cal.com/suply/30min"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 bg-suply-white text-suply-black font-sans font-semibold text-[14px] rounded-[10px] px-6 py-3 hover:bg-suply-white/85 transition-colors whitespace-nowrap"
+            </aside>
+
+            <div ref={listRef} className="min-w-0 lg:col-span-8 lg:pl-6 xl:pl-12">
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={activeCategory ?? "all"}
+                  initial={reduced ? false : { opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduced ? undefined : { opacity: 0, y: -6 }}
+                  transition={{ duration: 0.4, ease: EASE }}
+                  className="flex flex-col gap-16 md:gap-20"
                 >
-                  {u.bookLabel}
-                </a>
-                <a
-                  href="mailto:hello@suply.ai"
-                  className="inline-flex items-center justify-center gap-2 border border-suply-white/20 hover:border-suply-white/50 text-suply-white/70 hover:text-suply-white font-sans font-medium text-[14px] rounded-[10px] px-6 py-3 transition-colors"
-                >
-                  {u.emailLabel}
-                </a>
-              </div>
+                  {filtered.map(cat => (
+                    <section key={cat.slug} aria-labelledby={`faq-cat-${cat.slug}`}>
+                      <h2 id={`faq-cat-${cat.slug}`} className="type-h3 mb-4 md:mb-6">
+                        {cat.label}
+                      </h2>
+                      <Accordion
+                        items={cat.items.map((item, idx) => ({
+                          id: `faq-answer-${cat.slug}-${idx}`,
+                          question: item.q,
+                          answer: item.a,
+                          link: item.link,
+                        }))}
+                        openId={openItem}
+                        onToggle={toggleItem}
+                        headingLevel={3}
+                      />
+                    </section>
+                  ))}
+                </motion.div>
+              </AnimatePresence>
             </div>
           </div>
-        </div>
 
-        {/* Footer */}
-        <div className="border-t border-suply-black/8 px-[32px] md:px-[48px] lg:px-[80px] py-8">
-          <div className="max-w-[860px] mx-auto flex flex-wrap items-center justify-between gap-4">
-            <a href={homeHref}>
-              <img
-                src="/logo_white (1).png"
-                alt="Suply"
-                className="h-[20px] w-auto opacity-30 hover:opacity-60 transition-opacity"
-                style={{ filter: "invert(1)" }}
-              />
-            </a>
-            <div className="flex gap-6 text-[13px] text-suply-black/35">
-              <a href={termsHref} className="hover:text-suply-black/70 transition-colors">{u.termsLabel}</a>
-              <a href={privacyHref} className="hover:text-suply-black/70 transition-colors">{u.privacyLabel}</a>
-              <a href={homeHref} className="hover:text-suply-black/70 transition-colors">{u.backLabel}</a>
-            </div>
-          </div>
+          <ContactCard u={u} className="mt-20 lg:hidden" />
         </div>
-      </div>
-    </>
+      </section>
+    </Layout>
   );
 }

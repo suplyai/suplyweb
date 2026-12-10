@@ -27,8 +27,6 @@ The commands and displayed agent response are illustrative, not public API docum
 
 - [Home](https://suply.co/): Cold chain visibility, monitoring, shipment intelligence and AI-agent integration for exporters.
 - [Home (Spanish)](https://suply.co/es): Spanish-language version of the main site.
-- [AI integration](https://suply.co/#ai-integration): Your AI, our intelligence; illustrative Suply agent experience and MCP/REST access.
-- [AI integration (Spanish)](https://suply.co/es#ai-integration): Spanish-language integration section.
 - [FAQ](https://suply.co/faq): Answers about cold chain monitoring, AI agents, Model Context Protocol (MCP), REST APIs, pricing and data ownership.
 - [FAQ (Spanish)](https://suply.co/es/faq): Spanish-language answers about monitoring, shipment visibility and AI-agent integration.
 - [How it works](https://suply.co/how-it-works): How Suply combines sensors, tracking and shipment context.

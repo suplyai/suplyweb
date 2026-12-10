@@ -1,5 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
+import { Layout, stripArrow } from "@/components/site/Layout";
+import { MediaFrame } from "@/components/site/primitives";
+import { ClipReveal, EASE_EXPO, SplitReveal } from "@/components/site/motion";
+import { AppIcon, LangSegmented, QrGlyph, StoreButton, StoreRow } from "@/components/app-support/AppSupport";
+import { cn } from "@/lib/utils";
 
 const APK_URL = "/echo-android-latest.apk";
 const PLAY_URL = "https://play.google.com/store/apps/details?id=app.suply.echoair";
@@ -55,7 +62,7 @@ const T = {
     comingTo: "PRÓXIMAMENTE EN",
     downloadOn: "DESCARGAR EN",
     appStore: "App Store",
-    notifyMe: "Avísame cuando esté disponible →",
+    notifyMe: "Avísenme cuando esté disponible →",
     downloadLabel: "DESCARGAR",
     echoForAndroid: "Suply Echo para Android",
     apkMeta: "APK directo · v1.7.0 · ~16 MB",
@@ -64,13 +71,13 @@ const T = {
       "Echo para iOS aún no está disponible en la App Store de China. Contáctenos y le mantendremos informado.",
     getInTouch: "Contáctenos →",
     desktopPrompt:
-      "Escanea la pegatina QR del envío con la cámara de tu teléfono para abrir esta página.",
-    cantAccessPlay: "¿Sin acceso a Google Play? Descarga el APK directamente",
+      "Escanee la etiqueta QR del envío con la cámara de su teléfono para abrir esta página.",
+    cantAccessPlay: "¿Sin acceso a Google Play? Descargue el APK directamente",
     otherOptions: "Otras opciones de descarga",
     hideOptions: "Ocultar opciones",
     appStoreRow: "iPhone y iPad",
     playRow: "Android — recomendado",
-    apkRowDefault: "¿Sin acceso a Google Play? Descarga directamente",
+    apkRowDefault: "¿Sin acceso a Google Play? Descargue directamente",
     apkRowChina: "China continental — recomendado",
     privacy: "Privacidad",
     trust: "Confianza",
@@ -171,101 +178,105 @@ function PrimaryBtn({ href, icon, top, label, disabled = false, onClick }: {
   href?: string; icon: React.ReactNode; top: string; label: string;
   disabled?: boolean; onClick?: () => void;
 }) {
-  const cls = `w-full flex items-center gap-3 rounded-[16px] px-5 py-4 transition-colors active:scale-[0.98] ${
-    disabled
-      ? "bg-suply-black/6 border border-suply-black/10 cursor-not-allowed"
-      : "bg-suply-black hover:bg-suply-black/85"
-  }`;
-  const inner = (
-    <>
-      <span className="flex-shrink-0">{icon}</span>
-      <span className="flex flex-col items-start">
-        <span className={`font-sans text-[10px] leading-none mb-0.5 ${disabled ? "text-suply-black/30" : "text-suply-white/55"}`}>{top}</span>
-        <span className={`font-sans font-semibold text-[17px] leading-none ${disabled ? "text-suply-black/30" : "text-suply-white"}`}>{label}</span>
-      </span>
-    </>
+  return (
+    <StoreButton
+      href={disabled ? undefined : href}
+      onClick={onClick}
+      icon={icon}
+      top={top}
+      label={label}
+      disabled={disabled}
+      newTab
+      outbound
+    />
   );
-  if (disabled || !href) return <div className={cls}>{inner}</div>;
-  if (onClick) return <button onClick={onClick} className={cls}>{inner}</button>;
-  return <a href={href} target="_blank" rel="noopener noreferrer" className={cls}>{inner}</a>;
 }
 
 function DownloadOptions({ isChina, t }: { isChina: boolean; t: typeof T.en }) {
   const [open, setOpen] = useState(true);
+  const reduced = useReducedMotion();
   return (
-    <div className="w-full mt-2">
+    <div className="w-full">
       <button
+        type="button"
         onClick={() => setOpen(o => !o)}
-        className="w-full text-center font-sans text-[13px] text-suply-black/50 hover:text-suply-black/70 transition-colors py-2 font-medium"
+        aria-expanded={open}
+        aria-controls="scan-download-options"
+        className="mx-auto flex h-11 items-center gap-2 rounded-full px-4 text-[0.875rem] text-gray-60 transition-colors duration-300 hover:bg-gray-5 hover:text-ink lg:mx-0"
       >
-        {open ? `${t.hideOptions} ↑` : `${t.otherOptions} ↓`}
+        {open ? t.hideOptions : t.otherOptions}
+        <ChevronDown className={cn("h-4 w-4 transition-transform duration-500 ease-brand", open && "rotate-180")} aria-hidden />
       </button>
-      {open && (
-        <div className="mt-1 border border-suply-black/[0.08] rounded-[14px] overflow-hidden divide-y divide-suply-black/[0.06]">
-          {/* App Store */}
-          <a
-            href={IOS_URL_NATIVE}
-            className="flex items-center gap-3 px-4 py-3.5 bg-suply-white hover:bg-suply-off-white transition-colors"
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id="scan-download-options"
+            initial={reduced ? false : { height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { height: 0, opacity: 0 }}
+            transition={{ duration: 0.5, ease: EASE_EXPO }}
+            className="overflow-hidden"
           >
-            <img src="/Apple_logo_white.svg.png" alt="Apple" className="w-4 h-5 object-contain flex-shrink-0" style={{ filter: "brightness(0)" }} />
-            <div className="flex-1 min-w-0">
-              <p className="font-sans font-medium text-[13px] text-suply-black">App Store</p>
-              <p className="font-sans text-[11px] text-suply-black/40">{t.appStoreRow}</p>
+            <div className="mt-2 divide-y divide-gray-10 overflow-hidden rounded-[1.25rem] border border-gray-20 bg-white">
+              {/* App Store */}
+              <StoreRow
+                href={IOS_URL_NATIVE}
+                img="/Apple_logo_white.svg.png"
+                imgAlt="Apple"
+                imgClassName="h-5 w-4"
+                imgStyle={{ filter: "brightness(0)" }}
+                title="App Store"
+                sub={t.appStoreRow}
+              />
+              {/* Google Play */}
+              <StoreRow
+                href={PLAY_URL}
+                newTab
+                img="/Google_Play_2022_icon.svg.png"
+                imgAlt="Google Play"
+                title="Google Play"
+                sub={t.playRow}
+              />
+              {/* Direct APK */}
+              <StoreRow
+                href={INSTALL_PAGE}
+                img="/apk.png"
+                imgAlt="APK"
+                title="Android APK"
+                sub={isChina ? t.apkRowChina : t.apkRowDefault}
+              />
             </div>
-            <span className="font-sans text-[12px] text-suply-black/35 flex-shrink-0">→</span>
-          </a>
-          {/* Google Play */}
-          <a
-            href={PLAY_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center gap-3 px-4 py-3.5 bg-suply-white hover:bg-suply-off-white transition-colors"
-          >
-            <img src="/Google_Play_2022_icon.svg.png" alt="Google Play" className="w-4 h-4 flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="font-sans font-medium text-[13px] text-suply-black">Google Play</p>
-              <p className="font-sans text-[11px] text-suply-black/40">{t.playRow}</p>
-            </div>
-            <span className="font-sans text-[12px] text-suply-black/35 flex-shrink-0">→</span>
-          </a>
-          {/* Direct APK */}
-          <a
-            href={INSTALL_PAGE}
-            className="flex items-center gap-3 px-4 py-3.5 bg-suply-white hover:bg-suply-off-white transition-colors"
-          >
-            <img src="/apk.png" alt="APK" className="w-4 h-4 object-contain flex-shrink-0" />
-            <div className="flex-1 min-w-0">
-              <p className="font-sans font-medium text-[13px] text-suply-black">Android APK</p>
-              <p className="font-sans text-[11px] text-suply-black/40">
-                {isChina ? t.apkRowChina : t.apkRowDefault}
-              </p>
-            </div>
-            <span className="font-sans text-[12px] text-suply-black/35 flex-shrink-0">→</span>
-          </a>
-        </div>
-      )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 
 // ─── Language switcher ───────────────────────────────────────────────────────
 
+const HTML_LANG: Record<Lang, string> = { en: "en", es: "es", zh: "zh", ja: "ja" };
+
 function LangSwitcher({ lang, onChange }: { lang: Lang; onChange: (l: Lang) => void }) {
   return (
-    <div className="flex items-center gap-1">
-      {LANGS.map(({ code, label }) => (
-        <button
-          key={code}
-          onClick={() => onChange(code)}
-          className={`font-sans text-[12px] px-2 py-1 rounded-md transition-colors ${
-            lang === code
-              ? "text-suply-black font-semibold bg-suply-black/8"
-              : "text-suply-black/35 hover:text-suply-black/60"
-          }`}
-        >
-          {label}
-        </button>
-      ))}
+    <LangSegmented
+      value={lang}
+      onChange={onChange}
+      options={LANGS.map(({ code, label }) => ({ code, label, htmlLang: HTML_LANG[code] }))}
+    />
+  );
+}
+
+/** The small line under a store button (price, version, size). */
+function Meta({ children }: { children: React.ReactNode }) {
+  return <p className="tabular text-center text-[0.875rem] text-gray-50 lg:pl-6 lg:text-left">{children}</p>;
+}
+
+function Detecting() {
+  return (
+    <div aria-busy="true" className="flex w-full flex-col items-center gap-3">
+      <span className="block h-[4.5rem] w-full animate-pulse rounded-full bg-gray-5 motion-reduce:animate-none" />
+      <span className="block h-3 w-28 animate-pulse rounded-full bg-gray-5 motion-reduce:animate-none" />
     </div>
   );
 }
@@ -276,6 +287,7 @@ export default function ScanPage() {
   const [platform, setPlatform] = useState<Platform>("detecting");
   const [lang, setLang] = useState<Lang>("en");
   const [langDetected, setLangDetected] = useState(false);
+  const reduced = useReducedMotion();
 
   useEffect(() => {
     const ua = detectUA();
@@ -306,9 +318,16 @@ export default function ScanPage() {
 
   const t = T[lang];
   const isChina = platform === "china-android" || platform === "china-ios";
+  const fade = reduced
+    ? { initial: false as const, animate: { opacity: 1 }, exit: { opacity: 0, transition: { duration: 0 } } }
+    : {
+        initial: { opacity: 0, y: 10 },
+        animate: { opacity: 1, y: 0, transition: { duration: 0.6, ease: EASE_EXPO } },
+        exit: { opacity: 0, y: -6, transition: { duration: 0.2 } },
+      };
 
   return (
-    <div className="min-h-screen bg-suply-off-white flex flex-col">
+    <Layout lang={lang === "es" ? "es" : "en"}>
       <Helmet>
         <title>Download Suply Echo — Cold Chain Intelligence App</title>
         <meta name="description" content="Download the Suply Echo app for Android or iOS. Scan shipment QR codes, collect cold chain data over Bluetooth, and send instant arrival reports." />
@@ -319,158 +338,185 @@ export default function ScanPage() {
         <meta name="twitter:title" content="Suply Echo — Cold Chain Intelligence App" />
         <meta name="twitter:description" content="Scan QR codes, collect temperature data over Bluetooth, and send arrival reports." />
       </Helmet>
-      <nav className="px-6 pt-6 pb-2 flex items-center justify-between flex-shrink-0">
-        <a href="/" className="flex items-center">
-          <img
-            src="/logo_white (1).png"
-            alt="Suply"
-            className="h-[22px] w-auto"
-            style={{ filter: "invert(1)" }}
-          />
-        </a>
-        <LangSwitcher lang={lang} onChange={setLang} />
-      </nav>
 
-      <div className="flex-1 flex flex-col justify-between px-6 pt-8 pb-10 max-w-[420px] mx-auto w-full">
-        {/* Identity */}
-        <div className="flex flex-col items-center text-center">
-          <img
-            src="/android-chrome-192x192.png"
-            alt="Echo by Suply"
-            className="w-24 h-24 rounded-[26px] mb-7 shadow-md"
-          />
-          <h1 className="font-display text-[72px] uppercase text-suply-black leading-[0.9] mb-3">ECHO</h1>
-          <p className="font-sans text-[16px] text-suply-black/50 leading-[1.6]">{t.tagline}</p>
-        </div>
+      <section className="relative overflow-hidden">
+        <div className="container-x grid items-center gap-14 pb-16 pt-8 md:pb-24 md:pt-14 lg:grid-cols-12 lg:gap-12 lg:pb-28 lg:pt-16">
+          {/* Identity and download */}
+          <div className="flex flex-col items-center text-center lg:col-span-6 lg:items-start lg:text-left xl:col-span-5">
+            <LangSwitcher lang={lang} onChange={setLang} />
 
-        {/* CTA */}
-        <div className="flex flex-col items-center gap-3 mt-12">
+            <AppIcon className="mt-10 md:mt-12" />
+            <SplitReveal as="h1" trigger="mount" text="Echo" className="type-display mt-7" />
+            <p
+              lang={HTML_LANG[lang]}
+              className="text-xl-body mt-4 text-gray-60"
+            >
+              {t.tagline}
+            </p>
 
-          {/* Detecting */}
-          {platform === "detecting" && (
-            <div className="w-5 h-5 border-2 border-suply-black/15 border-t-suply-black/50 rounded-full animate-spin" />
-          )}
+            {/* CTA */}
+            <div className="mt-10 w-full max-w-[26rem] lg:max-w-[32rem]" lang={HTML_LANG[lang]}>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={platform} {...fade} className="flex w-full flex-col items-center gap-3 lg:items-start">
+                  {/* Detecting */}
+                  {platform === "detecting" && <Detecting />}
 
-          {/* Android → Google Play */}
-          {platform === "android" && (
-            <>
-              <PrimaryBtn
-                href={PLAY_URL}
-                icon={<img src="/Google_Play_2022_icon.svg.png" alt="" className="w-5 h-5" />}
-                top={t.getOnPlay}
-                label={t.googlePlay}
-              />
-              <p className="font-sans text-[12px] text-suply-black/30">{t.free}</p>
-              <DownloadOptions isChina={false} t={t} />
-            </>
-          )}
+                  {/* Android → Google Play */}
+                  {platform === "android" && (
+                    <>
+                      <PrimaryBtn
+                        href={PLAY_URL}
+                        icon={<img src="/Google_Play_2022_icon.svg.png" alt="" className="h-5 w-5 object-contain" />}
+                        top={t.getOnPlay}
+                        label={t.googlePlay}
+                      />
+                      <Meta>{t.free}</Meta>
+                      <div className="mt-4 w-full">
+                        <DownloadOptions isChina={false} t={t} />
+                      </div>
+                    </>
+                  )}
 
-          {/* iOS → App Store */}
-          {platform === "ios" && (
-            <>
-              {IOS_URL ? (
-                <PrimaryBtn
-                  href={IOS_URL_NATIVE}
-                  icon={<img src="/Apple_logo_white.svg.png" alt="" className="w-4 h-5 object-contain" />}
-                  top={t.downloadOn}
-                  label={t.appStore}
+                  {/* iOS → App Store */}
+                  {platform === "ios" && (
+                    <>
+                      {IOS_URL ? (
+                        <PrimaryBtn
+                          href={IOS_URL_NATIVE}
+                          icon={<img src="/Apple_logo_white.svg.png" alt="" className="h-5 w-4 object-contain" />}
+                          top={t.downloadOn}
+                          label={t.appStore}
+                        />
+                      ) : (
+                        <>
+                          <PrimaryBtn
+                            disabled
+                            icon={<img src="/Apple_logo_white.svg.png" alt="" className="h-5 w-4 object-contain" style={{ filter: "brightness(0) opacity(0.3)" }} />}
+                            top={t.comingTo}
+                            label={t.appStore}
+                          />
+                          <a
+                            href={`mailto:hello@suply.ai?subject=Echo%20iOS%20early%20access`}
+                            className="link-underline text-[0.9375rem] text-gray-60 hover:text-ink"
+                          >
+                            {stripArrow(t.notifyMe)}
+                          </a>
+                        </>
+                      )}
+                      <div className="mt-4 w-full">
+                        <DownloadOptions isChina={false} t={t} />
+                      </div>
+                    </>
+                  )}
+
+                  {/* China + Android → install page */}
+                  {platform === "china-android" && (
+                    <>
+                      <StoreButton
+                        href={INSTALL_PAGE}
+                        icon={<img src="/apk.png" alt="" className="h-6 w-6 object-contain" />}
+                        top={t.downloadLabel}
+                        label={t.echoForAndroid}
+                      />
+                      <Meta>{t.apkMeta}</Meta>
+                      <div className="mt-4 w-full">
+                        <DownloadOptions isChina={true} t={t} />
+                      </div>
+                    </>
+                  )}
+
+                  {/* China + iOS → App Store (international) */}
+                  {platform === "china-ios" && (
+                    <>
+                      <PrimaryBtn
+                        href={IOS_URL_NATIVE}
+                        icon={<img src="/Apple_logo_white.svg.png" alt="" className="h-5 w-4 object-contain" />}
+                        top={t.downloadOn}
+                        label={t.appStore}
+                      />
+                      <div className="mt-4 w-full">
+                        <DownloadOptions isChina={true} t={t} />
+                      </div>
+                    </>
+                  )}
+
+                  {/* Desktop */}
+                  {platform === "desktop" && (
+                    <>
+                      <div className="flex w-full items-center gap-4 rounded-[1.25rem] bg-gray-5 p-4 text-left">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-ink">
+                          <QrGlyph />
+                        </span>
+                        <p className="text-[0.9375rem] leading-snug text-gray-70">{t.desktopPrompt}</p>
+                      </div>
+                      <div className="mt-1 grid w-full gap-3 sm:grid-cols-2">
+                        <StoreButton
+                          href={PLAY_URL}
+                          newTab
+                          outbound
+                          size="md"
+                          icon={<img src="/Google_Play_2022_icon.svg.png" alt="" className="h-[1.125rem] w-[1.125rem] object-contain" />}
+                          top={t.getOnPlay}
+                          label="Google Play"
+                        />
+                        <StoreButton
+                          href={IOS_URL}
+                          newTab
+                          outbound
+                          size="md"
+                          icon={<img src="/Apple_logo_white.svg.png" alt="" className="h-[1.125rem] w-[1.125rem] object-contain" />}
+                          top={t.downloadOn}
+                          label="App Store"
+                        />
+                      </div>
+                      <a
+                        href={INSTALL_PAGE}
+                        className="link-underline mt-2 inline-flex min-h-11 items-center text-[0.875rem] text-gray-60 hover:text-ink"
+                      >
+                        {t.cantAccessPlay}
+                      </a>
+                    </>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+
+            <nav
+              aria-label="Support"
+              lang={HTML_LANG[lang]}
+              className="mt-10 flex items-center justify-center gap-1 text-[0.875rem] text-gray-50 lg:justify-start"
+            >
+              <a href="/privacy" className="inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:bg-gray-5 hover:text-ink lg:-ml-3">{t.privacy}</a>
+              <span aria-hidden className="text-gray-30">·</span>
+              <a href="/trust" className="inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:bg-gray-5 hover:text-ink">{t.trust}</a>
+              <span aria-hidden className="text-gray-30">·</span>
+              <a href="/echo-support" className="inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:bg-gray-5 hover:text-ink">Support</a>
+            </nav>
+          </div>
+
+          {/* Scene: reading devices at the container door */}
+          <div className="lg:col-span-6 xl:col-span-7">
+            <ClipReveal className="rounded-[2rem] max-md:rounded-[1.25rem]">
+              <MediaFrame innerClassName="aspect-[1402/1122] bg-gray-10">
+                <img
+                  src="/portwork_scan.webp"
+                  alt=""
+                  width={1402}
+                  height={1122}
+                  className="absolute inset-0 h-full w-full object-cover"
                 />
-              ) : (
-                <>
-                  <PrimaryBtn
-                    disabled
-                    icon={<img src="/Apple_logo_white.svg.png" alt="" className="w-4 h-5 object-contain" style={{ filter: "brightness(0) opacity(0.3)" }} />}
-                    top={t.comingTo}
-                    label={t.appStore}
-                  />
-                  <a
-                    href={`mailto:hello@suply.ai?subject=Echo%20iOS%20early%20access`}
-                    className="font-sans text-[14px] text-suply-black/50 hover:text-suply-black transition-colors border-b border-suply-black/20 leading-tight"
-                  >
-                    {t.notifyMe}
-                  </a>
-                </>
-              )}
-              <DownloadOptions isChina={false} t={t} />
-            </>
-          )}
-
-          {/* China + Android → install page */}
-          {platform === "china-android" && (
-            <>
-              <a
-                href={INSTALL_PAGE}
-                className="w-full flex items-center gap-3 bg-suply-black hover:bg-suply-black/85 rounded-[16px] px-5 py-4 transition-colors active:scale-[0.98]"
-              >
-                <img src="/apk.png" alt="" className="w-5 h-5 object-contain flex-shrink-0 brightness-0 invert" />
-                <span className="flex flex-col items-start">
-                  <span className="font-sans text-[10px] text-suply-white/55 leading-none mb-0.5">{t.downloadLabel}</span>
-                  <span className="font-sans font-semibold text-[17px] text-suply-white leading-none">{t.echoForAndroid}</span>
+                {/* The device on the pallet, transmitting to the phone. */}
+                <span aria-hidden className="absolute left-[15.5%] top-[61.5%] -translate-x-1/2 -translate-y-1/2">
+                  <span className="relative flex h-3.5 w-3.5">
+                    <span className="absolute inset-0 animate-ping-slow rounded-full bg-signal" />
+                    <span className="relative h-3.5 w-3.5 rounded-full border-2 border-white bg-signal" />
+                  </span>
                 </span>
-              </a>
-              <p className="font-sans text-[12px] text-suply-black/30">{t.apkMeta}</p>
-              <DownloadOptions isChina={true} t={t} />
-            </>
-          )}
-
-          {/* China + iOS → App Store (international) */}
-          {platform === "china-ios" && (
-            <>
-              <PrimaryBtn
-                href={IOS_URL_NATIVE}
-                icon={<img src="/Apple_logo_white.svg.png" alt="" className="w-4 h-5 object-contain" />}
-                top={t.downloadOn}
-                label={t.appStore}
-              />
-              <DownloadOptions isChina={true} t={t} />
-            </>
-          )}
-
-          {/* Desktop */}
-          {platform === "desktop" && (
-            <>
-              <p className="font-sans text-[14px] text-suply-black/45 text-center max-w-[260px] leading-[1.6]">
-                {t.desktopPrompt}
-              </p>
-              <div className="flex gap-3 w-full">
-                <a
-                  href={PLAY_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 bg-suply-black text-suply-white font-sans font-medium text-[14px] rounded-[12px] px-4 py-3.5 hover:bg-suply-black/85 transition-colors"
-                >
-                  <img src="/Google_Play_2022_icon.svg.png" alt="" className="w-4 h-4" />
-                  Google Play
-                </a>
-                <a
-                  href={IOS_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1 flex items-center justify-center gap-2 bg-suply-black text-suply-white font-sans font-medium text-[14px] rounded-[12px] px-4 py-3.5 hover:bg-suply-black/85 transition-colors"
-                >
-                  <img src="/Apple_logo_white.svg.png" alt="" className="w-4 h-4 object-contain" />
-                  App Store
-                </a>
-              </div>
-              <a
-                href={INSTALL_PAGE}
-                className="font-sans text-[13px] text-suply-black/40 hover:text-suply-black/65 transition-colors underline underline-offset-2"
-              >
-                {t.cantAccessPlay}
-              </a>
-            </>
-          )}
-
+              </MediaFrame>
+            </ClipReveal>
+          </div>
         </div>
-      </div>
-
-      <div className="px-6 pb-6 flex items-center justify-center gap-5 flex-shrink-0">
-        <a href="/privacy" className="font-sans text-[11px] text-suply-black/25 hover:text-suply-black/50 transition-colors">{t.privacy}</a>
-        <span className="text-suply-black/15 text-[11px]">·</span>
-        <a href="/trust" className="font-sans text-[11px] text-suply-black/25 hover:text-suply-black/50 transition-colors">{t.trust}</a>
-        <span className="text-suply-black/15 text-[11px]">·</span>
-        <a href="/echo-support" className="font-sans text-[11px] text-suply-black/25 hover:text-suply-black/50 transition-colors">Support</a>
-      </div>
-    </div>
+      </section>
+    </Layout>
   );
 }

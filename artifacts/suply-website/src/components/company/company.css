@@ -1,0 +1,88 @@
+/*
+ * Small pieces of CSS for the company pages that utilities can't express
+ * cleanly: the range slider in the sustainability calculator and the
+ * responsive legal tables.
+ */
+
+/* Range slider: hairline track that fills with ink up to the thumb. */
+.range-ink {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  background: transparent;
+  cursor: pointer;
+  --fill: 50%;
+}
+.range-ink::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--color-ink) var(--fill), var(--color-gray-30) var(--fill));
+}
+.range-ink::-moz-range-track {
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--color-gray-30);
+}
+.range-ink::-moz-range-progress {
+  height: 3px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+}
+.range-ink::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin-top: calc(-0.6875rem + 1.5px);
+  border-radius: 9999px;
+  background: var(--color-ink);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px var(--color-gray-30), 0 4px 12px -4px rgb(7 7 7 / 0.4);
+  transition: transform 0.25s var(--ease-brand), box-shadow 0.25s ease;
+}
+.range-ink::-moz-range-thumb {
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  border: 3px solid #fff;
+  box-shadow: 0 0 0 1px var(--color-gray-30), 0 4px 12px -4px rgb(7 7 7 / 0.4);
+}
+.range-ink:hover::-webkit-slider-thumb {
+  transform: scale(1.08);
+}
+.range-ink:focus {
+  outline: none;
+}
+.range-ink:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 1px var(--color-ink), 0 0 0 5px rgb(69 237 125 / 0.45);
+}
+.range-ink:focus-visible::-moz-range-thumb {
+  box-shadow: 0 0 0 1px var(--color-ink), 0 0 0 5px rgb(69 237 125 / 0.45);
+}
+
+/* Legal tables: a real table from 640px, stacked rows on phones. */
+@media (max-width: 639px) {
+  .legal-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .legal-table tr {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1rem 1.1rem;
+  }
+  .legal-table td {
+    display: block;
+    padding: 0 !important;
+  }
+  .legal-table td[data-label]::before {
+    content: attr(data-label) " · ";
+    color: var(--color-gray-50);
+  }
+}

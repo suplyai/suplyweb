@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../i18n/LangContext";
 
-const ACCENT = "#CC2200";
+const ACCENT = "#b83232"; // error-deep
 const W = 540;
 const H = 76;
 
@@ -93,12 +93,12 @@ function TempChart({ d, animKey, unit }: { d: ModeData; animKey: string; unit: s
         initial={{ opacity: 0 }} animate={{ opacity: 0.08 }} transition={{ duration: 0.6, delay: 0.55 }}
       />
       <line x1={0} y1={threshY} x2={W} y2={threshY} stroke={ACCENT} strokeWidth={1} strokeDasharray="4 3" opacity={0.45} />
-      <text x={2} y={threshY - 4} fontSize={8} fill={ACCENT} opacity={0.6} fontFamily="Inter, sans-serif" fontWeight={500}>1°C</text>
+      <text x={2} y={threshY - 4} fontSize={8} fill={ACCENT} opacity={0.6} fontFamily="inherit" fontWeight={500}>1°C</text>
       <motion.path
         key={animKey + "-line"}
         d={pathD}
         fill="none"
-        stroke="hsl(0 0% 4%)"
+        stroke="#070707"
         strokeWidth={1.5}
         strokeLinejoin="round"
         strokeLinecap="round"
@@ -116,7 +116,7 @@ function TempChart({ d, animKey, unit }: { d: ModeData; animKey: string; unit: s
             key={animKey + "-dot-" + i}
             cx={cx} cy={cy} r={2.5}
             fill={excursion ? ACCENT : "white"}
-            stroke={excursion ? ACCENT : "hsl(0 0% 4%)"}
+            stroke={excursion ? ACCENT : "#070707"}
             strokeWidth={1}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -124,9 +124,9 @@ function TempChart({ d, animKey, unit }: { d: ModeData; animKey: string; unit: s
           />
         );
       })}
-      <text x={0} y={H + 14} fontSize={8.5} fill="hsl(0 0% 4% / 0.35)" fontFamily="Inter, sans-serif">0</text>
-      <text x={W / 2 - 6} y={H + 14} fontSize={8.5} fill="hsl(0 0% 4% / 0.35)" fontFamily="Inter, sans-serif">{Math.round(d.total / 2)} {unit}</text>
-      <text x={W - 24} y={H + 14} fontSize={8.5} fill="hsl(0 0% 4% / 0.35)" fontFamily="Inter, sans-serif">{d.total} {unit}</text>
+      <text x={0} y={H + 14} fontSize={8.5} fill="#777574" fontFamily="inherit">0</text>
+      <text x={W / 2 - 6} y={H + 14} fontSize={8.5} fill="#777574" fontFamily="inherit">{Math.round(d.total / 2)} {unit}</text>
+      <text x={W - 24} y={H + 14} fontSize={8.5} fill="#777574" fontFamily="inherit">{d.total} {unit}</text>
     </svg>
   );
 }
@@ -139,15 +139,15 @@ function JourneyBar({ segs, animKey }: { segs: ModeData["segments"]; animKey: st
           <motion.div
             key={animKey + "-seg-" + i}
             className="h-[7px] rounded-full"
-            style={{ backgroundColor: s.on ? ACCENT : "hsl(0 0% 4% / 0.10)" }}
+            style={{ backgroundColor: s.on ? ACCENT : "#e8e5e3" }}
             initial={{ scaleX: 0, originX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 0.35, delay: 0.08 * i, ease: "easeOut" }}
           />
           <motion.span
             key={animKey + "-seglabel-" + i}
-            className="font-sans font-medium text-[11px] uppercase leading-none truncate"
-            style={{ color: s.on ? ACCENT : "hsl(0 0% 4% / 0.40)" }}
+            className="truncate text-xs leading-none"
+            style={{ color: s.on ? ACCENT : "#777574" }}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.3, delay: 0.08 * i + 0.2 }}
@@ -221,10 +221,10 @@ export function ArrivalReport() {
   return (
     <div ref={containerRef} className="w-full mx-auto">
       <div className="flex justify-center mb-8">
-        <div className="inline-flex items-center bg-suply-white border border-suply-black/[0.08] rounded-full p-1 gap-1">
+        <div className="inline-flex items-center gap-1 rounded-full border border-gray-20 bg-white p-1">
           {(["ocean", "air"] as const).map((m) => (
-            <button key={m} onClick={() => handleTabClick(m)}
-              className={`px-4 py-1.5 rounded-full font-sans text-[13px] font-medium transition-all duration-200 cursor-pointer outline-none ${mode === m ? "bg-suply-black text-suply-white" : "text-suply-black/45 hover:text-suply-black/70"}`}>
+            <button key={m} type="button" onClick={() => handleTabClick(m)} aria-pressed={mode === m}
+              className={`min-h-10 cursor-pointer rounded-full px-5 text-sm font-medium transition-colors duration-300 ${mode === m ? "bg-ink text-white" : "text-gray-50 hover:text-ink"}`}>
               {m === "ocean" ? ar.ocean : ar.air}
             </button>
           ))}
@@ -233,19 +233,19 @@ export function ArrivalReport() {
 
       <AnimatePresence mode="wait">
         <motion.div key={mode} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -4 }} transition={{ duration: 0.22 }}
-          className="bg-suply-white border border-suply-black/[0.08] rounded-[20px] overflow-hidden">
-          <div className="flex items-start justify-between px-6 py-5 border-b border-suply-black/[0.06]">
+          className="overflow-hidden rounded-[1.5rem] border border-gray-20 bg-white shadow-[0_40px_80px_-50px_rgb(7_7_7/0.35)]">
+          <div className="flex items-start justify-between gap-4 border-b border-gray-20 px-6 py-5">
             <div>
-              <span className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/38 block mb-1">
+              <span className="mb-1.5 block text-sm text-gray-50">
                 {d.cargo} · {d.route}
               </span>
-              <span className="font-sans font-semibold text-[15px] text-suply-black tracking-tight">{d.id}</span>
+              <span className="mono text-[0.9375rem] text-ink">{d.id}</span>
             </div>
             <div className="flex items-center gap-3 pt-0.5">
-              <span className="font-sans text-[12px] text-suply-black/38">{d.date}</span>
+              <span className="text-[0.8125rem] text-gray-50">{d.date}</span>
               <motion.span
                 key={mode + "-badge"}
-                className="bg-suply-mint rounded-full px-3 py-1 font-display font-medium text-[10px] tracking-[0.08em] uppercase text-suply-black"
+                className="rounded-full bg-signal-soft px-3 py-1 text-[0.8125rem] font-medium text-signal-deep"
                 initial={{ scale: 0.7, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={{ duration: 0.3, delay: 0.1, type: "spring", stiffness: 260, damping: 20 }}
@@ -256,10 +256,10 @@ export function ArrivalReport() {
           </div>
 
           <div className="px-6 pt-3 pb-1">
-            <span className="font-sans text-[11px] text-suply-black/38">{dText.cadence}</span>
+            <span className="text-[0.8125rem] text-gray-50">{dText.cadence}</span>
           </div>
 
-          <div className="px-6 pt-4 pb-6 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5 border-b border-suply-black/[0.06]">
+          <div className="grid grid-cols-1 gap-x-10 gap-y-5 border-b border-gray-20 px-6 pb-6 pt-4 sm:grid-cols-2">
             {dText.answers.map(({ label, value }, i) => (
               <motion.div
                 key={mode + "-answer-" + label}
@@ -267,25 +267,25 @@ export function ArrivalReport() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.28, delay: 0.06 * i + 0.05 }}
               >
-                <span className="font-sans font-medium text-[11px] uppercase text-suply-black/40 block mb-1">{label}</span>
-                <span className="font-sans font-semibold text-[14px] sm:text-[15px] text-suply-black leading-snug">{value}</span>
+                <span className="mb-1 block text-sm text-gray-50">{label}</span>
+                <span className="text-[0.9375rem] font-medium leading-snug tracking-[-0.01em] text-ink">{value}</span>
               </motion.div>
             ))}
           </div>
 
           <div className="px-6 pt-5 pb-2">
-            <span className="font-sans font-medium text-[11px] uppercase text-suply-black/40 block mb-4">{ar.temperatureTrace}</span>
+            <span className="mb-4 block text-sm font-medium text-ink">{ar.temperatureTrace}</span>
             <TempChart d={d} animKey={mode} unit={dText.unit} />
           </div>
 
           <div className="px-6 pt-3 pb-6">
-            <span className="font-sans font-medium text-[11px] uppercase text-suply-black/40 block mb-3">{ar.journey}</span>
+            <span className="mb-3 block text-sm font-medium text-ink">{ar.journey}</span>
             <JourneyBar segs={dText.segments} animKey={mode} />
           </div>
         </motion.div>
       </AnimatePresence>
 
-      <p className="text-center font-sans text-[12px] text-suply-black/38 mt-5">{ar.sampleNote}</p>
+      <p className="mt-5 text-center text-xs text-gray-50">{ar.sampleNote}</p>
     </div>
   );
 }

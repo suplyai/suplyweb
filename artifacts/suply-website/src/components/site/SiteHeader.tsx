@@ -104,7 +104,7 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
               </span>
             </span>
             <span className="mt-3 px-1">
-              <span className="eyebrow block text-gray-50">{group.feature.eyebrow[lang]}</span>
+              <span className="block text-[0.875rem] font-medium text-gray-50">{group.feature.eyebrow[lang]}</span>
               <span className="mt-1.5 block text-[0.9375rem] leading-snug">{group.feature.title[lang]}</span>
             </span>
           </SmartLink>
@@ -292,7 +292,8 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
       <header
         className={cn(
           "sticky top-0 z-50 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
-          showHeader ? "translate-y-0" : "-translate-y-full",
+          // No transform while shown: a transformed header would contain its fixed mobile menu.
+          showHeader ? "" : "-translate-y-full",
         )}
         onMouseLeave={scheduleClose}
         onMouseEnter={cancelClose}

@@ -1,5 +1,9 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Helmet } from "react-helmet-async";
+import { LifeBuoy, ShieldCheck } from "lucide-react";
+import { Layout } from "@/components/site/Layout";
+import { Reveal, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { AppIcon, LangSegmented, StepCard, StoreButton } from "@/components/app-support/AppSupport";
 
 const APK_URL = "/echo-android-latest.apk";
 
@@ -50,12 +54,15 @@ const steps = {
   ],
 };
 
+const linkCls = "link-underline text-ink";
+
 export default function InstallAndroidPage() {
   const [lang, setLang] = useState<"en" | "zh">("en");
   const s = steps[lang];
+  const htmlLang = lang === "en" ? "en" : "zh";
 
   return (
-    <div className="min-h-screen bg-suply-off-white flex flex-col">
+    <Layout lang="en">
       <Helmet>
         <title>Install Suply Echo on Android — Direct APK Download</title>
         <meta name="description" content="Step-by-step guide to installing the Suply Echo Android app via direct APK download. Official app signed by Suply Ltd." />
@@ -66,116 +73,115 @@ export default function InstallAndroidPage() {
         <meta name="twitter:title" content="Install Suply Echo on Android" />
         <meta name="twitter:description" content="Download and install the official Suply Echo APK for Android." />
       </Helmet>
-      <nav className="px-6 pt-6 pb-2 flex items-center justify-between flex-shrink-0">
-        <a href="/" className="flex items-center">
-          <img
-            src="/logo_white (1).png"
-            alt="Suply"
-            className="h-[22px] w-auto"
-            style={{ filter: "invert(1)" }}
-          />
-        </a>
-        <div className="flex gap-1 bg-suply-black/6 rounded-[8px] p-0.5">
-          {(["en", "zh"] as const).map((l) => (
-            <button
-              key={l}
-              onClick={() => setLang(l)}
-              className={`px-3 py-1 rounded-[6px] font-sans text-[12px] font-medium transition-colors ${
-                lang === l
-                  ? "bg-suply-white text-suply-black shadow-sm"
-                  : "text-suply-black/45 hover:text-suply-black/70"
-              }`}
-            >
-              {l === "en" ? "EN" : "中文"}
-            </button>
-          ))}
-        </div>
-      </nav>
 
-      <div className="flex-1 px-6 pt-8 pb-12 max-w-[480px] mx-auto w-full">
-        <div className="flex flex-col items-center text-center mb-10">
-          <img
-            src="/android-chrome-192x192.png"
-            alt="Echo by Suply"
-            className="w-16 h-16 rounded-[18px] mb-5 shadow-md"
+      {/* Hero and download */}
+      <section className="pb-14 pt-8 md:pb-20 md:pt-14">
+        <div className="container-x flex flex-col items-center text-center" lang={htmlLang}>
+          <LangSegmented<"en" | "zh">
+            value={lang}
+            onChange={setLang}
+            options={[
+              { code: "en", label: "EN", htmlLang: "en" },
+              { code: "zh", label: "中文", htmlLang: "zh" },
+            ]}
           />
-          <h1 className="font-display text-[28px] uppercase text-suply-black leading-tight mb-2">
-            {lang === "en" ? "Installing Suply Echo" : "安装 Suply Echo"}
-          </h1>
-          <p className="font-sans text-[14px] text-suply-black/50 leading-[1.6] max-w-[320px]">
+
+          <AppIcon size="md" className="mt-10 md:mt-12" />
+          <SplitReveal
+            key={lang}
+            as="h1"
+            trigger="mount"
+            text={lang === "en" ? "Installing Suply Echo" : "安装 Suply Echo"}
+            className="type-h1 mt-7 max-w-[40rem]"
+          />
+          <p className="text-xl-body mt-5 max-w-[34rem] text-gray-60">
             {lang === "en"
               ? "This is the official Suply app. Direct installation takes under a minute."
               : "这是官方Suply应用。直接安装不到一分钟即可完成。"}
           </p>
+
+          {/* Download CTA */}
+          <div className="mt-10 w-full max-w-[26rem]">
+            <StoreButton
+              href={APK_URL}
+              icon={<img src="/apk.png" alt="" className="h-6 w-6 shrink-0 object-contain" />}
+              label={lang === "en" ? "Download Suply Echo APK" : "下载 Suply Echo APK"}
+            />
+            <p className="tabular mt-3 text-[0.875rem] text-gray-50">
+              {lang === "en" ? "v1.7.0 · ~16 MB · Android 9+" : "v1.7.0 · 约16MB · Android 9+"}
+            </p>
+          </div>
         </div>
+      </section>
 
-        {/* Download CTA */}
-        <a
-          href={APK_URL}
-          className="w-full flex items-center justify-center gap-3 bg-suply-black text-suply-white font-sans font-semibold text-[17px] rounded-[16px] px-6 py-4 hover:bg-suply-black/85 transition-colors active:scale-[0.98] mb-3"
-        >
-          <img src="/apk.png" alt="" className="w-5 h-5 flex-shrink-0 object-contain brightness-0 invert" />
-          {lang === "en" ? "Download Suply Echo APK" : "下载 Suply Echo APK"}
-        </a>
-        <p className="text-center font-sans text-[12px] text-suply-black/35 mb-10">
-          {lang === "en" ? "v1.7.0 · ~16 MB · Android 9+" : "v1.7.0 · 约16MB · Android 9+"}
-        </p>
-
-        {/* Trust badge */}
-        <div className="bg-suply-mint/30 border border-suply-mint rounded-[12px] px-4 py-3 mb-8 flex items-start gap-3">
-          <span className="text-[18px] mt-0.5 flex-shrink-0">🔒</span>
-          <p className="font-sans text-[13px] text-suply-black/70 leading-[1.55]">
-            {lang === "en"
-              ? "This APK is signed by Suply Ltd and is identical to the Play Store build. Android's warning is shown for all direct installs — it is not a sign of a problem with this file."
-              : "此APK由Suply Ltd签名，与Play Store版本完全相同。Android对所有直接安装均会显示此警告——这并不表示该文件存在问题。"}
-          </p>
-        </div>
-
-        {/* Steps */}
-        <h2 className="font-display text-[13px] uppercase tracking-[0.12em] text-suply-black/40 mb-4">
-          {lang === "en" ? "STEP BY STEP" : "安装步骤"}
-        </h2>
-        <div className="flex flex-col gap-5">
-          {s.map((step) => (
-            <div key={step.n} className="flex gap-4">
-              <div className="w-7 h-7 rounded-full bg-suply-black flex items-center justify-center flex-shrink-0 mt-0.5">
-                <span className="font-display text-[12px] text-suply-white">{step.n}</span>
-              </div>
-              <div>
-                <p className="font-sans font-semibold text-[14px] text-suply-black mb-1">{step.title}</p>
-                <p className="font-sans text-[13px] text-suply-black/55 leading-[1.6]">{step.body}</p>
-              </div>
+      {/* Steps */}
+      <section className="pb-20 md:pb-28" lang={htmlLang}>
+        <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-16">
+          <div className="lg:col-span-5">
+            <div className="lg:sticky lg:top-[calc(var(--header-h)+2.5rem)]">
+              {/* Trust note */}
+              <Reveal>
+                <div className="flex items-start gap-4 rounded-[1.5rem] bg-sage-10 p-5 md:p-6">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-ink text-signal">
+                    <ShieldCheck className="h-5 w-5" strokeWidth={1.7} aria-hidden />
+                  </span>
+                  <p className="text-[0.9375rem] leading-relaxed text-sage-70">
+                    {lang === "en"
+                      ? "This APK is signed by Suply Ltd and is identical to the Play Store build. Android's warning is shown for all direct installs — it is not a sign of a problem with this file."
+                      : "此APK由Suply Ltd签名，与Play Store版本完全相同。Android对所有直接安装均会显示此警告——这并不表示该文件存在问题。"}
+                  </p>
+                </div>
+              </Reveal>
             </div>
-          ))}
-        </div>
+          </div>
 
-        {/* Help */}
-        <div className="mt-10 pt-8 border-t border-suply-black/[0.07]">
-          <p className="font-sans text-[13px] text-suply-black/40 text-center leading-[1.6]">
-            {lang === "en" ? (
-              <>Problems? Visit our{" "}
-                <a href="/echo-support" className="underline underline-offset-2 hover:text-suply-black/70">
-                  support page
-                </a>
-                {" "}or email{" "}
-                <a href="mailto:hello@suply.ai" className="underline underline-offset-2 hover:text-suply-black/70">
-                  hello@suply.ai
-                </a>
-              </>
-            ) : (
-              <>遇到问题？访问我们的{" "}
-                <a href="/echo-support" className="underline underline-offset-2 hover:text-suply-black/70">
-                  支持页面
-                </a>
-                {" "}或发送邮件至{" "}
-                <a href="mailto:hello@suply.ai" className="underline underline-offset-2 hover:text-suply-black/70">
-                  hello@suply.ai
-                </a>
-              </>
-            )}
-          </p>
+          <Stagger as="ol" className="flex flex-col gap-3 lg:col-span-7" key={lang}>
+            {s.map((step) => (
+              <StaggerItem as="li" key={step.n}>
+                <StepCard n={step.n} title={step.title} headingAs="h2">
+                  <p>{step.body}</p>
+                </StepCard>
+              </StaggerItem>
+            ))}
+          </Stagger>
         </div>
-      </div>
-    </div>
+      </section>
+
+      {/* Help */}
+      <section className="pb-24 md:pb-32" lang={htmlLang}>
+        <div className="container-x">
+          <Reveal>
+            <div className="card flex items-start gap-4 border border-gray-20 bg-white md:items-center md:gap-5 md:p-8">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gray-5 md:h-12 md:w-12">
+                <LifeBuoy className="h-5 w-5" strokeWidth={1.6} aria-hidden />
+              </span>
+              <p className="text-l-body pt-1.5 text-gray-60 md:pt-0">
+                {lang === "en" ? (
+                  <>Problems? Visit our{" "}
+                    <a href="/echo-support" className={linkCls}>
+                      support page
+                    </a>
+                    {" "}or email{" "}
+                    <a href="mailto:hello@suply.ai" className={linkCls}>
+                      hello@suply.ai
+                    </a>
+                  </>
+                ) : (
+                  <>遇到问题？访问我们的{" "}
+                    <a href="/echo-support" className={linkCls}>
+                      支持页面
+                    </a>
+                    {" "}或发送邮件至{" "}
+                    <a href="mailto:hello@suply.ai" className={linkCls}>
+                      hello@suply.ai
+                    </a>
+                  </>
+                )}
+              </p>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+    </Layout>
   );
 }

@@ -19,7 +19,11 @@ Do not use `suply-*` colour classes, `font-display` or `.section-label` on publi
 
 ## Type
 
-`type-display`, `type-h1`, `type-h2`, `type-h3`, `type-h4`, `type-h5` (headings, weight 400, tight tracking, responsive), `text-xl-body`, `text-l-body`, `text-body`, `eyebrow` (small caps label) and `eyebrow-dot` (label with a signal dot). Plain `h-1…h-4` are Tailwind height utilities, not headings.
+`type-display`, `type-h1`, `type-h2`, `type-h3`, `type-h4`, `type-h5` (headings, weight 400, tight tracking, responsive), `text-xl-body`, `text-l-body`, `text-body`. Plain `h-1…h-4` are Tailwind height utilities, not headings.
+
+**No kicker labels.** The client does not want small uppercase "eyebrow" labels above headings, or other decorative micro-text in sections (tiny mono captions, "01 / 04" counters). `PageHero` and `SectionHeader` ignore their `eyebrow` prop, and the `eyebrow` classes are kept only for the header's mega-menu. Let the headline and the body carry a section. Functional text (form labels, buttons, table headers, legal small print, data labels in a chart) stays, in sentence case at 14px or more.
+
+`cn()` (`src/lib/utils.ts`) knows the body sizes are font sizes; without that, tailwind-merge drops `text-l-body` next to `text-gray-60`.
 
 Headlines are sentence case. Copy written in capitals for the old design ("THE TOOLS WEREN'T BUILT FOR YOU.") is rewritten in sentence case with the same words ("The tools weren't built for you."). Keep proper nouns and acronyms (Suply, AI, MCP, API, GDPR, SOC 2, ECHO when it's the product name).
 
@@ -35,8 +39,8 @@ Headlines are sentence case. Copy written in capitals for the old design ("THE T
 ## Components (`src/components/site/`)
 
 - `Layout` wraps every public page: header with mega-menus, smooth scrolling (Lenis), scroll reset on navigation, page-entry transition and footer. Pass `lang` where the page takes it as a prop.
-- `PageHero` is the centred opening for inner pages (eyebrow, display headline that slides in word by word, intro, actions).
-- `SectionHeader` is a section opening (eyebrow, headline, intro, action), in `left`, `center` or `split` layouts.
+- `PageHero` is the centred opening for inner pages (display headline that slides in word by word, intro, actions).
+- `SectionHeader` is a section opening (headline, intro, action), in `left`, `center` or `split` layouts.
 - `primitives.tsx`: `ButtonLink`, `Button` (variants `primary`, `primary-sm`, `signal`, `outline`, `outline-lg`, `light`, `light-lg`, `ghost`, `ghost-sm`), `SmartLink`, `Arrow`, `DiagonalArrow`, `PlusIcon`, `CheckIcon`, `Eyebrow`, `MediaFrame`, `SignalDot`, `openCal()`.
 - `motion.tsx`: `Reveal` (fade and lift into view), `Stagger` + `StaggerItem`, `SplitReveal` (words slide up out of a mask, as on trustly.com), `ScrollFill` (a statement whose words fill in as it scrolls), `CountUp` (figures count up into view), `Parallax`, `ClipReveal` (media wipes in and settles), `Marquee`.
 - `stripArrow()` removes a trailing "→" from copy, because buttons draw their own arrow.
@@ -60,7 +64,32 @@ Headlines are sentence case. Copy written in capitals for the old design ("THE T
 - Ease out with `EASE` / `EASE_EXPO`; durations of 0.6 to 1.2s. Nothing bounces.
 - Everything respects `prefers-reduced-motion` (the toolkit handles it).
 - Animate on entering view, once. Loops are reserved for live, data-like motion (a sensor ping, a moving vessel, a marquee).
-- Don't touch `window` or `document` during render. Pages are prerendered (`entry-server.tsx`), so use effects.
+- Don't touch `window` or `document` during render. Pages are prerendered (see "Prerender and hydration"), so use effects.
+
+## Homepage (`src/pages/Home.tsx`)
+
+The order follows the live site: hero with the company-website field as its one action, the brief (`src/brief/`: an example before a website is entered, the company's brief after a lookup, or the chosen cargo), Without / With Suply (`LightsOn`), the journey (`LocationJourney` + `JourneyTrace`), the four stages (`ShipmentStory`), the pilot plan, the founders, the product marquee, the device, customer stories and the close. Sections the live site hides at the client's request (device network, AI integration, pricing, "from data to decisions", arrival report, connected record, objections) are not rendered; their components remain.
+
+- `components/home/HeroMedia.tsx`: the framed hero photo (cross-fades, widens on scroll); `HeroTelemetry.tsx`: the floating live trace card; `WorldMap.tsx`: the animated dotted map with moving shipments (canvas, still under reduced motion).
+- `components/home/SectionBoundary.tsx` wraps the AI-driven sections, so a malformed company profile costs one section, not the page.
+- `PersonaliseEntry` (the website field) is designed for the dark hero photo.
+
+## Prerender and hydration
+
+Public routes are rendered to HTML at build time (`prerender.ts` with `entry-server.tsx`) and hydrated in the browser (`main.tsx`). The browser's first render must produce exactly the prerendered HTML, or React discards it and re-renders the page.
+
+- Browser-only shell pieces (scroll bar, language prompt, chat, toasts) sit in `<AfterHydration>` in `App.tsx`. `entry-server.tsx` keeps matching empty `<AfterHydration />` slots so the tree has the same shape on both sides and `useId` values match. Change one file, change the other.
+- Read `localStorage`, `window` and the clock in effects, never in render or in `useState` initialisers.
+- Give compact `Intl.NumberFormat` currency formats `minimumFractionDigits: 0`: without it Node writes "$12.0K" where browsers write "$12K".
+- To see readable hydration errors, build with `--mode development --minify false` (client and SSR) and open the prerendered page.
+
+## CSS cascade layers
+
+`src/main.tsx` imports `index.css` before anything else. Cascade-layer order is fixed by the first `@layer` a browser sees, so a component stylesheet that declares `@layer components` and loads first would put components below base and unstyle the site. Component CSS files should be unlayered, or loaded after `index.css`.
+
+## Local development
+
+- `API_PROXY_TARGET=http://localhost:8080 pnpm run dev` sends `/api` to a locally running api-server (the company lookup, forms).
 
 ## Bilingual
 

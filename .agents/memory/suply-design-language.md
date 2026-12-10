@@ -1,14 +1,13 @@
 ---
 name: Suply.co design language preferences
-description: User-confirmed visual conventions for the Suply marketing site (suply-website artifact)
+description: User-confirmed visual conventions for the Suply marketing site (suply-website artifact); Basalt design system since Dec 2026
 ---
 
-- The user prefers the site's established neutral/mint palette over new pastel schemes (mint/peach/cream card sets were rejected for new sections).
-- Preferred feature-panel style: mint (`bg-suply-mint`) panels with black type, like the "Everything Included" pricing block.
-- Preferred accent-on-mint effect: translucent black tint (`bg-suply-black/10`) for secondary elements (buttons, pills, cards) on mint backgrounds — like the "Calculate savings" button.
-- Highlight convention inside mint panels: white card for the "pivot" moment, solid black card for the final outcome/"answer".
-- **Why:** user iterated to this repeatedly across the "Every Shipment Tells a Story" section (Aug 2026) and explicitly said they prefer these colors.
-- **How to apply:** when adding or restyling sections on suply-website, default to these conventions instead of inventing new color treatments.
+- **December 2026: the public site moved to the Basalt design system** (see `artifacts/suply-website/DESIGN.md`). The user asked for a clean slate in Basalt's palette: ink #070707, white, greys and sage, with signal green #45ed7d used sparingly. They explicitly said not to use mint as the accent. The mint/peach/cream conventions below this date apply only inside `.suply-legacy` (client decks, admin, sign-in).
+- The Suply wordmark stays one colour (black, or white on dark); the full stop after SUPLY is never coloured.
+- No small uppercase "eyebrow"/kicker labels above headings, and no decorative micro-text in sections: the user finds them irritating.
+- **Why:** user direction during the Basalt-style rebuild, 2026-12-10.
+- **How to apply:** for public pages, use the tokens and components in DESIGN.md; never reintroduce `bg-suply-mint` panels or Anton all-caps headings there.
 - Also: site is bilingual — every copy change must update both `en` and `es` in `src/i18n/translations.ts` (es is typed `typeof en`); verify with `pnpm --filter @workspace/suply-website run typecheck`; remind the user to republish after changes.
 
 The Partners page must use the same layout and design as the main homepage, including its header and hero treatment.

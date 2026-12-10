@@ -774,7 +774,7 @@
 @layer utilities {
   /* Page entry: works from prerendered HTML before scripts load. */
   .page-in {
-    animation: page-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: page-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   }
   @keyframes page-in {
     from { opacity: 0; transform: translateY(10px); }
@@ -819,4 +819,28 @@
       animation: none;
     }
   }
+}
+
+/* Home: dotted feed lines converging on the connected record. */
+@keyframes intel-feed {
+  to { stroke-dashoffset: -6.5; }
+}
+.intel-feed {
+  animation: intel-feed 1.6s linear infinite;
+}
+/* Home: sonar rings behind the device. */
+@keyframes device-ring {
+  0% { transform: translate(-50%, -50%) scale(0.55); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(-50%, -50%) scale(1.35); opacity: 0; }
+}
+.device-ring {
+  animation: device-ring 4.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .intel-feed,
+  .device-ring {
+    animation: none;
+  }
+  .device-ring { opacity: 0.4; transform: translate(-50%, -50%); }
 }

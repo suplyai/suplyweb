@@ -1,6 +1,7 @@
 import { forwardRef, type ButtonHTMLAttributes, type ComponentProps, type ReactNode } from "react";
 import { Link } from "wouter";
 import { cn } from "@/lib/utils";
+import { openCal as openBooking } from "@/lib/booking";
 
 export function Arrow({ className }: { className?: string }) {
   return (
@@ -179,17 +180,8 @@ export function SignalDot({ className, color = "bg-signal" }: { className?: stri
   );
 }
 
-export const CAL_LINK = "suply/30min";
-
 /** Open the Cal.com booking modal (falls back to the booking page). */
 export function openCal() {
-  const cal = (window as unknown as Record<string, unknown>)["Cal"] as
-    | { ns?: Record<string, (...a: unknown[]) => void> }
-    | undefined;
-  const open = cal?.ns?.["30min"];
-  if (open) {
-    open("modal", { calLink: CAL_LINK });
-    return;
-  }
-  window.open(`https://cal.com/${CAL_LINK}`, "_blank", "noopener,noreferrer");
+  // Takes no arguments, so it is safe as an onClick handler.
+  openBooking();
 }

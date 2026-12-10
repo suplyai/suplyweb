@@ -1,10 +1,11 @@
-import React from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { type Lane, type Mode } from "@/data/hubble-lanes";
 
 // ─── SVG chart helpers ────────────────────────────────────────────────────────
 
-const ACCENT = "#CC2200";
+// Excursions use the error state colour; ACCENT_DEEP is for text.
+const ACCENT = "#ff7373";
+const ACCENT_DEEP = "#b83232";
 const W = 540, H = 76;
 
 function tx(t: number, total: number) { return (t / total) * W; }
@@ -143,13 +144,13 @@ const ROAD_WHERE: Record<string, string> = {
 type SegKind = "origin" | "arrival" | "vessel" | "flight" | "port" | "tarmac" | "transit" | "excursion";
 
 const KIND_COLOR: Record<SegKind, string> = {
-  origin:    "hsl(0 0% 10%)",
-  arrival:   "hsl(0 0% 10%)",
-  vessel:    "hsl(0 0% 84%)",
-  flight:    "hsl(0 0% 84%)",
-  port:      "hsl(0 0% 68%)",
-  tarmac:    "hsl(0 0% 68%)",
-  transit:   "hsl(0 0% 76%)",
+  origin:    "#070707",
+  arrival:   "#070707",
+  vessel:    "#e8e5e3",
+  flight:    "#e8e5e3",
+  port:      "#8c8988",
+  tarmac:    "#8c8988",
+  transit:   "#cac6c3",
   excursion: ACCENT,
 };
 
@@ -179,6 +180,7 @@ function deriveKind(label: string, connectivity: string, mode: Mode, isExcursion
 // ─── Component ────────────────────────────────────────────────────────────────
 
 export function LaneReportCard({ lane }: { lane: Lane }) {
+  const reduced      = useReducedMotion();
   const chart      = lane.mode === "sea" ? SEA_CHART : AIR_CHART;
 
   // Origin key: road lanes use city names like "Culiacán" — strip to first word for CARGO lookup
@@ -202,10 +204,10 @@ export function LaneReportCard({ lane }: { lane: Lane }) {
     : "Terminal operator · SLA breach documented";
 
   const answers = [
-    { label: "WHAT",  value: lane.mode === "sea" ? "+3.8°C excursion · 14h above threshold" : "+4.2°C excursion · 3h 40m above threshold" },
-    { label: "WHERE", value: whereNote },
-    { label: "WHO",   value: who },
-    { label: "WHEN",  value: "Claim pack generated · Filing window open" },
+    { label: "What",  value: lane.mode === "sea" ? "+3.8°C excursion · 14h above threshold" : "+4.2°C excursion · 3h 40m above threshold" },
+    { label: "Where", value: whereNote },
+    { label: "Who",   value: who },
+    { label: "When",  value: "Claim pack generated · Filing window open" },
   ];
 
   // Checkpoint count from non-silent segments
@@ -251,140 +253,174 @@ export function LaneReportCard({ lane }: { lane: Lane }) {
   const excX1   = tx(chart.excStart, chart.total);
   const excX2   = tx(chart.excEnd,   chart.total);
   const pathD   = toPath(chart.points, chart.total, chart.min, chart.max);
+  const areaD   = `${pathD} L ${W} ${H} L 0 ${H} Z`;
   const dots    = chart.sparseDots
     ? chart.points.filter((_, i) => i % 2 === 0)
     : chart.points;
+
+  // With reduced motion everything renders in its final state.
+  const enter = (delay: number, duration = 0.5) =>
+    reduced ? { duration: 0 } : { duration, delay, ease: [0.2, 0.8, 0.2, 1] as const };
+  const from = <T,>(v: T) => (reduced ? false : v);
 
   return (
     <div className="w-full">
       <motion.div
         key={lane.id}
-        initial={{ opacity: 0, y: 10 }}
+        initial={from({ opacity: 0, y: 14 })}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.28 }}
-        className="bg-suply-white border border-suply-black/[0.08] rounded-[20px] overflow-hidden"
+        transition={enter(0, 0.6)}
+        className="overflow-hidden rounded-[1.5rem] border border-gray-20 bg-white shadow-[0_30px_60px_-40px_rgb(7_7_7/0.35)]"
       >
         {/* Header */}
-        <div className="flex items-start justify-between px-6 py-5 border-b border-suply-black/[0.06]">
-          <div>
-            <span className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/38 block mb-1">
+        <div className="flex items-start justify-between gap-4 border-b border-gray-10 px-5 py-5 md:px-6">
+          <div className="min-w-0">
+            <span className="mb-1 block text-[0.875rem] leading-snug text-gray-60">
               {cargo} · {lane.label}
             </span>
-            <span className="font-sans font-semibold text-[15px] text-suply-black tracking-tight">{id}</span>
+            <span className="mono block text-[0.9375rem] text-ink">{id}</span>
           </div>
-          <div className="flex items-center gap-3 flex-shrink-0 pt-0.5">
-            <span className="font-sans text-[12px] text-suply-black/38">May 2026</span>
-            <span className="bg-suply-mint rounded-full px-3 py-1 font-display font-medium text-[10px] tracking-[0.08em] uppercase text-suply-black whitespace-nowrap">
+          <div className="flex shrink-0 flex-col-reverse items-end gap-1.5 pt-0.5 sm:flex-row sm:items-center sm:gap-3">
+            <span className="text-[0.75rem] text-gray-50 sm:text-[0.8125rem]">May 2026</span>
+            <span className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-signal-soft px-2.5 py-1 text-[0.75rem] font-medium text-signal-deep">
+              <svg viewBox="0 0 16 16" fill="none" aria-hidden className="h-3.5 w-3.5">
+                <path d="m3 8.5 3.2 3.2L13 4.8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+              </svg>
               Signed
             </span>
           </div>
         </div>
 
         {/* Cadence */}
-        <div className="px-6 pt-3 pb-1">
-          <span className="font-sans text-[11px] text-suply-black/38">{cadence}</span>
+        <div className="flex items-center gap-2 px-5 pt-4 md:px-6">
+          <span className="h-1.5 w-1.5 rounded-full bg-signal" aria-hidden />
+          <span className="text-[0.75rem] text-gray-50">{cadence}</span>
         </div>
 
-        {/* WHAT / WHERE / WHO / WHEN */}
-        <div className="px-6 pt-4 pb-6 grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5 border-b border-suply-black/[0.06]">
+        {/* What / where / who / when */}
+        <dl className="grid grid-cols-1 gap-x-8 gap-y-4 border-b border-gray-10 px-5 pb-6 pt-4 sm:grid-cols-2 md:px-6">
           {answers.map(({ label, value }, i) => (
             <motion.div
               key={lane.id + "-a-" + label}
-              initial={{ opacity: 0, y: 4 }}
+              initial={from({ opacity: 0, y: 6 })}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.25, delay: 0.07 * i + 0.05 }}
+              transition={enter(0.08 * i + 0.1, 0.45)}
             >
-              <span className="font-sans font-medium text-[11px] uppercase text-suply-black/40 block mb-1">{label}</span>
-              <span className="font-sans font-semibold text-[14px] sm:text-[15px] text-suply-black leading-snug">{value}</span>
+              <dt className="mb-0.5 text-[0.875rem] text-gray-50">{label}</dt>
+              <dd className={`text-[0.9375rem] leading-snug ${label === "What" ? "text-error-deep" : "text-ink"}`}>{value}</dd>
             </motion.div>
           ))}
-        </div>
+        </dl>
 
         {/* Temperature trace */}
-        <div className="px-6 pt-5 pb-2">
-          <span className="font-sans font-medium text-[11px] uppercase text-suply-black/40 block mb-4">TEMPERATURE TRACE</span>
-          <svg viewBox={`0 0 ${W} ${H + 18}`} className="w-full h-auto" style={{ overflow: "visible" }}>
-            <motion.rect
-              key={lane.id + "-exc-rect"}
-              x={excX1} y={0} width={Math.max(0, excX2 - excX1)} height={threshY}
-              fill={ACCENT}
-              initial={{ opacity: 0 }} animate={{ opacity: 0.08 }}
-              transition={{ duration: 0.6, delay: 0.55 }}
-            />
-            <line x1={0} y1={threshY} x2={W} y2={threshY} stroke={ACCENT} strokeWidth={1} strokeDasharray="4 3" opacity={0.45} />
-            <text x={2} y={threshY - 4} fontSize={8} fill={ACCENT} opacity={0.6} fontFamily="Inter, sans-serif" fontWeight={500}>1°C</text>
-            <motion.path
-              key={lane.id + "-path"}
-              d={pathD} fill="none"
-              stroke="hsl(0 0% 4%)" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round"
-              initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
-              transition={{ duration: 1.1, ease: "easeInOut" }}
-            />
-            {dots.map((p, i) => {
-              const exc = p.v > chart.threshold;
-              return (
-                <motion.circle
-                  key={lane.id + "-dot-" + i}
-                  cx={tx(p.t, chart.total)} cy={ty(p.v, chart.min, chart.max)} r={2.5}
-                  fill={exc ? ACCENT : "white"}
-                  stroke={exc ? ACCENT : "hsl(0 0% 4%)"}
-                  strokeWidth={1}
-                  initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                  transition={{ duration: 0.2, delay: 0.2 + (p.t / chart.total) * 1.0 }}
-                />
-              );
-            })}
-            <text x={0}        y={H + 14} fontSize={8.5} fill="hsl(0 0% 4% / 0.35)" fontFamily="Inter, sans-serif">0</text>
-            <text x={W / 2 - 6} y={H + 14} fontSize={8.5} fill="hsl(0 0% 4% / 0.35)" fontFamily="Inter, sans-serif">{Math.round(chart.total / 2)} {chart.unit}</text>
-            <text x={W - 24}   y={H + 14} fontSize={8.5} fill="hsl(0 0% 4% / 0.35)" fontFamily="Inter, sans-serif">{chart.total} {chart.unit}</text>
-          </svg>
+        <div className="px-5 pt-5 md:px-6">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <span className="text-[0.875rem] font-medium text-ink">Temperature trace</span>
+            <span className="inline-flex items-center gap-1.5 text-[0.6875rem] font-medium" style={{ color: ACCENT_DEEP }}>
+              <span className="h-px w-4 border-t border-dashed" style={{ borderColor: ACCENT }} aria-hidden />
+              1°C
+            </span>
+          </div>
+          <div className="rounded-[1rem] bg-gray-2 px-3 pb-2 pt-3 ring-1 ring-inset ring-gray-10">
+            <svg viewBox={`0 -4 ${W} ${H + 8}`} className="h-auto w-full" style={{ overflow: "visible" }} aria-hidden>
+              <defs>
+                <linearGradient id={`trace-fill-${lane.id}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#070707" stopOpacity="0.08" />
+                  <stop offset="100%" stopColor="#070707" stopOpacity="0" />
+                </linearGradient>
+              </defs>
+              <motion.rect
+                key={lane.id + "-exc-rect"}
+                x={excX1} y={-4} width={Math.max(0, excX2 - excX1)} height={threshY + 4}
+                rx={4}
+                fill={ACCENT}
+                initial={from({ opacity: 0 })} animate={{ opacity: 0.16 }}
+                transition={enter(0.55, 0.6)}
+              />
+              <line x1={0} y1={threshY} x2={W} y2={threshY} stroke={ACCENT} strokeWidth={1} strokeDasharray="4 3" />
+              <motion.path
+                key={lane.id + "-area"}
+                d={areaD}
+                fill={`url(#trace-fill-${lane.id})`}
+                initial={from({ opacity: 0 })} animate={{ opacity: 1 }}
+                transition={enter(0.7, 0.8)}
+              />
+              <motion.path
+                key={lane.id + "-path"}
+                d={pathD} fill="none"
+                stroke="#070707" strokeWidth={1.6} strokeLinejoin="round" strokeLinecap="round"
+                initial={from({ pathLength: 0 })} animate={{ pathLength: 1 }}
+                transition={reduced ? { duration: 0 } : { duration: 1.2, ease: [0.65, 0, 0.35, 1] }}
+              />
+              {dots.map((p, i) => {
+                const exc = p.v > chart.threshold;
+                return (
+                  <motion.circle
+                    key={lane.id + "-dot-" + i}
+                    cx={tx(p.t, chart.total)} cy={ty(p.v, chart.min, chart.max)} r={exc ? 3.2 : 2.6}
+                    fill={exc ? ACCENT_DEEP : "#ffffff"}
+                    stroke={exc ? ACCENT_DEEP : "#070707"}
+                    strokeWidth={1.2}
+                    initial={from({ opacity: 0 })} animate={{ opacity: 1 }}
+                    transition={enter(0.2 + (p.t / chart.total) * 1.0, 0.2)}
+                  />
+                );
+              })}
+            </svg>
+            <div className="mt-1.5 flex justify-between text-[0.6875rem] tabular-nums text-gray-50" aria-hidden>
+              <span>0</span>
+              <span>{Math.round(chart.total / 2)} {chart.unit}</span>
+              <span>{chart.total} {chart.unit}</span>
+            </div>
+          </div>
         </div>
 
         {/* Journey bar */}
-        <div className="px-6 pt-3 pb-6">
-          <span className="font-sans font-medium text-[11px] uppercase text-suply-black/40 block mb-3">JOURNEY</span>
+        <div className="px-5 pb-6 pt-5 md:px-6">
+          <span className="mb-3 block text-[0.875rem] font-medium text-ink">Journey</span>
 
           {/* Colour-coded bar — proportional segments */}
-          <div className="flex gap-[3px] mb-4">
+          <div className="mb-4 flex gap-[3px]">
             {barSegs.map((s, i) => (
               <motion.div
                 key={lane.id + "-bar-" + i}
-                className="h-[12px] rounded-full"
-                style={{ flex: s.pct, backgroundColor: KIND_COLOR[s.kind] }}
-                initial={{ scaleX: 0, originX: 0 }}
+                className="h-2.5 rounded-full"
+                style={{ flex: s.pct, backgroundColor: KIND_COLOR[s.kind], originX: 0 }}
+                initial={from({ scaleX: 0 })}
                 animate={{ scaleX: 1 }}
-                transition={{ duration: 0.35, delay: 0.06 * i, ease: "easeOut" }}
+                transition={enter(0.06 * i + 0.2, 0.5)}
               />
             ))}
           </div>
 
           {/* Legend — always readable, no truncation */}
-          <div className="flex flex-wrap gap-x-4 gap-y-2">
+          <ul className="flex flex-wrap gap-x-4 gap-y-2">
             {legendKinds.map((kind, i) => (
-              <motion.div
+              <motion.li
                 key={kind}
                 className="flex items-center gap-1.5"
-                initial={{ opacity: 0 }}
+                initial={from({ opacity: 0 })}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 0.25, delay: 0.08 * i + 0.3 }}
+                transition={enter(0.08 * i + 0.4, 0.35)}
               >
                 <span
-                  className="w-[10px] h-[10px] rounded-full flex-shrink-0"
+                  className="h-2 w-2 shrink-0 rounded-full ring-1 ring-inset ring-ink/5"
                   style={{ backgroundColor: KIND_COLOR[kind] }}
+                  aria-hidden
                 />
                 <span
-                  className="font-sans font-medium text-[11px] uppercase"
-                  style={{ color: kind === "excursion" ? ACCENT : "hsl(0 0% 4% / 0.55)" }}
+                  className="text-[0.75rem]"
+                  style={{ color: kind === "excursion" ? ACCENT_DEEP : "#474747" }}
                 >
                   {KIND_LABEL[kind]}
                 </span>
-              </motion.div>
+              </motion.li>
             ))}
-          </div>
+          </ul>
         </div>
       </motion.div>
 
-      <p className="text-center font-sans text-[12px] text-suply-black/38 mt-5 mb-4">
+      <p className="mt-4 text-center text-[0.8125rem] text-gray-50">
         Sample arrival report. Real shipments produce real records.
       </p>
     </div>

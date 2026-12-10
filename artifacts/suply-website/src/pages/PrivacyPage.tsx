@@ -23,11 +23,11 @@ export default function PrivacyPage() {
         <meta name="twitter:description" content="How Suply handles your personal data and your rights under UK GDPR." />
       </Helmet>
       <LegalPage
-        title="Privacy Policy"
+        title="Privacy policy"
       effectiveDate="9 May 2026"
       sections={[
         {
-          heading: "Who We Are",
+          heading: "Who we are",
           content: (
             <>
               <P>Suply Ltd ("Suply", "we", "us") is a cold chain intelligence company registered in England and Wales. We operate the Suply platform and related services that provide temperature monitoring and evidence records for exporters and logistics operators.</P>
@@ -37,7 +37,7 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "What Data We Collect",
+          heading: "What data we collect",
           content: (
             <>
               <P><strong>Account and contact data:</strong> Name, work email address, company name, job title, and telephone number when you create an account or contact us.</P>
@@ -50,7 +50,7 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "How We Use Your Data",
+          heading: "How we use your data",
           content: (
             <>
               <P>We use the data we collect to:</P>
@@ -68,7 +68,18 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "Legal Basis for Processing",
+          heading: "Tailoring this website to your company",
+          content: (
+            <>
+              <P>If you enter your company's website on our home page, we look up public information about the company (its own website and public trade records) to tailor the page: what it ships, where, how and with which carriers. This is information about the company, not about you. We keep it so the page can be tailored again when you return, and we may use it to contact the company about Suply.</P>
+              <P>While a page is tailored to a company, we record how it is used: which sections are reached, time on the page, choices made on it (such as product or volume) and steps taken (such as sharing the page). This is linked to the company and to a random identifier for your browser session, not to your name or email address. A cookie remembers the company for up to 400 days; choose Reset on the page, or clear your cookies, to remove it.</P>
+              <P>We also work out roughly where you are browsing from (country, and where available region and town), using your IP address on our own server with the IP to City Lite database by <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline">DB-IP</a> (licensed under CC BY 4.0). The page uses the country to choose closer examples and to offer it in Spanish. If you choose what you ship without entering a website, it also uses the approximate area (rounded to about 10 km, sent only to your own browser) to suggest the nearest seaport or airport. We include the approximate location in our internal notice when a website is entered, a tailored page is visited or a request is made. Your IP address is not stored or shared for this.</P>
+              <P>If you ask us to email you the brief or request a pilot, we use your name, email address and role to send it, to follow up with you about it, and to keep a record of the request. We rely on our legitimate interest in responding to your request and in offering our service to the company. You can ask us to delete any of this at <a href="mailto:privacy@suply.ai" className="underline">privacy@suply.ai</a>.</P>
+            </>
+          ),
+        },
+        {
+          heading: "Legal basis for processing",
           content: (
             <>
               <P><strong>Contract performance:</strong> Processing your account data, shipment data, and device telemetry is necessary to deliver the Service you have contracted with us for.</P>
@@ -79,7 +90,7 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "Who We Share Data With",
+          heading: "Who we share data with",
           content: (
             <>
               <P>We share your data only where necessary:</P>
@@ -96,7 +107,7 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "International Data Transfers",
+          heading: "International data transfers",
           content: (
             <>
               <P>Suply is based in the United Kingdom. Some of our service providers are located outside the UK and EEA. Where we transfer personal data internationally, we ensure appropriate safeguards are in place, such as UK International Data Transfer Agreements (IDTAs) or Standard Contractual Clauses.</P>
@@ -105,7 +116,7 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "How Long We Keep Your Data",
+          heading: "How long we keep your data",
           content: (
             <>
               <P><strong>Active accounts:</strong> We retain your data for as long as your account remains active.</P>
@@ -116,7 +127,7 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "Your Rights",
+          heading: "Your rights",
           content: (
             <>
               <P>Under UK GDPR, you have the right to:</P>
@@ -149,7 +160,7 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "Changes to This Policy",
+          heading: "Changes to this policy",
           content: (
             <>
               <P>We may update this Privacy Policy from time to time. We will notify you of material changes by email or via the platform. The effective date at the top of this page will always reflect the latest version.</P>
@@ -158,11 +169,11 @@ export default function PrivacyPage() {
           ),
         },
         {
-          heading: "Contact Us",
+          heading: "Contact us",
           content: (
             <>
               <P>For any questions, requests, or concerns about how we handle your personal data:</P>
-              <P><strong>Suply Ltd</strong><br />London, United Kingdom<br /><a href="mailto:privacy@suply.ai" className="underline text-suply-black">privacy@suply.ai</a></P>
+              <P><strong>Suply Ltd</strong><br />London, United Kingdom<br /><a href="mailto:privacy@suply.ai" className="underline">privacy@suply.ai</a></P>
             </>
           ),
         },

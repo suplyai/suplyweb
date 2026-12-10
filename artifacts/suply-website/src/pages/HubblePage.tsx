@@ -1,7 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown, Plane, Ship, Truck } from "lucide-react";
 import {
   getLane,
   getOrigins,
@@ -12,29 +14,26 @@ import {
   type Mode,
 } from "@/data/hubble-lanes";
 import { LaneReportCard } from "@/components/LaneReportCard";
+import { Layout } from "@/components/site/Layout";
+import { Arrow, ButtonLink, CheckIcon } from "@/components/site/primitives";
+import { CountUp, EASE, EASE_EXPO, Reveal, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { SchematicRouteMap } from "@/components/network/SchematicRouteMap";
+import { STATUS } from "@/components/network/status";
 
 // ─── Colour constants ─────────────────────────────────────────────────────────
 
+// Route colours on the light Mapbox tiles: success for live coverage, the
+// paler signal for partial coverage, warning for opportunistic check-ins.
 const LINE_COLOR: Record<Connectivity, string> = {
-  high:   "#22c55e",
-  medium: "#34d399",
-  low:    "#f59e0b",
-  none:   "#94a3b8",
+  high:   "#00bc70",
+  medium: "#45ed7d",
+  low:    "#ffa25b",
+  none:   "#8c8988",
 };
 
-const BADGE_STYLE: Record<Connectivity, string> = {
-  high:   "bg-green-400 text-black",
-  medium: "bg-emerald-500 text-black",
-  low:    "bg-amber-400 text-black",
-  none:   "bg-slate-800 text-slate-400",
-};
-
-const BADGE_LABEL: Record<Connectivity, string> = {
-  high:   "Well connected",
-  medium: "Connected",
-  low:    "Opportunistic",
-  none:   "No transmission",
-};
+// The map needs a public (pk.*) Mapbox token. Vite inlines it at build time,
+// so server and client agree on whether the live map can run.
+const MAPBOX_TOKEN_READY = ((import.meta.env.VITE_MAPBOX_TOKEN as string | undefined) ?? "").trim().startsWith("pk.");
 
 // ─── Mapbox route map ─────────────────────────────────────────────────────────
 
@@ -42,7 +41,6 @@ const ROUTE_SOURCE_PREFIX = "suply-route-";
 const OPP_SOURCE = "suply-opp";
 
 function MapboxRouteMap({ lane, mode }: { lane: Lane | undefined; mode: Mode }) {
-  if (typeof window === "undefined") return null;
   const containerRef  = useRef<HTMLDivElement>(null);
   const mapRef        = useRef<mapboxgl.Map | null>(null);
   const markersRef    = useRef<mapboxgl.Marker[]>([]);
@@ -198,7 +196,7 @@ function MapboxRouteMap({ lane, mode }: { lane: Lane | undefined; mode: Mode }) 
           source: OPP_SOURCE,
           paint: {
             "circle-radius": 5,
-            "circle-color": "#f59e0b",
+            "circle-color": "#ffa25b",
             "circle-stroke-color": "#ffffff",
             "circle-stroke-width": 1.5,
             "circle-opacity": 0.9,
@@ -212,7 +210,7 @@ function MapboxRouteMap({ lane, mode }: { lane: Lane | undefined; mode: Mode }) 
       const originPt = lane.segments[0].waypoints[0];
       const originEl = Object.assign(document.createElement("div"), { style: "" });
       originEl.style.cssText =
-        "width:13px;height:13px;border-radius:50%;background:#22c55e;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.25)";
+        "width:13px;height:13px;border-radius:50%;background:#00bc70;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,0.25)";
       markersRef.current.push(
         new mapboxgl.Marker({ element: originEl, anchor: "center" })
           .setLngLat([originPt[1], originPt[0]])
@@ -222,7 +220,7 @@ function MapboxRouteMap({ lane, mode }: { lane: Lane | undefined; mode: Mode }) 
       // ── Destination marker — ring + inner dot ─────────────────────────────
       const lastSeg  = lane.segments[lane.segments.length - 1];
       const destPt   = lastSeg.waypoints[lastSeg.waypoints.length - 1];
-      const destColor = lane.destStrength === "weak" ? "#f59e0b" : "#22c55e";
+      const destColor = lane.destStrength === "weak" ? "#ffa25b" : "#00bc70";
 
       const destEl = document.createElement("div");
       destEl.style.cssText = `
@@ -307,51 +305,123 @@ function MapboxRouteMap({ lane, mode }: { lane: Lane | undefined; mode: Mode }) 
     };
   }, [lane, mode]);
 
-  if (mapUnavailable) {
+  const unavailable = mapUnavailable ?? (MAPBOX_TOKEN_READY ? null : "token");
+  if (unavailable) {
+    // Without a token or WebGL, the schematic map tells the same story.
     return (
-      <div className="h-full w-full flex items-center justify-center bg-[#f0efeb]">
-        <p className="font-sans text-[13px] text-suply-black/40 text-center px-6">
-          {mapUnavailable === "webgl"
+      <SchematicRouteMap
+        lane={lane}
+        mode={mode}
+        noteVisible={unavailable === "webgl"}
+        note={
+          unavailable === "webgl"
             ? "Map requires WebGL — open this page in a modern browser to see the route."
-            : "The route map is unavailable right now."}
-        </p>
-      </div>
+            : "The route map is unavailable right now."
+        }
+      />
     );
   }
 
-  return <div ref={containerRef} className="h-full w-full" />;
+  return <div ref={containerRef} className="h-full w-full bg-gray-10" />;
+}
+
+// ─── Controls ─────────────────────────────────────────────────────────────────
+
+const MODES: { id: Mode; label: string; Icon: typeof Ship }[] = [
+  { id: "sea", label: "Sea", Icon: Ship },
+  { id: "air", label: "Air", Icon: Plane },
+  { id: "road", label: "Road", Icon: Truck },
+];
+
+/** Sea / Air / Road, with a pill that slides to the chosen mode. */
+function ModeSwitch({ mode, onChange }: { mode: Mode; onChange: (m: Mode) => void }) {
+  const reduced = useReducedMotion();
+  return (
+    <div
+      role="group"
+      aria-label="Freight mode"
+      className="grid grid-cols-3 gap-1 rounded-[1.25rem] bg-white p-1.5 ring-1 ring-inset ring-gray-20 lg:flex lg:rounded-full"
+    >
+      {MODES.map(({ id, label, Icon }) => {
+        const active = mode === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(id)}
+            className={`relative flex min-h-[3rem] items-center justify-center gap-2 rounded-[0.9rem] px-5 text-[0.9375rem] transition-colors duration-300 lg:rounded-full ${
+              active ? "text-white" : "text-gray-60 hover:text-ink"
+            }`}
+          >
+            {active && (
+              <motion.span
+                layoutId="hubble-mode-pill"
+                className="absolute inset-0 rounded-[0.9rem] bg-ink lg:rounded-full"
+                transition={reduced ? { duration: 0 } : { duration: 0.5, ease: EASE_EXPO }}
+              />
+            )}
+            <Icon className={`relative h-4 w-4 ${active ? "text-signal" : ""}`} strokeWidth={1.6} aria-hidden />
+            <span className="relative">{label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 }
 
 // ─── Select wrapper ───────────────────────────────────────────────────────────
 
-function Select({ value, onChange, disabled, placeholder, children }: {
+function Select({ id, label, value, onChange, disabled, placeholder, children }: {
+  id: string;
+  label: string;
   value: string;
   onChange: (v: string) => void;
   disabled?: boolean;
   placeholder: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
-    <div className="relative w-full sm:w-auto">
+    <div
+      className={`group relative min-w-0 flex-1 rounded-[1rem] transition-colors duration-300 focus-within:bg-white ${
+        disabled ? "opacity-45" : "hover:bg-gray-5"
+      }`}
+    >
+      <label htmlFor={id} className="pointer-events-none absolute left-4 top-2.5 text-[0.6875rem] text-gray-50">
+        {label}
+      </label>
       <select
+        id={id}
         value={value}
         onChange={e => onChange(e.target.value)}
         disabled={disabled}
-        className="appearance-none w-full sm:min-w-[148px] bg-suply-white border border-suply-black/12 rounded-[10px] px-4 pr-9 py-2.5 font-sans text-[14px] text-suply-black cursor-pointer focus:outline-none focus:border-suply-black/30 disabled:opacity-35 disabled:cursor-not-allowed"
+        className="peer h-[3.75rem] w-full cursor-pointer appearance-none truncate rounded-[1rem] bg-transparent pb-2 pl-4 pr-10 pt-6 text-[1rem] text-ink outline-none transition-shadow duration-300 focus-visible:shadow-[0_0_0_2px_#070707,0_0_0_5px_rgb(69_237_125/0.35)] disabled:cursor-not-allowed"
       >
         <option value="">{placeholder}</option>
         {children}
       </select>
-      <svg className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-suply-black/40" width="12" height="12" viewBox="0 0 12 12">
-        <path d="M2 4l4 4 4-4" stroke="currentColor" strokeWidth="1.5" fill="none" strokeLinecap="round"/>
-      </svg>
+      <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-50" strokeWidth={1.6} aria-hidden />
     </div>
   );
+}
+
+function StatusChip({ c }: { c: Connectivity }) {
+  return (
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.75rem] leading-none ${STATUS[c].chip}`}>
+      <span className={`h-1.5 w-1.5 rounded-full ${STATUS[c].dot}`} aria-hidden />
+      {STATUS[c].label}
+    </span>
+  );
+}
+
+function formatHours(h: number) {
+  return h >= 24 ? `${Math.round(h / 24)}d` : `${h}h`;
 }
 
 // ─── Main page ────────────────────────────────────────────────────────────────
 
 export default function HubblePage() {
+  const reduced = useReducedMotion();
   const [mode, setMode]               = useState<Mode>("sea");
   const [origin, setOrigin]           = useState("");
   const [destination, setDestination] = useState("");
@@ -371,8 +441,12 @@ export default function HubblePage() {
     ? "Aircraft position and air waybill milestones are monitored throughout."
     : "Road position and CMR waybill milestones are monitored throughout.";
 
+  const vehicle = mode === "sea" ? "vessel" : mode === "road" ? "vehicle" : "aircraft";
+  const freight = mode === "sea" ? "Sea freight" : mode === "air" ? "Air freight" : "Road freight";
+  const swap = reduced ? { duration: 0 } : { duration: 0.6, ease: EASE };
+
   return (
-    <div className="min-h-screen bg-suply-off-white">
+    <Layout lang="en">
       <Helmet>
         <title>Route Connectivity Simulator — Suply</title>
         <meta name="description" content="Explore Suply Echo tracker connectivity across global sea, air, and road lanes. See live transmission coverage on your specific trade routes." />
@@ -384,326 +458,308 @@ export default function HubblePage() {
         <meta name="twitter:description" content="Check Echo tracker connectivity on your freight lanes. 100 M+ gateways worldwide." />
       </Helmet>
 
-      {/* Nav */}
-      <div className="w-full px-4 pt-[28px] pb-0 flex justify-center">
-        <nav className="w-full max-w-[1320px] rounded-[14px] bg-suply-white border border-suply-black/[0.08] px-6 py-3 flex items-center justify-between shadow-[0_1px_3px_rgba(0,0,0,0.04)]">
-          <a href="/" className="flex items-center">
-            <img src="/logo_white (1).png" alt="Suply" className="h-[28px] w-auto" style={{ filter: "invert(1)" }} />
-          </a>
-          <a
-            href="/"
-            className="md:hidden flex items-center gap-1.5 font-sans text-[13px] font-medium text-suply-black/45 hover:text-suply-black transition-colors"
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-              <path d="M10 13L5 8L10 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-            Back
-          </a>
-        </nav>
-      </div>
-
-      <div className="w-[96%] max-w-[1320px] mx-auto px-4 sm:px-0 py-10 md:py-20">
-
-        {/* Header — two-column on desktop */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 mb-10 lg:mb-14">
-
-          {/* Left: eyebrow + headline */}
-          <div className="flex flex-col justify-between">
-            <div>
-              <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-4">
-                SUPLY NETWORK
-              </p>
-              <h1 className="font-display font-extrabold text-[38px] md:text-[60px] lg:text-[80px] uppercase text-suply-black leading-[0.92]">
-                ROUTE<br />CONNECTIVITY<br />SIMULATOR
-              </h1>
-            </div>
-            {/* Caption + controls anchor copy — hidden on mobile, shown on desktop */}
-            <div className="hidden lg:block mt-8">
-              <p className="font-sans text-[14px] text-suply-black/38 mb-1">
-                Pick a route below to see where ECHO will check in — and where the network can't reach.
-              </p>
-              <p className="font-sans text-[13px] text-suply-black/28">
-                ECHO works on any route, worldwide. These are a handful of examples to show connectivity in detail.
-              </p>
-            </div>
-          </div>
-
-          {/* Right: lead + stats + body columns */}
-          <div className="flex flex-col justify-end gap-7">
-            <p className="font-sans text-[17px] text-suply-black/70 leading-[1.65]">
+      {/* Hero */}
+      <section className="pb-12 pt-14 md:pb-16 md:pt-24">
+        <div className="container-x text-center">
+          <SplitReveal
+            as="h1"
+            trigger="mount"
+            text={"Route connectivity\nsimulator"}
+            className="type-display mx-auto max-w-[64rem]"
+          />
+          <Reveal delay={0.25} y={16}>
+            <p className="text-xl-body mx-auto mt-7 max-w-[40rem] text-gray-60">
               ECHO connects to the Suply Network — every smartphone and Wi-Fi access point is a potential check-in.
             </p>
+          </Reveal>
 
-            {/* Stat strip */}
-            <div className="flex flex-wrap gap-3">
-              {[
-                { stat: "100M+",     label: "Gateways worldwide" },
-                { stat: "2-layer",   label: "Wi-Fi + Bluetooth" },
-                { stat: "Always on", label: "Records when offline, syncs on contact" },
-              ].map(({ stat, label }) => (
-                <div key={stat} className="flex items-center gap-3 bg-suply-white border border-suply-black/[0.08] rounded-[12px] px-4 py-3">
-                  <span className="font-display font-extrabold text-[18px] uppercase text-suply-black leading-none">{stat}</span>
-                  <span className="font-sans text-[12px] text-suply-black/45 leading-tight max-w-[90px]">{label}</span>
-                </div>
-              ))}
+          {/* Stat strip */}
+          <Stagger className="mx-auto mt-12 grid max-w-[56rem] grid-cols-1 divide-y divide-gray-20 border-y border-gray-20 text-left sm:grid-cols-3 sm:divide-x sm:divide-y-0" delay={0.35}>
+            {[
+              { stat: "100M+",     label: "Gateways worldwide" },
+              { stat: "2-layer",   label: "Wi-Fi + Bluetooth" },
+              { stat: "Always on", label: "Records when offline, syncs on contact" },
+            ].map(({ stat, label }) => (
+              <StaggerItem key={stat} className="flex items-baseline justify-between gap-4 px-1 py-5 sm:block sm:px-6 sm:py-6 sm:text-center">
+                <p className="type-h3 whitespace-nowrap">
+                  {stat === "100M+" ? <CountUp value={stat} /> : stat}
+                </p>
+                <p className="text-right text-[0.875rem] leading-snug text-gray-60 sm:mt-2 sm:text-center">{label}</p>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      {/* Simulator */}
+      <section aria-label="Route connectivity simulator" className="pb-20 md:pb-28">
+        <div className="container-x">
+          <Reveal className="mb-6 flex flex-col gap-1.5 md:mb-8">
+            <p className="text-l-body text-ink">
+              Pick a route below to see where ECHO will check in — and where the network can't reach.
+            </p>
+            <p className="text-[0.875rem] text-gray-50">
+              ECHO works on any route, worldwide. These are a handful of examples to show connectivity in detail.
+            </p>
+          </Reveal>
+
+          <Reveal className="surface-panel bg-gray-5 p-2 ring-1 ring-inset ring-gray-10 md:p-3" y={20}>
+            {/* Controls */}
+            <div className="flex flex-col gap-2 lg:flex-row lg:items-stretch">
+              <ModeSwitch mode={mode} onChange={setMode} />
+
+              <div className="flex flex-1 items-center gap-1 rounded-[1.25rem] bg-white p-1 ring-1 ring-inset ring-gray-20">
+                <Select id="route-origin" label="Origin" value={origin} onChange={setOrigin} placeholder="Origin…">
+                  {origins.map(o => <option key={o} value={o}>{o}</option>)}
+                </Select>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-gray-5 text-gray-50" aria-hidden>
+                  <Arrow className="h-3.5 w-3.5" />
+                </span>
+                <Select id="route-destination" label="Destination" value={destination} onChange={v => setDestination(v)} disabled={!origin} placeholder="Destination…">
+                  {destinations.map(d => <option key={d} value={d}>{d}</option>)}
+                </Select>
+              </div>
             </div>
 
-            {/* Two-col body */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5">
-              <div>
-                <p className="font-display font-bold text-[11px] tracking-[0.12em] uppercase text-suply-black/35 mb-2">Early warning</p>
-                <p className="font-sans text-[14px] text-suply-black/55 leading-[1.65]">
+            {/* Map */}
+            <div className="relative mt-2 h-[22rem] overflow-hidden rounded-[1.5rem] md:mt-3 md:h-[34rem]">
+              <MapboxRouteMap lane={lane} mode={mode} />
+            </div>
+
+            {/* Legend */}
+            <div className="flex flex-wrap gap-x-5 gap-y-2.5 px-3 pb-2 pt-4 md:px-4">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-signal ring-2 ring-white" />
+                <span className="text-[0.8125rem] text-gray-60">Origin / destination</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-warning ring-2 ring-white" />
+                <span className="text-[0.8125rem] text-gray-60">Opportunistic check-in</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-5 border-t-2 border-dashed border-gray-40" />
+                <span className="text-[0.8125rem] text-gray-60">Silent — {vehicle} tracked, no ECHO check-in</span>
+              </div>
+            </div>
+          </Reveal>
+
+          {/* Results */}
+          <AnimatePresence mode="wait" initial={false}>
+            {lane ? (
+              <motion.div
+                key={lane.id}
+                initial={reduced ? false : { opacity: 0, y: 24 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -12, transition: { duration: 0.25 } }}
+                transition={swap}
+                className="mt-6 grid gap-6 lg:mt-8 lg:grid-cols-12 lg:gap-8"
+              >
+                <div className="flex flex-col gap-6 lg:col-span-7">
+                  {/* Route summary + timeline */}
+                  <div className="card border border-gray-20 bg-white md:p-8">
+                    <div className="flex flex-col gap-4 border-b border-gray-10 pb-6 sm:flex-row sm:items-end sm:justify-between">
+                      <h2 className="type-h2 min-w-0">{lane.label}</h2>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span className="tag bg-gray-5 text-gray-60">{freight}</span>
+                        <span className="tag bg-ink font-medium text-white tabular-nums">{lane.totalDuration}</span>
+                      </div>
+                    </div>
+
+                    {/* Progress bar */}
+                    <div className="mb-7 mt-6 flex h-2.5 w-full gap-[3px]">
+                      {lane.segments.map((seg, i) => (
+                        <motion.div
+                          key={i}
+                          className={`h-full rounded-full ${STATUS[seg.connectivity].bar}`}
+                          style={{ flex: seg.durationHours / totalHours, originX: 0, minWidth: 6 }}
+                          initial={reduced ? false : { scaleX: 0 }}
+                          animate={{ scaleX: 1 }}
+                          transition={reduced ? { duration: 0 } : { duration: 0.6, delay: 0.15 + i * 0.06, ease: EASE }}
+                        />
+                      ))}
+                    </div>
+
+                    {/* Segment list */}
+                    <ol className="relative">
+                      {lane.segments.map((seg, i) => (
+                        <motion.li
+                          key={i}
+                          initial={reduced ? false : { opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={reduced ? { duration: 0 } : { duration: 0.5, delay: 0.2 + i * 0.07, ease: EASE }}
+                          className="relative flex gap-4 pb-6 last:pb-0"
+                        >
+                          {/* Rail */}
+                          {i < lane.segments.length - 1 && (
+                            <span className="absolute left-[0.4375rem] top-[1.375rem] h-[calc(100%-1.125rem)] w-px bg-gray-30" aria-hidden />
+                          )}
+                          <span
+                            className={`relative mt-1 flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full ${
+                              seg.connectivity === "none" ? "border border-gray-30 bg-white" : "bg-white ring-1 ring-gray-20"
+                            }`}
+                            aria-hidden
+                          >
+                            {seg.connectivity !== "none" && <span className={`h-2 w-2 rounded-full ${STATUS[seg.connectivity].dot}`} />}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                              <p className="text-[0.9375rem] font-medium leading-snug text-ink">{seg.label}</p>
+                              <StatusChip c={seg.connectivity} />
+                            </div>
+                            <p className="mt-1.5 text-[0.875rem] leading-relaxed text-gray-60">{seg.checkInSummary}</p>
+                            {seg.connectivity === "none" && (
+                              <p className="mt-1 text-[0.75rem] text-gray-50">{trackingNote}</p>
+                            )}
+                          </div>
+                          <span className="mono shrink-0 pt-0.5 text-[0.75rem] text-gray-50">
+                            {formatHours(seg.durationHours)}
+                          </span>
+                        </motion.li>
+                      ))}
+                    </ol>
+                  </div>
+
+                  {/* Summary */}
+                  {summary && (
+                    <div className="card bg-sage-10 md:p-8">
+                      <h3 className="type-h3 max-w-[32rem]">{summary.headline}</h3>
+                      <p className="text-body mt-4 max-w-[38rem] text-gray-70">{summary.body}</p>
+                      {summary.weakNote && (
+                        <div className="mt-6 flex gap-3 rounded-[1rem] bg-warning-light px-4 py-3.5">
+                          <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-warning" aria-hidden />
+                          <p className="text-[0.875rem] leading-relaxed text-warning-deep">{summary.weakNote}</p>
+                        </div>
+                      )}
+                      <div className="mt-3 flex gap-3 rounded-[1rem] bg-white px-4 py-3.5">
+                        <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-signal-soft text-signal-deep" aria-hidden>
+                          <CheckIcon className="h-3 w-3" />
+                        </span>
+                        <p className="text-[0.875rem] leading-relaxed text-gray-70">
+                          <span className="font-medium text-ink">Arrival scan available.</span> If ECHO flags a concern mid-journey — or whenever you want a manual confirmation — a receiver can scan the logger from up to 100 metres away using a simple app. No unpacking required.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Sample arrival report */}
+                <div className="lg:col-span-5">
+                  <div className="lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
+                    <p className="text-body mb-6 text-gray-60">
+                      Based on the check-ins expected for this route, here's an example of what an ECHO arrival report looks like.
+                    </p>
+                    <LaneReportCard lane={lane} />
+                  </div>
+                </div>
+              </motion.div>
+            ) : (
+              /* Empty state */
+              <motion.div
+                key="empty"
+                initial={reduced ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: { duration: 0.2 } }}
+                transition={swap}
+                className="mt-6 flex flex-col items-center rounded-[1.5rem] border border-dashed border-gray-30 px-6 py-14 text-center lg:mt-8"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-gray-5" aria-hidden>
+                  <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5 text-gray-60">
+                    <circle cx="5" cy="18" r="2.2" stroke="currentColor" strokeWidth="1.5" />
+                    <circle cx="19" cy="6" r="2.2" stroke="currentColor" strokeWidth="1.5" />
+                    <path d="M7 17.2c4-1 3-6.4 6-8.6 1.4-1 2.8-1.4 4-1.6" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 2.5" strokeLinecap="round" />
+                  </svg>
+                </span>
+                <p className="text-l-body mt-5 max-w-[30rem] text-gray-60">
+                  Select an origin and destination to see the connectivity picture for that route.
+                </p>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </section>
+
+      {/* Why check-ins matter */}
+      <section className="pb-20 md:pb-28">
+        <div className="container-x">
+          <Stagger className="grid gap-3 md:gap-4 lg:grid-cols-12">
+            <StaggerItem className="lg:col-span-7">
+              <div className="card relative flex h-full flex-col overflow-hidden bg-ink text-white md:p-10">
+                <div className="dot-grid pointer-events-none absolute inset-0 opacity-60 mask-fade-b" aria-hidden />
+                <p className="relative mt-auto max-w-[40rem] pt-10 text-[1.0625rem] leading-[1.65] text-white/75 md:text-[1.1875rem]">
+                  Suply monitors the {vehicle} throughout the journey — tracking
+                  position and logistics milestones from the {mode === "sea" ? "Bill of Lading" : mode === "road" ? "CMR waybill" : "air waybill"}.
+                  When ECHO checks in, we layer the physical condition record — temperature and humidity — on
+                  top of that logistics picture, giving you a complete, timestamped view of where your cargo is
+                  and what it's been through. Check-ins are the moments we can assess the current situation
+                  as the produce moves through the network. A gap in check-ins is a gap in{" "}
+                  <em className="not-italic text-white">transmission</em>, not in <em className="not-italic text-white">data</em> — the full condition record syncs at the next contact.
+                </p>
+              </div>
+            </StaggerItem>
+            <StaggerItem className="lg:col-span-5">
+              <div className="relative h-full min-h-[18rem] overflow-hidden rounded-[1.5rem] bg-gray-10">
+                <AnimatePresence initial={false}>
+                  <motion.img
+                    key={mode}
+                    src={mode === "sea" ? "/pexels-kelly-6572479.jpg" : mode === "air" ? "/aircargol.webp" : "/truckhero.webp"}
+                    alt=""
+                    loading="lazy"
+                    className="absolute inset-0 h-full w-full object-cover"
+                    initial={reduced ? false : { opacity: 0, scale: 1.04 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={reduced ? { duration: 0 } : { duration: 0.9, ease: EASE }}
+                  />
+                </AnimatePresence>
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" aria-hidden />
+                <span className="glass absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[0.8125rem] text-white">
+                  {(() => {
+                    const Icon = MODES.find((m) => m.id === mode)!.Icon;
+                    return <Icon className="h-3.5 w-3.5 text-signal" strokeWidth={1.6} aria-hidden />;
+                  })()}
+                  {freight}
+                </span>
+              </div>
+            </StaggerItem>
+            <StaggerItem className="lg:col-span-6">
+              <div className="card h-full bg-sage-10 md:p-10">
+                <p className="text-l-body text-ink">
                   Every check-in mid-journey is a chance to catch a temperature excursion before the cargo arrives. That window to intervene, reroute, or pre-notify a buyer is what separates a managed incident from a silent write-off.
                 </p>
               </div>
-              <div>
-                <p className="font-display font-bold text-[11px] tracking-[0.12em] uppercase text-suply-black/35 mb-2">Why not real-time?</p>
-                <p className="font-sans text-[14px] text-suply-black/55 leading-[1.65]">
+            </StaggerItem>
+            <StaggerItem className="lg:col-span-6">
+              <div className="card h-full bg-gray-5 md:p-10">
+                <p className="text-l-body text-ink">
                   Real-time devices are expensive, classified as dangerous goods, and rarely connect inside a sealed container. You pay for live coverage and get a datalogger outcome. ECHO is built for this reality — it records everything and transmits the moment it finds a gateway.
                 </p>
               </div>
-            </div>
-          </div>
-
+            </StaggerItem>
+          </Stagger>
         </div>
-
-        {/* Closing caption — mobile only (desktop version is in left column above) */}
-        <p className="lg:hidden font-sans text-[14px] text-suply-black/38 mb-1">
-          Pick a route below to see where ECHO will check in — and where the network can't reach.
-        </p>
-        <p className="lg:hidden font-sans text-[13px] text-suply-black/28 mb-5">
-          ECHO works on any route, worldwide. These are a handful of examples to show connectivity in detail.
-        </p>
-
-        {/* Controls */}
-        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-3 mb-3">
-
-          {/* Mode toggle */}
-          <div className="flex rounded-[10px] border border-suply-black/12 overflow-hidden bg-suply-white w-full sm:w-auto">
-            {(["sea", "air", "road"] as Mode[]).map(m => (
-              <button
-                key={m}
-                onClick={() => setMode(m)}
-                className={`flex-1 sm:flex-none px-5 py-2.5 font-sans font-medium text-[14px] transition-colors cursor-pointer ${
-                  mode === m ? "bg-suply-black text-suply-white" : "text-suply-black/50 hover:text-suply-black"
-                }`}
-              >
-                {m === "sea" ? "Sea" : m === "air" ? "Air" : "Road"}
-              </button>
-            ))}
-          </div>
-
-          {/* Selects */}
-          <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-3 flex-1">
-            <Select value={origin} onChange={setOrigin} placeholder="Origin…">
-              {origins.map(o => <option key={o} value={o}>{o}</option>)}
-            </Select>
-            <Select value={destination} onChange={v => setDestination(v)} disabled={!origin} placeholder="Destination…">
-              {destinations.map(d => <option key={d} value={d}>{d}</option>)}
-            </Select>
-          </div>
-
-        </div>
-
-        {/* Route summary strip */}
-        {lane ? (
-          <div className="flex items-center justify-between gap-4 bg-suply-white border border-suply-black/[0.08] rounded-[14px] px-5 py-4 mb-3">
-            <div className="flex items-center gap-3 min-w-0">
-              <span className="font-display font-extrabold text-[20px] md:text-[26px] uppercase text-suply-black leading-none tracking-tight truncate">
-                {lane.label}
-              </span>
-            </div>
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="font-sans text-[12px] font-medium text-suply-black/45 uppercase tracking-wide">
-                {mode === "sea" ? "Sea freight" : mode === "air" ? "Air freight" : "Road freight"}
-              </span>
-              <span className="text-suply-black/20">·</span>
-              <span className="font-display font-extrabold text-[18px] md:text-[22px] uppercase text-suply-black leading-none">
-                {lane.totalDuration}
-              </span>
-            </div>
-          </div>
-        ) : null}
-
-        {/* Map */}
-        <div className="rounded-[16px] overflow-hidden border border-suply-black/10 mb-4 h-[300px] md:h-[460px]">
-          <MapboxRouteMap lane={lane} mode={mode} />
-        </div>
-
-        {/* Legend */}
-        <div className="flex flex-wrap gap-x-5 gap-y-2 mb-8 px-1">
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-green-400" />
-            <span className="font-sans text-[12px] text-suply-black/50">Origin / destination</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-amber-400" />
-            <span className="font-sans text-[12px] text-suply-black/50">Opportunistic check-in</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-5 border-t-2 border-dashed border-slate-400" />
-            <span className="font-sans text-[12px] text-suply-black/50">Silent — {mode === "sea" ? "vessel" : mode === "road" ? "vehicle" : "aircraft"} tracked, no ECHO check-in</span>
-          </div>
-        </div>
-
-        {/* Reframe */}
-        <div className="bg-suply-black rounded-[14px] px-6 md:px-8 py-6 mb-8">
-          <p className="font-display font-extrabold text-[13px] tracking-[0.1em] uppercase text-suply-mint mb-3">
-            MORE THAN A CHECK-IN
-          </p>
-          <p className="font-sans text-[15px] text-suply-white/70 leading-[1.75] max-w-[720px]">
-            Suply monitors the {mode === "sea" ? "vessel" : mode === "road" ? "vehicle" : "aircraft"} throughout the journey — tracking
-            position and logistics milestones from the {mode === "sea" ? "Bill of Lading" : mode === "road" ? "CMR waybill" : "air waybill"}.
-            When ECHO checks in, we layer the physical condition record — temperature and humidity — on
-            top of that logistics picture, giving you a complete, timestamped view of where your cargo is
-            and what it's been through. Check-ins are the moments we can assess the current situation
-            as the produce moves through the network. A gap in check-ins is a gap in{" "}
-            <em>transmission</em>, not in <em>data</em> — the full condition record syncs at the next contact.
-          </p>
-        </div>
-
-        {/* Timeline + summary */}
-        {lane && (
-          <>
-            <div className="mb-8">
-              <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-4">
-                JOURNEY TIMELINE — {lane.label.toUpperCase()}
-              </p>
-
-              {/* Progress bar */}
-              <div className="flex w-full rounded-[8px] overflow-hidden mb-5" style={{ height: 10 }}>
-                {lane.segments.map((seg, i) => (
-                  <div
-                    key={i}
-                    style={{
-                      flex: seg.durationHours / totalHours,
-                      backgroundColor: LINE_COLOR[seg.connectivity],
-                      opacity: seg.connectivity === "none" ? 0.2 : 0.85,
-                    }}
-                  />
-                ))}
-              </div>
-
-              {/* Segment cards */}
-              <div className="grid gap-2.5">
-                {lane.segments.map((seg, i) => (
-                  <div
-                    key={i}
-                    className={`flex items-start gap-3 rounded-[10px] px-4 py-3.5 border ${
-                      seg.connectivity === "none"
-                        ? "bg-suply-black/4 border-suply-black/8"
-                        : "bg-suply-white border-suply-black/8"
-                    }`}
-                  >
-                    <div
-                      className="w-2 h-2 rounded-full flex-shrink-0 mt-1.5"
-                      style={{ backgroundColor: seg.connectivity === "none" ? "#94a3b8" : LINE_COLOR[seg.connectivity] }}
-                    />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex flex-wrap items-center gap-2 mb-1">
-                        <p className="font-sans font-semibold text-[13px] md:text-[14px] text-suply-black leading-tight">{seg.label}</p>
-                        <span className={`font-sans text-[10px] font-medium px-2 py-0.5 rounded-full flex-shrink-0 ${BADGE_STYLE[seg.connectivity]}`}>
-                          {BADGE_LABEL[seg.connectivity]}
-                        </span>
-                      </div>
-                      <p className="font-sans text-[13px] text-suply-black/55 leading-[1.55]">{seg.checkInSummary}</p>
-                      {seg.connectivity === "none" && (
-                        <p className="font-sans text-[11px] text-suply-black/35 mt-1">{trackingNote}</p>
-                      )}
-                    </div>
-                    <span className="font-sans text-[12px] text-suply-black/30 flex-shrink-0 pt-0.5 ml-2">
-                      {seg.durationHours >= 24
-                        ? `${Math.round(seg.durationHours / 24)}d`
-                        : `${seg.durationHours}h`}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Summary */}
-            {summary && (
-              <div className="border-t border-suply-black/10 pt-8 pb-10">
-                <p className="font-display font-extrabold text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-3">
-                  HONEST SUMMARY
-                </p>
-                <p className="font-display font-extrabold text-[22px] md:text-[28px] uppercase text-suply-black leading-[1.05] mb-4">
-                  {summary.headline.toUpperCase()}
-                </p>
-                <p className="font-sans text-[15px] text-suply-black/60 leading-[1.7] max-w-[640px]">
-                  {summary.body}
-                </p>
-                {summary.weakNote && (
-                  <div className="mt-4 flex gap-3 bg-amber-50 border border-amber-200 rounded-[10px] px-4 py-3.5 max-w-[640px]">
-                    <span className="text-amber-500 flex-shrink-0">⚠</span>
-                    <p className="font-sans text-[13px] text-amber-800 leading-[1.6]">{summary.weakNote}</p>
-                  </div>
-                )}
-                <div className="mt-4 flex gap-3 bg-emerald-50 border border-emerald-200 rounded-[10px] px-4 py-3.5 max-w-[640px]">
-                  <span className="text-emerald-500 flex-shrink-0 mt-px">
-                    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6.5" stroke="currentColor"/><path d="M4.5 7.5L6.5 9.5L9.5 5.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/></svg>
-                  </span>
-                  <p className="font-sans text-[13px] text-emerald-800 leading-[1.6]">
-                    <span className="font-semibold">Arrival scan available.</span> If ECHO flags a concern mid-journey — or whenever you want a manual confirmation — a receiver can scan the logger from up to 100 metres away using a simple app. No unpacking required.
-                  </p>
-                </div>
-              </div>
-            )}
-
-            {/* Sample arrival report */}
-            <div className="border-t border-suply-black/10 pt-10 pb-12">
-              <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-2">
-                WHAT THE DATA LOOKS LIKE
-              </p>
-              <p className="font-sans text-[15px] text-suply-black/55 leading-[1.65] mb-8">
-                Based on the check-ins expected for this route, here's an example of what an ECHO arrival report looks like.
-              </p>
-              <LaneReportCard lane={lane} />
-            </div>
-          </>
-        )}
-
-        {/* Empty state */}
-        {!lane && (
-          <div className="border border-dashed border-suply-black/15 rounded-[14px] px-6 py-12 text-center">
-            <p className="font-sans text-[15px] text-suply-black/35">
-              Select an origin and destination to see the connectivity picture for that route.
-            </p>
-          </div>
-        )}
-
-      </div>
+      </section>
 
       {/* CTA */}
-      <div className="w-full bg-suply-black mt-16 py-20 px-8 md:px-12 lg:px-20">
-        <div className="max-w-[720px] mx-auto text-center">
-          <p className="font-display font-extrabold text-[11px] tracking-[0.14em] uppercase text-suply-white/35 mb-5">
-            SUPLY ECHO
-          </p>
-          <h2 className="font-display font-extrabold text-[36px] md:text-[48px] uppercase text-suply-white leading-[1.0] mb-6">
-            SEE HOW YOUR ROUTE PERFORMS.
-          </h2>
-          <p className="font-sans text-[16px] text-suply-white/65 max-w-[480px] mx-auto mb-10 leading-[1.7]">
-            We'll walk you through connectivity on your specific lanes and show you what an ECHO report looks like for your cargo.
-          </p>
-          <a
-            href="https://cal.com/suply/30min"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-block bg-suply-white text-suply-black font-sans font-semibold text-[15px] px-8 py-4 rounded-[10px] hover:bg-suply-white/90 transition-colors duration-200 mb-5"
-          >
-            Book a call
-          </a>
-          <div>
-            <a
-              href="mailto:hello@suply.ai"
-              className="font-sans text-[13px] text-suply-white/40 hover:text-suply-white/70 transition-colors duration-200"
-            >
-              hello@suply.ai
-            </a>
-          </div>
+      <section className="section bg-gray-5">
+        <div className="container-x mx-auto max-w-[52rem] text-center">
+          <SplitReveal as="h2" text="See how your route performs." className="type-h1" />
+          <Reveal delay={0.1}>
+            <p className="text-xl-body mx-auto mt-6 max-w-[34rem] text-gray-60">
+              We'll walk you through connectivity on your specific lanes and show you what an ECHO report looks like for your cargo.
+            </p>
+          </Reveal>
+          <Reveal delay={0.18}>
+            <div className="mt-9 flex flex-col items-center gap-5">
+              <ButtonLink href="https://cal.com/suply/30min" target="_blank" rel="noopener noreferrer">
+                Book a call
+              </ButtonLink>
+              <a href="mailto:hello@suply.ai" className="link-draw text-[0.9375rem] text-gray-60 hover:text-ink">
+                hello@suply.ai
+              </a>
+            </div>
+          </Reveal>
         </div>
-      </div>
-    </div>
+      </section>
+    </Layout>
   );
 }

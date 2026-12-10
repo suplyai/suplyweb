@@ -2,6 +2,8 @@
  * Site navigation: header mega-menus, footer columns and language pairs.
  * Descriptions are drawn from each page's own copy and SEO description.
  */
+import { chooseLang, counterpart as langCounterpart } from "@/i18n/langPreference";
+
 export type Lang = "en" | "es";
 export type L = { en: string; es: string };
 
@@ -233,17 +235,17 @@ export const mainNav: NavItem[] = [
   productGroup,
   resourcesGroup,
   companyGroup,
+  // "AI integration" and "Pricing" are hidden on the live homepage, so the menu links to pages that exist.
   {
-    id: "ai",
-    label: { en: "AI integration", es: "Integración con IA" },
-    href: "/#ai-integration",
-    hrefEs: "/es#ai-integration",
+    id: "how",
+    label: { en: "How it works", es: "Cómo funciona" },
+    href: "/how-it-works",
+    hrefEs: "/es/how-it-works",
   },
   {
-    id: "pricing",
-    label: { en: "Pricing", es: "Precios" },
-    href: "/#pricing",
-    hrefEs: "/es#pricing",
+    id: "partners",
+    label: { en: "Partners", es: "Socios" },
+    href: "/partners",
   },
 ];
 
@@ -256,37 +258,14 @@ export const ui = {
   language: { en: "Language", es: "Idioma" },
 } as const;
 
-/** English and Spanish versions of the same page. */
-const LANG_PAIRS: [string, string][] = [
-  ["/", "/es"],
-  ["/how-it-works", "/es/how-it-works"],
-  ["/faq", "/es/faq"],
-  ["/stay-connected", "/es/stay-connected"],
-  ["/data-loggers-vs-cold-chain-intelligence", "/es/data-loggers-vs-cold-chain-intelligence"],
-  ["/pilot/2", "/es/pilot/2"],
-  ["/pilot/5", "/es/pilot/5"],
-  ["/pilot/10", "/es/pilot/10"],
-];
-
 /** The other-language version of a path, or null when there is none. */
 export function counterpart(path: string, lang: Lang): string | null {
-  const clean = path.replace(/\/+$/, "") || "/";
-  if (clean === "/assessment") return lang === "en" ? "/assessment?lang=es" : "/assessment";
-  for (const [en, es] of LANG_PAIRS) {
-    if (lang === "en" && clean === en) return es;
-    if (lang === "es" && clean === es) return en;
-  }
-  return null;
+  return langCounterpart(path, "", lang === "en" ? "es" : "en");
 }
 
-/** Remember an explicit language choice so the auto-redirect respects it. */
+/** The visitor switched language in the header: the same saved choice the language notice makes. */
 export function rememberLang(lang: Lang) {
-  try {
-    localStorage.setItem("suply-lang-v1", JSON.stringify({ lang, by: "user" }));
-    localStorage.setItem("suply-lang-banner-v1", lang === "es" ? "accepted" : "dismissed");
-  } catch {
-    /* storage unavailable */
-  }
+  chooseLang(lang);
 }
 
 export function href(link: { href: string; hrefEs?: string }, lang: Lang) {

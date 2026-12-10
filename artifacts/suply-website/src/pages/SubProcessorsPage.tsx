@@ -1,33 +1,36 @@
-import React from "react";
 import { Helmet } from "react-helmet-async";
+import { Layout, PageHero } from "@/components/site/Layout";
+import { SmartLink } from "@/components/site/primitives";
+import { Reveal } from "@/components/site/motion";
+import { slugify } from "@/components/company/parts";
 
 const SUB_PROCESSORS = [
   {
-    category: "Cloud Infrastructure",
+    category: "Cloud infrastructure",
     vendors: [
       { name: "Amazon Web Services (AWS)", country: "United States", purpose: "Cloud compute, storage, and networking" },
     ],
   },
   {
-    category: "Database Hosting",
+    category: "Database hosting",
     vendors: [
       { name: "Supabase", country: "United States", purpose: "Managed PostgreSQL database hosting" },
     ],
   },
   {
-    category: "Email & Notification Delivery",
+    category: "Email & notification delivery",
     vendors: [
       { name: "Postmark", country: "United States", purpose: "Transactional email delivery" },
     ],
   },
   {
-    category: "Customer Support Tooling",
+    category: "Customer support tooling",
     vendors: [
       { name: "Plain", country: "United Kingdom", purpose: "Customer support and ticket management" },
     ],
   },
   {
-    category: "Error Monitoring",
+    category: "Error monitoring",
     vendors: [
       { name: "Sentry", country: "United States", purpose: "Application error tracking and performance monitoring" },
     ],
@@ -39,7 +42,7 @@ const SUB_PROCESSORS = [
     ],
   },
   {
-    category: "AI Inference",
+    category: "AI inference",
     vendors: [
       { name: "OpenAI", country: "United States", purpose: "AI model inference for cold chain analysis features" },
     ],
@@ -48,7 +51,7 @@ const SUB_PROCESSORS = [
 
 export default function SubProcessorsPage() {
   return (
-    <div className="min-h-screen bg-suply-off-white">
+    <Layout lang="en">
       <Helmet>
         <title>Sub-processors — Suply</title>
         <meta name="description" content="List of Suply's approved data sub-processors including cloud infrastructure, database hosting, email delivery, and analytics providers." />
@@ -59,73 +62,76 @@ export default function SubProcessorsPage() {
         <meta name="twitter:title" content="Sub-processors — Suply" />
         <meta name="twitter:description" content="Suply's list of approved third-party data processors." />
       </Helmet>
-      <nav className="px-6 pt-6 pb-4 flex items-center">
-        <a href="/" className="flex items-center">
-          <img
-            src="/logo_white (1).png"
-            alt="Suply"
-            className="h-[22px] w-auto"
-            style={{ filter: "invert(1)" }}
-          />
-        </a>
-      </nav>
 
-      <main className="max-w-3xl mx-auto px-6 py-12">
-        <div className="mb-10">
-          <p className="font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-suply-black/35 mb-3">
-            Legal
-          </p>
-          <h1 className="font-display text-[40px] md:text-[52px] uppercase text-suply-black leading-[0.95] mb-5">
-            Sub-processors
-          </h1>
-          <p className="font-sans text-[15px] text-suply-black/60 leading-[1.65] max-w-xl">
-            Suply Ltd uses a small number of carefully selected third-party sub-processors to operate the service. This list is kept current and customers are notified of any changes at least 30 days in advance.
-          </p>
-          <p className="font-sans text-[13px] text-suply-black/40 mt-3">
-            Last updated: June 2026
-          </p>
-        </div>
+      <PageHero
+        align="left"
+        title="Sub-processors"
+        intro={
+          <>
+            <p className="text-xl-body text-pretty">
+              Suply Ltd uses a small number of carefully selected third-party sub-processors to operate the service. This list is kept current and customers are notified of any changes at least 30 days in advance.
+            </p>
+            <p className="text-body mt-4 text-gray-60">Last updated: June 2026</p>
+          </>
+        }
+        className="pb-10 md:pb-14"
+      />
 
-        <div className="flex flex-col gap-8">
-          {SUB_PROCESSORS.map((group) => (
-            <section key={group.category}>
-              <h2 className="font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-suply-black/35 mb-3">
-                {group.category}
-              </h2>
-              <div className="border border-suply-black/[0.08] rounded-[14px] overflow-hidden divide-y divide-suply-black/[0.06]">
-                {group.vendors.map((vendor) => (
-                  <div
-                    key={vendor.name}
-                    className="px-5 py-4 bg-suply-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
-                  >
-                    <div>
-                      <p className="font-sans font-medium text-[14px] text-suply-black">{vendor.name}</p>
-                      <p className="font-sans text-[12px] text-suply-black/45 mt-0.5">{vendor.purpose}</p>
-                    </div>
-                    <span className="font-sans text-[12px] text-suply-black/35 flex-shrink-0">{vendor.country}</span>
-                  </div>
-                ))}
-              </div>
-            </section>
-          ))}
-        </div>
+      <div className="container-x pb-24 md:pb-36">
+        <Reveal y={16}>
+          <div className="max-w-[64rem] overflow-hidden rounded-[1.5rem] border border-gray-20 bg-white">
+            {SUB_PROCESSORS.map((group) => {
+              const id = `sp-${slugify(group.category)}`;
+              return (
+                <section
+                  key={group.category}
+                  aria-labelledby={id}
+                  className="grid gap-4 border-b border-gray-20 px-5 py-6 last:border-0 md:grid-cols-12 md:gap-6 md:px-8 md:py-7"
+                >
+                  <h2 id={id} className="text-[0.9375rem] font-medium text-gray-60 md:col-span-4 md:pt-0.5">
+                    {group.category}
+                  </h2>
+                  <ul className="space-y-5 md:col-span-8">
+                    {group.vendors.map((vendor) => (
+                      <li key={vendor.name} className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+                        <div>
+                          <p className="text-[1.0625rem] font-medium leading-snug text-ink">{vendor.name}</p>
+                          <p className="mt-1 text-[0.9375rem] leading-relaxed text-gray-60">{vendor.purpose}</p>
+                        </div>
+                        <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full bg-gray-5 px-3 py-1.5 text-sm text-gray-70">
+                          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-sage-50" />
+                          {vendor.country}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
+            })}
+          </div>
+        </Reveal>
 
-        <div className="mt-12 pt-8 border-t border-suply-black/[0.07]">
-          <p className="font-sans text-[13px] text-suply-black/45 leading-[1.65]">
+        <div className="mt-12 max-w-[46rem] space-y-2 text-[0.9375rem] leading-relaxed text-gray-60">
+          <p>
             To subscribe to change notifications or raise a concern about any sub-processor, contact us at{" "}
-            <a
-              href="mailto:privacy@suply.co"
-              className="text-suply-black underline underline-offset-2 hover:text-suply-black/70"
-            >
+            <a href="mailto:privacy@suply.co" className="link-underline text-ink">
               privacy@suply.co
             </a>
             .
           </p>
-          <p className="font-sans text-[13px] text-suply-black/45 leading-[1.65] mt-2">
-            See also our <a href="/trust" className="text-suply-black underline underline-offset-2 hover:text-suply-black/70">Trust page</a> and <a href="/privacy" className="text-suply-black underline underline-offset-2 hover:text-suply-black/70">Privacy Policy</a>.
+          <p>
+            See also our{" "}
+            <SmartLink href="/trust" className="link-underline text-ink">
+              Trust page
+            </SmartLink>{" "}
+            and{" "}
+            <SmartLink href="/privacy" className="link-underline text-ink">
+              Privacy Policy
+            </SmartLink>
+            .
           </p>
         </div>
-      </main>
-    </div>
+      </div>
+    </Layout>
   );
 }

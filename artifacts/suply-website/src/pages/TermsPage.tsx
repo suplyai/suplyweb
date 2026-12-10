@@ -23,11 +23,11 @@ export default function TermsPage() {
         <meta name="twitter:description" content="Terms and conditions for the Suply cold chain monitoring platform." />
       </Helmet>
       <LegalPage
-        title="Terms &amp; Conditions"
+        title="Terms &amp; conditions"
       effectiveDate="9 May 2026"
       sections={[
         {
-          heading: "About These Terms",
+          heading: "About these Terms",
           content: (
             <>
               <P>These Terms and Conditions ("Terms") govern your access to and use of the services provided by Suply Ltd, a company registered in England and Wales ("Suply", "we", "us", or "our"). By placing an order, activating a device, or accessing our platform, you agree to be bound by these Terms.</P>
@@ -58,7 +58,7 @@ export default function TermsPage() {
           ),
         },
         {
-          heading: "Your Account and Orders",
+          heading: "Your account and orders",
           content: (
             <>
               <P>To use the Service you must create an account and provide accurate, complete information. You are responsible for maintaining the confidentiality of your account credentials and for all activity under your account.</P>
@@ -68,7 +68,7 @@ export default function TermsPage() {
           ),
         },
         {
-          heading: "Multi-Party Access",
+          heading: "Multi-party access",
           content: (
             <>
               <P>The Service allows you to grant access to shipment records to third parties such as importers, surveyors, underwriters, brokers, and logistics providers ("Authorised Parties"). You control who receives access and what they can view.</P>
@@ -78,7 +78,7 @@ export default function TermsPage() {
           ),
         },
         {
-          heading: "Intellectual Property",
+          heading: "Intellectual property",
           content: (
             <>
               <P>Suply retains all intellectual property rights in the Service, including the software, platform, algorithms, network infrastructure, and all documentation. Nothing in these Terms transfers any such rights to you.</P>
@@ -88,7 +88,7 @@ export default function TermsPage() {
           ),
         },
         {
-          heading: "Acceptable Use",
+          heading: "Acceptable use",
           content: (
             <>
               <P>You agree not to:</P>
@@ -103,7 +103,7 @@ export default function TermsPage() {
           ),
         },
         {
-          heading: "Limitation of Liability",
+          heading: "Limitation of liability",
           content: (
             <>
               <P>To the fullest extent permitted by law, Suply's total liability to you in any 12-month period shall not exceed the greater of: (a) the total fees paid by you to Suply in the preceding 12 months; or (b) £10,000.</P>
@@ -113,7 +113,7 @@ export default function TermsPage() {
           ),
         },
         {
-          heading: "Warranties and Service Levels",
+          heading: "Warranties and service levels",
           content: (
             <>
               <P>Suply warrants that the Service will perform materially as described in our documentation under normal use conditions. We do not warrant that the Service will be uninterrupted or error-free, or that data transmission will be gapless in all environments (particularly in the hold of a vessel at sea).</P>
@@ -132,7 +132,7 @@ export default function TermsPage() {
           ),
         },
         {
-          heading: "Governing Law and Disputes",
+          heading: "Governing law and disputes",
           content: (
             <>
               <P>These Terms are governed by the laws of England and Wales. The courts of England and Wales shall have exclusive jurisdiction over any dispute arising out of or in connection with these Terms, subject to any mandatory jurisdiction rules that may apply in your territory.</P>
@@ -145,7 +145,7 @@ export default function TermsPage() {
           content: (
             <>
               <P>Questions about these Terms should be directed to:</P>
-              <P><strong>Suply Ltd</strong><br />London, United Kingdom<br /><a href="mailto:legal@suply.ai" className="underline text-suply-black">legal@suply.ai</a></P>
+              <P><strong>Suply Ltd</strong><br />London, United Kingdom<br /><a href="mailto:legal@suply.ai" className="underline">legal@suply.ai</a></P>
             </>
           ),
         },

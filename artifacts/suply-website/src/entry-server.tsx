@@ -4,6 +4,7 @@ import type { HelmetServerState } from "react-helmet-async";
 import { Router } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AfterHydration } from "@/components/AfterHydration";
 import { Switch, Route } from "wouter";
 import { LangProvider } from "@/i18n/LangContext";
 import Home from "@/pages/Home";
@@ -98,9 +99,13 @@ export function render(url: string): { html: string; helmet: HelmetServerState |
     <HelmetProvider context={ctx}>
       <QueryClientProvider client={qc}>
         <TooltipProvider>
+          {/* Mirrors App.tsx: the scroll bar, language prompt, chat and toasts
+              appear only after hydration, but their slots keep the tree's shape. */}
+          <AfterHydration />
           <Router hook={() => [url, () => {}]}>
             <SSRRouter />
           </Router>
+          <AfterHydration />
         </TooltipProvider>
       </QueryClientProvider>
     </HelmetProvider>
