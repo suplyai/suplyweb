@@ -1,7 +1,4 @@
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
 import { CONTACT_EMAIL, appLinks, footerColumns, href as hrefFor, legalLinks, type Lang } from "@/content/nav";
-import { Wordmark } from "./Logo";
 import { Arrow, DiagonalArrow, SmartLink, openCal } from "./primitives";
 
 const copy = {
@@ -38,11 +35,6 @@ function StoreBadge({ href, icon, small, big, external = true }: { href: string;
 }
 
 export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const reduced = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
-  const markY = useTransform(scrollYProgress, [0, 1], ["35%", "0%"]);
-
   return (
     <footer className="on-dark relative overflow-hidden bg-ink text-white" aria-labelledby="footer-title">
       <h2 id="footer-title" className="sr-only">
@@ -93,7 +85,7 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
           </nav>
         </div>
 
-        <div className="mt-20 flex flex-col gap-6 border-t border-white/10 py-8 md:flex-row md:items-center md:justify-between">
+        <div className="mt-20 flex flex-col gap-6 border-t border-white/10 pt-8 pb-28 md:flex-row md:items-center md:justify-between">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-white/45">
             <span>&copy; {new Date().getFullYear()} Suply Ltd</span>
             <span>{copy.tagline[lang]}</span>
@@ -124,13 +116,6 @@ export function SiteFooter({ lang = "en" }: { lang?: Lang }) {
             </SmartLink>
           </div>
         </div>
-      </div>
-
-      {/* The wordmark rises into place as the page ends. */}
-      <div ref={ref} className="container-x overflow-hidden pb-6 md:pb-10" aria-hidden>
-        <motion.div style={reduced ? undefined : { y: markY }}>
-          <Wordmark className="h-auto w-full text-white" title="" />
-        </motion.div>
       </div>
     </footer>
   );
