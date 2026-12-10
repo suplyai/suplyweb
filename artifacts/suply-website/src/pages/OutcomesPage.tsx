@@ -41,7 +41,7 @@ const COPY = {
     contrastTitle: "A graph is the basics.",
     usual: {
       title: "What you're usually sold",
-      items: ["A thermograph in the box", "A graph, once the cargo has arrived", "A map, if you're lucky"],
+      items: ["A thermograph device", "A graph, once the cargo has arrived", "A map, if you're lucky"],
       foot: "It tells you something went wrong. Not what it cost you, or who pays.",
     },
     suply: {
@@ -157,7 +157,7 @@ const COPY = {
     contrastTitle: "Un gráfico es lo básico.",
     usual: {
       title: "Lo que normalmente le venden",
-      items: ["Un termógrafo en la caja", "Un gráfico, cuando la carga ya llegó", "Un mapa, si tiene suerte"],
+      items: ["Un dispositivo termógrafo", "Un gráfico, cuando la carga ya llegó", "Un mapa, si tiene suerte"],
       foot: "Le dice que algo salió mal. No cuánto le costó ni quién paga.",
     },
     suply: {
