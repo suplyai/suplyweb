@@ -2,7 +2,7 @@
  * Minimal OpenAI client (no SDK dependency).
  *
  * Key: OPENAI_KEY (Replit Secret), falling back to OPENAI_API_KEY.
- * Optional: OPENAI_BASE_URL, OPENAI_MODEL_EXTRACT, OPENAI_MODEL_RESEARCH.
+ * Optional: OPENAI_BASE_URL, OPENAI_MODEL_EXTRACT, OPENAI_MODEL_RESEARCH, OPENAI_MODEL_IMAGE.
  */
 
 const BASE_URL = (process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").replace(/\/$/, "");
@@ -10,6 +10,7 @@ const BASE_URL = (process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1").re
 export const OPENAI_MODELS = {
   extract: process.env.OPENAI_MODEL_EXTRACT ?? "gpt-5.4-mini",
   research: process.env.OPENAI_MODEL_RESEARCH ?? "gpt-5.4-mini",
+  image: process.env.OPENAI_MODEL_IMAGE ?? "gpt-image-2",
 };
 
 function apiKey(): string | undefined {
@@ -158,4 +159,32 @@ export async function webResearch<T>(opts: {
   }
   if (!text) throw new OpenAiError("Empty research response");
   return { data: JSON.parse(text) as T, sources };
+}
+
+/** One generated image, as bytes. */
+export async function generateImage(opts: {
+  prompt: string;
+  size?: string;
+  quality?: "low" | "medium" | "high";
+  format?: "webp" | "jpeg" | "png";
+  timeoutMs?: number;
+}): Promise<{ bytes: Buffer; mime: string; model: string }> {
+  const format = opts.format ?? "webp";
+  const model = OPENAI_MODELS.image;
+  const json = await post(
+    "/images/generations",
+    {
+      model,
+      prompt: opts.prompt,
+      size: opts.size ?? "1536x1024",
+      quality: opts.quality ?? "medium",
+      output_format: format,
+      ...(format === "png" ? {} : { output_compression: 80 }),
+      n: 1,
+    },
+    opts.timeoutMs ?? 120_000,
+  );
+  const b64 = json?.data?.[0]?.b64_json;
+  if (typeof b64 !== "string" || !b64) throw new OpenAiError("OpenAI returned no image");
+  return { bytes: Buffer.from(b64, "base64"), mime: `image/${format}`, model };
 }
