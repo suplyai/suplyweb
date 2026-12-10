@@ -154,6 +154,111 @@ const migrations: { name: string; sql: string }[] = [
     name: "add_pilots_commodity",
     sql: `ALTER TABLE pilots ADD COLUMN IF NOT EXISTS commodity text`,
   },
+  {
+    name: "create_company_lookups",
+    sql: `CREATE TABLE IF NOT EXISTS company_lookups (
+      domain text PRIMARY KEY,
+      profile jsonb NOT NULL,
+      researched_at timestamptz NOT NULL DEFAULT now(),
+      first_seen_at timestamptz NOT NULL DEFAULT now(),
+      last_seen_at timestamptz NOT NULL DEFAULT now(),
+      lookups integer NOT NULL DEFAULT 1,
+      return_visits integer NOT NULL DEFAULT 0
+    )`,
+  },
+  {
+    name: "create_website_leads",
+    sql: `CREATE TABLE IF NOT EXISTS website_leads (
+      id serial PRIMARY KEY,
+      kind text NOT NULL,
+      domain text NOT NULL,
+      company_name text,
+      name text,
+      email text NOT NULL,
+      role text,
+      language text NOT NULL DEFAULT 'en',
+      details jsonb NOT NULL,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )`,
+  },
+  {
+    name: "create_website_leads_domain_idx",
+    sql: `CREATE INDEX IF NOT EXISTS website_leads_domain_idx ON website_leads (domain)`,
+  },
+  {
+    name: "create_website_activity",
+    sql: `CREATE TABLE IF NOT EXISTS website_activity (
+      domain text NOT NULL,
+      session text NOT NULL,
+      data jsonb NOT NULL,
+      seconds integer NOT NULL DEFAULT 0,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      updated_at timestamptz NOT NULL DEFAULT now(),
+      PRIMARY KEY (domain, session)
+    )`,
+  },
+  {
+    name: "create_website_backdrops",
+    sql: `CREATE TABLE IF NOT EXISTS website_backdrops (
+      subject text NOT NULL,
+      version integer NOT NULL,
+      mime text NOT NULL,
+      image bytea NOT NULL,
+      model text,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      CONSTRAINT website_backdrops_subject_version_pk PRIMARY KEY (subject, version)
+    )`,
+  },
+  {
+    name: "create_outbound_prospects",
+    sql: `CREATE TABLE IF NOT EXISTS outbound_prospects (
+      id serial PRIMARY KEY,
+      domain text NOT NULL,
+      input text NOT NULL,
+      language text NOT NULL DEFAULT 'en',
+      status text NOT NULL DEFAULT 'queued',
+      error text,
+      company_name text,
+      created_by text,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      updated_at timestamptz NOT NULL DEFAULT now(),
+      researched_at timestamptz,
+      opens integer NOT NULL DEFAULT 0,
+      first_opened_at timestamptz,
+      last_opened_at timestamptz,
+      CONSTRAINT outbound_prospects_domain_unique UNIQUE (domain)
+    )`,
+  },
+  {
+    name: "create_outbound_prospects_status_idx",
+    sql: `CREATE INDEX IF NOT EXISTS outbound_prospects_status_idx ON outbound_prospects (status)`,
+  },
+  // Partners' tailored links (lib/db/src/schema/partner-links.ts). The schema push only reaches the development
+  // database, so the published site creates the table here.
+  {
+    name: "create_partner_prospect_links",
+    sql: `CREATE TABLE IF NOT EXISTS partner_prospect_links (
+      id serial PRIMARY KEY,
+      partner_id text NOT NULL,
+      partner_name text,
+      partner_ref text NOT NULL,
+      domain text NOT NULL,
+      input text NOT NULL,
+      language text NOT NULL DEFAULT 'en',
+      created_at timestamptz NOT NULL DEFAULT now(),
+      opens integer NOT NULL DEFAULT 0,
+      first_opened_at timestamptz,
+      last_opened_at timestamptz
+    )`,
+  },
+  {
+    name: "create_partner_prospect_links_partner_domain_idx",
+    sql: `CREATE UNIQUE INDEX IF NOT EXISTS partner_prospect_links_partner_domain_idx ON partner_prospect_links (partner_id, domain)`,
+  },
+  {
+    name: "create_partner_prospect_links_domain_idx",
+    sql: `CREATE INDEX IF NOT EXISTS partner_prospect_links_domain_idx ON partner_prospect_links (domain)`,
+  },
 ];
 
 export async function runMigrations(): Promise<void> {

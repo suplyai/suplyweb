@@ -244,7 +244,7 @@ function buildScenes(config: ProposalDeckConfig): DeckScene[] {
                 </Kicker>
                 <h1 className="font-display font-extrabold uppercase leading-[0.94] text-[clamp(42px,8vw,96px)] mb-8 max-w-[980px]">
                   {l === "es" ? (
-                    <>Otros te dan datos.<br/><span className="text-suply-mint">Nosotros te damos respuestas.</span></>
+                    <>Otros le dan datos.<br/><span className="text-suply-mint">Nosotros le damos respuestas.</span></>
                   ) : (
                     <>Others give you data.<br/><span className="text-suply-mint">We give you answers.</span></>
                   )}
@@ -297,7 +297,7 @@ function buildScenes(config: ProposalDeckConfig): DeckScene[] {
             <Kicker light={!isFlowers} mint={isFlowers}>{l === "es" ? "El problema" : "The challenge"}</Kicker>
             <H className={`max-w-[880px] ${isFlowers ? "text-suply-white drop-shadow-[0_4px_22px_rgba(0,0,0,0.8)]" : ""}`}>
               {l === "es"
-                ? isFlowers ? "Las flores no pueden esperar a que termine el viaje." : "Las herramientas actuales te dejan a ciegas."
+                ? isFlowers ? "Las flores no pueden esperar a que termine el viaje." : "Las herramientas actuales le dejan a ciegas."
                 : isFlowers ? "Flowers cannot wait until the journey ends." : "The old tools leave you guessing."}
             </H>
             <div className="grid lg:grid-cols-2 gap-10 mb-10 items-start">
@@ -360,7 +360,7 @@ function buildScenes(config: ProposalDeckConfig): DeckScene[] {
             </H>
             <p className="text-suply-black/70 text-[18px] md:text-[20px] leading-[1.6] font-medium max-w-[640px] mb-8">
               {l === "es"
-                ? "Obtienes un dispositivo de un solo uso que registra continuamente y es detectado por una red global de gateways. Sin litio, sin recargas, sin devoluciones."
+                ? "Obtiene un dispositivo de un solo uso que registra continuamente y es detectado por una red global de gateways. Sin litio, sin recargas, sin devoluciones."
                 : "You get a single-use monitor that records continuously and is detected by a global gateway network. No lithium, no charging, no reverse logistics."}
             </p>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-10">
@@ -407,7 +407,7 @@ function buildScenes(config: ProposalDeckConfig): DeckScene[] {
         const description = l === "es"
           ? isFlowers
             ? "Suply convierte cada traspaso entre el empaque, el aeropuerto, el vuelo y el destino en una historia verificable de condiciones y custodia."
-            : "Cuando ocurre un daño, no basta con saber que la temperatura bajó; necesitas saber exactamente cuándo ocurrió y bajo qué custodia estaba la carga."
+            : "Cuando ocurre un daño, no basta con saber que la temperatura bajó; necesita saber exactamente cuándo ocurrió y bajo qué custodia estaba la carga."
           : isFlowers
             ? "Suply turns every handover between packhouse, airport, flight, and destination into a verifiable story of conditions and custody."
             : "When damage occurs, you do not just need to know that temperature dropped; you need to know exactly when it happened and whose custody the cargo was in.";

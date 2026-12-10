@@ -24,7 +24,6 @@ export function LegalPage({ title, effectiveDate, sections }: Props) {
       </nav>
 
       <div className="max-w-[760px] mx-auto px-6 md:px-12 pt-14 pb-6">
-        <p className="text-[11px] font-medium tracking-[0.14em] uppercase text-suply-black/35 mb-4">Legal</p>
         <h1 className="font-display font-extrabold text-[48px] md:text-[64px] uppercase text-suply-black leading-[1.0] mb-5">
           {title}
         </h1>

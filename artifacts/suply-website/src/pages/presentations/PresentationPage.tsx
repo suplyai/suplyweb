@@ -17,7 +17,6 @@ type ErrorKey = "required" | "incorrectPassword" | "genericError";
 const accessCopy: Record<
   AccessLanguage,
   {
-    privatePresentation: string;
     description: string;
     accessCode: string;
     enter: string;
@@ -30,7 +29,6 @@ const accessCopy: Record<
   }
 > = {
   en: {
-    privatePresentation: "Private presentation",
     description:
       "This presentation is password protected. Enter the access code you were given to continue.",
     accessCode: "Access code",
@@ -43,15 +41,14 @@ const accessCopy: Record<
     preparedBy: "Prepared by Suply · suply.ai",
   },
   es: {
-    privatePresentation: "Presentación privada",
     description:
-      "Esta presentación está protegida con un código de acceso. Ingresa el código que recibiste para continuar.",
+      "Esta presentación está protegida con un código de acceso. Ingrese el código que recibió para continuar.",
     accessCode: "Código de acceso",
     enter: "Ingresar",
     checking: "Validando…",
-    required: "Ingresa tu código de acceso para continuar.",
-    incorrectPassword: "El código no es correcto. Inténtalo de nuevo.",
-    genericError: "Ocurrió un problema. Inténtalo de nuevo.",
+    required: "Ingrese su código de acceso para continuar.",
+    incorrectPassword: "El código no es correcto. Inténtelo de nuevo.",
+    genericError: "Ocurrió un problema. Inténtelo de nuevo.",
     unavailable: "Esta presentación aún no está disponible.",
     preparedBy: "Preparado por Suply · suply.ai",
   },
@@ -323,9 +320,6 @@ export default function PresentationPage({ slug }: { slug: string }) {
             transition={{ duration: 0.4 }}
             className="w-full max-w-[520px]"
           >
-            <span className="block font-display text-[12px] tracking-[0.18em] uppercase text-suply-mint mb-5">
-              {copy.privatePresentation}
-            </span>
             <h1 className="font-display font-extrabold uppercase leading-[1.02] text-[clamp(30px,5.5vw,48px)] mb-4">
               {displayTitle}
             </h1>

@@ -68,6 +68,17 @@ export default function PrivacyPage() {
           ),
         },
         {
+          heading: "Tailoring This Website to Your Company",
+          content: (
+            <>
+              <P>If you enter your company's website on our home page, we look up public information about the company (its own website and public trade records) to tailor the page: what it ships, where, how and with which carriers. This is information about the company, not about you. We keep it so the page can be tailored again when you return, and we may use it to contact the company about Suply.</P>
+              <P>While a page is tailored to a company, we record how it is used: which sections are reached, time on the page, choices made on it (such as product or volume) and steps taken (such as sharing the page). This is linked to the company and to a random identifier for your browser session, not to your name or email address. A cookie remembers the company for up to 400 days; choose Reset on the page, or clear your cookies, to remove it.</P>
+              <P>We also work out roughly where you are browsing from (country, and where available region and town), using your IP address on our own server with the IP to City Lite database by <a href="https://db-ip.com" target="_blank" rel="noopener noreferrer" className="underline">DB-IP</a> (licensed under CC BY 4.0). The page uses the country to choose closer examples and to offer it in Spanish. If you choose what you ship without entering a website, it also uses the approximate area (rounded to about 10 km, sent only to your own browser) to suggest the nearest seaport or airport. We include the approximate location in our internal notice when a website is entered, a tailored page is visited or a request is made. Your IP address is not stored or shared for this.</P>
+              <P>If you ask us to email you the brief or request a pilot, we use your name, email address and role to send it, to follow up with you about it, and to keep a record of the request. We rely on our legitimate interest in responding to your request and in offering our service to the company. You can ask us to delete any of this at <a href="mailto:privacy@suply.ai" className="underline">privacy@suply.ai</a>.</P>
+            </>
+          ),
+        },
+        {
           heading: "Legal Basis for Processing",
           content: (
             <>

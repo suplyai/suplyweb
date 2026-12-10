@@ -64,12 +64,6 @@ const ECHO_SUPPORT_FAQ_SCHEMA = {
   ],
 };
 
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-5">
-    {children}
-  </p>
-);
-
 const H2 = ({ children }: { children: React.ReactNode }) => (
   <h2 className="font-display font-extrabold text-[28px] md:text-[36px] uppercase text-suply-black leading-[1.0] mb-8">
     {children}
@@ -127,7 +121,6 @@ export default function EchoSupportPage() {
       <div className="max-w-[800px] mx-auto px-6 md:px-12 py-20">
 
         {/* Hero */}
-        <SectionLabel>SUPLY ECHO · iOS APP SUPPORT</SectionLabel>
         <h1 className="font-display font-extrabold text-[48px] md:text-[72px] uppercase text-suply-black leading-[0.95] mb-6">
           WE'RE HERE TO HELP.
         </h1>
@@ -144,7 +137,6 @@ export default function EchoSupportPage() {
         <Divider />
 
         {/* Getting started */}
-        <SectionLabel>GETTING STARTED</SectionLabel>
         <H2>HOW TO USE THE APP</H2>
         <div>
           <Step
@@ -182,7 +174,6 @@ export default function EchoSupportPage() {
         <Divider />
 
         {/* FAQ */}
-        <SectionLabel>FREQUENTLY ASKED QUESTIONS</SectionLabel>
         <H2>COMMON QUESTIONS</H2>
         <div>
           <FaqItem
@@ -238,7 +229,6 @@ export default function EchoSupportPage() {
         <Divider />
 
         {/* Contact */}
-        <SectionLabel>CONTACT</SectionLabel>
         <H2>STILL NEED HELP?</H2>
         <p className="font-sans text-[16px] text-suply-black/60 leading-[1.65] mb-8 max-w-[500px]">
           Our team typically responds within one business day. Include your device ID and a description of the issue for the fastest resolution.

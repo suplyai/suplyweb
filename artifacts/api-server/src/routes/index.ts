@@ -10,6 +10,8 @@ import pilotsRouter from "./pilots";
 import echoPilotRequestsRouter from "./echo-pilot-requests";
 import partnerApplicationsRouter from "./partner-applications";
 import personaliseRouter from "./personalise";
+import outboundRouter from "./outbound";
+import partnerLinksRouter from "./partner-links";
 
 const router: IRouter = Router();
 
@@ -24,5 +26,7 @@ router.use(pilotsRouter);
 router.use(echoPilotRequestsRouter);
 router.use(partnerApplicationsRouter);
 router.use(personaliseRouter);
+router.use(outboundRouter);
+router.use(partnerLinksRouter);
 
 export default router;

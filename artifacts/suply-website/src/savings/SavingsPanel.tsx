@@ -1,5 +1,5 @@
 import React from "react";
-import { Clock, Hourglass, Receipt, BarChart3, FileCheck2, ExternalLink, type LucideIcon } from "lucide-react";
+import { FileMinus, Hourglass, Receipt, Scale, UsersRound, ExternalLink, ChevronDown, type LucideIcon } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
 import { COMMODITIES, COMMON_COMMODITIES, LOAD_NOUN, MODE_LABEL } from "../personalisation/commodities";
 import type { CommodityId, Mode, Source } from "../personalisation/types";
@@ -11,40 +11,47 @@ import {
   contextDefaults,
   defaultInputs,
   DEFAULT_SHIPMENTS,
+  type ClaimRecordKey,
   type LeverId,
   type SavingsInputs,
 } from "./model";
+import { barWidth, useSteadyScaleTop } from "./scale";
 
 type Lang = "en" | "es";
 
 const ICONS: Record<LeverId, LucideIcon> = {
-  delays: Clock,
+  claims: Scale,
+  deductions: FileMinus,
   demurrage: Hourglass,
+  time: UsersRound,
   audit: Receipt,
-  carriers: BarChart3,
-  claims: FileCheck2,
 };
 
 type FieldKind = "percent" | "money" | "hours";
-const LEVER_FIELDS: Record<LeverId, Array<{ key: keyof SavingsInputs; kind: FieldKind }>> = {
-  delays: [
-    { key: "delayedShare", kind: "percent" },
-    { key: "delayLossShare", kind: "percent" },
-    { key: "delayAvoidShare", kind: "percent" },
+const LEVER_FIELDS: Record<LeverId, Array<{ key: Exclude<keyof SavingsInputs, ClaimRecordKey>; kind: FieldKind }>> = {
+  claims: [
+    { key: "claimShare", kind: "percent" },
+    { key: "claimLossShare", kind: "percent" },
+    { key: "recoveryUplift", kind: "percent" },
+  ],
+  deductions: [
+    { key: "deductionShare", kind: "percent" },
+    { key: "deductionLossShare", kind: "percent" },
+    { key: "deductionAvoidShare", kind: "percent" },
   ],
   demurrage: [
     { key: "chargeShare", kind: "percent" },
     { key: "chargeAmount", kind: "money" },
     { key: "chargeAvoidShare", kind: "percent" },
   ],
-  audit: [{ key: "auditShare", kind: "percent" }],
-  carriers: [{ key: "carrierShare", kind: "percent" }],
-  claims: [
-    { key: "claimShare", kind: "percent" },
-    { key: "claimLossShare", kind: "percent" },
-    { key: "recoveryUplift", kind: "percent" },
-    { key: "claimHours", kind: "hours" },
+  time: [
+    { key: "adminHours", kind: "hours" },
+    { key: "incidentHours", kind: "hours" },
     { key: "hourlyCost", kind: "money" },
+  ],
+  audit: [
+    { key: "auditShare", kind: "percent" },
+    { key: "carrierShare", kind: "percent" },
   ],
 };
 
@@ -56,11 +63,16 @@ export interface SavingsPanelProps {
   /** Containers per year from public records, only when period and unit are clear. */
   verified?: { value: number; year: string | null; sources: Source[] } | null;
   companyName?: string | null;
+  /** The company's logo, shown beside its name on the total. */
+  companyMark?: React.ReactNode;
   /** One line of context for the booking notes, e.g. company · commodity · lane. */
   enquiry?: string | null;
   context?: Record<string, string>;
   /** Heading id for aria-labelledby on the dialog. */
   headingId?: string;
+  /** Loads a year shared with the brief: kept in step both ways. */
+  shipments?: number;
+  onShipmentsChange?: (n: number) => void;
 }
 
 function hostOf(url: string): string {
@@ -145,7 +157,18 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
 
 const toPct = (v: number) => Math.round(v * 1000) / 10;
 
-export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, context, headingId }: SavingsPanelProps) {
+export function SavingsPanel({
+  surface,
+  fixed,
+  verified,
+  companyName,
+  companyMark,
+  enquiry,
+  context,
+  headingId,
+  shipments,
+  onShipmentsChange,
+}: SavingsPanelProps) {
   const { lang } = useLang() as { lang: Lang };
   const c = SAVINGS_COPY[lang];
   const locale = lang === "es" ? "es-419" : "en-US";
@@ -162,7 +185,7 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
   const preset = COMMODITIES[commodity];
 
   const [inputs, setInputs] = React.useState<SavingsInputs>(() =>
-    defaultInputs(commodity, mode, verified?.value ?? DEFAULT_SHIPMENTS),
+    defaultInputs(commodity, mode, shipments ?? verified?.value ?? DEFAULT_SHIPMENTS),
   );
   // A different commodity or mode brings its own typical cargo value, freight and charges.
   const contextKey = `${commodity}:${mode}`;
@@ -173,8 +196,15 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
     setInputs((prev) => ({ ...prev, ...contextDefaults(commodity, mode) }));
   }, [contextKey]); // eslint-disable-line react-hooks/exhaustive-deps
   React.useEffect(() => {
-    if (verified) setInputs((prev) => ({ ...prev, shipments: verified.value }));
+    if (verified && shipments === undefined) setInputs((prev) => ({ ...prev, shipments: verified.value }));
   }, [verified?.value]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The brief and this calculator share one figure for loads a year.
+  React.useEffect(() => {
+    if (shipments !== undefined && shipments > 0) setInputs((prev) => (prev.shipments === shipments ? prev : { ...prev, shipments }));
+  }, [shipments]);
+  React.useEffect(() => {
+    if (onShipmentsChange && inputs.shipments > 0 && inputs.shipments !== shipments) onShipmentsChange(inputs.shipments);
+  }, [inputs.shipments]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (key: keyof SavingsInputs) => (n: number) => setInputs((prev) => ({ ...prev, [key]: n }));
   const result = React.useMemo(() => computeSavings(inputs), [inputs]);
@@ -199,25 +229,28 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
 
   const basics = (
     <div className="rounded-[16px] bg-suply-white p-5 lg:p-7 flex flex-col gap-5">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-suply-black/55">{c.basics}</p>
+      <p className="text-[15px] font-semibold text-suply-black/60">{c.basics}</p>
       {!fixed && (
         <>
           <div className="flex flex-col gap-1.5">
             <label htmlFor={`${idp}-commodity`} className="text-[13px] font-semibold text-suply-black">
               {c.whatYouShip}
             </label>
-            <select
-              id={`${idp}-commodity`}
-              value={commodity}
-              onChange={(e) => setOwnCommodity(e.target.value as CommodityId)}
-              className="rounded-[10px] border border-suply-black/15 bg-suply-white px-3 py-2.5 text-[15px] font-semibold focus:outline-none focus:border-suply-black/50 cursor-pointer"
-            >
-              {[...COMMON_COMMODITIES, "other" as CommodityId].map((id) => (
-                <option key={id} value={id}>
-                  {COMMODITIES[id].label[lang]}
-                </option>
-              ))}
-            </select>
+            <span className="relative block">
+              <select
+                id={`${idp}-commodity`}
+                value={commodity}
+                onChange={(e) => setOwnCommodity(e.target.value as CommodityId)}
+                className="block h-[48px] w-full appearance-none rounded-[10px] border border-suply-black/15 bg-suply-white pl-3 pr-10 text-[15px] font-semibold focus:outline-none focus:border-suply-black/50 cursor-pointer"
+              >
+                {[...COMMON_COMMODITIES, "other" as CommodityId].map((id) => (
+                  <option key={id} value={id}>
+                    {COMMODITIES[id].label[lang]}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-suply-black/50" aria-hidden="true" />
+            </span>
           </div>
           <div className="flex flex-col gap-1.5">
             <span className="text-[13px] font-semibold text-suply-black">{c.howItMoves}</span>
@@ -283,6 +316,12 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
 
   const total = (
     <div className="rounded-[16px] bg-suply-black text-suply-white p-5 lg:p-7">
+      {companyName && (
+        <div className="flex items-center gap-2.5 mb-4 min-w-0">
+          {companyMark}
+          <p className="text-[15px] font-semibold text-suply-white truncate">{companyName}</p>
+        </div>
+      )}
       <p className="text-[13px] text-suply-white/60 mb-1">{c.totalLabel}</p>
       <p className="font-display text-[52px] lg:text-[68px] leading-[0.95] tabular-nums" aria-live="polite">
         {money.format(result.total)}
@@ -317,8 +356,13 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
     </div>
   );
 
+  // One dollar scale for every bar, so they move with the volume (see savings/scale.ts).
+  const top = useSteadyScaleTop(Math.max(...LEVERS.map((id) => result.levers[id])));
   const leverList = (
     <div className="flex flex-col gap-3">
+      <p className="text-[12px] tabular-nums text-suply-black/60" data-testid="lever-scale">
+        {lang === "es" ? `Todas las barras usan la misma escala: de ${money.format(0)} a ${money.format(top)}.` : `Every bar uses the same scale: ${money.format(0)} to ${money.format(top)}.`}
+      </p>
       {LEVERS.map((id) => {
         const Icon = ICONS[id];
         const value = result.levers[id];
@@ -339,12 +383,8 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
                   </h3>
                   <span className="text-[20px] font-semibold tabular-nums text-suply-black whitespace-nowrap">{money.format(value)}</span>
                 </div>
-                <div
-                  className="mt-3 h-[6px] rounded-full bg-suply-black/8 overflow-hidden"
-                  title={c.shareOfTotal(pct)}
-                  aria-hidden="true"
-                >
-                  <div className="h-full rounded-full bg-suply-black transition-[width] duration-300" style={{ width: `${share * 100}%` }} />
+                <div className="mt-3 h-[6px] rounded-full bg-suply-black/8 overflow-hidden" aria-hidden="true">
+                  <div className="h-full rounded-full bg-suply-black transition-[width] duration-300" style={{ width: `${barWidth(value, top)}%` }} />
                 </div>
                 <p className="sr-only">{c.shareOfTotal(pct)}</p>
                 <p className="mt-3 text-[14px] text-suply-black/65 leading-[1.55]">{c.levers[id].how(mode)}</p>
@@ -369,7 +409,7 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
                         prefix={kind === "money" ? "$" : undefined}
                         suffix={kind === "percent" ? "%" : kind === "hours" ? "h" : undefined}
                         max={kind === "percent" ? 100 : 1_000_000}
-                        step={kind === "percent" ? 0.5 : kind === "hours" ? 0.5 : 10}
+                        step={kind === "percent" ? 0.1 : kind === "hours" ? 0.25 : 10}
                       />
                     ))}
                   </div>
@@ -391,7 +431,6 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
 
   const head = (
     <>
-      <span className="section-label block mb-5 text-suply-black/70">{c.label}</span>
       <h2
         id={headingId}
         className={
@@ -425,7 +464,7 @@ export function SavingsPanel({ surface, fixed, verified, companyName, enquiry, c
     );
   }
   return (
-    <section id="savings" className="w-full bg-suply-white pt-[56px] lg:pt-[80px] px-[32px] md:px-[48px] lg:px-[80px]">
+    <section id="savings" data-track="savings" className="w-full bg-suply-white pt-[56px] lg:pt-[80px] px-[32px] md:px-[48px] lg:px-[80px]">
       <div className="max-w-[1280px] mx-auto">
         <div className="bg-suply-mint rounded-[24px] p-6 sm:p-8 lg:p-[64px]">
           {head}

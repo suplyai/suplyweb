@@ -1,10 +1,10 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { CONTEXT_LABELS, cleanContext, escapeHtml } from "../lib/email-html";
+import { TEAM_INBOX } from "../lib/team-inbox";
 
 const router: IRouter = Router();
 
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
-const NOTIFY_TO = "barry@suply.ai";
 const FROM = { name: "Suply", email: "barry@suply.ai" };
 
 interface ContactBody {
@@ -98,7 +98,7 @@ router.post("/contact", async (req: Request, res: Response) => {
 
   try {
     await sendEmail(
-      [{ email: NOTIFY_TO, name: "Barry" }],
+      TEAM_INBOX,
       `New message from ${name.trim().replace(/[\r\n]+/g, " ").slice(0, 100)}${context?.company ? ` (${context.company.slice(0, 60)})` : ""} — Suply website`,
       buildContactHtml({ name: name.trim(), email: email.trim(), message: message.trim(), context }),
     );

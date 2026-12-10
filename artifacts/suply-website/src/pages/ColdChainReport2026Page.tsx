@@ -139,7 +139,7 @@ function H2({ children, id }: { children: React.ReactNode; id?: string }) {
 
 function H3({ children, id }: { children: React.ReactNode; id?: string }) {
   return (
-    <h3 id={id} className="font-sans font-bold text-[17px] text-suply-black leading-[1.4] mt-10 mb-3">
+    <h3 id={id} className="font-sans font-bold normal-case tracking-normal text-[17px] text-suply-black leading-[1.4] mt-10 mb-3">
       {children}
     </h3>
   );
@@ -179,7 +179,6 @@ export default function ColdChainReport2026Page() {
       {/* Cover */}
       <header className="bg-suply-black text-suply-white px-6 py-20 md:py-28">
         <div className="max-w-[780px] mx-auto">
-          <p className="font-sans text-[11px] uppercase tracking-[0.18em] text-suply-white/40 mb-6">Suply · Industry Report · First Edition 2026</p>
           <h1 className="font-display font-extrabold text-[40px] sm:text-[56px] md:text-[64px] uppercase leading-[0.95] text-suply-white mb-8">
             The State of<br />Cold Chain<br />2026
           </h1>
@@ -195,7 +194,6 @@ export default function ColdChainReport2026Page() {
       {/* Table of contents */}
       <div className="bg-suply-off-white border-b border-black/[0.07]">
         <div className="max-w-[780px] mx-auto px-6 py-8">
-          <p className="font-sans text-[11px] uppercase tracking-[0.14em] text-suply-black/40 mb-4">Contents</p>
           <nav aria-label="Report contents" className="grid sm:grid-cols-2 gap-x-8 gap-y-2">
             {[
               ["#about", "About this report"],
@@ -241,7 +239,7 @@ export default function ColdChainReport2026Page() {
         {/* Executive summary */}
         <SectionAnchor id="executive-summary" />
         <H2>Executive summary</H2>
-        <p className="font-sans text-[13px] uppercase tracking-[0.12em] text-suply-black/35 mb-6">Seven things every cold-chain leadership team should take from 2026</p>
+        <p className="font-sans text-[13px] text-suply-black/35 mb-6">Seven things every cold-chain leadership team should take from 2026</p>
 
         <ol className="space-y-6 mb-10">
           {[
@@ -321,7 +319,7 @@ export default function ColdChainReport2026Page() {
 
         <div className="border border-black/[0.09] rounded-[12px] overflow-hidden my-8">
           <div className="bg-suply-off-white px-5 py-3 border-b border-black/[0.07]">
-            <p className="font-sans text-[11px] uppercase tracking-[0.12em] text-suply-black/40 font-semibold">Reported reefer claims: actual case values</p>
+            <p className="font-sans text-[13px] text-suply-black/40 font-semibold">Reported reefer claims: actual case values</p>
           </div>
           <table className="w-full">
             <tbody>
@@ -409,10 +407,10 @@ export default function ColdChainReport2026Page() {
           <table className="w-full min-w-[600px]">
             <thead>
               <tr className="bg-suply-off-white border-b border-black/[0.07]">
-                <th className="px-4 py-3 text-left font-sans text-[11px] uppercase tracking-[0.1em] text-suply-black/40 font-semibold">Dimension</th>
-                <th className="px-4 py-3 text-left font-sans text-[11px] uppercase tracking-[0.1em] text-suply-black/40 font-semibold">Ocean</th>
-                <th className="px-4 py-3 text-left font-sans text-[11px] uppercase tracking-[0.1em] text-suply-black/40 font-semibold">Air</th>
-                <th className="px-4 py-3 text-left font-sans text-[11px] uppercase tracking-[0.1em] text-suply-black/40 font-semibold">Road</th>
+                <th className="px-4 py-3 text-left font-sans text-[13px] text-suply-black/40 font-semibold">Dimension</th>
+                <th className="px-4 py-3 text-left font-sans text-[13px] text-suply-black/40 font-semibold">Ocean</th>
+                <th className="px-4 py-3 text-left font-sans text-[13px] text-suply-black/40 font-semibold">Air</th>
+                <th className="px-4 py-3 text-left font-sans text-[13px] text-suply-black/40 font-semibold">Road</th>
               </tr>
             </thead>
             <tbody>
@@ -564,7 +562,6 @@ export default function ColdChainReport2026Page() {
         {/* About Suply */}
         <SectionAnchor id="about-suply" />
         <div className="bg-suply-black rounded-[16px] px-8 py-10 mt-16 mb-8">
-          <p className="font-sans text-[11px] uppercase tracking-[0.14em] text-suply-white/35 mb-4">About Suply</p>
           <p className="font-sans text-[15px] text-suply-white/75 leading-[1.8] mb-6">
             Suply builds intelligence for condition-critical trade. We started where the pain is sharpest, with perishable exporters watching loads arrive damaged and no way to say what happened, and built a system designed to answer the five questions on every shipment: what, why, where, who is responsible, and who gets paid. Our approach inverts the conventional model: instead of an expensive, rationed device, we put a trivial, safe, globally connected sensing layer on every shipment, and concentrate the intelligence in the layer above, where movement and condition are understood together.
           </p>
@@ -578,7 +575,6 @@ export default function ColdChainReport2026Page() {
 
         {/* Method note */}
         <div className="border-t border-black/[0.08] pt-8 mt-4">
-          <p className="font-sans text-[12px] font-semibold text-suply-black/40 uppercase tracking-[0.1em] mb-3">A note on method and sources</p>
           <p className="font-sans text-[13px] text-suply-black/40 leading-[1.75]">
             This report combines published data with Suply's own field assessment. Published figures covering market sizes, loss statistics, claim data, regulatory detail and technology-adoption trends are drawn from the FAO, the WHO, the FDA and Federal Register, peer-reviewed literature, market researchers (including Precedence Research, GM Insights, Straits Research, Future Market Insights and The Business Research Company), insurers and specialist claims handlers, and logistics-industry analysts, published across 2024-2026 and attributed at the point of use. Where market estimates differ, we present ranges rather than a single figure.
           </p>

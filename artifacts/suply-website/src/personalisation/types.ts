@@ -38,6 +38,13 @@ export interface Source {
   kind: "website" | "trade";
 }
 
+/** A company this one sells to, as research found it. */
+export interface Customer {
+  name: string;
+  country: string | null;
+  kind: "retailer" | "importer" | "distributor" | "other";
+}
+
 export interface Fact<T> {
   value: T;
   basis: Basis;
@@ -72,6 +79,12 @@ export interface Volume {
   commodity: CommodityId | null;
 }
 
+/** For "other" goods: their usual name in English and Spanish ("furniture" / "muebles"). Missing on older research. */
+export interface GoodsNames {
+  en: string;
+  es: string;
+}
+
 export interface CompanyProfile {
   version: 1;
   domain: string;
@@ -81,7 +94,11 @@ export interface CompanyProfile {
   legalName: Fact<string> | null;
   favicon: string | null;
   role: Fact<Role> | null;
-  commodities: Array<Fact<CommodityId> & { detail: string | null }>;
+  /**
+   * `sensitive: false` marks "other" goods that aren't perishable or sensitive to temperature or humidity
+   * in transit (furniture, machinery). Absent means sensitive, as for every named commodity and older research.
+   */
+  commodities: Array<Fact<CommodityId> & { detail: string | null; sensitive?: false; names?: GoodsNames }>;
   originCountries: Fact<string>[];
   originPorts: Fact<Port>[];
   modes: Fact<Mode>[];
@@ -91,6 +108,10 @@ export interface CompanyProfile {
   usesTemperatureLoggers: Fact<boolean> | null;
   certifications: Fact<string>[];
   shippingLines: Fact<string>[];
+  /** Cargo airlines that carry its goods. Missing on profiles stored before airlines were researched. */
+  airlines?: Fact<string>[];
+  /** Named customers, each from the company's website or a trade record. Missing on older profiles. */
+  customers?: Fact<Customer>[];
   confidence: "high" | "medium" | "low";
   researchNote: "trade_research_unavailable" | "no_trade_records" | null;
 }

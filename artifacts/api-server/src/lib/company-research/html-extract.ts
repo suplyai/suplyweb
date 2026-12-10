@@ -35,7 +35,8 @@ export interface PageExtract {
   description: string;
   siteName: string;
   text: string;
-  icons: { href: string; sizes: string | null; rel: string }[];
+  /** `media`: some sites give a separate icon for dark browser tabs, often white. */
+  icons: { href: string; sizes: string | null; rel: string; media: string | null }[];
   links: { href: string; text: string }[];
 }
 
@@ -64,7 +65,7 @@ export function extractPage(html: string, pageUrl: string): PageExtract {
     try {
       const abs = new URL(href, base);
       if (abs.protocol === "https:" || abs.protocol === "http:") {
-        icons.push({ href: abs.toString(), sizes: attr(tag, "sizes"), rel });
+        icons.push({ href: abs.toString(), sizes: attr(tag, "sizes"), rel, media: attr(tag, "media") });
       }
     } catch {
       /* ignore malformed */

@@ -9,7 +9,7 @@ const UI = {
   en: {
     label: "FAQ",
     headline: "Common questions.",
-    sub: "Cold chain visibility, Suply ECHO, shipment intelligence and AI-agent integration through MCP and REST APIs — your questions answered.",
+    sub: "Cold chain visibility, real-time monitoring, shipment intelligence and AI-agent integration through MCP and REST APIs — your questions answered.",
     allLabel: "All",
     bookCta: "Book a call →",
     ctaHeadline: "Still have questions?",
@@ -23,11 +23,11 @@ const UI = {
   es: {
     label: "FAQ",
     headline: "Preguntas frecuentes.",
-    sub: "Visibilidad de cadena de frío, Suply ECHO, inteligencia de envíos e integración con agentes de IA mediante MCP y APIs REST — respuestas a tus preguntas.",
+    sub: "Visibilidad de cadena de frío, monitoreo en tiempo real, inteligencia de envíos e integración con agentes de IA mediante MCP y APIs REST — respuestas a sus preguntas.",
     allLabel: "Todo",
     bookCta: "Reservar llamada →",
-    ctaHeadline: "¿Aún tienes preguntas?",
-    ctaSub: "Somos un equipo pequeño. Hablarás directamente con las personas que construyeron esto.",
+    ctaHeadline: "¿Aún tiene preguntas?",
+    ctaSub: "Somos un equipo pequeño. Hablará directamente con las personas que construyeron esto.",
     bookLabel: "Reservar una llamada de 30 min →",
     emailLabel: "hello@suply.ai",
     termsLabel: "Términos",
@@ -141,7 +141,6 @@ export default function FaqPage({ lang = "en" }: FaqPageProps) {
         <div className="bg-suply-black px-[32px] md:px-[48px] lg:px-[80px] pt-16 pb-20">
           <div className="max-w-[860px] mx-auto">
             <FadeUp>
-              <span className="section-label block mb-5 text-suply-white/40">{u.label}</span>
               <h1 className="font-display font-extrabold text-[40px] sm:text-[56px] lg:text-[72px] uppercase text-suply-white leading-[1.0] mb-5">
                 {u.headline}
               </h1>
@@ -194,7 +193,7 @@ export default function FaqPage({ lang = "en" }: FaqPageProps) {
             >
               {filtered.map(cat => (
                 <section key={cat.slug}>
-                  <h2 className="font-display font-extrabold text-[13px] uppercase tracking-[0.12em] text-suply-black/35 mb-5">
+                  <h2 className="font-sans font-semibold normal-case tracking-normal text-[18px] text-suply-black mb-4">
                     {cat.label}
                   </h2>
                   <div className="flex flex-col divide-y divide-suply-black/8 border border-suply-black/8 rounded-[16px] bg-suply-white overflow-hidden">

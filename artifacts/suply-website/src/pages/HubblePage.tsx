@@ -407,12 +407,9 @@ export default function HubblePage() {
         {/* Header — two-column on desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 mb-10 lg:mb-14">
 
-          {/* Left: eyebrow + headline */}
+          {/* Left: headline */}
           <div className="flex flex-col justify-between">
             <div>
-              <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-4">
-                SUPLY NETWORK
-              </p>
               <h1 className="font-display font-extrabold text-[38px] md:text-[60px] lg:text-[80px] uppercase text-suply-black leading-[0.92]">
                 ROUTE<br />CONNECTIVITY<br />SIMULATOR
               </h1>
@@ -451,13 +448,11 @@ export default function HubblePage() {
             {/* Two-col body */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 gap-y-5">
               <div>
-                <p className="font-display font-bold text-[11px] tracking-[0.12em] uppercase text-suply-black/35 mb-2">Early warning</p>
                 <p className="font-sans text-[14px] text-suply-black/55 leading-[1.65]">
                   Every check-in mid-journey is a chance to catch a temperature excursion before the cargo arrives. That window to intervene, reroute, or pre-notify a buyer is what separates a managed incident from a silent write-off.
                 </p>
               </div>
               <div>
-                <p className="font-display font-bold text-[11px] tracking-[0.12em] uppercase text-suply-black/35 mb-2">Why not real-time?</p>
                 <p className="font-sans text-[14px] text-suply-black/55 leading-[1.65]">
                   Real-time devices are expensive, classified as dangerous goods, and rarely connect inside a sealed container. You pay for live coverage and get a datalogger outcome. ECHO is built for this reality — it records everything and transmits the moment it finds a gateway.
                 </p>
@@ -514,7 +509,7 @@ export default function HubblePage() {
               </span>
             </div>
             <div className="flex items-center gap-2 flex-shrink-0">
-              <span className="font-sans text-[12px] font-medium text-suply-black/45 uppercase tracking-wide">
+              <span className="font-sans text-[13px] font-medium text-suply-black/45">
                 {mode === "sea" ? "Sea freight" : mode === "air" ? "Air freight" : "Road freight"}
               </span>
               <span className="text-suply-black/20">·</span>
@@ -548,9 +543,6 @@ export default function HubblePage() {
 
         {/* Reframe */}
         <div className="bg-suply-black rounded-[14px] px-6 md:px-8 py-6 mb-8">
-          <p className="font-display font-extrabold text-[13px] tracking-[0.1em] uppercase text-suply-mint mb-3">
-            MORE THAN A CHECK-IN
-          </p>
           <p className="font-sans text-[15px] text-suply-white/70 leading-[1.75] max-w-[720px]">
             Suply monitors the {mode === "sea" ? "vessel" : mode === "road" ? "vehicle" : "aircraft"} throughout the journey — tracking
             position and logistics milestones from the {mode === "sea" ? "Bill of Lading" : mode === "road" ? "CMR waybill" : "air waybill"}.
@@ -566,10 +558,6 @@ export default function HubblePage() {
         {lane && (
           <>
             <div className="mb-8">
-              <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-4">
-                JOURNEY TIMELINE — {lane.label.toUpperCase()}
-              </p>
-
               {/* Progress bar */}
               <div className="flex w-full rounded-[8px] overflow-hidden mb-5" style={{ height: 10 }}>
                 {lane.segments.map((seg, i) => (
@@ -624,9 +612,6 @@ export default function HubblePage() {
             {/* Summary */}
             {summary && (
               <div className="border-t border-suply-black/10 pt-8 pb-10">
-                <p className="font-display font-extrabold text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-3">
-                  HONEST SUMMARY
-                </p>
                 <p className="font-display font-extrabold text-[22px] md:text-[28px] uppercase text-suply-black leading-[1.05] mb-4">
                   {summary.headline.toUpperCase()}
                 </p>
@@ -652,9 +637,6 @@ export default function HubblePage() {
 
             {/* Sample arrival report */}
             <div className="border-t border-suply-black/10 pt-10 pb-12">
-              <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-2">
-                WHAT THE DATA LOOKS LIKE
-              </p>
               <p className="font-sans text-[15px] text-suply-black/55 leading-[1.65] mb-8">
                 Based on the check-ins expected for this route, here's an example of what an ECHO arrival report looks like.
               </p>
@@ -677,9 +659,6 @@ export default function HubblePage() {
       {/* CTA */}
       <div className="w-full bg-suply-black mt-16 py-20 px-8 md:px-12 lg:px-20">
         <div className="max-w-[720px] mx-auto text-center">
-          <p className="font-display font-extrabold text-[11px] tracking-[0.14em] uppercase text-suply-white/35 mb-5">
-            SUPLY ECHO
-          </p>
           <h2 className="font-display font-extrabold text-[36px] md:text-[48px] uppercase text-suply-white leading-[1.0] mb-6">
             SEE HOW YOUR ROUTE PERFORMS.
           </h2>

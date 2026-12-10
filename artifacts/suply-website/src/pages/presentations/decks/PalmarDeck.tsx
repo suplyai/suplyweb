@@ -172,7 +172,7 @@ const copy = {
       title: "Recuperen toda la historia en segundos",
       steps: [
         "Descarguen la app Suply Echo para iOS o Android.",
-        "Colóquense a menos de 50 m del contenedor e introduzcan el número del contenedor o escaneen el código QR del dispositivo. No necesitan tocarlo: pueden hacerlo a distancia.",
+        "Colóquense a menos de 50 m del contenedor e ingresen el número del contenedor o escaneen el código QR del dispositivo. No necesitan tocarlo: pueden hacerlo a distancia.",
         "En menos de 5 segundos, recuperen todos los datos de todo el trayecto directamente en la línea de tiempo maestra del envío."
       ],
       summary: "Como exportadores, entenderán exactamente qué ocurrió, dónde ocurrió y por qué ocurrió."
@@ -190,7 +190,7 @@ const copy = {
       text: "Cuando no se puede depender de una recuperación inmediata, desplegamos gateways Suply en las instalaciones donde sus clientes reciben contenedores con regularidad. Son una capa de respaldo deliberada, no la base de la conectividad cotidiana.",
       highlight: "Suply cubre el costo total del hardware, el envío y la instalación. Una vez instalado, el gateway recopila automáticamente los datos de cualquier dispositivo Suply que llegue a un radio de 500 metros.",
       summary: "Así obtenemos datos completos en las rutas de mayor volumen al menor costo posible. Trabajamos con su equipo para mapear los puntos de concentración e instalar los gateways de forma rápida y efectiva.",
-      linkLabel: "Conoce más sobre conectividad y gateways",
+      linkLabel: "Conozcan más sobre conectividad y gateways",
       linkHref: "https://suply.co/es/stay-connected/"
     },
     leo: {

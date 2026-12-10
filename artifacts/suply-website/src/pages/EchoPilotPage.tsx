@@ -31,16 +31,13 @@ const copy = {
     description: (count: number) => `Confirm delivery details for your ${count}-device Suply Echo air-freight pilot. Two complete shipments, end-to-end visibility and excursion intelligence.`,
     home: "Suply homepage",
     airFreight: "Echo · Air freight",
-    received: "Delivery details received",
     onItsWay: "Your pilot is on its way.",
     thankYou: (count: number) => `Thank you for confirming where we should send your ${count} pre-activated Echo devices. We'll send your pilot pack by DHL. You'll shortly receive DHL tracking details to follow its progress, and we'll email your platform invitation closer to the time the devices arrive.`,
-    eyebrow: "Your Suply Echo pilot",
     devices: (count: number) => `${count} devices.`,
     answers: "Real answers.",
     intro: "Experience two complete air-freight shipments with Echo. See your cargo end to end and understand temperature excursions with clear, actionable intelligence.",
     packAlt: (count: number) => `Suply Echo pilot pack with ${count} monitoring devices`,
     packBadge: (count: number) => `${count} pre-activated Echo devices`,
-    receive: "What you'll receive",
     benefits: (count: number) => [
       `${count} pre-activated Echo devices, delivered to your confirmed address by DHL`,
       "A platform workspace set up for your company automatically",
@@ -49,7 +46,6 @@ const copy = {
       "A platform invitation link sent near the time your devices arrive",
       "DHL tracking details so you can follow your pilot pack",
     ],
-    lastStep: "One last step",
     where: "Where should we send your pilot?",
     formIntro: (count: number) => `Confirm your details below and we'll prepare your ${count}-device Echo pilot for DHL delivery.`,
     company: "Company name",
@@ -70,30 +66,26 @@ const copy = {
   },
   es: {
     title: (count: number) => `Piloto Echo de carga aérea con ${count} dispositivos | Suply`,
-    description: (count: number) => `Confirma los datos de entrega de tu piloto Suply Echo con ${count} dispositivos. Dos envíos completos de carga aérea, visibilidad de principio a fin e información sobre excursiones de temperatura.`,
+    description: (count: number) => `Confirme los datos de entrega de su piloto Suply Echo con ${count} dispositivos. Dos envíos completos de carga aérea, visibilidad de principio a fin e información sobre excursiones de temperatura.`,
     home: "Inicio de Suply",
     airFreight: "Echo · Carga aérea",
-    received: "Recibimos tus datos de entrega",
-    onItsWay: "Tu piloto está en camino.",
-    thankYou: (count: number) => `Gracias por confirmar dónde debemos enviar tus ${count} dispositivos Echo preactivados. Enviaremos tu paquete piloto por DHL. Poco después del despacho recibirás los datos de seguimiento de DHL para conocer su recorrido y, cuando se acerque la llegada de los dispositivos, te enviaremos por correo la invitación a la plataforma.`,
-    eyebrow: "Tu piloto Suply Echo",
+    onItsWay: "Su piloto está en camino.",
+    thankYou: (count: number) => `Gracias por confirmar dónde debemos enviar sus ${count} dispositivos Echo preactivados. Enviaremos su paquete piloto por DHL. Poco después del despacho recibirá los datos de seguimiento de DHL para conocer su recorrido y, cuando se acerque la llegada de los dispositivos, le enviaremos por correo la invitación a la plataforma.`,
     devices: (count: number) => `${count} dispositivos.`,
     answers: "Respuestas claras.",
-    intro: "Prueba Echo durante dos envíos completos de carga aérea. Sigue tu carga de principio a fin y comprende las excursiones de temperatura con información clara y útil para tomar decisiones.",
+    intro: "Pruebe Echo durante dos envíos completos de carga aérea. Siga su carga de principio a fin y comprenda las excursiones de temperatura con información clara y útil para tomar decisiones.",
     packAlt: (count: number) => `Paquete piloto Suply Echo con ${count} dispositivos de monitoreo`,
     packBadge: (count: number) => `${count} dispositivos Echo preactivados`,
-    receive: "Qué recibirás",
     benefits: (count: number) => [
       `${count} dispositivos Echo preactivados, entregados por DHL en la dirección confirmada`,
-      "Una cuenta en la plataforma configurada automáticamente para tu empresa",
+      "Una cuenta en la plataforma configurada automáticamente para su empresa",
       "Visibilidad de principio a fin durante dos envíos completos de carga aérea",
       "Información sobre excursiones de temperatura: qué ocurrió y dónde",
       "Una invitación a la plataforma cuando se acerque la llegada de los dispositivos",
-      "Los datos de seguimiento de DHL para que puedas rastrear tu paquete piloto",
+      "Los datos de seguimiento de DHL para que pueda rastrear su paquete piloto",
     ],
-    lastStep: "Un último paso",
-    where: "¿Dónde enviamos tu piloto?",
-    formIntro: (count: number) => `Confirma tus datos y prepararemos tu piloto Echo de ${count} dispositivos para su entrega por DHL.`,
+    where: "¿Dónde enviamos su piloto?",
+    formIntro: (count: number) => `Confirme sus datos y prepararemos su piloto Echo de ${count} dispositivos para su entrega por DHL.`,
     company: "Nombre de la empresa",
     first: "Nombre",
     surname: "Apellido",
@@ -101,14 +93,14 @@ const copy = {
     addressPlaceholder: "Calle, número, edificio, ciudad, región, código postal y país",
     confirmAddress: "Confirmo que la dirección indicada es el punto de entrega de los dispositivos Echo y que allí se puede recibir un paquete de DHL.",
     phone: "Número de teléfono con código de país",
-    phoneTitle: "Comienza con + y el código de tu país",
+    phoneTitle: "Comience con + y el código de su país",
     phonePlaceholder: "+52 55 1234 5678",
     email: "Correo electrónico de la persona de contacto",
-    emailPlaceholder: "tu@empresa.com",
+    emailPlaceholder: "su@empresa.com",
     submitting: "Confirmando…",
     submit: "Confirmar datos de entrega",
-    privacy: "Usaremos tus datos para coordinar la entrega del piloto y enviarte la invitación a la plataforma.",
-    error: "No pudimos confirmar tus datos. Inténtalo de nuevo o escríbenos a hello@suply.ai.",
+    privacy: "Usaremos sus datos para coordinar la entrega del piloto y enviarle la invitación a la plataforma.",
+    error: "No pudimos confirmar sus datos. Inténtelo de nuevo o escríbanos a hello@suply.ai.",
   },
 };
 
@@ -152,7 +144,7 @@ export default function EchoPilotPage({ deviceCount, lang = "en" }: { deviceCoun
           <img src={`${import.meta.env.BASE_URL}logo_white (1).png`} alt="Suply" className="h-7 w-auto" style={{ filter: "invert(1)" }} />
         </a>
         <div className="flex items-center gap-4">
-          <span className="hidden font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-suply-black/45 sm:inline">{t.airFreight}</span>
+          <span className="hidden font-sans text-[13px] font-semibold text-suply-black/45 sm:inline">{t.airFreight}</span>
           <a href={`${import.meta.env.BASE_URL}${lang === "es" ? "pilot" : "es/pilot"}/${deviceCount}`} hrefLang={lang === "es" ? "en" : "es"} className="rounded-full border border-suply-black/20 px-3 py-1.5 font-sans text-xs font-semibold hover:bg-white">
             {lang === "es" ? "English" : "Español"}
           </a>
@@ -165,7 +157,6 @@ export default function EchoPilotPage({ deviceCount, lang = "en" }: { deviceCoun
             <div className="mx-auto mb-8 flex h-16 w-16 items-center justify-center rounded-full bg-suply-mint">
               <PackageCheck size={30} strokeWidth={1.8} />
             </div>
-            <p className="mb-4 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-suply-black/50">{t.received}</p>
             <h1 className="mb-6 font-display text-[42px] font-extrabold uppercase leading-[0.95] md:text-[64px]">{t.onItsWay}</h1>
             <p className="mx-auto max-w-[510px] font-sans text-[16px] leading-relaxed text-suply-black/65">
               {t.thankYou(deviceCount)}
@@ -175,7 +166,6 @@ export default function EchoPilotPage({ deviceCount, lang = "en" }: { deviceCoun
           <>
             <div className="grid gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-center lg:gap-16">
               <div>
-                <p className="mb-5 font-sans text-xs font-semibold uppercase tracking-[0.18em] text-suply-black/50">{t.eyebrow}</p>
                 <h1 className="max-w-[640px] font-display text-[52px] font-extrabold uppercase leading-[0.92] tracking-tight sm:text-[70px] lg:text-[84px]">
                   {t.devices(deviceCount)}<br /><span className="text-suply-black/45">{t.answers}</span>
                 </h1>
@@ -196,7 +186,6 @@ export default function EchoPilotPage({ deviceCount, lang = "en" }: { deviceCoun
             </div>
 
             <section className="mt-12 rounded-[24px] bg-white p-7 md:p-10">
-              <p className="mb-6 font-sans text-xs font-semibold uppercase tracking-[0.17em] text-suply-black/45">{t.receive}</p>
               <div className="grid gap-5 md:grid-cols-2">
                 {t.benefits(deviceCount).map((item) => (
                   <div key={item} className="flex items-start gap-3 font-sans text-[15px] leading-relaxed text-suply-black/75">
@@ -208,7 +197,6 @@ export default function EchoPilotPage({ deviceCount, lang = "en" }: { deviceCoun
             </section>
 
             <section className="mx-auto mt-16 max-w-[720px]" aria-labelledby="delivery-heading">
-              <p className="mb-3 font-sans text-xs font-semibold uppercase tracking-[0.17em] text-suply-black/45">{t.lastStep}</p>
               <h2 id="delivery-heading" className="mb-3 font-display text-[36px] font-extrabold uppercase leading-none md:text-[48px]">{t.where}</h2>
               <p className="mb-8 font-sans text-[15px] leading-relaxed text-suply-black/60">{t.formIntro(deviceCount)}</p>
               <form onSubmit={submit} className="space-y-5 rounded-[24px] bg-white p-6 md:p-10">

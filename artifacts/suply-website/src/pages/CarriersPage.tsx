@@ -108,7 +108,7 @@ function CarrierCard({ carrier }: { carrier: CompatCarrier }) {
       )}
       <div className="min-w-0">
         <p className="text-[14px] font-medium text-suply-black/85 truncate">{carrier.name}</p>
-        <p className="text-[11px] text-suply-black/40 uppercase tracking-[0.08em]">
+        <p className="text-[13px] text-suply-black/40">
           {TYPE_LABEL[carrier.type]}
         </p>
       </div>
@@ -207,9 +207,6 @@ export default function CarriersPage() {
       <main className="max-w-[1200px] mx-auto px-6 pb-24">
         {/* Hero */}
         <section className="pt-16 pb-10 max-w-[820px]">
-          <p className="font-display font-medium text-[11px] tracking-[0.16em] uppercase text-suply-black/40 mb-4">
-            Carrier Compatibility
-          </p>
           <h1 className="font-display font-bold text-[34px] sm:text-[44px] leading-[1.08] tracking-tight mb-6">
             Suply is compatible with all global couriers, airlines, and shipping lines.
           </h1>
@@ -246,7 +243,7 @@ export default function CarriersPage() {
 
         {/* Search */}
         <section className="mb-12">
-          <label htmlFor="carrier-search" className="block font-display font-medium text-[13px] tracking-[0.1em] uppercase text-suply-black/50 mb-3">
+          <label htmlFor="carrier-search" className="block font-display font-medium text-[13px] text-suply-black/50 mb-3">
             Search {compatCarriers.length} carriers
           </label>
           <input

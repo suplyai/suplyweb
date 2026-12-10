@@ -107,7 +107,7 @@ export function CarrierMarquee({ variant = "light" }: { variant?: "light" | "dar
         </ul>
       </div>
       <p
-        className={`text-center font-display font-medium text-[12px] lg:text-[13px] tracking-[0.16em] uppercase px-[32px] ${
+        className={`text-center font-sans font-medium text-[15px] lg:text-[16px] px-[32px] ${
           dark ? "text-suply-white/75 mt-4" : "text-suply-black/35 mt-7"
         }`}
       >

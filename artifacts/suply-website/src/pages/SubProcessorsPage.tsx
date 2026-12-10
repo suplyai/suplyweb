@@ -72,9 +72,6 @@ export default function SubProcessorsPage() {
 
       <main className="max-w-3xl mx-auto px-6 py-12">
         <div className="mb-10">
-          <p className="font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-suply-black/35 mb-3">
-            Legal
-          </p>
           <h1 className="font-display text-[40px] md:text-[52px] uppercase text-suply-black leading-[0.95] mb-5">
             Sub-processors
           </h1>
@@ -89,7 +86,7 @@ export default function SubProcessorsPage() {
         <div className="flex flex-col gap-8">
           {SUB_PROCESSORS.map((group) => (
             <section key={group.category}>
-              <h2 className="font-sans text-[11px] font-semibold tracking-[0.12em] uppercase text-suply-black/35 mb-3">
+              <h2 className="font-sans text-[13px] font-semibold normal-case tracking-normal text-suply-black/35 mb-3">
                 {group.category}
               </h2>
               <div className="border border-suply-black/[0.08] rounded-[14px] overflow-hidden divide-y divide-suply-black/[0.06]">

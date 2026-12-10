@@ -7,6 +7,13 @@ import {
   getStage4Text, getScorecard, getGapSummary, getModeUnit,
 } from "./assessmentData";
 import { generateAndDownloadPDF } from "./AssessmentPdf";
+import { readSavedView } from "../../personalisation/PersonalisationContext";
+import { CompanyMark } from "../../personalisation/CompanyMark";
+import type { PersonalView } from "../../personalisation/resolve";
+import type { CompanyProfile } from "../../personalisation/types";
+import { knownFacts, originFromVisitor, prefillSelections } from "./prefill";
+import { fetchVisitorCountry } from "../../personalisation/countryHint";
+import { chooseLang } from "../../i18n/langPreference";
 
 // ─── Motion helpers ───────────────────────────────────────────────────────────
 
@@ -141,6 +148,70 @@ function Stage0({ lang, setLang, onStart }: { lang: Lang; setLang: (l: Lang) => 
             ))}
           </div>
         </motion.div>
+      </div>
+    </StageWrap>
+  );
+}
+
+// ─── STAGE 0 (tailored) — What we already know ────────────────────────────────
+
+function KnownStage({ lang, view, profile, onContinue, onEdit, onFresh }: {
+  lang: Lang; view: PersonalView & { company: NonNullable<PersonalView['company']> }; profile: CompanyProfile | null;
+  onContinue: () => void; onEdit: (stage: 1 | 2 | 3) => void; onFresh: () => void;
+}) {
+  const name = view.company.name;
+  const facts = knownFacts(view, lang, profile);
+  const es = lang === 'es';
+  return (
+    <StageWrap dir={1}>
+      <div className="max-w-[720px] mx-auto px-6 py-16 lg:py-20">
+        <motion.div variants={fadeUp} initial="hidden" animate="show" custom={0} className="flex items-center gap-3 mb-8">
+          <CompanyMark favicon={view.company.favicon} initial={view.company.initial} size={44} tone="dark" />
+          <span className="font-sans font-semibold text-[16px] text-suply-black">{name}</span>
+        </motion.div>
+        <motion.h1 variants={fadeUp} initial="hidden" animate="show" custom={1}
+          className="font-display font-extrabold text-[36px] sm:text-[52px] lg:text-[60px] uppercase text-suply-black leading-[0.95] mb-6">
+          {es ? `¿Qué tan inteligente es la cadena de frío de ${name}?` : `How intelligent is ${name}'s cold chain?`}
+        </motion.h1>
+        <motion.p variants={fadeUp} initial="hidden" animate="show" custom={2}
+          className="font-sans text-[16px] text-suply-black/60 leading-[1.7] mb-10 max-w-[600px]">
+          {es
+            ? `Ya completamos lo que sabemos de ${name} a partir de su web y de registros públicos de comercio. Revíselo, cambie lo que no sea correcto y su informe está a dos pasos.`
+            : `We've already filled in what we know about ${name} from its website and public trade records. Check it, change anything that isn't right, and your report is two steps away.`}
+        </motion.p>
+
+        <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3}
+          className="bg-suply-white border border-suply-black/10 rounded-[16px] divide-y divide-suply-black/[0.07] mb-10">
+          {facts.map((f) => (
+            <div key={f.id} className="flex items-start gap-4 px-5 py-4">
+              <span className="font-sans text-[13px] text-suply-black/50 w-[150px] sm:w-[190px] shrink-0 pt-0.5">{f.label}</span>
+              <span className="flex-1 min-w-0">
+                <span className="block font-sans font-semibold text-[16px] text-suply-black">{f.value}</span>
+                {f.note && <span className="block font-sans text-[12px] text-suply-black/45 mt-0.5">{f.note}</span>}
+              </span>
+              {f.edit && (
+                <button onClick={() => onEdit(f.edit!)} className="font-sans text-[13px] text-suply-black/45 hover:text-suply-black underline decoration-suply-black/20 underline-offset-2 shrink-0 pt-0.5">
+                  {es ? 'Cambiar' : 'Change'}
+                </button>
+              )}
+            </div>
+          ))}
+        </motion.div>
+
+        <motion.div variants={fadeUp} initial="hidden" animate="show" custom={4} className="flex flex-wrap items-center gap-5">
+          <button
+            onClick={onContinue}
+            className="bg-suply-black text-suply-white font-sans font-semibold text-[15px] px-8 py-4 rounded-[14px] hover:bg-suply-black/85 active:scale-[0.98] transition-all"
+          >
+            {es ? 'Se ve bien, continuar' : 'Looks right, continue'} →
+          </button>
+          <button onClick={onFresh} className="font-sans text-[14px] text-suply-black/45 hover:text-suply-black transition-colors">
+            {es ? 'Empezar desde cero' : 'Start from scratch'}
+          </button>
+        </motion.div>
+        <p className="font-sans text-[13px] text-suply-black/35 mt-6">
+          {es ? 'Unos dos minutos. Recibirá un informe completo para compartir con su equipo directivo.' : "About two minutes. You'll leave with a full report you can share with your leadership team."}
+        </p>
       </div>
     </StageWrap>
   );
@@ -294,7 +365,7 @@ function Stage3({ lang, sel, setSel, onNext, onBack, dir }: { lang: Lang; sel: S
         <motion.div variants={fadeUp} initial="hidden" animate="show" custom={3} className="mb-4">
           <div className="flex items-center gap-2 mb-3">
             <span className="font-sans text-[11px] font-semibold text-suply-black/35 uppercase tracking-wider">
-              {lang === 'en' ? 'Choose an example lane' : 'Elige una ruta de ejemplo'}
+              {lang === 'en' ? 'Choose an example lane' : 'Elija una ruta de ejemplo'}
             </span>
             <span className="text-[10px] text-red-400 font-sans font-semibold">*</span>
           </div>
@@ -494,7 +565,7 @@ function Stage4({ lang, sel, setSel, onBack, dir }: {
               <div className="border border-emerald-200 bg-emerald-50 rounded-[14px] px-5 py-4">
                 <p className="font-sans font-semibold text-[14px] text-emerald-800 mb-0.5">
                   ✓ {lang === 'en' ? 'Report downloaded.' : 'Informe descargado.'}
-                  {sel.email ? (lang === 'en' ? ' A copy is on its way to your inbox.' : ' Una copia va a tu bandeja.') : ''}
+                  {sel.email ? (lang === 'en' ? ' A copy is on its way to your inbox.' : ' Una copia va a su bandeja.') : ''}
                 </p>
               </div>
               <button
@@ -510,14 +581,14 @@ function Stage4({ lang, sel, setSel, onBack, dir }: {
                 href="/calculator"
                 className="flex items-center justify-center gap-2 border border-suply-black/15 bg-suply-white text-suply-black font-sans font-semibold text-[14px] px-8 py-3.5 rounded-[14px] hover:bg-suply-black/5 active:scale-[0.98] transition-all"
               >
-                {lang === 'en' ? '→ Estimate your savings' : '→ Estima tus ahorros'}
+                {lang === 'en' ? '→ Estimate your savings' : '→ Estime sus ahorros'}
               </a>
             </div>
           ) : (
             <div className="border-2 border-suply-black/12 rounded-[14px] px-5 py-5 bg-suply-white flex flex-col gap-2.5">
               <div>
                 <p className="font-sans font-semibold text-[13px] text-suply-black mb-0.5">
-                  {lang === 'en' ? 'Get your personalised report' : 'Obtén tu informe personalizado'}
+                  {lang === 'en' ? 'Get your personalised report' : 'Obtenga su informe personalizado'}
                 </p>
                 <p className="font-sans text-[12px] text-suply-black/40">
                   {lang === 'en' ? 'PDF downloads immediately.' : 'El PDF se descarga de inmediato.'}
@@ -525,7 +596,7 @@ function Stage4({ lang, sel, setSel, onBack, dir }: {
               </div>
               <input
                 type="text"
-                placeholder={lang === 'en' ? 'Your name (optional)' : 'Tu nombre (opcional)'}
+                placeholder={lang === 'en' ? 'Your name (optional)' : 'Su nombre (opcional)'}
                 value={sel.name}
                 onChange={e => setSel({ ...sel, name: e.target.value })}
                 className="w-full border border-suply-black/15 rounded-[10px] px-3 py-2.5 font-sans text-[13px] text-suply-black bg-suply-white focus:outline-none focus:border-suply-black/40"
@@ -558,7 +629,7 @@ function Stage4({ lang, sel, setSel, onBack, dir }: {
               <p className="font-sans text-[11px] text-suply-black/35">
                 {lang === 'en'
                   ? 'No sign-up required. Add your email to also receive a copy you can forward to your team.'
-                  : 'Sin registro. Añade tu email para recibir también una copia que puedas reenviar a tu equipo.'}
+                  : 'Sin registro. Agregue su email para recibir también una copia que pueda reenviar a su equipo.'}
               </p>
             </div>
           )}
@@ -583,10 +654,10 @@ function Stage4({ lang, sel, setSel, onBack, dir }: {
             className="flex items-center gap-2 font-sans text-[14px] text-suply-black/50 hover:text-suply-black transition-colors mb-1"
           >
             <ChevronDown open={showContent} />
-            {lang === 'en' ? "See what's in your report" : 'Ver qué incluye tu informe'}
+            {lang === 'en' ? "See what's in your report" : 'Ver qué incluye su informe'}
           </button>
           <p className="font-sans text-[12px] text-suply-black/30 ml-6">
-            {lang === 'en' ? 'What goes wrong · What good looks like · Your scorecard · What closes the gap' : 'Qué sale mal · Qué es bueno · Tu evaluación · Qué cierra la brecha'}
+            {lang === 'en' ? 'What goes wrong · What good looks like · Your scorecard · What closes the gap' : 'Qué sale mal · Qué es bueno · Su evaluación · Qué cierra la brecha'}
           </p>
 
           <AnimatePresence>
@@ -600,7 +671,7 @@ function Stage4({ lang, sel, setSel, onBack, dir }: {
               >
                 {/* Section 1: What goes wrong */}
                 <AccordionSection
-                  title={lang === 'en' ? 'What goes wrong on your lane' : 'Qué sale mal en tu ruta'}
+                  title={lang === 'en' ? 'What goes wrong on your lane' : 'Qué sale mal en su ruta'}
                   open={openSection === 'wrong'}
                   onToggle={() => toggle('wrong')}
                 >
@@ -648,7 +719,7 @@ function Stage4({ lang, sel, setSel, onBack, dir }: {
 
                 {/* Section 3: Scorecard */}
                 <AccordionSection
-                  title={lang === 'en' ? 'Your connectivity scorecard' : 'Tu evaluación de conectividad'}
+                  title={lang === 'en' ? 'Your cold chain intelligence scorecard' : 'Su evaluación de inteligencia de la cadena de frío'}
                   open={openSection === 'score'}
                   onToggle={() => toggle('score')}
                 >
@@ -726,14 +797,65 @@ function Stage4({ lang, sel, setSel, onBack, dir }: {
 export default function AssessmentPage() {
   const [stage, setStage] = useState(0);
   const [dir, setDir] = useState(1);
-  const [lang, setLang] = useState<Lang>(() => {
+  const [lang, setLangState] = useState<Lang>(() => {
     const param = new URLSearchParams(window.location.search).get('lang');
     return param === 'es' ? 'es' : 'en';
   });
-  const [sel, setSel] = useState<Selections>({
+  // Picking a language here is a choice: keep it for the rest of the site, and in the address.
+  const setLang = (l: Lang) => {
+    chooseLang(l);
+    setLangState(l);
+    const url = new URL(window.location.href);
+    if (l === 'es') url.searchParams.set('lang', 'es');
+    else url.searchParams.delete('lang');
+    window.history.replaceState(window.history.state, '', url);
+  };
+  const EMPTY: Selections = {
     category: null, mode: null, maturity: null,
     originRegion: '', destMarket: '', annualVolume: null, name: '', companyName: '', email: '',
-  });
+  };
+  const [sel, setSel] = useState<Selections>(EMPTY);
+  const langRef = React.useRef(lang);
+  langRef.current = lang;
+  // What the home page learned about the visitor's company, if anything.
+  const [known, setKnown] = useState<PersonalView | null>(null);
+  const [profile, setProfile] = useState<CompanyProfile | null>(null);
+  React.useEffect(() => {
+    const saved = readSavedView();
+    if (!saved) {
+      // No company yet: a visitor from Latin America starts with their origin filled in.
+      let live = true;
+      void fetchVisitorCountry().then((iso) => {
+        const origin = live ? originFromVisitor(iso, langRef.current) : null;
+        if (origin) setSel((s) => (s.originRegion ? s : { ...s, originRegion: origin }));
+      });
+      return () => {
+        live = false;
+      };
+    }
+    const { view } = saved;
+    setSel((s) => ({ ...s, ...prefillSelections(view, lang) }));
+    if (view.company) {
+      setKnown(view);
+      setProfile(saved.profile);
+    }
+    return undefined;
+    // Read once, after hydration; the prerendered page has no saved view.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // Region answers are stored as display text; carry them across a language switch.
+  const prevLang = React.useRef(lang);
+  React.useEffect(() => {
+    const from = prevLang.current;
+    prevLang.current = lang;
+    if (from === lang) return;
+    const move = (v: string, key: 'origins' | 'destinations') => {
+      const i = COPY[from][key].indexOf(v);
+      return i >= 0 ? COPY[lang][key][i] : v;
+    };
+    setSel((s) => ({ ...s, originRegion: move(s.originRegion, 'origins'), destMarket: move(s.destMarket, 'destinations') }));
+  }, [lang]);
+  const knownCompany = known && known.company ? (known as PersonalView & { company: NonNullable<PersonalView['company']> }) : null;
 
   const go = (n: number) => { setDir(n > stage ? 1 : -1); setStage(n); window.scrollTo({ top: 0, behavior: 'instant' }); };
   const next = () => go(stage + 1);
@@ -777,7 +899,16 @@ export default function AssessmentPage() {
       {/* Stages */}
       <AnimatePresence mode="wait" custom={dir}>
         <motion.div key={stage} custom={dir}>
-          {stage === 0 && <Stage0 lang={lang} setLang={setLang} dir={dir} onStart={next} />}
+          {stage === 0 && (knownCompany ? (
+            <KnownStage
+              lang={lang}
+              view={knownCompany}
+              profile={profile}
+              onContinue={() => go(sel.category && sel.mode ? 3 : sel.category ? 2 : 1)}
+              onEdit={(n) => go(n)}
+              onFresh={() => { setSel(EMPTY); setKnown(null); go(1); }}
+            />
+          ) : <Stage0 lang={lang} setLang={setLang} dir={dir} onStart={next} />)}
           {stage === 1 && <Stage1 lang={lang} dir={dir} sel={sel} setSel={setSel} onNext={next} />}
           {stage === 2 && <Stage2 lang={lang} dir={dir} sel={sel} setSel={setSel} onNext={next} onBack={back} />}
           {stage === 3 && <Stage3 lang={lang} dir={dir} sel={sel} setSel={setSel} onNext={next} onBack={back} />}

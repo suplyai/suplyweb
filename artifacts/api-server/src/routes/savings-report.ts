@@ -1,5 +1,6 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { CONTEXT_LABELS, cleanContext, escapeHtml } from "../lib/email-html";
+import { LEVER_LABEL, LOAD, MODE_LABEL, cap, money, type Locale, type Mode } from "../lib/savings-labels";
 import {
   INPUT_KEYS,
   LEVERS,
@@ -10,81 +11,51 @@ import {
   type LeverId,
   type SavingsInputs,
 } from "../lib/savings-model";
+import { TEAM_INBOX } from "../lib/team-inbox";
 
 const router: IRouter = Router();
 
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
-const NOTIFY_TO = "barry@suply.ai";
 const FROM = { name: "Suply", email: "barry@suply.ai" };
-
-type Mode = "ocean" | "air" | "road";
-type Locale = "en" | "es";
-
-const LOAD: Record<Mode, Record<Locale, { one: string; many: string }>> = {
-  ocean: { en: { one: "container", many: "containers" }, es: { one: "contenedor", many: "contenedores" } },
-  air: { en: { one: "air shipment", many: "air shipments" }, es: { one: "envío aéreo", many: "envíos aéreos" } },
-  road: { en: { one: "truckload", many: "truckloads" }, es: { one: "camión", many: "camiones" } },
-};
-
-const MODE_LABEL: Record<Mode, Record<Locale, string>> = {
-  ocean: { en: "Ocean", es: "Marítimo" },
-  air: { en: "Air", es: "Aéreo" },
-  road: { en: "Road", es: "Terrestre" },
-};
-
-const LEVER_LABEL: Record<Locale, Record<LeverId, (m: Mode) => string>> = {
-  en: {
-    delays: () => "Delays and dwell",
-    demurrage: (m) => (m === "ocean" ? "Demurrage and detention" : m === "air" ? "Storage and handling charges" : "Waiting-time charges"),
-    audit: () => "Freight cost audit",
-    carriers: () => "Carrier comparison",
-    claims: () => "Claims evidence",
-  },
-  es: {
-    delays: () => "Retrasos y tiempos de espera",
-    demurrage: (m) => (m === "ocean" ? "Demoras y detenciones" : m === "air" ? "Cargos de almacenaje y manipulación" : "Cargos por tiempo de espera"),
-    audit: () => "Auditoría de costos de flete",
-    carriers: () => "Comparación de transportistas",
-    claims: () => "Evidencia para reclamos",
-  },
-};
 
 const INPUT_LABEL: Record<Locale, (load: string, loads: string) => Record<InputKey, string>> = {
   en: (load, loads) => ({
     shipments: `${cap(loads)} per year`,
     cargoValue: `Cargo value per ${load}`,
     freightCost: `Freight cost per ${load}`,
-    delayedShare: "Shipments delayed enough to cost value",
-    delayLossShare: "Value lost on a delayed shipment",
-    delayAvoidShare: "Share of that loss avoided by acting early",
     chargeShare: "Shipments that incur these charges",
     chargeAmount: "Average charge when it happens",
     chargeAvoidShare: "Share avoided or disputed successfully",
     auditShare: "Share of freight spend recovered",
     carrierShare: "Improvement on freight spend at negotiation",
     claimShare: "Shipments with a claim",
-    claimLossShare: "Average loss per claim, as a share of cargo value",
-    recoveryUplift: "Extra share of each claim recovered with evidence",
-    claimHours: "Hours saved per claim",
+    claimLossShare: "Average amount claimed, as a share of cargo value",
+    recoveryUplift: "Extra share of the claim settled, with a full evidence pack",
+    deductionShare: "Shipments where the buyer deducts for arrival condition",
+    deductionLossShare: "Average deduction, as a share of cargo value",
+    deductionAvoidShare: "Share of deductions withdrawn or reduced with evidence",
+    adminHours: "Hours of follow-up saved per shipment: tracking, chasing, reporting",
+    incidentHours: "Hours saved compiling each claim pack",
     hourlyCost: "Cost of an hour of your team's time",
   }),
   es: (load, loads) => ({
     shipments: `${cap(loads)} al año`,
     cargoValue: `Valor de la carga por ${load}`,
     freightCost: `Costo del flete por ${load}`,
-    delayedShare: "Envíos con retrasos que cuestan valor",
-    delayLossShare: "Valor perdido en un envío retrasado",
-    delayAvoidShare: "Parte de esa pérdida evitada al actuar a tiempo",
     chargeShare: "Envíos con estos cargos",
     chargeAmount: "Cargo promedio cuando ocurre",
     chargeAvoidShare: "Parte evitada o disputada con éxito",
     auditShare: "Parte del gasto en flete recuperada",
     carrierShare: "Mejora en el gasto de flete al negociar",
     claimShare: "Envíos con reclamo",
-    claimLossShare: "Pérdida promedio por reclamo, como parte del valor de la carga",
-    recoveryUplift: "Parte adicional de cada reclamo recuperada con evidencia",
-    claimHours: "Horas ahorradas por reclamo",
-    hourlyCost: "Costo de una hora de tu equipo",
+    claimLossShare: "Monto reclamado promedio, como parte del valor de la carga",
+    recoveryUplift: "Parte adicional del reclamo pagada, con un paquete de evidencia completo",
+    deductionShare: "Envíos en los que el comprador descuenta por la condición de llegada",
+    deductionLossShare: "Descuento promedio, como parte del valor de la carga",
+    deductionAvoidShare: "Parte de los descuentos retirada o reducida con evidencia",
+    adminHours: "Horas de seguimiento ahorradas por envío: rastreo, llamadas, informes",
+    incidentHours: "Horas ahorradas armando cada paquete de reclamo",
+    hourlyCost: "Costo de una hora de su equipo",
   }),
 };
 
@@ -102,43 +73,31 @@ const COPY = {
     cta: "Want to check these figures against your own shipment and claims history?",
     ctaBtn: "Book a call with the Suply team →",
     disclaimer:
-      "Illustrative. Calculated from the figures shown, which start from conservative industry assumptions. Not a projection of your results. Suply, suply.ai",
+      "Illustrative. Calculated from the figures shown, which start from conservative assumptions based on our customers' average financial outcomes as of 2026. Not a projection of your results. Suply, suply.ai",
     subject: (v: string) => `Where the savings are: ${v} a year in illustrative value`,
   },
   es: {
     eyebrow: "SUPLY · DÓNDE ESTÁ EL AHORRO",
     greeting: (company: string) => `Hola, ${company}:`,
-    intro: "Este es el desglose de la calculadora de ahorro de Suply, con las cifras que ingresaste.",
+    intro: "Este es el desglose de la calculadora de ahorro de Suply, con las cifras que ingresó.",
     total: "Valor anual ilustrativo",
     perShipment: (v: string, load: string) => `Aprox. ${v} por ${load}`,
     byLever: "De dónde viene",
-    figures: "Tus cifras",
-    shipping: "Qué envías",
-    pricing: "El precio se acuerda contigo, según tus envíos.",
-    cta: "¿Quieres contrastar estas cifras con tu propio historial de envíos y reclamos?",
-    ctaBtn: "Agenda una llamada con el equipo de Suply →",
+    figures: "Sus cifras",
+    shipping: "Qué envía",
+    pricing: "El precio se acuerda con usted, según sus envíos.",
+    cta: "¿Quiere contrastar estas cifras con su propio historial de envíos y reclamos?",
+    ctaBtn: "Agende una llamada con el equipo de Suply →",
     disclaimer:
-      "Ilustrativo. Calculado con las cifras mostradas, que parten de supuestos conservadores del sector. No es una proyección de tus resultados. Suply, suply.ai",
+      "Ilustrativo. Calculado con las cifras mostradas, que parten de supuestos conservadores basados en el promedio de los resultados financieros de nuestros clientes a 2026. No es una proyección de sus resultados. Suply, suply.ai",
     subject: (v: string) => `Dónde está el ahorro: ${v} al año de valor ilustrativo`,
   },
 } as const;
 
-function cap(s: string) {
-  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
-}
-
-function money(n: number, locale: Locale) {
-  return new Intl.NumberFormat(locale === "es" ? "es-419" : "en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  }).format(n);
-}
-
 function formatInput(k: InputKey, v: number, locale: Locale): string {
   if (SHARE_KEYS.has(k)) return `${Math.round(v * 1000) / 10}%`;
   if (k === "shipments") return Math.round(v).toLocaleString(locale === "es" ? "es-419" : "en-US");
-  if (k === "claimHours") return `${v} h`;
+  if (k === "adminHours" || k === "incidentHours") return `${v} h`;
   return money(v, locale);
 }
 
@@ -291,12 +250,12 @@ router.post("/savings-report", async (req: Request, res: Response) => {
   const total = money(computeSavings(d.inputs).total, d.locale);
 
   try {
-    await sendEmail([{ email: NOTIFY_TO, name: "Barry" }], `New savings breakdown: ${d.companyName} (${total})`, buildNotificationHtml(d));
+    await sendEmail(TEAM_INBOX, `New savings breakdown: ${d.companyName} (${total})`, buildNotificationHtml(d));
     await sendEmail(
       [{ email: d.email, name: d.companyName }],
       COPY[d.locale].subject(total),
       buildReportHtml(d),
-      [{ email: NOTIFY_TO, name: "Barry" }],
+      TEAM_INBOX,
     );
     req.log.info({ company: d.companyName, locale: d.locale }, "Savings breakdown emails sent");
     res.json({ success: true });

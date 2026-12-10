@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Helmet } from "react-helmet-async";
 import { useLang } from "../i18n/LangContext";
+import { chooseLang } from "../i18n/langPreference";
 import { routeMeta } from "../routeMeta";
 import { shipmentIntelligenceSchema } from "../lib/shipmentIntelligenceSchema";
 
@@ -46,6 +47,15 @@ const SHOW_DEVICE_NETWORK = false;
 const SHOW_VISIBILITY_OBJECTIONS = false;
 // Hidden at the user's request; retain the full report section for later.
 const SHOW_OUTPUTS_REPORT = false;
+// "Stop forwarding screenshots": one shared record for every party. Hidden again at the user's request.
+const SHOW_CONNECTED_RECORD = false;
+// "Your AI. Our intelligence.": hidden for now at the user's request.
+const SHOW_AI_INTEGRATION = false;
+// "Any cargo. Any route. Any mode." text: removed at the user's request; the mode cards stay.
+// "Better cold chain starts here" / "Everything included": removed at the user's request.
+const SHOW_PRICING = false;
+// "From data to decisions" (old way / Suply way): hidden for now at the user's request.
+const SHOW_INTEL = false;
 function openCal() {
   const cal = (window as unknown as Record<string, unknown>)["Cal"] as
     | ({ ns: Record<string, (...a: unknown[]) => void> } & ((...a: unknown[]) => void))
@@ -57,56 +67,35 @@ import { motion, AnimatePresence, useScroll, useTransform } from "framer-motion"
 import { Ship, Package, Truck, Clock, Repeat2, Thermometer, AlertTriangle, Plane, FileText, GitMerge } from "lucide-react";
 import { useLocation } from "wouter";
 import { SavingsCalculator } from "../components/SavingsCalculator";
-import { PersonalisedSavings } from "../savings/PersonalisedSavings";
 import { ConnectedRecord } from "../components/ConnectedRecord";
 import { ArrivalReport } from "../components/ArrivalReport";
-import { TransportCards } from "../components/TransportCards";
+import { LightsOn, lightsFor } from "../components/LightsOn";
 import { LocationJourney } from "../components/LocationJourney";
 import { ShipmentStory } from "../components/ShipmentStory";
+import { backdropUrl } from "../personalisation/backdrop";
+import { AssessmentInvite } from "../components/AssessmentInvite";
+import { BriefChosen, BriefExample, BriefSection } from "../brief/BriefSection";
+import { PilotPlan } from "../brief/PilotPlan";
+import { resolveView } from "../personalisation/resolve";
 import { ProductMarquee } from "../components/ProductMarquee";
 import { CarrierMarquee } from "../components/CarrierMarquee";
 import { CustomerStories } from "../components/CustomerStories";
+import { storyIndex } from "../brief/stories";
 import { AgentResponsePanel, AiStackStrip } from "../components/AgentResponsePanel";
 import { PersonalisationProvider, usePersonalisation } from "../personalisation/PersonalisationContext";
 import { PersonaliseEntry } from "../personalisation/PersonaliseHero";
-import { ShipmentExplorer, explorerHeadline } from "../personalisation/ShipmentExplorer";
 import {
-  ChallengesBody,
   PersonalisedCta,
-  PersonalisedProduct,
-  challengesHeadline,
   openCalWithNotes,
 } from "../personalisation/PersonalisedSections";
-import { enquiryLine, heroHeadline, heroSub } from "../personalisation/labels";
+import { enquiryLine } from "../personalisation/labels";
 import { PERSONALISE_COPY } from "../personalisation/copy";
-
-function RotatingHeadline({ anyWord, words }: { anyWord: string; words: string[] }) {
-  const [idx, setIdx] = React.useState(0);
-  React.useEffect(() => {
-    const id = setInterval(() => setIdx((i) => (i + 1) % words.length), 2200);
-    return () => clearInterval(id);
-  }, [words.length]);
-
-  return (
-    <h2 className="mb-6 max-w-[1000px] !text-[56px] sm:!text-[64px] lg:!text-[96px]">
-      <span className="block">{anyWord}</span>
-      <span className="block relative overflow-hidden" style={{ height: "1em" }} aria-live="polite">
-        <AnimatePresence mode="popLayout" initial={false}>
-          <motion.span
-            key={words[idx]}
-            className="block"
-            initial={{ y: "100%", opacity: 0 }}
-            animate={{ y: "0%", opacity: 1 }}
-            exit={{ y: "-100%", opacity: 0 }}
-            transition={{ duration: 0.5, ease: [0.4, 0, 0.2, 1] }}
-          >
-            {words[idx]}
-          </motion.span>
-        </AnimatePresence>
-      </span>
-    </h2>
-  );
-}
+import { personalStory } from "../personalisation/story";
+import { countryExampleStory } from "../personalisation/exampleStory";
+import { exampleJourneyFrom, journeyFor } from "../personalisation/journey";
+import { companyCarriers } from "../personalisation/facts";
+import { COUNTRY_HINTS, DEFAULT_EXAMPLE, useVisitorCountry } from "../personalisation/countryHint";
+import { CompanyMark } from "../personalisation/CompanyMark";
 
 function DeviceSection() {
   const { t } = useLang();
@@ -126,13 +115,9 @@ function DeviceSection() {
     >
       <div className="max-w-[1280px] mx-auto px-[32px] md:px-[48px] lg:px-[80px] pt-[80px] lg:pt-[120px] pb-0 relative z-10">
         <FadeUp>
-          <span className="section-label block mb-6 text-suply-white/50">{t.device.label}</span>
           <h2 className="mb-5 !text-[40px] sm:!text-[56px] lg:!text-[72px] max-w-[480px] lg:max-w-[560px] !text-suply-white">
             {t.device.headline}
           </h2>
-          <p className="text-suply-white/65 max-w-[480px] text-[15px] lg:text-[17px] leading-[1.7] mb-6">
-            {t.device.p1}
-          </p>
           <p className="font-display font-extrabold text-[28px] lg:text-[36px] uppercase text-suply-white max-w-[480px] leading-[1.1] mb-6 whitespace-pre-line">
             {t.device.p2}
           </p>
@@ -191,12 +176,6 @@ const ButtonInverted = ({ children, className = "", href, onClick }: BtnProps) =
   return <button onClick={onClick} className={`${baseClasses} ${className}`}>{children}</button>;
 };
 
-const ButtonTransparent = ({ children, className = "", href, onClick }: BtnProps) => {
-  const baseClasses = "inline-flex items-center justify-center bg-transparent border border-suply-white text-suply-white rounded-[8px] px-[28px] py-[14px] font-sans text-[15px] font-medium transition-transform duration-200 hover:scale-[0.98] cursor-pointer";
-  if (href) return <a href={href} className={`${baseClasses} ${className}`}>{children}</a>;
-  return <button onClick={onClick} className={`${baseClasses} ${className}`}>{children}</button>;
-};
-
 export default function Home() {
   return (
     <PersonalisationProvider>
@@ -208,18 +187,46 @@ export default function Home() {
 function HomeContent() {
   const { t, lang } = useLang();
   // Tailored view once a company profile (or manual choice) is applied.
-  const { view } = usePersonalisation();
+  const { view, state: personalState } = usePersonalisation();
+  // Before a website is entered, the visitor's likely country (from their IP address) picks closer
+  // examples. It is never shown to them as a fact: they may be an importer, a forwarder or on a VPN.
+  const visitorCountry = useVisitorCountry(!view);
+  const hint = !view && visitorCountry ? COUNTRY_HINTS[visitorCountry] ?? null : null;
+  const example = hint ?? DEFAULT_EXAMPLE;
   // Booking from a tailored page carries company, commodity and lane into Cal's notes.
-  const talk = () => (view ? openCalWithNotes(PERSONALISE_COPY[lang].cta.notes(enquiryLine(view, lang))) : openCal());
+  const talk = () => (view ? openCalWithNotes(PERSONALISE_COPY[lang].cta.notes(enquiryLine(view, lang, personalState.overrides.laneText))) : openCal());
   const [, navigate] = useLocation();
   const [scrolled, setScrolled] = React.useState(false);
   const [calcOpen, setCalcOpen] = React.useState(false);
-  // On a tailored page the calculator is already in the page, prefilled; elsewhere it opens as a dialog.
+  // On a tailored page the savings live in the brief, prefilled; elsewhere the calculator opens as a dialog.
   const calc = () => {
     const inline = view ? document.getElementById("savings") : null;
     if (inline) inline.scrollIntoView({ behavior: "smooth", block: "start" });
     else setCalcOpen(true);
   };
+  // The example brief shown before a website is entered.
+  const exampleView = React.useMemo(
+    () => resolveView(null, { commodity: example.commodity, originCountry: example.country, mode: example.mode }),
+    [example],
+  );
+  const story = React.useMemo(() => (view ? personalStory(view, lang, t.story) : null), [view, lang, t.story]);
+  const lights = React.useMemo(() => (view ? lightsFor(view, lang) : null), [view, lang]);
+  // Before a website is entered: the site's story, with timelines from a typical exporter in the visitor's likely country.
+  const hintedStory = React.useMemo(
+    () => (!view && hint ? countryExampleStory(t.story, exampleView, hint, lang) : undefined),
+    [view, hint, exampleView, lang, t.story],
+  );
+  const journey = React.useMemo(
+    () =>
+      view
+        ? journeyFor(view, lang, companyCarriers(personalState.profile, view.mode).names)
+        : hint
+          ? exampleJourneyFrom(hint.country, hint.mode, lang)
+          : null,
+    [view, hint, lang, personalState.profile],
+  );
+  const companyMark = (size: number) =>
+    view?.company ? <CompanyMark favicon={view.company.favicon} initial={view.company.initial} size={size} /> : undefined;
   const [deviceModal, setDeviceModal] = useState<{ title: string; tagline: string; paras: string[] } | null>(null);
 
   React.useEffect(() => {
@@ -244,11 +251,6 @@ function HomeContent() {
     : [Plane, FileText, Truck, Clock, GitMerge, Thermometer, AlertTriangle];
   const intelMonitorLabels = intelMode === "ocean" ? t.intel.oceanIcons : t.intel.airIcons;
 
-  const [photoKey] = React.useState(() => Math.random() < 0.5 ? "pedro" : "kenya");
-  const missionPhoto = photoKey === "pedro"
-    ? { src: "/pedro.jpg", caption: t.s5.caption1, credit: "Pedro, Operations Manager, São Paulo, Brazil" }
-    : { src: "/kenyafem.webp", caption: t.s5.caption2, credit: "Amina, Flower Harvester, Nairobi, Kenya" };
-
   const heroImages = ["/pexels-kelly-6572479.jpg", "/cargopl1.webp", "/truckhero.webp"];
   const [randomHeroImage] = React.useState(() => heroImages[Math.floor(Math.random() * heroImages.length)]);
   // A tailored view shows the visitor's own mode: container terminal, aircraft or truck.
@@ -268,7 +270,7 @@ function HomeContent() {
         <img src="/logo_white (1).png" alt="Suply" className="h-[28px] w-auto" style={{ filter: "invert(1)" }} />
         <div className="flex items-center gap-4">
           <button
-            onClick={() => navigate(lang === "en" ? "/es" : "/")}
+            onClick={() => { const next = lang === "en" ? "es" : "en"; chooseLang(next); navigate(next === "es" ? "/es" : "/"); }}
             className="font-sans text-[13px] text-suply-black/40 hover:text-suply-black transition-colors cursor-pointer"
           >
             {lang === "en" ? "ES" : "EN"}
@@ -278,10 +280,10 @@ function HomeContent() {
           </ButtonPrimary>
         </div>
       </nav>
-      <div className="w-full relative overflow-x-hidden selection:bg-suply-mint selection:text-suply-black page-enter">
+      <div className="w-full relative overflow-x-hidden supports-[overflow:clip]:overflow-x-clip selection:bg-suply-mint selection:text-suply-black page-enter">
         {/* Section 1 - Hero */}
         <section className="w-full min-h-[100dvh] p-2 sm:p-3 md:p-4 flex">
-          <div className="relative flex-1 rounded-[20px] sm:rounded-[24px] overflow-hidden flex flex-col justify-end pt-[104px] pb-7 sm:pb-10 md:pb-16 lg:pb-24 px-5 sm:px-6 md:px-[48px] lg:px-[80px]">
+          <div className="relative flex-1 rounded-[20px] sm:rounded-[24px] overflow-hidden flex flex-col justify-end pt-[104px] pb-8 sm:pb-12 md:pb-20 lg:pb-[136px] px-5 sm:px-6 md:px-[48px] lg:px-[80px]">
             <img
               src={heroImage}
               alt="Hero Background"
@@ -306,221 +308,77 @@ function HomeContent() {
             <div className="hero-grain" />
             <div className="relative z-10 w-full max-w-[1280px] mx-auto text-suply-white">
               <FadeUp>
-                {view ? (
-                  <motion.h1
-                    key={heroHeadline(view, lang)}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.4, ease: "easeOut" }}
-                    className="text-[34px] sm:text-[44px] md:text-[60px] lg:text-[76px] max-w-[1150px] mb-4 sm:mb-5 md:mb-8 text-suply-white leading-[1.0]"
-                  >
-                    {heroHeadline(view, lang)}
-                  </motion.h1>
-                ) : (
-                  <h1 className="text-[40px] sm:text-[52px] md:text-[80px] lg:text-[112px] max-w-[1000px] mb-4 sm:mb-5 md:mb-8 text-suply-white leading-[1.0]">
-                    {t.hero.headlineLine1}<br />{t.hero.headlineLine2}
-                  </h1>
-                )}
+                <h1 className="text-[40px] sm:text-[52px] md:text-[80px] lg:text-[112px] max-w-[1000px] mb-4 sm:mb-5 md:mb-8 text-suply-white leading-[1.0]">
+                  {t.hero.headlineLine1}<br />{t.hero.headlineLine2}
+                </h1>
               </FadeUp>
 
               {/* Mobile layout */}
               <div className="lg:hidden">
                 <FadeUp delay={0.1}>
                   <p className="text-[17px] text-suply-white/85 mb-6 max-w-[480px] leading-[1.65]">
-                    {view ? heroSub(view, lang) : t.hero.subtextLine1}
+                    {t.hero.subtextLine1}
                   </p>
                 </FadeUp>
                 <FadeUp delay={0.15} className="mb-5">
                   <PersonaliseEntry />
                 </FadeUp>
-                <FadeUp delay={0.2} className="flex flex-row gap-3 mb-5">
-                  <ButtonInverted onClick={talk} className="flex-1 text-center">{t.hero.talkToUs}</ButtonInverted>
-                  <ButtonTransparent onClick={calc} className="flex-1 text-center cursor-pointer">{t.hero.calcSavings}</ButtonTransparent>
-                </FadeUp>
               </div>
 
-              {/* Desktop layout */}
-              <div className="hidden lg:grid grid-cols-12 gap-16">
-                <div className="col-span-6 text-suply-white/90">
-                  <FadeUp delay={0.1}>
-                    <p className="text-[18px] leading-[1.65] mb-6 max-w-[560px]">{view ? heroSub(view, lang) : t.hero.subtextLine1}</p>
-                  </FadeUp>
-                  <FadeUp delay={0.15}>
-                    <PersonaliseEntry />
-                  </FadeUp>
-                </div>
-                <div className="col-span-6 flex flex-col items-end justify-end">
-                  <FadeUp delay={0.2} className="flex flex-row gap-4">
-                    <ButtonInverted onClick={talk}>{t.hero.talkToUs}</ButtonInverted>
-                    <ButtonTransparent onClick={calc} className="cursor-pointer">{t.hero.calcSavings}</ButtonTransparent>
-                  </FadeUp>
-                </div>
+              {/* Desktop layout: the website field is the hero's one action. */}
+              <div className="hidden lg:block max-w-[640px] text-suply-white/90">
+                <FadeUp delay={0.1}>
+                  <p className="text-[18px] leading-[1.65] mb-8 max-w-[560px]">{t.hero.subtextLine1}</p>
+                </FadeUp>
+                <FadeUp delay={0.15}>
+                  <PersonaliseEntry />
+                </FadeUp>
               </div>
             </div>
-            <FadeUp delay={0.4} className="relative z-10 w-full mt-8 sm:mt-10 lg:mt-12">
-              <CarrierMarquee variant="dark" />
-            </FadeUp>
           </div>
         </section>
-        {/* Section 2 - The numbers */}
-        <section className="w-full bg-suply-off-white py-[96px] lg:py-[160px] px-[32px] md:px-[48px] lg:px-[80px]">
+        {/* The brief: what we found about the company, or an example of it before they enter a website */}
+        {view?.company ? <BriefSection /> : view ? <BriefChosen view={view} /> : <BriefExample exampleView={exampleView} example={example.example} />}
+        {/* Without Suply / With Suply: the notice clock running, then the evidence already waiting */}
+        <LightsOn personal={lights} />
+        <div data-track="route">
+          <LocationJourney personal={journey} />
+        </div>
+        {/* Section 3 - Every shipment tells a story */}
+        <section data-track="story" className="w-full bg-suply-off-white pt-[80px] lg:pt-[128px] pb-[96px] lg:pb-[160px] px-[32px] md:px-[48px] lg:px-[80px]">
           <div className="max-w-[1280px] mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-24 items-center">
-              <div>
+            {story ? (
+              <>
                 <FadeUp>
-                  <h2 className={view ? "mb-10 !text-[40px] sm:!text-[52px] lg:!text-[64px]" : "mb-12"}>{view ? challengesHeadline(view, lang) : t.s2.headline}</h2>
+                  <h2 className="mb-6 max-w-[1100px] whitespace-pre-line">{story.headline}</h2>
+                  <p className="text-suply-black/70 max-w-[800px] mb-12 lg:mb-16 text-[15px] lg:text-[17px] [text-wrap:pretty]">{story.sub}</p>
                 </FadeUp>
                 <FadeUp delay={0.1}>
-                  {view ? <ChallengesBody view={view} /> : <p className="text-suply-black/80 mb-8">{t.s2.body}</p>}
+                  <ShipmentStory story={story} mark={companyMark(32)} cta={<AssessmentInvite />} backdrop={backdropUrl(view, personalState.status === "ready")} />
                 </FadeUp>
-              </div>
-              <FadeUp delay={0.2} className="flex items-center justify-center lg:justify-end">
-                <div className="relative flex items-center justify-center w-full overflow-hidden">
-                  <div className="absolute w-[240px] h-[240px] sm:w-[340px] sm:h-[340px] lg:w-[420px] lg:h-[420px] rounded-full bg-suply-mint opacity-30" />
-                  <motion.img
-                    src="/cycle.webp"
-                    alt="Time vs cost comparison"
-                    className="relative w-full max-w-[280px] sm:max-w-[400px] lg:max-w-[520px] object-contain drop-shadow-xl"
-                    animate={{ y: [0, -12, 0] }}
-                    transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-                  />
-                </div>
-              </FadeUp>
-            </div>
-          </div>
-        </section>
-        {/* Section 3 - Every shipment tells a story */}
-        <section className="w-full bg-suply-off-white pt-[24px] lg:pt-[40px] pb-[96px] lg:pb-[160px] px-[32px] md:px-[48px] lg:px-[80px]">
-          <div className="max-w-[1280px] mx-auto">
-            {view ? (
-              <>
-                <span className="section-label block mb-6 text-suply-black/70">{PERSONALISE_COPY[lang].explorer.label}</span>
-                <h2 className="mb-6 max-w-[1000px] !text-[40px] sm:!text-[52px] lg:!text-[72px]">{explorerHeadline(view, lang)}</h2>
-                <p className="text-suply-black/70 max-w-[640px] mb-8 text-[15px] lg:text-[17px]">{PERSONALISE_COPY[lang].explorer.sub}</p>
-                <ShipmentExplorer view={view} />
               </>
             ) : (
               <>
                 <FadeUp>
                   <h2 className="mb-6 max-w-[900px] whitespace-pre-line">{t.story.headline}</h2>
-                  <p className="text-suply-black/70 max-w-[640px] mb-12 lg:mb-16 text-[15px] lg:text-[17px]">{t.story.sub}</p>
+                  <p className="text-suply-black/70 max-w-[800px] mb-12 lg:mb-16 text-[15px] lg:text-[17px] [text-wrap:pretty]">{t.story.sub}</p>
                 </FadeUp>
                 <FadeUp delay={0.1}>
-                  <ShipmentStory />
+                  <ShipmentStory story={hintedStory} cta={<AssessmentInvite />} />
                 </FadeUp>
               </>
             )}
           </div>
         </section>
-        {view && <PersonalisedProduct view={view} />}
-        {/* Section 5 - Mission */}
-        <section id="about" className="w-full bg-suply-white pt-[56px] lg:pt-[80px] pb-[56px] lg:pb-[80px] px-[32px] md:px-[48px] lg:px-[80px]">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="bg-suply-black rounded-[20px] sm:rounded-[24px] overflow-hidden grid grid-cols-1 lg:grid-cols-2">
-              <div className="flex flex-col justify-end px-6 md:px-[48px] lg:px-[80px] pt-[80px] pb-[60px] lg:pb-[80px]">
-                <FadeUp>
-                  <h2 className="mb-8 text-suply-white">{t.s5.headline}</h2>
-                  <p className="text-suply-white/70 max-w-[520px] mb-4 text-[17px] leading-[1.65]">{t.s5.p1}</p>
-                  <p className="text-suply-white/70 max-w-[520px] mb-4 text-[17px] leading-[1.65]">{t.s5.p2}</p>
-                  <p className="text-suply-white/70 max-w-[520px] mb-10 text-[17px] leading-[1.65]">{t.s5.p3l1}<br />{t.s5.p3l2}</p>
-                  <p className="text-suply-white/70 max-w-[520px] mb-4 text-[17px] leading-[1.65]">{t.s5.p4}</p>
-                  <p className="text-suply-white/70 max-w-[520px] mb-4 text-[17px] leading-[1.65]">{t.s5.p5}</p>
-                  <p className="text-suply-white/70 max-w-[520px] mb-4 text-[17px] leading-[1.65]">{t.s5.p6l1}<br />{t.s5.p6l2}</p>
-                  <p className="text-suply-white/70 max-w-[520px] text-[17px] leading-[1.65]">{t.s5.p7l1}<br />{t.s5.p7l2}</p>
-                </FadeUp>
-              </div>
-              <div className="p-3 lg:p-4 flex">
-                <FadeUp className="relative flex-1 rounded-[16px] overflow-hidden min-h-[60vh] lg:min-h-0">
-                  <img src={missionPhoto.src} alt="Cold chain operations" className="absolute inset-0 w-full h-full object-cover object-center" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6 bg-gradient-to-t from-black/80 via-black/30 to-transparent">
-                    <p className="font-display font-extrabold text-[20px] uppercase text-suply-white leading-[1.1] mb-1">{missionPhoto.caption}</p>
-                    <p className="text-suply-white/60 text-[13px]">{missionPhoto.credit}</p>
-                  </div>
-                </FadeUp>
-              </div>
-            </div>
-          </div>
-        </section>
-        {/* Section 6 - The network */}
-        <section className="w-full bg-suply-white pt-[56px] lg:pt-[80px] pb-[96px] lg:pb-[160px] px-[32px] md:px-[48px] lg:px-[80px]">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 mb-16">
-              <div className="lg:col-span-8">
-                <FadeUp>
-                  <RotatingHeadline anyWord={t.s6.anyWord} words={t.s6.rotatingWords} />
-                  <p className="font-sans font-semibold text-suply-black text-[17px] lg:text-[19px] mb-8 max-w-[720px]">{t.s6.sub}</p>
-                </FadeUp>
-                <FadeUp delay={0.1} className="text-suply-black/80 max-w-[720px]">
-                  <p className="mb-6">{t.s6.p1l1}<br />{t.s6.p1l2}</p>
-                  <p className="mb-6">{t.s6.pStory}</p>
-                  <p className="mb-10">{t.s6.p2}</p>
-                </FadeUp>
-              </div>
-            </div>
-
-            <TransportCards />
-          </div>
-        </section>
-        <LocationJourney />
-        {/* Section 7 - Outputs */}
-        {SHOW_OUTPUTS_REPORT && <section className="w-full bg-suply-off-white py-[96px] lg:py-[160px] px-[32px] md:px-[48px] lg:px-[48px]">
-          <div className="w-full max-w-[1320px] mx-auto">
-            <FadeUp>
-              <span className="section-label block mb-6 text-suply-black/70">{t.s7.label}</span>
-              <h2 className="mb-5 max-w-[960px] !text-[36px] sm:!text-[48px] lg:!text-[80px]">
-                {t.s7.hl1}<br />{t.s7.hl2}<br />{t.s7.hl3}<br />{t.s7.hl4}
-              </h2>
-              <p className="text-suply-black/70 max-w-[640px] mb-6 text-[15px] lg:text-[17px]">{t.s7.sub}</p>
-              <a
-                href={lang === "es" ? "/assessment?lang=es" : "/assessment"}
-                className="inline-flex items-center gap-2 bg-suply-black text-suply-white hover:bg-suply-black/85 font-sans font-semibold text-[14px] rounded-[12px] px-5 py-3 transition-colors mb-8 lg:mb-16"
-              >
-                {t.s7.assessmentCta}
-              </a>
-            </FadeUp>
-            <ArrivalReport />
-          </div>
-        </section>}
-        {/* Section 8 - One record, every party */}
-        <section className="w-full bg-suply-white py-[96px] lg:py-[160px] px-[32px] md:px-[48px] lg:px-[80px]">
-          <div className="max-w-[1280px] mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-16">
-              <div>
-                <FadeUp>
-                  <span className="section-label block mb-8 text-suply-black/70">{t.s8.label}</span>
-                  <h2 className="mb-8">{t.s8.headline}</h2>
-                </FadeUp>
-              </div>
-              <div className="lg:pt-4">
-                <FadeUp delay={0.1} className="text-suply-black/80 max-w-[720px] mb-12">
-                  <p className="mb-6">{t.s8.p1l1}<br />{t.s8.p1l2}</p>
-                  <p className="mb-6">{t.s8.p2l1}<br />{t.s8.p2l2}</p>
-                  <p className="mb-6">{t.s8.p3l1}<br />{t.s8.p3l2}</p>
-                  <p className="mb-6">{t.s8.p4}</p>
-                  <p>{t.s8.p5l1}<br />{t.s8.p5l2}<br />{t.s8.p5l3}</p>
-                </FadeUp>
-                <FadeUp delay={0.2}>
-                  <div className="statement-type text-suply-black">
-                    <p>{t.s8.st1}</p>
-                    <p>{t.s8.st2}</p>
-                  </div>
-                </FadeUp>
-              </div>
-            </div>
-            <ConnectedRecord />
-          </div>
-        </section>
-        {/* Section 9 - The Device */}
-        <DeviceSection />
-
-        {/* Section 9b — Connected Intelligence */}
-        <section className="w-full bg-suply-off-white py-[64px] lg:py-[140px] px-[32px] md:px-[48px] lg:px-[80px]">
+        {/* The ask, straight after the four stages show how value is found and recovered */}
+        <PilotPlan />
+        {/* Section 9b — Connected Intelligence (hidden for now) */}
+        {SHOW_INTEL && <section className="w-full bg-suply-off-white py-[64px] lg:py-[140px] px-[32px] md:px-[48px] lg:px-[80px]">
           <div className="max-w-[1280px] mx-auto">
 
             {/* Header */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20 mb-12 lg:mb-14">
               <FadeUp>
-                <span className="section-label block mb-5">{t.intel.label}</span>
                 <h2 className="max-w-[780px] !text-[40px] sm:!text-[52px] lg:!text-[64px] leading-[0.95]">{t.intel.headline}</h2>
               </FadeUp>
               <FadeUp delay={0.1} className="flex items-end">
@@ -658,8 +516,54 @@ function HomeContent() {
             </FadeUp>
 
           </div>
-        </section>
+        </section>}
 
+        {/* Section 7 - Outputs */}
+        {SHOW_OUTPUTS_REPORT && <section className="w-full bg-suply-off-white py-[96px] lg:py-[160px] px-[32px] md:px-[48px] lg:px-[48px]">
+          <div className="w-full max-w-[1320px] mx-auto">
+            <FadeUp>
+              <h2 className="mb-5 max-w-[960px] !text-[36px] sm:!text-[48px] lg:!text-[80px]">
+                {t.s7.hl1}<br />{t.s7.hl2}<br />{t.s7.hl3}<br />{t.s7.hl4}
+              </h2>
+              <p className="text-suply-black/70 max-w-[640px] mb-6 text-[15px] lg:text-[17px]">{t.s7.sub}</p>
+              <a
+                href={lang === "es" ? "/assessment?lang=es" : "/assessment"}
+                className="inline-flex items-center gap-2 bg-suply-black text-suply-white hover:bg-suply-black/85 font-sans font-semibold text-[14px] rounded-[12px] px-5 py-3 transition-colors mb-8 lg:mb-16"
+              >
+                {t.s7.assessmentCta}
+              </a>
+            </FadeUp>
+            <ArrivalReport />
+          </div>
+        </section>}
+        {/* Section 8 - One record, every party */}
+        {SHOW_CONNECTED_RECORD && <section className="w-full bg-suply-white py-[96px] lg:py-[160px] px-[32px] md:px-[48px] lg:px-[80px]">
+          <div className="max-w-[1280px] mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 mb-16">
+              <div>
+                <FadeUp>
+                  <h2 className="mb-8">{t.s8.headline}</h2>
+                </FadeUp>
+              </div>
+              <div className="lg:pt-4">
+                <FadeUp delay={0.1} className="text-suply-black/80 max-w-[720px] mb-12">
+                  <p className="mb-6">{t.s8.p1l1}<br />{t.s8.p1l2}</p>
+                  <p className="mb-6">{t.s8.p2l1}<br />{t.s8.p2l2}</p>
+                  <p className="mb-6">{t.s8.p3l1}<br />{t.s8.p3l2}</p>
+                  <p className="mb-6">{t.s8.p4}</p>
+                  <p>{t.s8.p5l1}<br />{t.s8.p5l2}<br />{t.s8.p5l3}</p>
+                </FadeUp>
+                <FadeUp delay={0.2}>
+                  <div className="statement-type text-suply-black">
+                    <p>{t.s8.st1}</p>
+                    <p>{t.s8.st2}</p>
+                  </div>
+                </FadeUp>
+              </div>
+            </div>
+            <ConnectedRecord />
+          </div>
+        </section>}
         {/* Section 10 - Objections */}
         {SHOW_VISIBILITY_OBJECTIONS && <section className="w-full bg-suply-white py-[96px] lg:py-[160px] px-[32px] md:px-[48px] lg:px-[80px]">
           <div className="max-w-[1280px] mx-auto">
@@ -679,8 +583,6 @@ function HomeContent() {
             </div>
           </div>
         </section>}
-        {/* Customer Stories */}
-        <CustomerStories />
         {/* Connected devices network */}
         {SHOW_DEVICE_NETWORK && (
         <section id="network" className="relative w-full bg-suply-black py-[64px] lg:py-[96px] px-[32px] md:px-[48px] lg:px-[80px] overflow-hidden">
@@ -691,7 +593,6 @@ function HomeContent() {
             <FadeUp>
               <div className="max-w-[1600px] lg:max-w-[min(1600px,calc(100%-2.5rem))] xl:max-w-[min(1600px,calc(100%-4rem))] ml-auto flex flex-col lg:flex-row lg:items-start lg:justify-between gap-6 mb-12">
                 <div>
-                  <span className="section-label block mb-6 text-suply-white/50">{t.network.label}</span>
                   <h2 className="!text-[30px] sm:!text-[38px] lg:!text-[48px] leading-[1.0] text-suply-white whitespace-pre-line">{t.network.headline}</h2>
                 </div>
                 <div className="bg-suply-white/10 rounded-[14px] px-6 py-5 shrink-0">
@@ -771,9 +672,8 @@ function HomeContent() {
           </div>
         </section>
         )}
-        {view && <PersonalisedSavings view={view} />}
         {/* Section 11 - Pricing */}
-        <section id="pricing" className="w-full bg-suply-white pt-[56px] lg:pt-[80px] pb-[56px] lg:pb-[80px] px-[32px] md:px-[48px] lg:px-[80px]">
+        {SHOW_PRICING && <section id="pricing" className="w-full bg-suply-white pt-[56px] lg:pt-[80px] pb-[56px] lg:pb-[80px] px-[32px] md:px-[48px] lg:px-[80px]">
           <div className="max-w-[1280px] mx-auto">
             <FadeUp delay={0.1}>
               <div className="bg-suply-mint rounded-[24px] p-8 lg:p-[64px] grid grid-cols-1 lg:grid-cols-[2fr_2fr_1fr] gap-10 lg:gap-16 items-center">
@@ -803,7 +703,7 @@ function HomeContent() {
               </div>
             </FadeUp>
           </div>
-        </section>
+        </section>}
         {/* Section 12 - Founder voice */}
         <section className="w-full bg-suply-white pt-[56px] lg:pt-[80px] pb-[96px] lg:pb-[160px] px-[32px] md:px-[48px] lg:px-[80px]">
           <div className="max-w-[1000px] mx-auto">
@@ -836,11 +736,10 @@ function HomeContent() {
               </div>
               <div className="lg:col-span-7 lg:pl-8">
                 <FadeUp delay={0.1}>
-                  <span className="section-label block mb-8 text-suply-black/70">{t.founder.label}</span>
                   <p className="italic text-[20px] lg:text-[24px] text-suply-black/90 leading-[1.5] mb-8 font-serif">
                     {t.founder.quote}
                   </p>
-                  <p className="font-display font-bold text-[18px] uppercase tracking-wide text-suply-black mb-5">{t.founder.names}</p>
+                  <p className="font-display font-bold text-[18px] uppercase text-suply-black mb-5">{t.founder.names}</p>
                   <div className="flex flex-col sm:flex-row gap-4">
                     <a href="https://www.linkedin.com/in/barryrollinssuply/" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 text-suply-black/60 hover:text-suply-black transition-colors">
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" className="shrink-0"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" /></svg>
@@ -856,10 +755,10 @@ function HomeContent() {
             </div>
           </div>
         </section>
-        {/* Product Marquee */}
-        <ProductMarquee />
+        {/* Product marquee: the range we carry, on the general page only (a tailored page is already about their cargo) */}
+        {!view && <ProductMarquee />}
         {/* Developer Section */}
-        <section id="ai-integration" className="w-full bg-suply-black pt-[80px] lg:pt-[120px] pb-[80px] lg:pb-[120px] px-[32px] md:px-[48px] lg:px-[80px]">
+        {SHOW_AI_INTEGRATION && <section id="ai-integration" className="w-full bg-suply-black pt-[80px] lg:pt-[120px] pb-[80px] lg:pb-[120px] px-[32px] md:px-[48px] lg:px-[80px]">
           <div className="max-w-[1280px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-start">
             <FadeUp>
               <h2 className="text-suply-white mb-6">
@@ -892,9 +791,22 @@ function HomeContent() {
             </div>
           </div>
           <AiStackStrip />
-        </section>
-        {/* Section 13 - Final CTA */}
-        <section id="contact" className="w-full bg-suply-black py-[120px] lg:py-[200px] px-[32px] md:px-[48px] lg:px-[80px]">
+        </section>}
+        {/* The device, then the results: near the end, just before the final call to action */}
+        <DeviceSection />
+
+        {/* Customer Stories */}
+        <CustomerStories
+          exclude={view?.company ? storyIndex(view) : null}
+          lead={hint?.story ?? (view && !view.company ? Object.values(COUNTRY_HINTS).find((h) => h.country === view.originCountry)?.story ?? null : null)}
+        />
+        {/* Section 13 - Final CTA. A company's tailored page ends on its pilot plan, so it keeps only the carriers here. */}
+        <section
+          id="contact"
+          data-track={view?.company ? undefined : "contact"}
+          className={`w-full bg-suply-black ${view?.company ? "pt-[64px] lg:pt-[96px]" : "pt-[120px] lg:pt-[200px]"} pb-[48px] lg:pb-[64px] px-[32px] md:px-[48px] lg:px-[80px]`}
+        >
+          {!view?.company && (
           <div className="max-w-[800px] mx-auto text-center">
             <FadeUp>
               {view ? (
@@ -911,6 +823,11 @@ function HomeContent() {
               </div>
             </FadeUp>
           </div>
+          )}
+          {/* The carriers we work with, just above the footer */}
+          <FadeUp className={`${view?.company ? "" : "mt-[96px] lg:mt-[140px] "}w-full`}>
+            <CarrierMarquee variant="dark" />
+          </FadeUp>
         </section>
         {/* Footer */}
         <footer className="w-full bg-suply-black border-t border-suply-white/10 py-16 lg:py-24 px-[32px] md:px-[48px] lg:px-[80px]">
@@ -951,7 +868,6 @@ function HomeContent() {
               <a href={lang === "es" ? "/es/faq" : "/faq"} className="text-suply-white/70 hover:text-suply-white transition-colors w-fit">FAQ</a>
               <a href={lang === "es" ? "/es/data-loggers-vs-cold-chain-intelligence" : "/data-loggers-vs-cold-chain-intelligence"} className="text-suply-white/70 hover:text-suply-white transition-colors w-fit">{t.footer.comparison}</a>
               <a href="/sustainability" className="text-suply-white/70 hover:text-suply-white transition-colors w-fit">Sustainability</a>
-              <a href="https://suply.app/gateway-setup" className="text-suply-white/70 hover:text-suply-white transition-colors w-fit">{lang === "es" ? "Instalación del gateway" : "Gateway Installation"}</a>
               <a href="/scan" className="text-suply-white/70 hover:text-suply-white transition-colors w-fit">Get the app</a>
               <a href="/trust" className="inline-flex items-center gap-2 border border-suply-white/20 hover:border-suply-white/40 rounded-[8px] px-3 py-1.5 transition-colors w-fit group mt-1">
                 <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-suply-white/50 group-hover:text-suply-white/80 transition-colors shrink-0">
@@ -963,7 +879,7 @@ function HomeContent() {
 
             {/* Col 4 — Received a device? */}
             <div className="flex flex-col gap-4">
-              <p className="font-display font-medium text-[10px] tracking-[0.14em] uppercase text-suply-white/30 mb-1">Received a device?</p>
+              <p className="font-sans font-semibold text-[15px] text-suply-white/80">Received a device?</p>
               <p className="text-suply-white/55 text-[13px] leading-[1.6]">Download the Suply app to sync data from devices placed in the shipment.</p>
               <a
                 href="https://play.google.com/store/apps/details?id=app.suply.echoair"

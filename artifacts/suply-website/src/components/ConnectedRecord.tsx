@@ -41,7 +41,7 @@ function PartyTile({
             />
           )}
         </span>
-        <span className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/40">{role}</span>
+        <span className="font-sans font-semibold text-[13px] text-suply-black/50">{role}</span>
       </div>
       <p className="font-sans font-semibold text-[13px] text-suply-black leading-snug relative">{company}</p>
       <p className="font-sans text-[12px] text-suply-black/60 leading-snug relative">{action}</p>
@@ -84,13 +84,13 @@ function CentralCard({ broadcasting }: { broadcasting: boolean }) {
       )}
       <div className="bg-suply-off-white rounded-[20px] p-6 border border-suply-black/[0.06]">
         <div className="flex items-center justify-between mb-5">
-          <span className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/40">{cr.signedRecord}</span>
+          <span className="font-sans font-semibold text-[14px] text-suply-black/55">{cr.signedRecord}</span>
           <span className="flex items-center gap-1.5 bg-suply-mint rounded-full px-2.5 py-1">
             <span className="relative flex h-2 w-2">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[hsl(157_58%_45%)] opacity-50" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[hsl(157_58%_40%)]" />
             </span>
-            <span className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black">{cr.live}</span>
+            <span className="font-sans font-semibold text-[13px] text-suply-black">{cr.live}</span>
           </span>
         </div>
 
@@ -105,7 +105,7 @@ function CentralCard({ broadcasting }: { broadcasting: boolean }) {
             { label: cr.whoLabel, answer: cr.whoValue },
           ].map(({ label, answer }) => (
             <div key={label}>
-              <span className="font-display font-medium text-[9px] tracking-[0.12em] uppercase text-suply-black/35 block mb-0.5">{label}</span>
+              <span className="font-sans text-[13px] text-suply-black/50 block mb-0.5">{label}</span>
               <span className="font-sans font-semibold text-[13px] text-suply-black leading-snug">{answer}</span>
             </div>
           ))}
@@ -214,7 +214,7 @@ export function ConnectedRecord() {
           <CentralCard broadcasting={broadcasting} />
         </div>
         <div>
-          <p className="font-display font-medium text-[10px] tracking-[0.14em] uppercase text-suply-black/35 mb-3">{cr.partiesLive}</p>
+          <p className="font-sans font-semibold text-[14px] text-suply-black/55 mb-3">{cr.partiesLive}</p>
           <div className="-mx-8 sm:-mx-12">
             <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory px-8 sm:px-12 scrollbar-hide pb-1">
               {parties.map((p, i) => (

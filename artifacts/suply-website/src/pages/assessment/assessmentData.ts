@@ -60,8 +60,8 @@ export const CATEGORIES: Category[] = [
     description: { en: 'Fresh fruit & vegetables', es: 'Frutas y verduras frescas' },
     failurePhrase: { en: 'soft, bruised, over-ripe, or downgraded on appearance', es: 'blanda, magullada, sobremadurada o degradada en apariencia' },
     driver: { en: 'Temperature- and time-sensitive; cosmetic standards mean buyers reject on look, not just safety.', es: 'Sensible a temperatura y tiempo; los estándares cosméticos hacen que los compradores rechacen por apariencia.' },
-    failurePoints: { en: ['Set-point drift','Delayed pre-cooling','Transhipment dwell','Condensation','Door-open at dock'], es: ['Deriva del punto de ajuste','Preenfriamiento tardío','Dwell en transbordo','Condensación','Puerta abierta en muelle'] },
-    defaultUnit: { en: 'pallet', es: 'palé' },
+    failurePoints: { en: ['Set-point drift','Delayed pre-cooling','Transhipment dwell','Condensation','Door-open at dock'], es: ['Deriva del punto de ajuste','Preenfriamiento tardío','Espera en transbordo','Condensación','Puerta abierta en muelle'] },
+    defaultUnit: { en: 'pallet', es: 'pallet' },
     valueLow: 2500, valueHigh: 7000, lossRateLow: 6, lossRateHigh: 15, defaultVolume: 500,
   },
   {
@@ -70,8 +70,8 @@ export const CATEGORIES: Category[] = [
     description: { en: 'Blueberries, raspberries, strawberries, cherries', es: 'Arándanos, frambuesas, fresas, cerezas' },
     failurePhrase: { en: 'soft, leaking, bruised, with visible mould setting in', es: 'blanda, con fugas, magullada y moho visible' },
     driver: { en: 'The most fragile, most claim-prone produce, extremely sensitive to temperature swings and condensation.', es: 'Los más frágiles y propensos a reclamaciones, extremadamente sensibles a variaciones de temperatura.' },
-    failurePoints: { en: ['Reefer set-point drift','Pre-cooling shortfall','Condensation','Transhipment dwell','Short window delay'], es: ['Deriva del reefer','Falta de preenfriamiento','Condensación','Dwell en transbordo','Demora fuera de ventana'] },
-    defaultUnit: { en: 'pallet', es: 'palé' },
+    failurePoints: { en: ['Reefer set-point drift','Pre-cooling shortfall','Condensation','Transhipment dwell','Short window delay'], es: ['Deriva del reefer','Falta de preenfriamiento','Condensación','Espera en transbordo','Demora fuera de ventana'] },
+    defaultUnit: { en: 'pallet', es: 'pallet' },
     valueLow: 4000, valueHigh: 8000, lossRateLow: 8, lossRateHigh: 16, defaultVolume: 300,
   },
   {
@@ -80,7 +80,7 @@ export const CATEGORIES: Category[] = [
     description: { en: 'Cut flowers & ornamentals', es: 'Flores cortadas y ornamentales' },
     failurePhrase: { en: 'bent necks, botrytis spotting, and open blooms that should have arrived tight', es: 'tallos curvados, manchas de botrytis y flores abiertas que debían llegar cerradas' },
     driver: { en: 'Extraordinarily time- and temperature-critical; every hour out of chain shortens vase life.', es: 'Extraordinariamente crítico en tiempo y temperatura; cada hora fuera de la cadena acorta la vida en florero.' },
-    failurePoints: { en: ['Tarmac/hold dwell','Broken chain at transhipment','Customs delays','Door-open at dock'], es: ['Dwell en pista/bodega','Cadena rota en transbordo','Demoras en aduana','Puerta abierta en muelle'] },
+    failurePoints: { en: ['Tarmac/hold dwell','Broken chain at transhipment','Customs delays','Door-open at dock'], es: ['Espera en pista/bodega','Cadena rota en transbordo','Demoras en aduana','Puerta abierta en muelle'] },
     defaultUnit: { en: 'box', es: 'caja' },
     valueLow: 150, valueHigh: 400, lossRateLow: 10, lossRateHigh: 20, defaultVolume: 5000,
   },
@@ -90,7 +90,7 @@ export const CATEGORIES: Category[] = [
     description: { en: 'Fresh & frozen fish', es: 'Pescado fresco y congelado' },
     failurePhrase: { en: 'soft-fleshed, off-smell, graded down or condemned', es: 'textura blanda, mal olor, degradado o decomisado' },
     driver: { en: 'Cold-chain breaks are fast and catastrophic; food-safety stakes high; thaw/refreeze ruins quality.', es: 'Las interrupciones son rápidas y catastróficas; altas exigencias de inocuidad alimentaria.' },
-    failurePoints: { en: ['Any cold-chain break','Tarmac/terminal dwell','Reefer drift','Handling delays','Door-open'], es: ['Cualquier ruptura de cadena fría','Dwell en terminal','Deriva del reefer','Demoras en manipulación','Puerta abierta'] },
+    failurePoints: { en: ['Any cold-chain break','Tarmac/terminal dwell','Reefer drift','Handling delays','Door-open'], es: ['Cualquier ruptura de cadena fría','Espera en terminal','Deriva del reefer','Demoras en manipulación','Puerta abierta'] },
     defaultUnit: { en: 'shipment', es: 'envío' },
     valueLow: 15000, valueHigh: 60000, lossRateLow: 5, lossRateHigh: 12, defaultVolume: 50,
   },
@@ -100,7 +100,7 @@ export const CATEGORIES: Category[] = [
     description: { en: 'Live & fresh shellfish', es: 'Mariscos vivos y frescos' },
     failurePhrase: { en: 'mortality, weight loss, and rejected live-arrival counts', es: 'mortalidad, pérdida de peso y rechazo por llegada sin vida' },
     driver: { en: 'Live product, extraordinarily sensitive to temperature, oxygen, and time; mortality is total loss.', es: 'Producto vivo, sensible a temperatura, oxígeno y tiempo; la mortalidad es pérdida total.' },
-    failurePoints: { en: ['Temperature excursion','Delay past live-window','Handling/oxygen issues','Transhipment dwell'], es: ['Excursión de temperatura','Demora fuera de ventana','Problemas de manipulación/oxígeno','Dwell en transbordo'] },
+    failurePoints: { en: ['Temperature excursion','Delay past live-window','Handling/oxygen issues','Transhipment dwell'], es: ['Excursión de temperatura','Demora fuera de ventana','Problemas de manipulación/oxígeno','Espera en transbordo'] },
     defaultUnit: { en: 'shipment', es: 'envío' },
     valueLow: 10000, valueHigh: 40000, lossRateLow: 8, lossRateHigh: 18, defaultVolume: 40,
   },
@@ -130,7 +130,7 @@ export const CATEGORIES: Category[] = [
     description: { en: 'Pharmaceuticals, vaccines, biologics, life sciences', es: 'Medicamentos, vacunas, biológicos, ciencias de la vida' },
     failurePhrase: { en: 'excursion-driven loss of efficacy, quarantine, or total write-off', es: 'pérdida de eficacia por excursión, cuarentena o baja total' },
     driver: { en: 'Narrow temperature bands; a single excursion can void an entire high-value consignment; regulated to the minute.', es: 'Bandas de temperatura estrechas; una sola excursión puede invalidar un envío de alto valor.' },
-    failurePoints: { en: ['Any excursion outside band','Tarmac dwell','Handling delays','Documentation gaps'], es: ['Excursión fuera de banda','Dwell en pista','Demoras en manipulación','Brechas de documentación'] },
+    failurePoints: { en: ['Any excursion outside band','Tarmac dwell','Handling delays','Documentation gaps'], es: ['Excursión fuera de banda','Espera en pista','Demoras en manipulación','Brechas de documentación'] },
     defaultUnit: { en: 'shipment', es: 'envío' },
     valueLow: 30000, valueHigh: 250000, lossRateLow: 2, lossRateHigh: 8, defaultVolume: 30,
   },
@@ -165,7 +165,7 @@ export const MODES: Mode[] = [
     description: { en: 'Reefer containers', es: 'Contenedores refrigerados' },
     defaultTransit: 24, transitUnit: { en: 'days', es: 'días' },
     dangerWindow: { en: 'the long mid-ocean stretch and the transhipment, where the box can sit unplugged on a hot quay for hours', es: 'el largo tramo en alta mar y el transbordo, donde el contenedor puede estar desenchufado en un muelle caliente durante horas' },
-    connectivityGap: { en: 'A "real-time" map is only as good as its signal, and on the open sea, that signal is intermittent at best. What looks like live tracking is often a last-known position, updated whenever the device can reach a cell tower.', es: 'Un mapa "en tiempo real" es tan bueno como su señal, y en alta mar, esa señal es intermitente en el mejor de los casos. Lo que parece seguimiento en vivo es a menudo la última posición conocida, actualizada cuando el dispositivo puede llegar a una torre celular.' },
+    connectivityGap: { en: 'A "real-time" map is only as good as its signal, and on the open sea, that signal is intermittent at best. What looks like live tracking is often a last-known position, updated whenever the device can get a signal.', es: 'Un mapa "en tiempo real" es tan bueno como su señal, y en alta mar, esa señal es intermitente en el mejor de los casos. Lo que parece seguimiento en vivo es a menudo la última posición conocida, actualizada cuando el dispositivo consigue señal.' },
     legs: { en: ['Packed & pre-cooled','Gated out','Origin port','Loaded to vessel','Transhipment(s)','Discharged','Plugged in at port','Delivered'], es: ['Empacado y preenfriado','Salida de instalaciones','Puerto de origen','Cargado en buque','Transbordo(s)','Descargado','Enchufado en puerto','Entregado'] },
     unit: { en: 'container', es: 'contenedor' },
   },
@@ -175,9 +175,9 @@ export const MODES: Mode[] = [
     description: { en: 'Air freight', es: 'Carga aérea' },
     defaultTransit: 2, transitUnit: { en: 'days', es: 'días' },
     dangerWindow: { en: 'the tarmac and terminal dwell, cargo out of chain on hot asphalt or in unrefrigerated hold areas while paperwork clears', es: 'el tiempo en pista y terminal, carga fuera de cadena en asfalto caliente o en zonas sin refrigeración mientras se tramita la documentación' },
-    connectivityGap: { en: 'Air is fast but unforgiving, most loss happens on the ground, in dwell you never see. And lithium trackers either can\'t fly without dangerous-goods paperwork or go quiet exactly during the dwell where damage happens.', es: 'El aéreo es rápido pero implacable, la mayor parte de las pérdidas ocurren en tierra, en esperas que nunca se ven. Los rastreadores de litio no pueden volar sin documentación de mercancías peligrosas.' },
+    connectivityGap: { en: 'Air is fast but unforgiving, most loss happens on the ground, in dwell you never see. And that dwell is exactly where most monitoring goes quiet.', es: 'El aéreo es rápido pero implacable, la mayor parte de las pérdidas ocurren en tierra, en esperas que nunca se ven. Y es justo en esas esperas donde la mayoría del monitoreo se queda en silencio.' },
     legs: { en: ['Packed & pre-cooled','Trucked to airport','Accepted at terminal','Tarmac/hold dwell','In flight','Transhipment hub','Destination terminal','Customs','Delivered'], es: ['Empacado y preenfriado','Transporte al aeropuerto','Aceptado en terminal','Espera en pista/bodega','En vuelo','Hub de transbordo','Terminal de destino','Aduana','Entregado'] },
-    unit: { en: 'pallet', es: 'palé' },
+    unit: { en: 'pallet', es: 'pallet' },
   },
   {
     key: 'road', icon: '🚛',
@@ -187,7 +187,7 @@ export const MODES: Mode[] = [
     dangerWindow: { en: 'door-open events at multi-drop stops, set-point tampering to save fuel, and dwell at borders', es: 'aperturas de puerta en paradas de múltiples destinos, manipulación del punto de ajuste para ahorrar combustible y esperas en fronteras' },
     connectivityGap: { en: 'Road has better signal, but the failures are sneakier, a door left open at a drop, a set-point nudged down, a long border wait. A dot shows the truck moving; it doesn\'t show the open door.', es: 'La carretera tiene mejor señal, pero los fallos son más sutiles, una puerta abierta en una parada, un punto de ajuste ajustado a la baja, una larga espera en frontera. Un punto muestra el camión en movimiento; no muestra la puerta abierta.' },
     legs: { en: ['Loaded','Departed','In transit','Border/customs','Rest/dwell/multi-drop','Arrived','Unloaded'], es: ['Cargado','Salida','En tránsito','Frontera/aduana','Descanso/espera/repartos','Llegada','Descargado'] },
-    unit: { en: 'pallet', es: 'palé' },
+    unit: { en: 'pallet', es: 'pallet' },
   },
   {
     key: 'multimodal', icon: '🔄',
@@ -237,32 +237,32 @@ export const DIMENSIONS: Dimension[] = [
     failExplain: {
       none: { en: 'No shipments monitored at all.', es: 'Ningún envío se monitorea.' },
       loggers: { en: 'Loggers are rationed onto selected loads — you\'re blind on the rest.', es: 'Los registradores se asignan a cargas seleccionadas — está ciego en el resto.' },
-      mixed: { en: 'You decide which loads get real-time and which get a logger. The ones you chose not to prioritise are still blind.', es: 'Decide qué cargas tienen tiempo real y cuáles registrador. Las que decidió no priorizar siguen estando a ciegas.' },
-      realtime: { en: 'Covers tracked loads, but devices are expensive and hazardous so they\'re still rationed by cost.', es: 'Cubre las cargas rastreadas, pero los dispositivos son costosos y peligrosos, por lo que aún se racionan.' },
+      mixed: { en: 'Your priority loads are covered live. The rest carry a logger, so you only see what happened to them once they arrive.', es: 'Sus cargas prioritarias se siguen en vivo. El resto lleva un registrador, así que solo ve lo que les ocurrió cuando llegan.' },
+      realtime: { en: 'Every load that carries a tracker is covered live. The question is whether that\'s every load, or the ones the budget allows.', es: 'Cada carga que lleva un rastreador se sigue en vivo. La pregunta es si son todas las cargas o las que permite el presupuesto.' },
     },
   },
   {
     key: 'continuity',
     label: { en: 'Data density & frequency', es: 'Densidad y frecuencia de datos' },
     description: { en: 'Are readings frequent enough to catch the events that actually cause damage, or do slow, small excursions slip between them?', es: '¿Son las lecturas suficientemente frecuentes para detectar los eventos que realmente causan daño, o las excursiones lentas y pequeñas pasan desapercibidas?' },
-    scores: { none: 'fail', loggers: 'partial', mixed: 'partial', realtime: 'partial' },
+    scores: { none: 'fail', loggers: 'partial', mixed: 'partial', realtime: 'pass' },
     failExplain: {
       none: { en: 'No data at all — no readings to analyse.', es: 'Sin datos en absoluto — sin lecturas que analizar.' },
       loggers: { en: 'Captures readings, but fixed interval and only available at journey\'s end — too late to act.', es: 'Captura lecturas, pero a intervalos fijos y solo disponibles al final del trayecto — demasiado tarde para actuar.' },
-      mixed: { en: 'Your real-time loads have live data with gaps where signal drops; your logger loads have end-of-journey interval records. Neither delivers the density to catch what actually matters.', es: 'Las cargas en tiempo real tienen datos en vivo con lagunas donde falla la señal; las cargas con registrador tienen registros de intervalos al final del trayecto. Ninguno ofrece la densidad para detectar lo que realmente importa.' },
-      realtime: { en: 'Live feed, but goes dark where signal drops — gaps at exactly the moments that matter most.', es: 'Datos en vivo, pero se interrumpen donde la señal falla — justo en los momentos más críticos.' },
+      mixed: { en: 'Your real-time loads report live. Your logger loads give an interval record that\'s only read on arrival.', es: 'Sus cargas en tiempo real reportan en vivo. Las cargas con registrador dan un registro por intervalos que solo se lee a la llegada.' },
+      realtime: { en: 'Live readings through the journey. That\'s the foundation the rest of this assessment builds on.', es: 'Lecturas en vivo a lo largo del trayecto. Es la base sobre la que se construye el resto de esta evaluación.' },
     },
   },
   {
     key: 'timeliness',
     label: { en: 'Timeliness', es: 'Oportunidad' },
     description: { en: 'Do you learn about a problem in time to act, or after the buyer already has?', es: '¿Se entera de un problema a tiempo para actuar, o después de que el comprador ya lo sabe?' },
-    scores: { none: 'fail', loggers: 'fail', mixed: 'partial', realtime: 'partial' },
+    scores: { none: 'fail', loggers: 'fail', mixed: 'partial', realtime: 'pass' },
     failExplain: {
       none: { en: 'You find out when the load arrives — the same moment as your buyer.', es: 'Se entera cuando llega la carga — al mismo tiempo que su comprador.' },
       loggers: { en: 'Read on arrival. You learn when the buyer does, not before.', es: 'Se lee a la llegada. Se entera cuando el comprador lo hace, no antes.' },
       mixed: { en: 'You get alerts on the loads you tracked live. On the logger loads — which are most of your volume — you find out when the buyer does.', es: 'Recibe alertas en las cargas rastreadas en vivo. En las cargas con registrador, que son la mayor parte de su volumen, se entera cuando lo hace el comprador.' },
-      realtime: { en: 'Real-time location helps, but condition alerts go patchy wherever signal drops.', es: 'La ubicación en tiempo real ayuda, pero las alertas de condición fallan donde la señal se interrumpe.' },
+      realtime: { en: 'Live alerts give you the chance to act before the load arrives.', es: 'Las alertas en vivo le dan la oportunidad de actuar antes de que llegue la carga.' },
     },
   },
   {
@@ -273,8 +273,8 @@ export const DIMENSIONS: Dimension[] = [
     failExplain: {
       none: { en: 'No data, no explanation.', es: 'Sin datos, sin explicación.' },
       loggers: { en: 'A chart of a number moving explains nothing — no cause, no location, no context.', es: 'Un gráfico de un número que cambia no explica nada — sin causa, sin ubicación, sin contexto.' },
-      mixed: { en: 'Neither your trackers nor your loggers answer the question that costs money: what caused this, where in the journey, and who was responsible.', es: 'Ni sus rastreadores ni sus registradores responden la pregunta que cuesta dinero: qué causó esto, dónde en el trayecto y quién era responsable.' },
-      realtime: { en: 'Shows that something happened, not what or why. The data is your homework.', es: 'Muestra que algo ocurrió, no qué ni por qué. Los datos son su tarea.' },
+      mixed: { en: 'Readings, live or logged, show that something moved. On their own they don\'t answer the question that costs money: what caused it, where in the journey, and who was responsible.', es: 'Las lecturas, en vivo o registradas, muestran que algo cambió. Por sí solas no responden la pregunta que cuesta dinero: qué lo causó, dónde en el trayecto y quién era responsable.' },
+      realtime: { en: 'Live readings show that something moved. Working out what it means for the cargo, and why it happened, is still left to your team.', es: 'Las lecturas en vivo muestran que algo cambió. Entender qué significa para la carga, y por qué ocurrió, sigue quedando en manos de su equipo.' },
     },
   },
   {
@@ -285,8 +285,8 @@ export const DIMENSIONS: Dimension[] = [
     failExplain: {
       none: { en: 'No data, no location.', es: 'Sin datos, sin localización.' },
       loggers: { en: 'A logger has no location at all — a timestamp without a place tells you nothing about which leg or custodian.', es: 'Un registrador no tiene ubicación — una marca de tiempo sin lugar no dice nada sobre qué tramo ni custodio.' },
-      mixed: { en: 'Your real-time loads have location data; your logger loads have none. Half-coverage means half your shipments can\'t be placed in the journey when something goes wrong.', es: 'Sus cargas en tiempo real tienen datos de ubicación; las cargas con registrador no tienen ninguno. Media cobertura significa que la mitad de sus envíos no pueden localizarse en el trayecto cuando algo sale mal.' },
-      realtime: { en: 'Has location, but no link to leg or custodian — "the device was here" is not the same as "this party was responsible."', es: 'Tiene ubicación, pero sin vínculo con el tramo ni el custodio — "el dispositivo estaba aquí" no equivale a "esta parte era responsable".' },
+      mixed: { en: 'Your real-time loads show where the cargo was. Your logger loads don\'t, so a problem there can\'t be placed in the journey.', es: 'Sus cargas en tiempo real muestran dónde estaba la carga. Las cargas con registrador no, así que un problema en ellas no puede situarse en el trayecto.' },
+      realtime: { en: 'You can see where the cargo was. Tying that to the leg, the vessel or flight, and the party holding it is the step that\'s still manual.', es: 'Puede ver dónde estaba la carga. Vincularlo con el tramo, el buque o vuelo y la parte que la tenía es el paso que sigue siendo manual.' },
     },
   },
   {
@@ -297,20 +297,20 @@ export const DIMENSIONS: Dimension[] = [
     failExplain: {
       none: { en: 'No record, no accountability. Everyone points at the carrier.', es: 'Sin registro, sin rendición de cuentas. Todos señalan al transportista.' },
       loggers: { en: 'No custody linkage whatsoever — a timestamp on an excursion doesn\'t name the party holding the cargo.', es: 'Sin vínculo de custodia en absoluto — una marca de tiempo en una excursión no nombra a la parte que tenía la carga.' },
-      mixed: { en: 'Even on your real-time loads, location is not custody. Showing where the device was is not the same as showing which party was holding the cargo.', es: 'Incluso en sus cargas en tiempo real, la ubicación no es custodia. Mostrar dónde estaba el dispositivo no equivale a mostrar qué parte tenía la carga.' },
-      realtime: { en: 'Location ≠ custody. You can show where the device was, not whose watch it was on.', es: 'Ubicación ≠ custodia. Se puede mostrar dónde estaba el dispositivo, no bajo qué vigilancia estaba.' },
+      mixed: { en: 'Where the cargo was is not the same as whose custody it was in. That link is what a claim turns on, on either kind of load.', es: 'Dónde estaba la carga no es lo mismo que bajo qué custodia estaba. Ese vínculo es lo que decide una reclamación, en cualquier tipo de carga.' },
+      realtime: { en: 'Where the cargo was is not the same as whose custody it was in. That link is what a claim turns on.', es: 'Dónde estaba la carga no es lo mismo que bajo qué custodia estaba. Ese vínculo es lo que decide una reclamación.' },
     },
   },
   {
     key: 'settlement',
     label: { en: 'Evidence & settlement', es: 'Evidencia y liquidación' },
-    description: { en: 'Can you actually recover the cost, or do you absorb it?', es: '¿Puede recuperar el coste realmente, o lo absorbe?' },
+    description: { en: 'Can you actually recover the cost, or do you absorb it?', es: '¿Puede recuperar el costo realmente, o lo absorbe?' },
     scores: { none: 'fail', loggers: 'fail', mixed: 'fail', realtime: 'fail' },
     failExplain: {
       none: { en: 'You absorb every loss. There\'s nothing to put in front of a carrier or insurer.', es: 'Absorbe cada pérdida. No hay nada que presentar ante un transportista o aseguradora.' },
       loggers: { en: 'Bare temp trace — no location, no custody, no cause. Disputed and usually lost.', es: 'Solo traza de temperatura — sin ubicación, sin custodia, sin causa. Disputada y habitualmente perdida.' },
-      mixed: { en: 'You\'re managing two systems and still absorbing losses on both — the logger loads that couldn\'t be diagnosed and the tracker loads that couldn\'t be explained.', es: 'Gestiona dos sistemas y sigue absorbiendo pérdidas en ambos: las cargas con registrador que no pudieron diagnosticarse y las cargas con rastreador que no pudieron explicarse.' },
-      realtime: { en: 'The data isn\'t a neutral, custody-linked account. Claims are still disputed.', es: 'Los datos no son una cuenta neutral vinculada a la custodia. Las reclamaciones siguen siendo disputadas.' },
+      mixed: { en: 'Readings from either system still have to be turned into evidence a carrier or insurer will accept. That\'s where most losses end up absorbed.', es: 'Las lecturas de cualquiera de los dos sistemas aún deben convertirse en evidencia que un transportista o aseguradora acepte. Ahí es donde la mayoría de las pérdidas acaban absorbidas.' },
+      realtime: { en: 'Your readings are your account of events. Without the cause and the custodian attached, carriers and insurers can still dispute them.', es: 'Sus lecturas son su versión de los hechos. Sin la causa y el custodio vinculados, transportistas y aseguradoras aún pueden disputarlas.' },
     },
   },
   {
@@ -321,20 +321,20 @@ export const DIMENSIONS: Dimension[] = [
     failExplain: {
       none: { en: 'No shared account exists. Every party has their own version, or none at all.', es: 'No existe una cuenta compartida. Cada parte tiene su propia versión, o ninguna.' },
       loggers: { en: 'One party holds a CSV. Not neutral, not shared, not multilingual.', es: 'Una parte tiene un CSV. No neutral, no compartido, no multilingüe.' },
-      mixed: { en: 'Two monitoring systems, two data formats — still no single neutral account that all parties accept in their own language.', es: 'Dos sistemas de monitoreo, dos formatos de datos — todavía ninguna cuenta neutral única que todas las partes acepten en su propio idioma.' },
-      realtime: { en: 'At best a shared link to one party\'s raw dot — not neutral, not multilingual, not a joint record.', es: 'En el mejor caso, un enlace a los datos brutos de una parte — no neutral, no multilingüe, no un registro conjunto.' },
+      mixed: { en: 'Two systems, two formats. There\'s still no single neutral record that every party accepts, in their own language.', es: 'Dos sistemas, dos formatos. Todavía no hay un registro neutral único que todas las partes acepten, en su propio idioma.' },
+      realtime: { en: 'You can share your tracking view, but it\'s one party\'s view, not one neutral record that every party accepts, in their own language.', es: 'Puede compartir su vista de seguimiento, pero es la vista de una parte, no un registro neutral que todas las partes acepten, en su propio idioma.' },
     },
   },
   {
     key: 'burden',
     label: { en: 'Operational burden', es: 'Carga operativa' },
-    description: { en: 'Does monitoring add paperwork, hazard handling, and cost, or none of that?', es: '¿El monitoreo añade papeleo, gestión de peligros y coste, o nada de eso?' },
-    scores: { none: 'fail', loggers: 'partial', mixed: 'fail', realtime: 'fail' },
+    description: { en: 'Does monitoring add paperwork, handling, and cost, or none of that?', es: '¿El monitoreo añade papeleo, manipulación y costo, o nada de eso?' },
+    scores: { none: 'fail', loggers: 'partial', mixed: 'fail', realtime: 'partial' },
     failExplain: {
       none: { en: 'No devices to manage — but disputes and manual checks still consume time and relationships.', es: 'Sin dispositivos que gestionar — pero las disputas y comprobaciones manuales siguen consumiendo tiempo y relaciones.' },
-      loggers: { en: 'Simple and cheap per unit, but there\'s still a per-shipment cost and a manual download step.', es: 'Simple y económico por unidad, pero aún hay un coste por envío y un paso de descarga manual.' },
-      mixed: { en: 'You\'re running two systems simultaneously: dangerous-goods paperwork and cost for the real-time devices, plus manual download for the loggers. Maximum complexity, same gaps.', es: 'Gestiona dos sistemas a la vez: papeleo de mercancías peligrosas y coste para los dispositivos en tiempo real, más descarga manual para los registradores. Máxima complejidad, mismas brechas.' },
-      realtime: { en: 'Lithium/dangerous-goods paperwork, costly, and rationed because of it.', es: 'Papeleo de mercancías peligrosas con litio, costoso y racionado por ello.' },
+      loggers: { en: 'Simple and cheap per unit, but there\'s still a per-shipment cost and a manual download step.', es: 'Simple y económico por unidad, pero aún hay un costo por envío y un paso de descarga manual.' },
+      mixed: { en: 'Two systems to run: trackers to place and manage on some loads, downloads to do by hand on the rest.', es: 'Dos sistemas que gestionar: rastreadores que colocar y gestionar en algunas cargas, descargas manuales en el resto.' },
+      realtime: { en: 'Someone still has to watch the feed, judge what a reading means, and turn it into a claim or a carrier conversation.', es: 'Alguien aún tiene que vigilar los datos, juzgar qué significa una lectura y convertirla en una reclamación o una conversación con el transportista.' },
     },
   },
 ];
@@ -379,14 +379,14 @@ export const COPY = {
     },
     stage5: {
       sectionLabel: 'What "good" actually looks like',
-      intro: 'Before you can assess where you are, it helps to be clear about what good looks like, because the industry has been quietly measuring the wrong things. For years, "better" meant a fancier device: a longer battery, more sensors, a slicker map. But a better tracker still only tells you where the box is. Good isn\'t a better device. Good is being able to answer five questions on every shipment:',
+      intro: 'Before you can assess where you are, it helps to be clear about what good looks like, Monitoring is usually judged by the device: the battery, the sensors, the map. Those matter, but they\'re not the finish line. Good is being able to answer five questions on every shipment:',
       fiveQ: ['What happened','Why it happened','Where it happened','Who\'s responsible','Who gets paid'],
-      whatItRequires: 'Answering those five questions doesn\'t come from a smarter device. It comes from doing the opposite of what the industry has done.\n\nThe current model puts all the cost and cleverness into the tracker, an expensive, lithium-powered, screenless smartphone that\'s effectively a dangerous good. Because it\'s costly and hazardous, it gets rationed onto only the "important" loads. And all that expense still only produces a dot on a map.\n\nGood looks like the inversion. A device so simple, safe, and cheap it can go on everything, the size of a stick of gum, non-lithium, non-hazardous, safely disposable, measuring every minute. It isn\'t trying to be smart. Its job is to collect clean, dense data and feed it upward. The intelligence lives in the layer above, and that\'s what does the real work: reading the data, knowing what good looks like for your cargo, spotting where the harm happened, explaining it, and bringing you the answer in plain language.',
-      spineLine: 'They put the intelligence in the device, and ration it. We put intelligence in the network, and put the device on everything.',
-      connectivityHeading: 'The network behind that model',
-      connectivityStat: '110M+',
-      connectivityStatLabel: 'gateways and growing',
-      connectivityBody: 'The network is a global mesh of 110 million+ Bluetooth access points — covering ports, warehouses, airports, distribution centres, and the road and rail corridors between them, on every continent. When a Suply device passes any of those points, it uploads automatically. No SIM card. No data plan. No roaming contract. That is how we deliver connectivity comparable to a 4G tracker at a fraction of the cost — and why the device can be disposable.\n\nWe\'ll be honest about the limits: nothing connects mid-ocean on a container ship, and nothing connects mid-flight. But that is true of every monitoring device in the world, and it is not where damage happens. Damage happens at the milestones — load-out, port departure, port arrival, warehouse handling, final delivery. Those are exactly the nodes the gateway network covers. You are never blind where it matters.',
+      whatItRequires: 'Answering those five questions doesn\'t come from the device alone. It comes from what sits above it.\n\nA device, of any kind, gathers readings. It can tell you that something moved. On its own, it can\'t tell you what that means for your cargo, where in the journey it happened, or who was holding the cargo at the time.\n\nThat\'s where Suply puts the work. Every Suply device is real-time, and we choose the one that fits each use case: the best for the job, at the lowest cost, so monitoring can go on every shipment. The device\'s job is to collect clean, dense data and feed it upward. The intelligence lives in the layer above, and that\'s what does the real work: reading the data, knowing what good looks like for your cargo, spotting where the harm happened, explaining it, and bringing you the answer in plain language.',
+      spineLine: 'A device tells you something moved. The layer above tells you what it means, and who pays.',
+      connectivityHeading: 'How we choose the device',
+      connectivityStat: 'Real-time',
+      connectivityStatLabel: 'on every Suply device',
+      connectivityBody: 'We don\'t start from a device. We start from your lanes, your cargo and what each shipment needs to prove, then choose the best device for that use case at the lowest cost. Every Suply device is real-time, and all of them feed the same intelligence layer, so every shipment answers the same five questions.\n\nWe\'ll be honest about the limits: no device connects mid-ocean on a container ship, and none connects mid-flight. That is true of every monitoring device in the world, and it is not where damage happens. Damage happens at the milestones: load-out, port departure, port arrival, warehouse handling, final delivery. That\'s where Suply\'s devices report. You are never blind where it matters.',
       sharedTruth: 'There\'s one more thing good has to do, and almost nothing in the market does it. When a load goes wrong, the damage to the cargo is rarely the worst part, the damage to the relationship is. The exporter has their version, the carrier has theirs, the buyer has theirs, and across a language barrier those versions harden into suspicion.\n\nA good outcome isn\'t just "you got paid." It\'s that you and your buyer came through the loss still trusting each other. That only happens when both sides are looking at the same facts, a single, neutral, evidenced account of what happened, where, when, and why, and when each can read it in their own language.',
       cta: 'See your assessment',
     },
@@ -416,18 +416,36 @@ export const COPY = {
     },
     origins: ['Latin America','Africa','Europe','Asia','Oceania','Middle East','Other'],
     destinations: ['EU','UK','USA','China','Oceania','Middle East','Other'],
+    addons: {
+      sectionLabel: '7. Optional add-ons',
+      title: 'What the same data can win back',
+      intro: 'The device in your cargo answers the quality question on every shipment. The same data can also go to work on your margin. Each of the products below is optional: switch on the ones that matter to you. They run automatically on the data the device gathers while it travels in your cargo, so they are always looking for lost margin to recover, without your team having to chase it.',
+      flow0: 'The device in your cargo',
+      flow1: 'One evidenced record per shipment',
+      flow2: 'Optional products that recover margin',
+      optional: 'Optional',
+      doesLabel: 'What it does',
+      getsLabel: 'What you get',
+      charges: { ocean: 'demurrage, detention, storage or delay charges', air: 'storage, handling or delay charges', road: 'waiting-time or delay charges', multimodal: 'demurrage, detention, storage, handling or delay charges' } as Record<ModeKey, string>,
+      products: [
+        { id: 'carriers', title: 'Carrier performance and negotiation', does: 'Condition evidence is connected to every shipment, so you can see how each carrier really performed on each lane: delays, dwell, temperature excursions, and on whose watch. We build reports for your rate negotiations and tenders, tailored to help you reduce what you pay for freight.', gets: 'Better rates, backed by your own evidence.' },
+        { id: 'claims', title: 'Claims assist', does: 'When a shipment goes wrong, Suply uses AI to compile the strongest evidence pack for the carrier or insurer: what happened, where, and on whose watch, with the condition record and journey events. Minutes instead of days, well inside the carrier\'s notice window.', gets: 'More of each claim settled, and days of your team\'s time back.' },
+        { id: 'audit', title: 'Freight invoice audit', does: 'Suply checks every freight invoice against what actually happened to your cargo on its journey. Where {charges} were applied that the record doesn\'t support, we flag them, with the evidence to dispute them.', gets: 'Fees you shouldn\'t be paying, found automatically.' },
+      ],
+      closeTitle: 'All optional. All automatic. All from the same data.',
+      closeBody: 'Start with the device and the quality answers on every shipment. Switch on any of these when you\'re ready: there\'s nothing extra to install, and nothing extra for your team to do.',
+    },
     capabilities: [
-      { id: 'A', title: 'Put one on everything', subtitle: 'Coverage density', gap: 'you can only monitor the loads you choose, because devices are expensive.', how: 'Suply\'s device costs a fraction of a conventional tracker, so it goes on every shipment, you\'re never blind on the one that fails.', benefit: 'Complete coverage, not rationed protection.' },
-      { id: 'B', title: 'Real-time everywhere, without the cellular bill', subtitle: 'Global network connectivity', gap: 'real-time visibility has always meant a cellular device: an expensive 4G or 5G tracker with a SIM card, roaming charges, and a telecom contract. That cost is why live monitoring gets rationed to high-value loads only.', how: 'Suply\'s device transmits over a global Bluetooth network of 110M+ access points, covering ports, warehouses, airports, urban centres, and routes in transit across continents. The signal finds the network automatically, no SIM card, no data plan, no telecom contract. That is how an inexpensive, disposable device delivers the same real-time connectivity that 4G and 5G trackers charge a premium for.', benefit: 'Live data on every shipment at the economics of a device you throw away at the destination.' },
-      { id: 'C', title: 'Dense data, measured every minute', subtitle: 'Data density & frequency', gap: 'most trackers report at intervals designed to preserve battery life, not at the frequency damage actually happens. Slow excursions and brief events slip between readings.', how: 'Suply measures every minute for years on a single low-cost device. More readings mean more signal for the intelligence layer to work with, and less chance that the event that mattered went unrecorded.', benefit: 'The resolution to catch what actually caused the damage, not just the result of it.' },
-      { id: 'D', title: 'Know in time to act', subtitle: 'Timeliness', gap: 'loggers tell you after arrival; even live maps go quiet when you need them.', how: 'Suply surfaces problems as they\'re detected, in plain language.', benefit: 'Act before the buyer finds out, not after.' },
-      { id: 'E', title: 'Intelligence, not data', subtitle: 'Explanation', gap: 'a graph is homework.', how: 'Suply\'s intelligence layer reads the data and tells you what it means for your cargo, whether there was an excursion, how bad, whether the cargo is affected, and what to do.', benefit: 'A verdict, not a chart to decode at 11pm.' },
-      { id: 'F', title: 'Track the vessel, the flight, the container', subtitle: 'Journey context', gap: 'a condition device measures what\'s happening inside the box, but not which vessel it was on, which port milestone preceded the event, or which bill of lading or airway bill covers the load at that moment. Without that context, a spike on a sensor graph is still a guessing game.', how: 'Suply tracks vessels and aircraft, captures container milestones, and links every shipment to its bill of lading or airway bill, so every condition reading is placed in the exact context of where the cargo was, which leg it was on, and under whose custody. Competitors see the sensor. We see the sensor in the journey.', benefit: 'Every excursion pinned to the exact vessel, flight, container milestone, and shipping document, not just a timestamp.' },
+      { id: 'A', title: 'Put one on everything', subtitle: 'Coverage density', gap: 'monitoring often goes only on the loads someone chose, because the cost per shipment decides it.', how: 'Suply chooses the lowest-cost device that does the job on each lane, so monitoring goes on every shipment, not just the ones you were worried about. You\'re never blind on the one that fails.', benefit: 'Complete coverage, not rationed protection.' },
+      { id: 'B', title: 'Real-time on every shipment', subtitle: 'Live data, matched to the use case', gap: 'live monitoring often ends up on the high-value loads only.', how: 'Every Suply device is real-time. We match the device to the use case, the best fit at the lowest cost, so live data no longer has to be rationed.', benefit: 'Live data on every shipment, at the lowest cost for each lane.' },
+      { id: 'C', title: 'Dense data, not snapshots', subtitle: 'Data density & frequency', gap: 'readings taken far apart, or only read on arrival, can miss slow excursions and brief events.', how: 'Suply records often enough to catch slow excursions and brief events, and the intelligence layer reads every reading. More readings mean more signal to work with, and less chance that the event that mattered went unrecorded.', benefit: 'The resolution to catch what actually caused the damage, not just the result of it.' },
+      { id: 'D', title: 'Know in time to act', subtitle: 'Timeliness', gap: 'a logger is read after arrival, when your buyer already knows.', how: 'Suply surfaces problems as they\'re detected, in plain language.', benefit: 'Act before the buyer finds out, not after.' },
+      { id: 'E', title: 'Intelligence, not data', subtitle: 'Explanation', gap: 'a graph still has to be read and judged by someone.', how: 'Suply\'s intelligence layer reads the data and tells you what it means for your cargo, whether there was an excursion, how bad, whether the cargo is affected, and what to do.', benefit: 'A verdict, not a chart to decode at 11pm.' },
+      { id: 'F', title: 'Track the vessel, the flight, the container', subtitle: 'Journey context', gap: 'a condition device measures what\'s happening inside the box, but not which vessel it was on, which port milestone preceded the event, or which bill of lading or airway bill covers the load at that moment. Without that context, a spike on a sensor graph is still a guessing game.', how: 'Suply tracks vessels and aircraft, captures container milestones, and links every shipment to its bill of lading or airway bill, so every condition reading is placed in the exact context of where the cargo was, which leg it was on, and under whose custody. Every reading, in the journey it came from.', benefit: 'Every excursion pinned to the exact vessel, flight, container milestone, and shipping document, not just a timestamp.' },
       { id: 'G', title: 'Pin the fault', subtitle: 'Location & responsibility', gap: '"somewhere in transit" recovers nothing.', how: 'Suply ties an event to the specific leg and custodian holding the cargo when it happened, backed by vessel, flight, and milestone data, not just device coordinates.', benefit: 'Responsibility you can show, not just assert.' },
       { id: 'H', title: 'Evidence that gets you paid', subtitle: 'Settlement', gap: 'today you absorb undiagnosed losses.', how: 'Suply produces an evidenced account of what happened, where, and on whose watch, the thing you put in front of a carrier, buyer, or insurer.', benefit: 'Recover the cost instead of eating it.' },
       { id: 'I', title: 'One truth, in everyone\'s language', subtitle: 'Shared truth & relationships', gap: 'when a load goes wrong, every party has their own version, and across a language barrier those versions curdle into suspicion.', how: 'Suply gives every party the same neutral, evidenced account, and delivers it in each party\'s own language.', benefit: 'Losses resolved on shared facts, not competing stories.' },
-      { id: 'J', title: 'No hazard, no paperwork, safe to bin', subtitle: 'Operational burden', gap: 'lithium trackers are dangerous goods, approvals, documentation, friction on every shipment.', how: 'Suply\'s device is non-lithium, non-hazardous, gum-stick sized, and safely disposable.', benefit: 'Stick it on, ship it, bin it, no new burden.' },
-      { id: 'K', title: 'Years of data, measured every minute', subtitle: 'Data depth', gap: 'sparse or arrival-only data hides slow, small excursions.', how: 'Suply measures every minute for years on a single device.', benefit: 'Nothing slips between readings.' },
+      { id: 'J', title: 'Every reading, kept', subtitle: 'Data depth', gap: 'sparse or arrival-only data hides slow, small excursions.', how: 'Suply keeps every reading from every shipment, so slow, small excursions show up, and your history builds into evidence season after season.', benefit: 'Nothing slips between readings.' },
     ],
   },
   es: {
@@ -467,14 +485,14 @@ export const COPY = {
     },
     stage5: {
       sectionLabel: 'Qué significa realmente "bueno"',
-      intro: 'Antes de evaluar dónde está, ayuda tener claro qué significa bueno, porque la industria ha estado midiendo las cosas equivocadas. "Mejor" significaba un dispositivo más sofisticado. Pero un rastreador mejor sigue diciéndole solo dónde está la caja. Bueno no es un mejor dispositivo. Bueno es poder responder cinco preguntas en cada envío:',
+      intro: 'Antes de evaluar dónde está, ayuda tener claro qué significa bueno, El monitoreo suele juzgarse por el dispositivo: la batería, los sensores, el mapa. Importan, pero no son la meta. Bueno es poder responder cinco preguntas en cada envío:',
       fiveQ: ['Qué ocurrió','Por qué ocurrió','Dónde ocurrió','Quién es responsable','Quién cobra'],
-      whatItRequires: 'Responder esas cinco preguntas no viene de un dispositivo más inteligente. Viene de hacer lo contrario de lo que ha hecho la industria.\n\nEl modelo actual pone todo el coste e ingenio en el rastreador, un smartphone caro, con litio, sin pantalla, que es efectivamente mercancía peligrosa. Por ser costoso y peligroso, se raciona solo para las cargas "importantes". Y todo ese gasto solo produce un punto en un mapa.\n\nLo bueno es la inversión. Un dispositivo tan simple, seguro y barato que puede ir en todo, del tamaño de un chicle, sin litio, no peligroso, desechable con seguridad, midiendo cada minuto. Su trabajo es recopilar datos limpios y densos y enviarlos hacia arriba. La inteligencia vive en la capa superior, y es ella quien hace el trabajo real.',
-      spineLine: 'Ellos ponen la inteligencia en el dispositivo y lo racionan. Nosotros ponemos la inteligencia en la red y el dispositivo en todo.',
-      connectivityHeading: 'La red detrás de ese modelo',
-      connectivityStat: '110M+',
-      connectivityStatLabel: 'puntos de acceso y creciendo',
-      connectivityBody: 'La red es una malla global de más de 110 millones de puntos de acceso Bluetooth, que cubren puertos, almacenes, aeropuertos, centros de distribución y los corredores de carretera y ferroviarios entre ellos, en todos los continentes. Cuando un dispositivo Suply pasa por cualquiera de esos puntos, sube automáticamente. Sin tarjeta SIM. Sin plan de datos. Sin contrato de roaming. Así es como ofrecemos conectividad comparable a un rastreador 4G a una fracción del coste, y por qué el dispositivo puede ser desechable.\n\nSeamos honestos sobre los límites: nada se conecta en medio del océano en un buque portacontenedores, y nada se conecta en pleno vuelo. Pero eso es cierto para cualquier dispositivo de monitoreo del mundo, y no es ahí donde ocurren los daños. Los daños ocurren en los hitos: carga, salida del puerto, llegada al puerto, manipulación en almacén, entrega final. Esos son exactamente los nodos que cubre la red de puntos de acceso. Nunca estará a ciegas donde importa.',
+      whatItRequires: 'Responder esas cinco preguntas no depende solo del dispositivo. Depende de lo que hay por encima de él.\n\nUn dispositivo, de cualquier tipo, recoge lecturas. Puede decirle que algo cambió. Por sí solo, no puede decirle qué significa para su carga, dónde en el trayecto ocurrió ni quién tenía la carga en ese momento.\n\nAhí es donde Suply pone el trabajo. Todos los dispositivos de Suply son en tiempo real, y elegimos el que mejor se adapta a cada caso de uso: el mejor para el trabajo, al menor costo, para que el monitoreo pueda ir en cada envío. El trabajo del dispositivo es recopilar datos limpios y densos y enviarlos hacia arriba. La inteligencia vive en la capa superior, y es ella quien hace el trabajo real: leer los datos, saber qué es bueno para su carga, detectar dónde ocurrió el daño, explicarlo y darle la respuesta en lenguaje claro.',
+      spineLine: 'Un dispositivo le dice que algo cambió. La capa superior le dice qué significa y quién paga.',
+      connectivityHeading: 'Cómo elegimos el dispositivo',
+      connectivityStat: 'Tiempo real',
+      connectivityStatLabel: 'en cada dispositivo Suply',
+      connectivityBody: 'No empezamos por un dispositivo. Empezamos por sus rutas, su carga y lo que cada envío necesita demostrar, y luego elegimos el mejor dispositivo para ese caso de uso al menor costo. Todos los dispositivos de Suply son en tiempo real, y todos alimentan la misma capa de inteligencia, así que cada envío responde las mismas cinco preguntas.\n\nSeamos honestos sobre los límites: ningún dispositivo se conecta en medio del océano en un buque portacontenedores, ni en pleno vuelo. Eso es cierto para cualquier dispositivo de monitoreo del mundo, y no es ahí donde ocurren los daños. Los daños ocurren en los hitos: carga, salida del puerto, llegada al puerto, manipulación en almacén, entrega final. Ahí es donde reportan los dispositivos de Suply. Nunca estará a ciegas donde importa.',
       sharedTruth: 'Hay una cosa más que lo bueno debe hacer, y casi nada en el mercado la hace. Cuando una carga sale mal, el daño a la carga rara vez es la peor parte, el daño a la relación lo es. El exportador tiene su versión, el transportista la suya, el comprador la suya, y a través de una barrera idiomática esas versiones se endurecen en sospecha.',
       cta: 'Ver su evaluación',
     },
@@ -493,7 +511,7 @@ export const COPY = {
     stage8: {
       sectionLabel: 'Su informe está listo',
       body: 'Hemos integrado su evaluación completa en un informe que puede compartir con su equipo directivo.',
-      emailLabel: 'Envíame el informe completo (PDF)',
+      emailLabel: 'Envíenme el informe completo (PDF)',
       emailPlaceholder: 'su@email.com',
       downloadLabel: 'Descargar PDF',
       emailMicro: 'Le enviaremos el informe completo como PDF que puede reenviar a su C-suite. Sin campaña de goteo a menos que lo solicite.',
@@ -504,27 +522,51 @@ export const COPY = {
     },
     origins: ['América Latina','África','Europa','Asia','Oceanía','Oriente Medio','Otro'],
     destinations: ['UE','Reino Unido','EE.UU.','China','Oceanía','Oriente Medio','Otro'],
+    addons: {
+      sectionLabel: '7. Productos opcionales',
+      title: 'Lo que los mismos datos pueden recuperar',
+      intro: 'El dispositivo en su carga responde la pregunta de calidad en cada envío. Los mismos datos también pueden trabajar para su margen. Cada uno de los productos siguientes es opcional: active los que le interesen. Funcionan de forma automática con los datos que el dispositivo recoge mientras viaja en su carga, así que siempre están buscando margen perdido que recuperar, sin que su equipo tenga que perseguirlo.',
+      flow0: 'El dispositivo en su carga',
+      flow1: 'Un registro con evidencia por envío',
+      flow2: 'Productos opcionales que recuperan margen',
+      optional: 'Opcional',
+      doesLabel: 'Qué hace',
+      getsLabel: 'Qué obtiene',
+      charges: { ocean: 'demoras, detenciones, almacenaje o recargos por retraso', air: 'almacenaje, manipulación o recargos por retraso', road: 'cargos por tiempo de espera o por retraso', multimodal: 'demoras, detenciones, almacenaje, manipulación o recargos por retraso' } as Record<ModeKey, string>,
+      products: [
+        { id: 'carriers', title: 'Rendimiento de transportistas y negociación', does: 'La evidencia de condición está conectada a cada envío, así que ve cómo rindió realmente cada transportista en cada ruta: retrasos, esperas, excursiones de temperatura y bajo la custodia de quién. Preparamos informes para sus negociaciones de tarifas y licitaciones, pensados para ayudarle a reducir lo que paga por el flete.', gets: 'Mejores tarifas, respaldadas por su propia evidencia.' },
+        { id: 'claims', title: 'Asistencia en reclamos', does: 'Cuando un envío sale mal, Suply usa IA para preparar el expediente de evidencia más sólido para el transportista o la aseguradora: qué pasó, dónde y bajo la custodia de quién, con el registro de condición y los eventos del trayecto. En minutos en lugar de días, muy dentro del plazo de aviso del transportista.', gets: 'Más de cada reclamo pagado, y días de trabajo de su equipo recuperados.' },
+        { id: 'audit', title: 'Auditoría de facturas de flete', does: 'Suply revisa cada factura de flete contra lo que realmente le pasó a su carga en el trayecto. Donde se cobraron {charges} que el registro no respalda, los señalamos, con la evidencia para disputarlos.', gets: 'Cargos que no debería pagar, detectados automáticamente.' },
+      ],
+      closeTitle: 'Todo opcional. Todo automático. Todo con los mismos datos.',
+      closeBody: 'Empiece con el dispositivo y las respuestas de calidad en cada envío. Active cualquiera de estos productos cuando quiera: no hay nada más que instalar, ni nada más que hacer para su equipo.',
+    },
     capabilities: [
-      { id: 'A', title: 'Un dispositivo en cada envío', subtitle: 'Densidad de cobertura', gap: 'solo puede monitorear las cargas que elige, porque los dispositivos son costosos.', how: 'El dispositivo de Suply cuesta una fracción de un rastreador convencional, por lo que va en cada envío.', benefit: 'Cobertura completa, no protección racionada.' },
-      { id: 'B', title: 'Tiempo real en todas partes, sin factura de telecom', subtitle: 'Conectividad de red global', gap: 'la visibilidad en tiempo real siempre ha significado un dispositivo celular: un rastreador 4G o 5G costoso con tarjeta SIM, cargos de roaming y un contrato con una operadora. Ese coste es la razón por la que el monitoreo en vivo se raciona solo para cargas de alto valor.', how: 'El dispositivo de Suply transmite a través de una red Bluetooth global de más de 110 millones de puntos de acceso, que cubren puertos, almacenes, aeropuertos, centros urbanos y rutas en tránsito en todos los continentes. La señal encuentra la red automáticamente, sin tarjeta SIM, sin plan de datos, sin contrato con operadora. Así es como un dispositivo barato y desechable ofrece la misma conectividad en tiempo real que los rastreadores 4G y 5G cobran como prima.', benefit: 'Datos en tiempo real en cada envío, al coste de un dispositivo que se desecha en el destino.' },
-      { id: 'C', title: 'Datos densos, medidos cada minuto', subtitle: 'Densidad y frecuencia de datos', gap: 'la mayoría de los rastreadores reportan a intervalos diseñados para preservar la batería, no a la frecuencia a la que realmente ocurre el daño. Las excursiones lentas y los eventos breves se pierden entre lecturas.', how: 'Suply mide cada minuto durante años en un solo dispositivo de bajo coste. Más lecturas significan más señal para que la capa de inteligencia trabaje, y menos posibilidades de que el evento que importó no quedara registrado.', benefit: 'La resolución para detectar lo que realmente causó el daño, no solo el resultado.' },
-      { id: 'D', title: 'Saber a tiempo para actuar', subtitle: 'Oportunidad', gap: 'los registradores informan tras la llegada; incluso los mapas en vivo se silencian cuando los necesita.', how: 'Suply muestra los problemas tan pronto como se detectan, en lenguaje llano.', benefit: 'Actúe antes de que el comprador se entere.' },
-      { id: 'E', title: 'Inteligencia, no datos', subtitle: 'Explicación', gap: 'una gráfica es tarea.', how: 'La capa de inteligencia de Suply lee los datos y le dice qué significan para su carga.', benefit: 'Un veredicto, no una gráfica para descifrar a las 11pm.' },
-      { id: 'F', title: 'Sigue el buque, el vuelo, el contenedor', subtitle: 'Contexto del trayecto', gap: 'un dispositivo de condición mide lo que ocurre dentro de la caja, pero no en qué buque estaba, qué hito portuario precedió al evento, ni qué conocimiento de embarque o guía aérea cubre la carga en ese momento. Sin ese contexto, un pico en una gráfica sigue siendo una conjetura.', how: 'Suply rastrea buques y aeronaves, captura hitos de contenedores y vincula cada envío a su conocimiento de embarque o guía aérea, para que cada lectura de condición esté siempre en el contexto exacto de dónde estaba la carga, en qué tramo y bajo custodia de quién. Los competidores ven el sensor. Nosotros vemos el sensor en el trayecto.', benefit: 'Cada excursión localizada en el buque exacto, vuelo, hito de contenedor y documento de transporte, no solo una marca de tiempo.' },
+      { id: 'A', title: 'Un dispositivo en cada envío', subtitle: 'Densidad de cobertura', gap: 'el monitoreo a menudo va solo en las cargas que alguien eligió, porque lo decide el costo por envío.', how: 'Suply elige el dispositivo de menor costo que hace el trabajo en cada ruta, así que el monitoreo va en cada envío, no solo en los que le preocupaban. Nunca está a ciegas en el que falla.', benefit: 'Cobertura completa, no protección racionada.' },
+      { id: 'B', title: 'Tiempo real en cada envío', subtitle: 'Datos en vivo, según el caso de uso', gap: 'el monitoreo en vivo a menudo acaba solo en las cargas de alto valor.', how: 'Todos los dispositivos de Suply son en tiempo real. Adaptamos el dispositivo al caso de uso, el más adecuado al menor costo, para que los datos en vivo ya no tengan que racionarse.', benefit: 'Datos en vivo en cada envío, al menor costo para cada ruta.' },
+      { id: 'C', title: 'Datos densos, no instantáneas', subtitle: 'Densidad y frecuencia de datos', gap: 'las lecturas muy espaciadas, o leídas solo a la llegada, pueden perder excursiones lentas y eventos breves.', how: 'Suply registra con la frecuencia necesaria para captar excursiones lentas y eventos breves, y la capa de inteligencia lee cada lectura. Más lecturas significan más señal, y menos posibilidades de que el evento que importó no quedara registrado.', benefit: 'La resolución para detectar lo que realmente causó el daño, no solo el resultado.' },
+      { id: 'D', title: 'Saber a tiempo para actuar', subtitle: 'Oportunidad', gap: 'un registrador se lee tras la llegada, cuando su comprador ya lo sabe.', how: 'Suply muestra los problemas tan pronto como se detectan, en lenguaje llano.', benefit: 'Actúe antes de que el comprador se entere.' },
+      { id: 'E', title: 'Inteligencia, no datos', subtitle: 'Explicación', gap: 'una gráfica aún tiene que leerla y juzgarla alguien.', how: 'La capa de inteligencia de Suply lee los datos y le dice qué significan para su carga.', benefit: 'Un veredicto, no una gráfica para descifrar a las 11pm.' },
+      { id: 'F', title: 'Seguir el buque, el vuelo, el contenedor', subtitle: 'Contexto del trayecto', gap: 'un dispositivo de condición mide lo que ocurre dentro de la caja, pero no en qué buque estaba, qué hito portuario precedió al evento, ni qué conocimiento de embarque o guía aérea cubre la carga en ese momento. Sin ese contexto, un pico en una gráfica sigue siendo una conjetura.', how: 'Suply rastrea buques y aeronaves, captura hitos de contenedores y vincula cada envío a su conocimiento de embarque o guía aérea, para que cada lectura de condición esté siempre en el contexto exacto de dónde estaba la carga, en qué tramo y bajo custodia de quién. Cada lectura, en el trayecto del que viene.', benefit: 'Cada excursión localizada en el buque exacto, vuelo, hito de contenedor y documento de transporte, no solo una marca de tiempo.' },
       { id: 'G', title: 'Localizar el fallo', subtitle: 'Localización y responsabilidad', gap: '"en algún lugar del tránsito" no recupera nada.', how: 'Suply vincula un evento al tramo específico y al custodio que tenía la carga, respaldado por datos de buque, vuelo e hitos, no solo coordenadas del dispositivo.', benefit: 'Responsabilidad que puede demostrar, no solo afirmar.' },
-      { id: 'H', title: 'Evidencia que le paga', subtitle: 'Liquidación', gap: 'hoy absorbe las pérdidas no diagnosticadas.', how: 'Suply produce una cuenta documentada de lo que ocurrió, dónde y bajo qué custodia.', benefit: 'Recuperar el coste en lugar de asumirlo.' },
+      { id: 'H', title: 'Evidencia que le paga', subtitle: 'Liquidación', gap: 'hoy absorbe las pérdidas no diagnosticadas.', how: 'Suply produce una cuenta documentada de lo que ocurrió, dónde y bajo qué custodia.', benefit: 'Recuperar el costo en lugar de asumirlo.' },
       { id: 'I', title: 'Una verdad, en el idioma de todos', subtitle: 'Verdad compartida', gap: 'cuando una carga sale mal, cada parte tiene su propia versión.', how: 'Suply da a cada parte la misma cuenta neutral y documentada, en el idioma de cada uno.', benefit: 'Pérdidas resueltas en hechos compartidos, no historias en competencia.' },
-      { id: 'J', title: 'Sin peligro, sin papeleo, desechable', subtitle: 'Carga operativa', gap: 'los rastreadores de litio son mercancías peligrosas, aprobaciones, documentación, fricción en cada envío.', how: 'El dispositivo de Suply no tiene litio, no es peligroso, tiene el tamaño de un chicle y es desechable con seguridad.', benefit: 'Pégalo, envíalo, tíralo, sin carga adicional.' },
-      { id: 'K', title: 'Años de datos, medidos cada minuto', subtitle: 'Profundidad de datos', gap: 'los datos escasos o solo de llegada ocultan excursiones lentas y pequeñas.', how: 'Suply mide cada minuto durante años en un solo dispositivo.', benefit: 'Nada se escapa entre lecturas.' },
+      { id: 'J', title: 'Cada lectura, guardada', subtitle: 'Profundidad de datos', gap: 'los datos escasos o solo de llegada ocultan excursiones lentas y pequeñas.', how: 'Suply guarda cada lectura de cada envío, así que las excursiones lentas y pequeñas salen a la luz, y su historial se convierte en evidencia temporada tras temporada.', benefit: 'Nada se escapa entre lecturas.' },
     ],
   },
 };
 
 // ─── Dynamic text generators ──────────────────────────────────────────────────
 
+/** "by air" / "por vía aérea": the mode as it reads in a heading or a sentence. */
+export function byMode(mode: Mode, lang: Lang): string {
+  if (lang === 'en') return `by ${mode.label.en.toLowerCase()}`;
+  const es: Record<ModeKey, string> = { ocean: 'por vía marítima', air: 'por vía aérea', road: 'por carretera', multimodal: 'en transporte multimodal' };
+  return es[mode.key] ?? `en ${mode.label.es.toLowerCase()}`;
+}
+
 export function getStage4Text(cat: Category, mode: Mode, maturity: MaturityKey, lang: Lang): { opener: string; journey: string } {
-  const c = COPY[lang];
-  const catLabel = cat.label[lang];
+  const catLabel = cat.label[lang].toLowerCase();
   const unit = getModeUnit(mode, lang);
   const transit = mode.defaultTransit;
   const transitUnit = mode.transitUnit[lang];
@@ -541,18 +583,18 @@ export function getStage4Text(cat: Category, mode: Mode, maturity: MaturityKey, 
       es: `Un registrador le dice, a posteriori, que la temperatura cambió. Es mejor que nada, pero léalo honestamente: llega con la carga, así que se entera del problema al mismo tiempo que su comprador, demasiado tarde para actuar. Le dice que algo ocurrió, nunca qué, dónde o de quién fue la culpa. Es un registro del síntoma sin detective adjunto.`,
     },
     mixed: {
-      en: `You've already made the call that real-time matters — you put it on the loads you can't afford to lose. But you're also running loggers on everything else, which means two systems, two costs, and blind spots on exactly the loads you decided weren't worth the full device. Here's the honest version of that: the shipment that goes wrong is rarely the one you were watching. It's the one you thought was routine.`,
-      es: `Ya ha tomado la decisión de que el tiempo real importa: lo pone en las cargas que no puede permitirse perder. Pero también gestiona registradores en todo lo demás, lo que significa dos sistemas, dos costes y puntos ciegos en exactamente las cargas que decidió que no valían el dispositivo completo. Aquí está la versión honesta: el envío que sale mal rara vez es el que estaba vigilando. Es el que pensó que era rutinario.`,
+      en: `You've already made the call that real-time matters, and put it on the loads you can't afford to lose. That's the right instinct. The loads worth a closer look are the ones on loggers: they're read on arrival, so a problem there surfaces when your buyer finds it. On every load, live or logged, the question that decides the money is the same: what happened, why, and who pays.`,
+      es: `Ya ha decidido que el tiempo real importa, y lo pone en las cargas que no puede permitirse perder. Es el instinto correcto. Las cargas que merecen una mirada más de cerca son las que llevan registradores: se leen a la llegada, así que un problema en ellas aparece cuando lo encuentra su comprador. En cada carga, en vivo o registrada, la pregunta que decide el dinero es la misma: qué ocurrió, por qué y quién paga.`,
     },
     realtime: {
-      en: `You can see your ${catLabel} shipment moving on a map, and you can watch a temperature line rise and fall. That feels like control. But look closely at what that dot and that line actually do for you when a load arrives damaged: they confirm something happened. They don't tell you what it was, why, where in the journey, who was holding the cargo, or who should pay. You have visibility. You don't have answers.`,
-      es: `Puede ver su envío de ${catLabel} moviéndose en un mapa, y puede observar cómo una línea de temperatura sube y baja. Eso parece control. Pero observe de cerca qué hacen ese punto y esa línea cuando una carga llega dañada: confirman que algo ocurrió. No le dicen qué fue, por qué, dónde en el trayecto, quién tenía la carga o quién debe pagar. Tiene visibilidad. No tiene respuestas.`,
+      en: `You're already ahead of most of the industry: you can follow your ${catLabel} shipments live, where they are and how they're holding up. This assessment looks at what happens after a reading moves. When a load arrives damaged, can you say what caused it, where in the journey, who was holding the cargo, and who should pay? That's the part live readings alone don't answer, and it's where a loss is either recovered or absorbed.`,
+      es: `Ya va por delante de la mayor parte del sector: puede seguir sus envíos de ${catLabel} en vivo, dónde están y en qué condición. Esta evaluación se centra en lo que ocurre después de que una lectura cambia. Cuando una carga llega dañada, ¿puede decir qué lo causó, dónde en el trayecto, quién tenía la carga y quién debe pagar? Esa es la parte que las lecturas en vivo por sí solas no responden, y es donde una pérdida se recupera o se absorbe.`,
     },
   };
 
   const journeyTemplates: Record<Lang, string> = {
-    en: `A ${unit} of ${catLabel} leaves your facility in good condition. Then it moves through a ${transit}-${transitUnit} ${mode.label[lang]} journey. Somewhere in there, ${dangerWindow}, something happens. By the time it reaches your buyer, the ${catLabel} is ${failPhrase}. The buyer rejects it, or pays less. And when you ask what went wrong, the honest answer, today, is: nobody can say.`,
-    es: `Un ${unit} de ${catLabel} sale de sus instalaciones en buen estado. Luego atraviesa un trayecto de ${transit} ${transitUnit} en modo ${mode.label[lang]}. En algún momento, ${dangerWindow}, algo ocurre. Cuando llega a su comprador, el ${catLabel} está ${failPhrase}. El comprador lo rechaza, o paga menos. Y cuando pregunta qué salió mal, la respuesta honesta hoy es: nadie puede decirlo.`,
+    en: `A ${unit} of ${catLabel} leaves your facility in good condition. Then it moves through a ${transit}-${transitUnit.replace(/s$/, '')} ${mode.label.en.toLowerCase()} journey. Somewhere in there, ${dangerWindow}, something happens. By the time it reaches your buyer, the ${catLabel} is ${failPhrase}. The buyer rejects it, or pays less. And when you ask what went wrong, the honest answer, today, is: nobody can say.`,
+    es: `Un ${unit} de ${catLabel} sale de sus instalaciones en buen estado. Luego atraviesa un trayecto ${byMode(mode, 'es')} de ${transit} ${transitUnit}. En algún momento, ${dangerWindow}, algo ocurre. Cuando llega a su comprador, la carga muestra el daño: ${failPhrase}. El comprador lo rechaza, o paga menos. Y cuando pregunta qué salió mal, la respuesta honesta hoy es: nadie puede decirlo.`,
   };
 
   return {
@@ -576,6 +618,15 @@ export function countScores(maturity: MaturityKey): { pass: number; partial: num
 
 export function getFailedDimensions(maturity: MaturityKey, lang: Lang): string[] {
   return DIMENSIONS.filter(d => d.scores[maturity] === 'fail').map(d => d.label[lang].toLowerCase());
+}
+
+/** A region or market from the assessment lists, in the report's language ("Latin America" → "América Latina"). */
+export function placeLabel(value: string, lang: Lang): string {
+  for (const list of ['origins', 'destinations'] as const) {
+    const i = COPY.en[list].indexOf(value) >= 0 ? COPY.en[list].indexOf(value) : COPY.es[list].indexOf(value);
+    if (i >= 0) return COPY[lang][list][i];
+  }
+  return value;
 }
 
 export function getModeUnit(mode: Mode, lang: Lang): string {
@@ -602,7 +653,7 @@ export function getGapSummary(maturity: MaturityKey, cat: Category, mode: Mode, 
   const canAnswer = pass + partial;
   const failed = getFailedDimensions(maturity, lang);
   const failedStr = failed.slice(0, 3).join(', ') + (failed.length > 3 ? `, and ${failed.length - 3} more` : '');
-  const failedStrEs = failed.slice(0, 3).join(', ') + (failed.length > 3 ? ` y ${failed.length - 3} más` : '');
+  const failedStrEs = failed.slice(0, 3).join(', ') + (failed.length > 3 ? `, y ${failed.length - 3} más` : '');
 
   if (lang === 'en') {
     return `Here's the honest summary: your current setup can address ${canAnswer} of the 9 dimensions, and the ones it can't — ${failedStr} — are exactly the ones that determine whether a loss gets recovered or absorbed.`;

@@ -132,9 +132,6 @@ export default function InstallAndroidPage() {
         </div>
 
         {/* Steps */}
-        <h2 className="font-display text-[13px] uppercase tracking-[0.12em] text-suply-black/40 mb-4">
-          {lang === "en" ? "STEP BY STEP" : "安装步骤"}
-        </h2>
         <div className="flex flex-col gap-5">
           {s.map((step) => (
             <div key={step.n} className="flex gap-4">

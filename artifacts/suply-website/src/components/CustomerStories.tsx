@@ -1,5 +1,6 @@
 import React from "react";
 import { useLang } from "../i18n/LangContext";
+import { STAT_LINE } from "../brief/stories";
 
 /* ─── Stat data ──────────────────────────────────────────────────────────── */
 
@@ -20,30 +21,27 @@ function StoryCard({ story, i, statContexts }: {
   return (
     <div className="bg-suply-off-white rounded-[20px] overflow-hidden flex flex-col h-full">
       <div className="bg-suply-black px-7 pt-7 pb-6">
-        <p className="text-suply-white/70 text-[10px] font-sans uppercase tracking-[0.12em] mb-4">
-          {story.commodity} — {story.route}
-        </p>
         <p className="font-display font-extrabold text-suply-white leading-none text-[40px]">
           {EVIDENCE[i]?.stat}
           {EVIDENCE[i]?.statSuffix && (
             <span className="font-mono font-normal text-[14px] text-suply-white/60 ml-1">{EVIDENCE[i].statSuffix}</span>
           )}
         </p>
-        <p className="text-suply-white/60 text-[9px] font-mono uppercase tracking-[0.18em] mt-2">
+        <p className="text-suply-white/65 text-[14px] font-sans mt-2">
           {statContexts[i]}
         </p>
       </div>
       <div className="p-7 flex flex-col flex-1 bg-suply-off-white">
         <div className="flex flex-wrap gap-2 mb-5">
-          <span className="inline-flex items-center bg-suply-black text-suply-white text-[11px] font-sans font-medium uppercase tracking-[0.08em] px-3 py-[5px] rounded-full">
+          <span className="inline-flex items-center bg-suply-black text-suply-white text-[13px] font-sans font-medium px-3 py-[5px] rounded-full">
             {story.commodity}
           </span>
-          <span className="inline-flex items-center bg-suply-black/8 text-suply-black text-[11px] font-sans font-medium uppercase tracking-[0.06em] px-3 py-[5px] rounded-full">
+          <span className="inline-flex items-center bg-suply-black/8 text-suply-black text-[13px] font-sans font-medium px-3 py-[5px] rounded-full">
             {story.route}
           </span>
         </div>
         <ul className="space-y-2 flex-1">
-          {story.outcomes.map((outcome, j) => (
+          {story.outcomes.filter((_, j) => j !== STAT_LINE[i]).map((outcome, j) => (
             <li key={j} className="bg-suply-black/5 rounded-[10px] px-4 py-3 text-[14px] text-suply-black leading-[1.55]">
               {outcome}
             </li>
@@ -56,9 +54,17 @@ function StoryCard({ story, i, statContexts }: {
 
 /* ─── Section ────────────────────────────────────────────────────────────── */
 
-export function CustomerStories() {
+/**
+ * On a tailored page the brief already tells the matching story: `exclude` leaves it out here.
+ * `lead` puts the story closest to the visitor first.
+ */
+export function CustomerStories({ exclude = null, lead = null }: { exclude?: number | null; lead?: number | null } = {}) {
   const { t } = useLang();
-  const { stories, statContexts } = t.customerStories;
+  const { statContexts } = t.customerStories;
+  const stories = t.customerStories.stories
+    .map((story, i) => ({ story, i }))
+    .filter(({ i }) => i !== exclude)
+    .sort((a, b) => Number(b.i === lead) - Number(a.i === lead));
 
   return (
     <section className="w-full bg-suply-white pt-[96px] lg:pt-[160px] pb-[56px] lg:pb-[80px]">
@@ -70,7 +76,7 @@ export function CustomerStories() {
 
       {/* Mobile carousel */}
       <div className="sm:hidden flex gap-5 overflow-x-auto snap-x snap-mandatory scrollbar-hide pl-[32px]">
-        {stories.map((story, i) => (
+        {stories.map(({ story, i }) => (
           <div key={i} className="snap-start flex-shrink-0 w-[82vw]">
             <StoryCard story={story} i={i} statContexts={statContexts} />
           </div>
@@ -79,8 +85,8 @@ export function CustomerStories() {
       </div>
 
       {/* Tablet + desktop grid */}
-      <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-6 px-[32px] md:px-[48px] lg:px-[80px]">
-        {stories.map((story, i) => (
+      <div className={`hidden sm:grid sm:grid-cols-2 ${stories.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"} gap-6 px-[32px] md:px-[48px] lg:px-[80px]`}>
+        {stories.map(({ story, i }) => (
           <StoryCard key={i} story={story} i={i} statContexts={statContexts} />
         ))}
       </div>

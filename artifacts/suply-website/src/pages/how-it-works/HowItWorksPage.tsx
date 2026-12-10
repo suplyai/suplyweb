@@ -139,21 +139,11 @@ function LearnMore({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Kicker({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
-  return (
-    <p className={cn("text-xs font-bold uppercase tracking-[0.25em] mb-4", dark ? "text-white/40" : "text-suply-black/40")}>
-      {children}
-    </p>
-  );
-}
-
 function Outcome({ children }: { children: React.ReactNode }) {
-  const { lang } = useLang();
   return (
     <div className="mt-8 flex items-start gap-3 rounded-2xl bg-suply-mint/25 border border-suply-mint/50 p-4 md:p-5 max-w-2xl text-left">
       <ArrowRight className="w-5 h-5 shrink-0 mt-1" />
       <div>
-        <span className="font-bold uppercase tracking-widest text-[11px] block mb-1 text-suply-black/50">{lang === "es" ? "El resultado" : "The outcome"}</span>
         <p className="text-[15px] md:text-base font-medium leading-relaxed text-suply-black">{children}</p>
       </div>
     </div>
@@ -333,7 +323,7 @@ export default function HowItWorksPage() {
             {currentScene === "intro" && (
               <div className="grid md:grid-cols-2 gap-12 lg:gap-24 items-center">
                 <div>
-                  <h1 className="text-[44px] md:text-[64px] lg:text-[84px] leading-[0.9] font-display uppercase tracking-[-0.02em] mb-5">
+                  <h1 className="text-[44px] md:text-[64px] lg:text-[84px] leading-[0.9] font-display uppercase tracking-tight mb-5">
                     {es ? <>Resultados.<br />No más<br />paneles.</> : <>Outcomes.<br />Not more<br />dashboards.</>}
                   </h1>
                   <p className="text-lg md:text-xl leading-relaxed text-suply-black/80 font-medium mb-5">
@@ -383,7 +373,7 @@ export default function HowItWorksPage() {
 
             {currentScene === "picker" && (
               <div className="text-center w-full max-w-4xl mx-auto">
-                <h2 className="text-[40px] md:text-[64px] font-display uppercase mb-4">{L("Choose your cargo", "Elige tu carga")}</h2>
+                <h2 className="text-[40px] md:text-[64px] font-display uppercase mb-4">{L("Choose your cargo", "Elija su carga")}</h2>
                 <p className="text-xl text-suply-black/70 mb-12">{L("Temperature means nothing without biology. What are we shipping?", "La temperatura no significa nada sin biología. ¿Qué vamos a enviar?")}</p>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                   {(["roses", "blueberries", "avocados"] as NonNullable<CargoType>[]).map((c) => (
@@ -402,7 +392,7 @@ export default function HowItWorksPage() {
                         cargo === c ? "border-suply-black bg-suply-black text-white" : "border-suply-black/10 bg-white hover:border-suply-black/30 hover:-translate-y-2"
                       )}
                     >
-                      <span className={cn("text-xs font-bold uppercase tracking-[0.25em] mb-3 flex items-center gap-1.5", cargo === c ? "text-white/50" : "text-suply-black/40")}>
+                      <span className={cn("text-[13px] font-bold mb-3 flex items-center gap-1.5", cargo === c ? "text-white/50" : "text-suply-black/40")}>
                         {CARGO_SPECS[c!].mode === "air" ? <Plane className="w-3.5 h-3.5" /> : <Ship className="w-3.5 h-3.5" />}
                         {CARGO_SPECS[c!].modeLabel}
                       </span>
@@ -419,8 +409,8 @@ export default function HowItWorksPage() {
                   ))}
                 </div>
                 {!cargo && (
-                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-8 text-sm font-bold uppercase tracking-widest text-suply-black/40">
-                    {L("Select one to continue", "Selecciona una para continuar")}
+                  <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="mt-8 text-sm font-bold text-suply-black/40">
+                    {L("Select one to continue", "Seleccione una para continuar")}
                   </motion.p>
                 )}
               </div>
@@ -429,7 +419,6 @@ export default function HowItWorksPage() {
             {currentScene === "paths" && (
               <div className="w-full">
                 <div className="max-w-3xl mb-8">
-                  <Kicker>{L("Chapter 01: The Signal", "Capítulo 01: La señal")}</Kicker>
                   <h2 className="text-[36px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>Uno vigila.<br/>Uno demuestra.</> : <>One watches.<br/>One proves.</>}</h2>
                   <p className="text-lg md:text-xl text-suply-black/80">
                     {L(
@@ -443,11 +432,10 @@ export default function HowItWorksPage() {
                     <div className="w-12 h-12 bg-suply-mint/40 rounded-full flex items-center justify-center mb-6">
                       <Radio className="w-6 h-6" />
                     </div>
-                    <p className="text-xs font-bold uppercase tracking-[0.25em] text-suply-black/40 mb-2">{L("The Watch", "La vigilancia")}</p>
                     <h3 className="font-display text-2xl uppercase mb-3">{L("The Suply Network", "La red Suply")}</h3>
                     <p className="text-suply-black/70">{L(
                       "120 million gateways worldwide pick up the Echo in transit. Wherever your shipment goes, something is listening. If a reading drifts, you know while there's still time to react.",
-                      "120 millones de gateways en todo el mundo captan el Echo en tránsito. Vaya donde vaya tu envío, algo está escuchando. Si una lectura se desvía, lo sabes mientras aún hay tiempo para reaccionar."
+                      "120 millones de gateways en todo el mundo captan el Echo en tránsito. Vaya donde vaya su envío, algo está escuchando. Si una lectura se desvía, usted lo sabe mientras aún hay tiempo para reaccionar."
                     )}</p>
                   </motion.div>
                   <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="bg-suply-black text-white p-8 rounded-[32px] relative overflow-hidden">
@@ -456,11 +444,10 @@ export default function HowItWorksPage() {
                       <div className="w-12 h-12 bg-suply-peach text-suply-black rounded-full flex items-center justify-center mb-6">
                         <Smartphone className="w-6 h-6" />
                       </div>
-                      <p className="text-xs font-bold uppercase tracking-[0.25em] text-white/40 mb-2">{L("The Proof", "La prueba")}</p>
                       <h3 className="font-display text-2xl uppercase mb-3">{L("The Arrival Scan", "El escaneo de llegada")}</h3>
                       <p className="text-white/75">{L(
                         "When the network flags something, anyone walks within range with the app and pulls the complete history straight off the device. The definitive, evidence-grade record, exactly when you need it.",
-                        "Cuando la red marca algo, cualquiera se acerca con la app y descarga el historial completo directamente del dispositivo. El registro definitivo, con calidad de evidencia, justo cuando lo necesitas."
+                        "Cuando la red marca algo, cualquiera se acerca con la app y descarga el historial completo directamente del dispositivo. El registro definitivo, con calidad de evidencia, justo cuando lo necesita."
                       )}</p>
                     </div>
                   </motion.div>
@@ -468,7 +455,7 @@ export default function HowItWorksPage() {
                 <Outcome>
                   {L(
                     "The network watches everywhere and tells you when to look closer. You act in transit, and land holding the record a claim rests on.",
-                    "La red vigila en todas partes y te dice cuándo mirar más de cerca. Actúas en tránsito y aterrizas con el registro sobre el que se sostiene un reclamo."
+                    "La red vigila en todas partes y le dice cuándo mirar más de cerca. Usted actúa en tránsito y aterriza con el registro sobre el que se sostiene un reclamo."
                   )}
                 </Outcome>
               </div>
@@ -477,17 +464,16 @@ export default function HowItWorksPage() {
             {currentScene === "onboarding" && (
               <div className="w-full">
                 <div className="max-w-3xl">
-                  <Kicker>{L("Chapter 02: The Setup", "Capítulo 02: La configuración")}</Kicker>
                   <h2 className="text-[40px] md:text-[64px] font-display uppercase leading-[0.9] mb-4">{es ? <>Tres identificadores.<br/>Todo el trayecto.</> : <>Three identifiers.<br/>The whole journey.</>}</h2>
                   <p className="text-lg md:text-xl text-suply-black/80 mb-8">
                     {isAir
                       ? L(
                           "Airway bill, device ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
-                          "Guía aérea, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de ti. Sin integraciones, sin feeds de datos, sin proyectos de IT."
+                          "Guía aérea, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
                         )
                       : L(
                           "Container number, device ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
-                          "Número de contenedor, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de ti. Sin integraciones, sin feeds de datos, sin proyectos de IT."
+                          "Número de contenedor, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
                         )}
                   </p>
                 </div>
@@ -523,7 +509,7 @@ export default function HowItWorksPage() {
                 <div className="mt-6 bg-suply-black text-white rounded-[28px] p-6 md:p-8 relative overflow-hidden max-w-4xl">
                   <div className="hero-grain opacity-20" />
                   <div className="relative z-10">
-                    <p className="font-display uppercase tracking-widest text-white/50 text-sm mb-4">{L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}</p>
+                    <p className="font-display text-white/50 text-sm mb-4">{L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}</p>
                     <div className="flex flex-wrap gap-2">
                       {(isAir
                         ? (es
@@ -562,22 +548,22 @@ export default function HowItWorksPage() {
                   {isAir
                     ? L(
                         "The entire journey is reconstructed for you, which flight, which airport, which leg, without your team lifting a finger or connecting a single system.",
-                        "Todo el trayecto se reconstruye por ti, qué vuelo, qué aeropuerto, qué tramo, sin que tu equipo mueva un dedo ni conecte un solo sistema."
+                        "Todo el trayecto se reconstruye por usted, qué vuelo, qué aeropuerto, qué tramo, sin que su equipo mueva un dedo ni conecte un solo sistema."
                       )
                     : L(
                         "The entire journey is reconstructed for you, which vessel, which port, which leg, without your team lifting a finger or connecting a single system.",
-                        "Todo el trayecto se reconstruye por ti, qué buque, qué puerto, qué tramo, sin que tu equipo mueva un dedo ni conecte un solo sistema."
+                        "Todo el trayecto se reconstruye por usted, qué buque, qué puerto, qué tramo, sin que su equipo mueva un dedo ni conecte un solo sistema."
                       )}
                 </Outcome>
                 <LearnMore>
                   {isAir
                     ? L(
                         "When your freight is rebooked onto another flight, we detect it automatically because we are already tracking that flight. That is how we identify rebookings and measure airport transit time. Satellite device connectivity, reading device data from anywhere on Earth, is on the roadmap for the next 12 to 24 months.",
-                        "Cuando tu carga se reprograma en otro vuelo, lo detectamos automáticamente porque ya estamos siguiendo ese vuelo. Así identificamos reprogramaciones y medimos el tiempo de tránsito en aeropuerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
+                        "Cuando su carga se reprograma en otro vuelo, lo detectamos automáticamente porque ya estamos siguiendo ese vuelo. Así identificamos reprogramaciones y medimos el tiempo de tránsito en aeropuerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
                       )
                     : L(
                         "When the carrier moves your container onto another vessel, we detect it automatically because we are already tracking that vessel. That is how we identify transshipments and measure port dwell. Satellite device connectivity, reading device data from anywhere on Earth, is on the roadmap for the next 12 to 24 months.",
-                        "Cuando el transportista mueve tu contenedor a otro buque, lo detectamos automáticamente porque ya estamos siguiendo ese buque. Así identificamos transbordos y medimos la espera en puerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
+                        "Cuando el transportista mueve su contenedor a otro buque, lo detectamos automáticamente porque ya estamos siguiendo ese buque. Así identificamos transbordos y medimos la espera en puerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
                       )}
                 </LearnMore>
               </div>
@@ -586,8 +572,7 @@ export default function HowItWorksPage() {
             {currentScene === "profile" && (
               <div className="grid md:grid-cols-2 gap-16 items-center">
                 <div className="order-2 md:order-1 relative aspect-square bg-white rounded-[40px] p-8 md:p-12 shadow-sm border border-black/5 flex flex-col justify-center">
-                  <div className="absolute top-6 left-6 right-6 flex justify-between items-start">
-                    <span className="font-display text-sm uppercase tracking-widest text-suply-black/40">{L("Commodity Profile", "Perfil del producto")}</span>
+                  <div className="absolute top-6 left-6 right-6 flex justify-end items-start">
                     <ShieldCheck className="w-6 h-6 text-suply-mint" />
                   </div>
                   <h3 className="font-display text-[48px] uppercase leading-none mb-8">{spec?.name || L("Cargo", "Carga")}</h3>
@@ -607,7 +592,6 @@ export default function HowItWorksPage() {
                   </div>
                 </div>
                 <div className="order-1 md:order-2">
-                  <Kicker>{L("Chapter 03: The Rulebook", "Capítulo 03: El reglamento")}</Kicker>
                   <h2 className="text-[40px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>No todos los picos<br/>son iguales.</> : <>Not all spikes<br/>are created equal.</>}</h2>
                   <p className="text-lg md:text-xl text-suply-black/80 mb-4">
                     {L(
@@ -615,7 +599,7 @@ export default function HowItWorksPage() {
                       "Una lectura de temperatura por sí sola no significa nada. 28°C está bien para carga seca y es catastrófico para langosta viva. Por eso cada envío se juzga contra un perfil de producto: más de 120, en nueve categorías."
                     )}
                   </p>
-                  <p className="text-sm font-bold uppercase tracking-widest text-suply-black/40 mb-3">{L("Each profile carries", "Cada perfil incluye")}</p>
+                  <p className="text-sm font-bold text-suply-black/40 mb-3">{L("Each profile carries", "Cada perfil incluye")}</p>
                   <div className="flex flex-wrap gap-2 mb-2">
                     {(es
                       ? [
@@ -653,7 +637,7 @@ export default function HowItWorksPage() {
                   <LearnMore>
                     {L(
                       "You can override any field if your spec is tighter than standard, or create a fully private custom profile for a novel packaging format, a proprietary blend, or a pharmaceutical product. When a shipment is created, the platform resolves its spec through a hierarchy: master profile with your overrides applied, then custom profile, then a simple fallback.",
-                      "Puedes sobrescribir cualquier campo si tu spec es más estricta que la estándar, o crear un perfil personalizado totalmente privado para un formato de empaque nuevo, una mezcla propietaria o un producto farmacéutico. Cuando se crea un envío, la plataforma resuelve su spec por jerarquía: perfil maestro con tus ajustes aplicados, luego perfil personalizado, luego un respaldo simple."
+                      "Puede sobrescribir cualquier campo si su spec es más estricta que la estándar, o crear un perfil personalizado totalmente privado para un formato de empaque nuevo, una mezcla propietaria o un producto farmacéutico. Cuando se crea un envío, la plataforma resuelve su spec por jerarquía: perfil maestro con sus ajustes aplicados, luego perfil personalizado, luego un respaldo simple."
                     )}
                   </LearnMore>
                 </div>
@@ -662,7 +646,6 @@ export default function HowItWorksPage() {
 
             {currentScene === "alert" && (
               <div className="w-full text-center">
-                <Kicker>{L("Chapter 04: The Filter", "Capítulo 04: El filtro")}</Kicker>
                 <h2 className="text-[40px] md:text-[64px] font-display uppercase leading-[0.9] mb-6">{es ? <>Solo alertas<br/>que importan</> : <>Meaningful Alerts<br/>Only</>}</h2>
                 <div className="max-w-3xl mx-auto mb-10">
                   <p className="text-lg md:text-xl text-suply-black/80">
@@ -680,34 +663,34 @@ export default function HowItWorksPage() {
                       "Below-minimum readings within 2.5°C of the floor, lasting under 60 minutes. That's the reefer's normal cooling cycle. Otherwise every frozen shipment would \"breach\" daily.",
                       "Lecturas por debajo del mínimo dentro de 2,5°C del piso, con duración menor a 60 minutos. Ese es el ciclo normal de enfriamiento del reefer. De lo contrario, cada envío congelado estaría \"en incumplimiento\" a diario."
                     )}</p>
-                    <span className="mt-auto inline-flex items-center w-max px-3 py-1 bg-black/5 rounded-full text-sm font-bold uppercase tracking-wider">{L("Filtered Out", "Filtrado")}</span>
+                    <span className="mt-auto inline-flex items-center w-max px-3 py-1 bg-black/5 rounded-full text-sm font-bold">{L("Filtered Out", "Filtrado")}</span>
                   </div>
                   <div className="bg-white p-8 rounded-[32px] opacity-60 flex flex-col">
                     <h3 className="font-bold text-xl mb-2">{L("2. Brief Spikes", "2. Picos breves")}</h3>
                     <p className="text-suply-black/70 mb-6">{es
                       ? `Excursiones por debajo de la tolerancia a picos del producto (${spec ? spec.spike.toLowerCase() : "normalmente 30 minutos"}). Una puerta que se abre o un fallo del sensor, no una falla.`
                       : `Excursions under the commodity's spike tolerance (${spec ? spec.spike : "typically 30 minutes"}). A door opening or a sensor glitch, not a failure.`}</p>
-                    <span className="mt-auto inline-flex items-center w-max px-3 py-1 bg-black/5 rounded-full text-sm font-bold uppercase tracking-wider">{L("Filtered Out", "Filtrado")}</span>
+                    <span className="mt-auto inline-flex items-center w-max px-3 py-1 bg-black/5 rounded-full text-sm font-bold">{L("Filtered Out", "Filtrado")}</span>
                   </div>
                   <div className="bg-suply-peach p-8 rounded-[32px] shadow-lg border border-red-500/20 flex flex-col">
                     <h3 className="font-bold text-xl mb-2">{L("3. Sustained Deviations", "3. Desviaciones sostenidas")}</h3>
                     <p className="text-suply-black/80 mb-6">{es
                       ? `Excursiones que superan el umbral sostenido (${spec ? spec.sustained.toLowerCase() : "normalmente 2 horas"}). Territorio real, material, de reclamos de alto riesgo.`
                       : `Excursions past the sustained threshold (${spec ? spec.sustained : "typically 2 hours"}). Real, material, high-risk claim territory.`}</p>
-                    <span className="mt-auto inline-flex items-center gap-2 w-max px-3 py-1 bg-red-500 text-white rounded-full text-sm font-bold uppercase tracking-wider">
+                    <span className="mt-auto inline-flex items-center gap-2 w-max px-3 py-1 bg-red-500 text-white rounded-full text-sm font-bold">
                       <AlertTriangle className="w-4 h-4" /> {L("Alert Sent", "Alerta enviada")}
                     </span>
                   </div>
                 </div>
                 <div className="flex flex-wrap justify-center gap-2 mt-6">
-                  <span className="px-3 py-1.5 bg-white border border-black/5 rounded-full text-xs md:text-sm font-medium">{L("4-hour dedup: one alert per shipment breach, you already know", "Dedup de 4 horas: una alerta por incumplimiento por envío, ya lo sabes")}</span>
+                  <span className="px-3 py-1.5 bg-white border border-black/5 rounded-full text-xs md:text-sm font-medium">{L("4-hour dedup: one alert per shipment breach, you already know", "Dedup de 4 horas: una alerta por incumplimiento por envío, ya lo sabe")}</span>
                   <span className="px-3 py-1.5 bg-white border border-black/5 rounded-full text-xs md:text-sm font-medium">{L("Per-recipient throttle: no one gets paged twice for the same thing", "Límite por destinatario: nadie recibe dos avisos por lo mismo")}</span>
                 </div>
                 <div className="max-w-2xl mx-auto flex justify-center">
                   <Outcome>
                     {L(
                       "If we send an alert, act on it. If we don't, trust that nothing warranting your attention has happened. This is where the intelligence layer earns its keep.",
-                      "Si enviamos una alerta, actúa. Si no, confía en que no ha pasado nada que merezca tu atención. Aquí es donde la capa de inteligencia se gana su lugar."
+                      "Si enviamos una alerta, actúe. Si no, confíe en que no ha pasado nada que merezca su atención. Aquí es donde la capa de inteligencia se gana su lugar."
                     )}
                   </Outcome>
                 </div>
@@ -717,7 +700,6 @@ export default function HowItWorksPage() {
             {currentScene === "phase" && (
               <div className="grid md:grid-cols-2 gap-16 items-center">
                 <div>
-                  <Kicker>{L("Chapter 05: The Map", "Capítulo 05: El mapa")}</Kicker>
                   <h2 className="text-[40px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>Dónde ocurrió<br/>lo cambia todo.</> : <>Where it happened<br/>changes everything.</>}</h2>
                   <p className="text-lg md:text-xl text-suply-black/80 mb-6">
                     {L(
@@ -756,7 +738,7 @@ export default function HowItWorksPage() {
                       <div key={name} className={cn("flex items-center gap-4 p-4 rounded-2xl", highlight ? "bg-suply-peach" : "bg-white")}>
                         <MapPin className="text-suply-black w-5 h-5 shrink-0" />
                         <div>
-                          <p className="font-bold text-sm uppercase tracking-wider">{name}</p>
+                          <p className="font-bold text-sm">{name}</p>
                           <p className="text-suply-black/60 text-sm">{desc}</p>
                         </div>
                       </div>
@@ -772,11 +754,11 @@ export default function HowItWorksPage() {
                     {isAir
                       ? L(
                           "Phases are computed automatically from carrier milestones and live flight tracking, so we know which flight your freight is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the device is somewhere expected. For ocean freight the phases are origin port, vessel leg, port dwell, and post-arrival.",
-                          "Las fases se calculan automáticamente a partir de los hitos del transportista y el tracking de vuelos en vivo, así que sabemos en qué vuelo va tu carga en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga marítima las fases son puerto de origen, tramo de buque, espera en puerto y post-llegada."
+                          "Las fases se calculan automáticamente a partir de los hitos del transportista y el tracking de vuelos en vivo, así que sabemos en qué vuelo va su carga en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga marítima las fases son puerto de origen, tramo de buque, espera en puerto y post-llegada."
                         )
                       : L(
                           "Phases are computed automatically from carrier milestones and our own satellite-AIS vessel tracking, so we know which vessel your container is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the device is somewhere expected. For air freight the phases are origin airport, flight leg, airport transit, and post-arrival.",
-                          "Las fases se calculan automáticamente a partir de los hitos del transportista y nuestro propio tracking AIS satelital de buques, así que sabemos en qué buque va tu contenedor en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga aérea las fases son aeropuerto de origen, tramo de vuelo, tránsito en aeropuerto y post-llegada."
+                          "Las fases se calculan automáticamente a partir de los hitos del transportista y nuestro propio tracking AIS satelital de buques, así que sabemos en qué buque va su contenedor en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga aérea las fases son aeropuerto de origen, tramo de vuelo, tránsito en aeropuerto y post-llegada."
                         )}
                   </LearnMore>
                 </div>
@@ -784,7 +766,7 @@ export default function HowItWorksPage() {
                   <div className="hero-grain opacity-20" />
                   <div className="flex justify-between items-center relative z-10">
                     <span className="font-display uppercase tracking-widest text-white/50">{L("Phase Model", "Modelo de fases")}</span>
-                    <span className="px-3 py-1 bg-white/10 rounded-full text-xs font-bold uppercase tracking-wider">{isAir ? L("Air Freight", "Carga aérea") : L("Ocean Freight", "Carga marítima")}</span>
+                    <span className="px-3 py-1 bg-white/10 rounded-full text-[12px] font-bold">{isAir ? L("Air Freight", "Carga aérea") : L("Ocean Freight", "Carga marítima")}</span>
                   </div>
                   <div className="relative z-10 space-y-6 mt-12">
                     <div className="h-1 w-full bg-white/10 rounded-full relative">
@@ -793,7 +775,7 @@ export default function HowItWorksPage() {
                       <div className="absolute top-1/2 left-[20%] -translate-y-1/2 w-3 h-3 bg-white rounded-full" />
                       <div className="absolute top-1/2 left-[60%] -translate-y-1/2 w-4 h-4 bg-suply-peach rounded-full shadow-[0_0_15px_rgba(255,180,150,0.5)] border-2 border-white" />
                     </div>
-                    <div className="flex justify-between text-xs font-bold uppercase tracking-wider text-white/50">
+                    <div className="flex justify-between text-[13px] font-bold text-white/50">
                       <span>{L("Origin", "Origen")}</span>
                       <span className="text-suply-peach">{isAir ? L("Airport transit", "Tránsito en aeropuerto") : L("Transshipment", "Transbordo")}</span>
                       <span>{L("Arrival", "Llegada")}</span>
@@ -808,7 +790,6 @@ export default function HowItWorksPage() {
 
             {currentScene === "verdict" && (
               <div className="w-full text-center">
-                <Kicker>{L("Chapter 06: The Judgment", "Capítulo 06: El juicio")}</Kicker>
                 <h2 className="text-[48px] md:text-[72px] font-display uppercase leading-[0.9] mb-4">{L("The Verdict", "El veredicto")}</h2>
                 <p className="text-lg md:text-xl text-suply-black/80 max-w-3xl mx-auto mb-10">
                   {L(
@@ -834,7 +815,7 @@ export default function HowItWorksPage() {
                     <h3 className="font-display text-3xl uppercase mb-2">{L("Borderline", "Al límite")}</h3>
                     <p className="text-suply-black/70">{L(
                       "At least one real excursion, but every one was spike-only, under 30 minutes each. Inspect on receipt.",
-                      "Al menos una excursión real, pero todas fueron solo picos, de menos de 30 minutos cada una. Inspecciona al recibir."
+                      "Al menos una excursión real, pero todas fueron solo picos, de menos de 30 minutos cada una. Inspeccione al recibir."
                     )}</p>
                   </motion.div>
                   <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }} className="bg-suply-black text-white p-8 rounded-[32px] shadow-xl relative overflow-hidden">
@@ -855,7 +836,7 @@ export default function HowItWorksPage() {
                   <Outcome>
                     {L(
                       "You, your counterparty, and your insurer all read the same verdict, computed the same way, from the same data. Nothing to argue about.",
-                      "Tú, tu contraparte y tu asegurador leen el mismo veredicto, calculado de la misma forma, con los mismos datos. No hay nada que discutir."
+                      "Usted, su contraparte y su asegurador leen el mismo veredicto, calculado de la misma forma, con los mismos datos. No hay nada que discutir."
                     )}
                   </Outcome>
                 </div>
@@ -883,7 +864,7 @@ export default function HowItWorksPage() {
                       <div className="h-4 w-1/2 bg-black/10 rounded-full" />
                     </div>
                     <div className="bg-suply-mint/20 p-6 rounded-xl border border-suply-mint mb-8">
-                      <span className="font-bold uppercase tracking-widest text-xs block mb-2">{L("Verdict", "Veredicto")}</span>
+                      <span className="font-bold text-[13px] block mb-2">{L("Verdict", "Veredicto")}</span>
                       <span className="font-display text-4xl uppercase text-suply-black">{L("In Spec", "En spec")}</span>
                     </div>
                     <div className="space-y-3 mt-auto">
@@ -906,15 +887,14 @@ export default function HowItWorksPage() {
                   </motion.div>
                 </div>
                 <div>
-                  <Kicker>{L("Chapter 07: The Evidence", "Capítulo 07: La evidencia")}</Kicker>
-                  <h2 className="text-[40px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>La evidencia<br/>que tu asegurador necesita.</> : <>The evidence<br/>your insurer needs.</>}</h2>
+                  <h2 className="text-[40px] md:text-[56px] font-display uppercase leading-[0.9] mb-4">{es ? <>La evidencia<br/>que su asegurador necesita.</> : <>The evidence<br/>your insurer needs.</>}</h2>
                   <p className="text-lg md:text-xl text-suply-black/80 mb-4">
                     {L(
                       "One PDF, designed for professional use. The document you send to your insurer, claims adjuster, auditor, or quality team.",
-                      "Un solo PDF, diseñado para uso profesional. El documento que envías a tu asegurador, ajustador de reclamos, auditor o equipo de calidad."
+                      "Un solo PDF, diseñado para uso profesional. El documento que envía a su asegurador, ajustador de reclamos, auditor o equipo de calidad."
                     )}
                   </p>
-                  <p className="text-sm font-bold uppercase tracking-widest text-suply-black/40 mb-3">{L("Inside every report", "Dentro de cada informe")}</p>
+                  <p className="text-sm font-bold text-suply-black/40 mb-3">{L("Inside every report", "Dentro de cada informe")}</p>
                   <div className="flex flex-wrap gap-2 mb-2">
                     {(es
                       ? [
@@ -942,7 +922,7 @@ export default function HowItWorksPage() {
                   <Outcome>
                     {L(
                       "You don't have to explain the data. The report makes the case for you, and the counter-evidence keeps it honest, so the other side trusts it too.",
-                      "No tienes que explicar los datos. El informe presenta el caso por ti, y la contraevidencia lo mantiene honesto, así la otra parte también confía en él."
+                      "No tiene que explicar los datos. El informe presenta el caso por usted, y la contraevidencia lo mantiene honesto, así la otra parte también confía en él."
                     )}
                   </Outcome>
                   <LearnMore>
@@ -974,7 +954,7 @@ export default function HowItWorksPage() {
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <Button onClick={openCal} size="lg" className="bg-suply-black text-suply-off-white hover:bg-suply-black/80 rounded-full px-12 py-8 text-xl font-bold">
-                    {L("Talk to us", "Habla con nosotros")} <ArrowRight className="w-5 h-5 ml-2" />
+                    {L("Talk to us", "Hable con nosotros")} <ArrowRight className="w-5 h-5 ml-2" />
                   </Button>
                   <Button asChild size="lg" variant="outline" className="border-suply-black text-suply-black hover:bg-suply-black/5 rounded-full px-12 py-8 text-xl font-bold bg-transparent">
                     <Link href={homeHref}>{L("Back to Home", "Volver al inicio")}</Link>
@@ -1006,8 +986,8 @@ export default function HowItWorksPage() {
       </button>
 
       {/* Mobile Swipe Hint */}
-      <div className="absolute bottom-8 left-0 right-0 text-center md:hidden text-suply-black/40 text-xs font-bold uppercase tracking-widest flex items-center justify-center gap-2">
-        <ArrowLeft className="w-3 h-3" /> {L("Swipe", "Desliza")} <ArrowRight className="w-3 h-3" />
+      <div className="absolute bottom-8 left-0 right-0 text-center md:hidden text-suply-black/40 text-[13px] font-bold flex items-center justify-center gap-2">
+        <ArrowLeft className="w-3 h-3" /> {L("Swipe", "Deslice")} <ArrowRight className="w-3 h-3" />
       </div>
     </div>
   );

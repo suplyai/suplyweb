@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
 import runtimeErrorOverlay from "@replit/vite-plugin-runtime-error-modal";
+import { earlyLangScript } from "./src/i18n/langPreference";
 
 const isSsrBuild = !!process.env.BUILD_SSR;
 
@@ -31,6 +32,13 @@ if (!process.env.BASE_PATH && !isSsrBuild) {
 export default defineConfig({
   base: basePath,
   plugins: [
+    {
+      // Moves a visitor who reads Spanish to the Spanish page before anything is drawn.
+      name: "suply-early-lang",
+      transformIndexHtml: () => [
+        { tag: "script", children: earlyLangScript(basePath), injectTo: "head-prepend" },
+      ],
+    },
     react(),
     tailwindcss({ optimize: false }),
     ...(isSsrBuild ? [] : [runtimeErrorOverlay()]),

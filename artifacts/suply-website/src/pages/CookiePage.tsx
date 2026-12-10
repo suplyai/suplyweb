@@ -70,7 +70,6 @@ export default function CookiePage() {
               <CookieTable rows={[
                 { name: "session", purpose: "Maintains your authenticated session on the Suply platform.", duration: "Session" },
                 { name: "csrf_token", purpose: "Protects against cross-site request forgery attacks.", duration: "Session" },
-                { name: "suply-lang-banner-v1", purpose: "Remembers whether you have dismissed or responded to the language suggestion banner.", duration: "1 year" },
               ]} />
             </>
           ),
@@ -82,7 +81,13 @@ export default function CookiePage() {
               <P>These cookies remember choices you make to provide a more personalised experience. You can disable them, but this may affect your experience.</P>
               <CookieTable rows={[
                 { name: "suply_theme", purpose: "Remembers your display preferences.", duration: "1 year" },
-                { name: "suply_locale", purpose: "Remembers your language preference if you have explicitly selected one.", duration: "1 year" },
+                { name: "suply-lang-v1 (local storage)", purpose: "Remembers the language the site is shown in: the one you chose, or Spanish if your browser is set to Spanish or you are visiting from a Spanish-speaking country. Change it any time with the EN/ES switch or \"View in English\".", duration: "Until you change it" },
+                { name: "suply-lang-switched (session storage)", purpose: "Shows the note that a page was switched to Spanish for you, until you choose a language.", duration: "Session" },
+                { name: "suply-visitor-country (session storage)", purpose: "The country your visit comes from, worked out from your connection's address and kept for this visit only, so we do not look it up on every page. Used to pick the language and the examples shown.", duration: "Session" },
+                { name: "suply_company", purpose: "Set only if you enter your company website on the home page. Remembers that website and the choices you made (such as what you ship), so the site stays tailored to your company when you come back. Choose Reset on the home page to clear it.", duration: "400 days" },
+                { name: "suply-personalisation-v1 (local storage)", purpose: "Keeps the tailored view for your company on this device, so the page does not need to look your company up again. Cleared when you choose Reset.", duration: "Until reset" },
+                { name: "suply-visit-v1 (session storage)", purpose: "Marks the start of a visit, so a return visit with a remembered company is recognised once.", duration: "Session" },
+                { name: "suply-activity-session-v1 (session storage)", purpose: "A random identifier for this visit, used only while the page is tailored to a company, so what was looked at on that visit is recorded together. Not linked to your name or email address.", duration: "Session" },
               ]} />
             </>
           ),

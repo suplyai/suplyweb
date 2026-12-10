@@ -19,15 +19,6 @@
   margin: 0 auto;
 }
 
-.partners-kicker {
-  font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: .12em;
-  line-height: 1.3;
-  text-transform: uppercase;
-  font-weight: 500;
-}
-
 .partners-heading {
   font-family: var(--font-display);
   font-weight: 800;
@@ -107,10 +98,9 @@
 
 .partners-table th {
   text-align: left;
-  color: hsl(var(--suply-black) / .5);
-  font-size: 10px;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  color: hsl(var(--suply-black) / .6);
+  font-size: 13px;
+  font-weight: 600;
   padding: 10px 5px;
   border-bottom: 1px solid hsl(var(--suply-black) / .12);
 }
@@ -180,10 +170,8 @@
 }
 
 .partners-perspective-location {
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .06em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .partners-perspective-mark {
@@ -356,7 +344,7 @@
   }
 
   .partners-table th {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .partners-table td,

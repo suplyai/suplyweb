@@ -13,76 +13,76 @@ const COPY = {
   en: {
     title: "Data Loggers vs Real-Time Trackers vs Cold Chain Intelligence | Suply",
     metaDescription:
-      "USB data loggers, real-time trackers, and cold chain intelligence compared: cost, coverage, claims evidence, and scale. Which cold chain monitoring is right for exporters?",
+      "USB data loggers, real-time trackers, and cold chain intelligence compared: timing, journey context, claims evidence and coverage. Which cold chain monitoring is right for exporters?",
     label: "COMPARISON",
     headline: "Data loggers vs cold chain intelligence.",
     directAnswer:
-      "A data logger records temperature but only reveals it after arrival — too late to act, and easy to dispute. A real-time tracker streams readings but goes dark in steel containers and costs too much to put on every shipment. Cold chain intelligence records continuously, explains what happened, and produces signed evidence a claim can rest on.",
+      "A data logger records temperature but only reveals it after arrival: too late to act, and easy to dispute. A real-time tracker shows you readings as they happen, which is a big step up. Cold chain intelligence adds what the readings mean: what happened, where, in whose custody, and signed evidence a claim can rest on.",
     tableCaption: "Cold chain monitoring options compared",
     colCriterion: "Criterion",
     colLogger: "USB data logger",
-    colTracker: "Real-time (SIM) tracker",
+    colTracker: "Real-time tracker",
     colSuply: "Suply cold chain intelligence",
     rows: [
       {
-        criterion: "When you learn about a failure",
-        logger: "After arrival, once someone plugs it in",
-        tracker: "In transit — when there is cellular signal",
-        suply: "In transit, at every gateway check-in, with the full log since the last one",
+        criterion: "When you learn about a problem",
+        logger: "After arrival, once someone downloads it",
+        tracker: "In transit, as readings come in",
+        suply: "In transit, with an alert that says what it means for the cargo",
       },
       {
-        criterion: "Coverage inside containers & at depots",
-        logger: "N/A — no transmission at all",
-        tracker: "Goes dark in steel containers and coverage blackspots",
-        suply: "Detected by 100M+ surrounding gateways; records continuously regardless",
+        criterion: "Journey context",
+        logger: "None: a timestamp without a place",
+        tracker: "Where the cargo was, on a map",
+        suply: "The vessel or flight, the port milestone, the leg and the shipping document behind every reading",
       },
       {
         criterion: "What you get back",
-        logger: "A CSV to interpret yourself",
-        tracker: "A dot on a map and a temperature line",
-        suply: "A verdict: what happened, where, whose custody, was cargo affected",
+        logger: "A file to interpret yourself",
+        tracker: "Live readings for your team to watch and interpret",
+        suply: "A verdict: what happened, where, in whose custody, and whether the cargo was affected",
+      },
+      {
+        criterion: "Responsibility",
+        logger: "Not shown",
+        tracker: "Where the cargo was, not whose custody it was in",
+        suply: "The leg and the custodian holding the cargo when it happened",
       },
       {
         criterion: "Claims evidence",
-        logger: "Editable file — often challenged by insurers",
-        tracker: "Gap-filled feed — disputes over the missing legs",
+        logger: "A temperature trace, often challenged by insurers",
+        tracker: "Readings, without the cause or custodian attached",
         suply: "Signed, timestamped record plus a ready-to-file claim pack",
       },
       {
-        criterion: "Cost model",
-        logger: "Cheap device, expensive manual process at both ends",
-        tracker: "Too expensive for every shipment — you guess which to monitor",
-        suply: "Designed to go on every shipment, not just the valuable ones",
+        criterion: "Which shipments",
+        logger: "Selected loads, read on arrival",
+        tracker: "Usually the loads you choose to track",
+        suply: "Every shipment: we choose the lowest-cost real-time device for each use case",
       },
       {
-        criterion: "Logistics burden",
-        logger: "Collect, plug in, download, return or discard",
-        tracker: "Charge, pair, and usually return the hardware",
-        suply: "Single-use, non-lithium, nothing to return or recharge",
-      },
-      {
-        criterion: "Air freight paperwork",
-        logger: "Depends on battery type",
-        tracker: "Lithium battery — dangerous-goods handling on every flight",
-        suply: "Non-lithium, non-hazardous — no DG paperwork",
+        criterion: "A record everyone accepts",
+        logger: "One party's file",
+        tracker: "One party's view",
+        suply: "One neutral account every party can read, in their own language",
       },
     ] as Row[],
     verdictLabel: "The bottom line",
     verdict:
-      "Loggers give you data too late. Trackers give you data with gaps. Neither tells you who is responsible. If the goal is fewer losses and closed claims — not more dashboards — the monitoring layer has to explain outcomes, and that is what cold chain intelligence is.",
+      "Loggers give you data too late. Real-time trackers give you data in time, but every reading still has to be explained. Neither tells you who is responsible. If the goal is fewer losses and closed claims, not more dashboards, the monitoring layer has to explain outcomes, and that is what cold chain intelligence is.",
     faqLabel: "Common questions",
     faqs: [
       {
         q: "Is a data logger enough for insurance claims?",
-        a: "Usually not on its own. Logger files are editable and only show temperature, not location or custody, so insurers frequently challenge them. A signed record that ties each excursion to a leg and a custodian is far harder to dispute.",
+        a: "Usually not on its own. Logger files only show temperature, not location or custody, so insurers frequently challenge them. A signed record that ties each excursion to a leg and a custodian is far harder to dispute.",
       },
       {
-        q: "Why not just use a real-time tracker on every shipment?",
-        a: "Cost and coverage. Reusable cellular trackers are too expensive to deploy on every shipment, and they go dark exactly where risk concentrates: inside steel containers, at remote depots, and on overland legs without signal.",
+        q: "I already use real-time trackers. What would Suply add?",
+        a: "The layer above the readings. Live data tells you something moved; Suply tells you what it means for the cargo, where in the journey it happened and whose custody it was in, and gives you signed evidence to act on with a carrier, buyer or insurer. And because we choose the lowest-cost real-time device for each use case, monitoring can go on every shipment, not just the ones you chose to track.",
       },
       {
         q: "What does cold chain intelligence cost compared to a tracker?",
-        a: "Suply is designed to go on every shipment, with no hardware to return, charge, or manage. Reusable real-time trackers add cost to every trip once hardware, SIM plans, and reverse logistics are counted. Pricing is agreed with you, based on your shipments.",
+        a: "Suply is designed to go on every shipment: we choose the lowest-cost device that does the job for each use case, and the intelligence comes with it. Pricing is agreed with you, based on your shipments.",
       },
     ],
     ctaHeadline: "See it on your own lanes.",
@@ -94,80 +94,80 @@ const COPY = {
   es: {
     title: "Registradores de datos vs rastreadores vs inteligencia de cadena de frío | Suply",
     metaDescription:
-      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: coste, cobertura, evidencia para reclamos y escala. ¿Qué monitorización conviene a los exportadores?",
-    label: "COMPARATIVA",
+      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: oportunidad, contexto del trayecto, evidencia para reclamos y cobertura. ¿Qué monitoreo conviene a los exportadores?",
+    label: "COMPARACIÓN",
     headline: "Registradores de datos vs inteligencia de cadena de frío.",
     directAnswer:
-      "Un registrador de datos mide la temperatura pero solo la revela tras la llegada — demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real transmite lecturas pero se desconecta en contenedores de acero y cuesta demasiado para ponerlo en cada envío. La inteligencia de cadena de frío registra de forma continua, explica qué ocurrió y produce evidencia firmada sobre la que puede sostenerse un reclamo.",
-    tableCaption: "Opciones de monitorización de cadena de frío comparadas",
+      "Un registrador de datos mide la temperatura pero solo la revela tras la llegada: demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real le muestra las lecturas a medida que ocurren, lo que ya es un gran avance. La inteligencia de cadena de frío añade lo que significan las lecturas: qué ocurrió, dónde, bajo la custodia de quién, y evidencia firmada sobre la que puede sostenerse un reclamo.",
+    tableCaption: "Opciones de monitoreo de cadena de frío comparadas",
     colCriterion: "Criterio",
     colLogger: "Registrador USB",
-    colTracker: "Rastreador en tiempo real (SIM)",
+    colTracker: "Rastreador en tiempo real",
     colSuply: "Inteligencia de cadena de frío Suply",
     rows: [
       {
-        criterion: "Cuándo te enteras de un fallo",
-        logger: "Tras la llegada, cuando alguien lo conecta",
-        tracker: "En tránsito — cuando hay señal celular",
-        suply: "En tránsito, en cada check-in con un gateway, con el registro completo desde el anterior",
+        criterion: "Cuándo se entera de un problema",
+        logger: "Tras la llegada, cuando alguien lo descarga",
+        tracker: "En tránsito, a medida que llegan las lecturas",
+        suply: "En tránsito, con una alerta que dice qué significa para la carga",
       },
       {
-        criterion: "Cobertura dentro de contenedores y en depósitos",
-        logger: "N/A — no transmite nada",
-        tracker: "Se desconecta en contenedores de acero y zonas sin cobertura",
-        suply: "Detectado por más de 100M de gateways; registra de forma continua igualmente",
+        criterion: "Contexto del trayecto",
+        logger: "Ninguno: una marca de tiempo sin lugar",
+        tracker: "Dónde estaba la carga, en un mapa",
+        suply: "El buque o vuelo, el hito portuario, el tramo y el documento de transporte detrás de cada lectura",
       },
       {
-        criterion: "Qué recibes",
-        logger: "Un CSV que interpretar tú mismo",
-        tracker: "Un punto en un mapa y una línea de temperatura",
-        suply: "Un veredicto: qué ocurrió, dónde, bajo qué custodia, si la carga se vio afectada",
+        criterion: "Qué recibe",
+        logger: "Un archivo que interpretar usted mismo",
+        tracker: "Lecturas en vivo que su equipo debe vigilar e interpretar",
+        suply: "Un veredicto: qué ocurrió, dónde, bajo qué custodia y si la carga se vio afectada",
+      },
+      {
+        criterion: "Responsabilidad",
+        logger: "No se muestra",
+        tracker: "Dónde estaba la carga, no bajo qué custodia",
+        suply: "El tramo y el custodio que tenía la carga cuando ocurrió",
       },
       {
         criterion: "Evidencia para reclamos",
-        logger: "Archivo editable — a menudo cuestionado por aseguradoras",
-        tracker: "Feed con lagunas — disputas sobre los tramos ausentes",
+        logger: "Una traza de temperatura, a menudo cuestionada por las aseguradoras",
+        tracker: "Lecturas, sin la causa ni el custodio vinculados",
         suply: "Registro firmado y con marcas de tiempo, más un expediente de reclamo listo para presentar",
       },
       {
-        criterion: "Modelo de coste",
-        logger: "Dispositivo barato, proceso manual caro en ambos extremos",
-        tracker: "Demasiado caro para cada envío — adivinas cuál monitorizar",
-        suply: "Diseñado para ir en todos los envíos, no solo en los valiosos",
+        criterion: "Qué envíos",
+        logger: "Cargas seleccionadas, leídas a la llegada",
+        tracker: "Normalmente las cargas que elige rastrear",
+        suply: "Todos los envíos: elegimos el dispositivo en tiempo real de menor costo para cada caso de uso",
       },
       {
-        criterion: "Carga logística",
-        logger: "Recoger, conectar, descargar, devolver o desechar",
-        tracker: "Cargar, sincronizar y normalmente devolver el hardware",
-        suply: "Un solo uso, sin litio, nada que devolver ni recargar",
-      },
-      {
-        criterion: "Trámites en flete aéreo",
-        logger: "Depende del tipo de batería",
-        tracker: "Batería de litio — trámites de mercancías peligrosas en cada vuelo",
-        suply: "Sin litio, no peligroso — sin trámites de mercancías peligrosas",
+        criterion: "Un registro que todos aceptan",
+        logger: "El archivo de una parte",
+        tracker: "La vista de una parte",
+        suply: "Un relato neutral que todas las partes pueden leer, en su propio idioma",
       },
     ] as Row[],
     verdictLabel: "En resumen",
     verdict:
-      "Los registradores te dan datos demasiado tarde. Los rastreadores te dan datos con lagunas. Ninguno te dice quién es responsable. Si el objetivo es menos pérdidas y reclamos cerrados — no más paneles — la capa de monitorización tiene que explicar resultados, y eso es la inteligencia de cadena de frío.",
+      "Los registradores le dan datos demasiado tarde. Los rastreadores en tiempo real le dan datos a tiempo, pero cada lectura aún hay que explicarla. Ninguno le dice quién es responsable. Si el objetivo es menos pérdidas y reclamos cerrados, no más paneles, la capa de monitoreo tiene que explicar resultados, y eso es la inteligencia de cadena de frío.",
     faqLabel: "Preguntas frecuentes",
     faqs: [
       {
         q: "¿Es suficiente un registrador de datos para un reclamo de seguro?",
-        a: "Normalmente no por sí solo. Los archivos de los registradores son editables y solo muestran temperatura, no ubicación ni custodia, por lo que las aseguradoras los cuestionan con frecuencia. Un registro firmado que vincula cada excursión a un tramo y un custodio es mucho más difícil de disputar.",
+        a: "Normalmente no por sí solo. Los archivos de los registradores solo muestran temperatura, no ubicación ni custodia, por lo que las aseguradoras los cuestionan con frecuencia. Un registro firmado que vincula cada excursión a un tramo y un custodio es mucho más difícil de disputar.",
       },
       {
-        q: "¿Por qué no usar un rastreador en tiempo real en cada envío?",
-        a: "Coste y cobertura. Los rastreadores celulares reutilizables son demasiado caros para desplegarlos en cada envío, y se desconectan exactamente donde se concentra el riesgo: dentro de contenedores de acero, en depósitos remotos y en tramos terrestres sin señal.",
+        q: "Ya uso rastreadores en tiempo real. ¿Qué añadiría Suply?",
+        a: "La capa por encima de las lecturas. Los datos en vivo le dicen que algo cambió; Suply le dice qué significa para la carga, dónde ocurrió en el trayecto y bajo la custodia de quién, y le da evidencia firmada para actuar ante un transportista, un comprador o una aseguradora. Y como elegimos el dispositivo en tiempo real de menor costo para cada caso de uso, el monitoreo puede ir en todos los envíos, no solo en los que eligió rastrear.",
       },
       {
         q: "¿Cuánto cuesta la inteligencia de cadena de frío frente a un rastreador?",
-        a: "Suply está diseñado para ir en todos los envíos, sin hardware que devolver, cargar ni gestionar. Los rastreadores reutilizables suman costo a cada viaje una vez que se cuentan el hardware, los planes SIM y la logística inversa. El precio se acuerda contigo, según tus envíos.",
+        a: "Suply está diseñado para ir en todos los envíos: elegimos el dispositivo de menor costo que hace el trabajo para cada caso de uso, y la inteligencia viene incluida. El precio se acuerda con usted, según sus envíos.",
       },
     ],
-    ctaHeadline: "Compruébalo en tus propias rutas.",
-    ctaSub: "Usa Suply junto a lo que uses hoy y compara los informes.",
+    ctaHeadline: "Compruébelo en sus propias rutas.",
+    ctaSub: "Use Suply junto a lo que use hoy y compare los informes.",
     bookLabel: "Reservar una llamada de 30 min →",
     backLabel: "Volver al sitio",
     bookCta: "Reservar llamada →",
@@ -226,7 +226,6 @@ export default function ComparisonPage({ lang = "en" }: { lang?: Lang }) {
         <div className="bg-suply-black px-[32px] md:px-[48px] lg:px-[80px] pt-16 pb-20">
           <div className="max-w-[960px] mx-auto">
             <FadeUp>
-              <span className="section-label block mb-5 text-suply-white/40">{c.label}</span>
               <h1 className="font-display font-extrabold text-[36px] sm:text-[52px] lg:text-[64px] uppercase text-suply-white leading-[1.0] mb-6">
                 {c.headline}
               </h1>
@@ -246,10 +245,10 @@ export default function ComparisonPage({ lang = "en" }: { lang?: Lang }) {
                   <caption className="sr-only">{c.tableCaption}</caption>
                   <thead>
                     <tr className="border-b border-suply-black/8">
-                      <th className="px-5 py-4 font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-suply-black/40">{c.colCriterion}</th>
-                      <th className="px-5 py-4 font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-suply-black/40">{c.colLogger}</th>
-                      <th className="px-5 py-4 font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-suply-black/40">{c.colTracker}</th>
-                      <th className="px-5 py-4 font-sans text-[12px] font-semibold uppercase tracking-[0.08em] text-suply-black bg-suply-mint/40">{c.colSuply}</th>
+                      <th className="px-5 py-4 font-sans text-[14px] font-semibold text-suply-black/60">{c.colCriterion}</th>
+                      <th className="px-5 py-4 font-sans text-[14px] font-semibold text-suply-black/60">{c.colLogger}</th>
+                      <th className="px-5 py-4 font-sans text-[14px] font-semibold text-suply-black/60">{c.colTracker}</th>
+                      <th className="px-5 py-4 font-sans text-[14px] font-semibold text-suply-black bg-suply-mint/40">{c.colSuply}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -276,11 +275,11 @@ export default function ComparisonPage({ lang = "en" }: { lang?: Lang }) {
 
             {/* FAQ */}
             <FadeUp delay={0.2}>
-              <h2 className="font-display font-extrabold text-[13px] uppercase tracking-[0.12em] text-suply-black/35 mt-14 mb-5">{c.faqLabel}</h2>
+              <h2 className="font-sans font-semibold normal-case tracking-normal text-[18px] text-suply-black mt-14 mb-4">{c.faqLabel}</h2>
               <div className="flex flex-col divide-y divide-suply-black/8 border border-suply-black/8 rounded-[16px] bg-suply-white overflow-hidden">
                 {c.faqs.map(f => (
                   <div key={f.q} className="px-6 py-5">
-                    <h3 className="font-sans font-semibold text-[15px] text-suply-black leading-[1.5] mb-2">{f.q}</h3>
+                    <h3 className="font-sans font-semibold normal-case tracking-normal text-[15px] text-suply-black leading-[1.5] mb-2">{f.q}</h3>
                     <p className="text-[14px] text-suply-black/60 leading-[1.75]">{f.a}</p>
                   </div>
                 ))}

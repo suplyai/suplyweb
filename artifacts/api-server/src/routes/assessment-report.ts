@@ -1,9 +1,9 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { TEAM_INBOX } from "../lib/team-inbox";
 
 const router: IRouter = Router();
 
 const BREVO_URL = "https://api.brevo.com/v3/smtp/email";
-const NOTIFY_TO = "barry@suply.ai";
 const FROM = { name: "Suply", email: "barry@suply.ai" };
 
 // ── Label maps (mirrors assessmentData.ts) ────────────────────────────────────
@@ -31,6 +31,7 @@ const MODE_LABELS: Record<string, Record<"en"|"es", string>> = {
 const MATURITY_LABELS: Record<string, Record<"en"|"es", string>> = {
   none:     { en: "No monitoring",        es: "Sin monitoreo" },
   loggers:  { en: "Passive loggers",      es: "Registradores pasivos" },
+  mixed:    { en: "Mixed: real-time + loggers", es: "Mixto: tiempo real + registradores" },
   realtime: { en: "Real-time visibility", es: "Visibilidad en tiempo real" },
 };
 
@@ -59,12 +60,40 @@ const DIMENSION_LABELS: Record<"en"|"es", string[]> = {
   ],
 };
 
-// Scores per maturity: 0=fail, 1=partial, 2=pass
+// Scores per maturity: 0=fail, 1=partial, 2=pass. Keep in step with DIMENSIONS in
+// suply-website/src/pages/assessment/assessmentData.ts, so the email matches the report.
 const DIMENSION_SCORES: Record<string, number[]> = {
-  none:     [0, 0, 0, 0, 0, 0, 0, 0, 2],
-  loggers:  [1, 1, 0, 1, 1, 0, 1, 0, 1],
-  realtime: [1, 1, 2, 1, 0, 0, 0, 0, 0],
+  none:     [0, 0, 0, 0, 0, 0, 0, 0, 0],
+  loggers:  [0, 1, 0, 0, 0, 0, 0, 0, 1],
+  mixed:    [0, 1, 1, 0, 1, 0, 0, 0, 0],
+  realtime: [1, 2, 2, 0, 1, 0, 0, 0, 1],
 };
+
+// Regions and markets exactly as the assessment lists them (COPY.origins / COPY.destinations).
+const REGIONS = {
+  origins: {
+    en: ["Latin America", "Africa", "Europe", "Asia", "Oceania", "Middle East", "Other"],
+    es: ["América Latina", "África", "Europa", "Asia", "Oceanía", "Oriente Medio", "Otro"],
+  },
+  destinations: {
+    en: ["EU", "UK", "USA", "China", "Oceania", "Middle East", "Other"],
+    es: ["UE", "Reino Unido", "EE.UU.", "China", "Oceanía", "Oriente Medio", "Otro"],
+  },
+};
+
+/** A region from the assessment's lists, in the given language. Anything else is dropped, never echoed into an email. */
+function region(list: keyof typeof REGIONS, value: unknown, lang: "en" | "es"): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const { en, es } = REGIONS[list];
+  const i = en.includes(value) ? en.indexOf(value) : es.indexOf(value);
+  return i >= 0 ? REGIONS[list][lang][i] : undefined;
+}
+
+const known = (map: object, key: unknown): key is string =>
+  typeof key === "string" && Object.prototype.hasOwnProperty.call(map, key);
+
+// No characters that could break out of the HTML the address is written into.
+const EMAIL_RE = /^[^\s@<>"'`()]+@[^\s@<>"'`()]+\.[^\s@<>"'`()]+$/;
 
 const SCORE_LABELS = {
   en: { 0: "Gap", 1: "Partial", 2: "✓ Meets good" },
@@ -155,7 +184,7 @@ function buildReportHtml(d: AssessmentBody): string {
     </tr>`;
   }).join("");
 
-  const contextLine = [d.originRegion, d.destMarket].filter(Boolean).join(" → ");
+  const contextLine = [region("origins", d.originRegion, lang), region("destinations", d.destMarket, lang)].filter(Boolean).join(" → ");
 
   const isEn = lang === "en";
 
@@ -233,8 +262,8 @@ function buildReportHtml(d: AssessmentBody): string {
       <a href="https://cal.com/suply/30min" style="display:inline-block;background:#0a0a0a;color:#fff;text-decoration:none;border-radius:8px;padding:12px 24px;font-size:14px;font-weight:600">${ctaBtn}</a>
     </div>
     <p style="font-size:12px;color:#555;line-height:1.65;margin:0 0 8px">
-      ${isEn ? 'Want to estimate your potential savings?' : '¿Quieres estimar tus ahorros potenciales?'}
-      <a href="https://suply.ai/calculator" style="color:#0a0a0a;font-weight:600">${isEn ? ' Try the savings calculator →' : ' Prueba la calculadora de ahorros →'}</a>
+      ${isEn ? 'Want to estimate your potential savings?' : '¿Quiere estimar sus ahorros potenciales?'}
+      <a href="https://suply.ai/calculator" style="color:#0a0a0a;font-weight:600">${isEn ? ' Try the savings calculator →' : ' Pruebe la calculadora de ahorros →'}</a>
     </p>
     <p style="font-size:12px;color:#aaa;margin:0 0 4px">
       <a href="https://suply.ai/assessment" style="color:#888">${runAgainText}</a>
@@ -278,12 +307,22 @@ async function sendEmail(
 // ── Route ─────────────────────────────────────────────────────────────────────
 
 router.post("/assessment-report", async (req: Request, res: Response) => {
-  const d = req.body as AssessmentBody;
+  const d = (req.body ?? {}) as AssessmentBody;
+  const email = typeof d.email === "string" ? d.email.trim() : "";
 
-  if (!d.email || !d.category || !d.mode || !d.maturity) {
-    res.status(400).json({ error: "Missing required fields" });
+  // Only values the assessment itself offers reach the emails: this sends to any address given.
+  if (
+    !EMAIL_RE.test(email) || email.length > 254 ||
+    !known(CATEGORY_LABELS, d.category) || !known(MODE_LABELS, d.mode) || !known(MATURITY_LABELS, d.maturity)
+  ) {
+    res.status(400).json({ error: "Missing or invalid fields" });
     return;
   }
+  d.email = email;
+  d.originRegion = region("origins", d.originRegion, "en");
+  d.destMarket = region("destinations", d.destMarket, "en");
+  const volume = Number(d.annualVolume);
+  d.annualVolume = Number.isFinite(volume) && volume > 0 ? Math.min(Math.round(volume), 10_000_000) : undefined;
 
   const lang = d.lang === "es" ? "es" : "en";
   const catLabel = CATEGORY_LABELS[d.category]?.[lang] ?? d.category;
@@ -294,7 +333,7 @@ router.post("/assessment-report", async (req: Request, res: Response) => {
 
   try {
     await sendEmail(
-      [{ email: NOTIFY_TO, name: "Barry" }],
+      TEAM_INBOX,
       `New assessment: ${d.email}, ${catLabel} · ${modeLabel} (${MATURITY_LABELS[d.maturity]?.en ?? d.maturity})`,
       buildNotificationHtml(d),
     );
@@ -303,7 +342,7 @@ router.post("/assessment-report", async (req: Request, res: Response) => {
       [{ email: d.email }],
       subject,
       buildReportHtml(d),
-      [{ email: NOTIFY_TO, name: "Barry" }],
+      TEAM_INBOX,
     );
 
     req.log.info(

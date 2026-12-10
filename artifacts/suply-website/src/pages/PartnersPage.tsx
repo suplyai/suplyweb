@@ -145,7 +145,6 @@ export default function PartnersPage() {
           <div className="hero-grain" />
           <div className="relative z-10 w-full max-w-[1280px] mx-auto text-suply-white">
             <motion.div {...reveal}>
-              <p className="section-label block mb-5 text-suply-white/70">{c.eyebrow}</p>
               <h1 className="text-[40px] sm:text-[52px] md:text-[80px] lg:text-[112px] max-w-[1000px] mb-4 sm:mb-5 md:mb-8 text-suply-white leading-[1.0]">
                 {c.hero}
               </h1>
@@ -186,13 +185,12 @@ export default function PartnersPage() {
       <section className="partners-section partners-worth">
         <div className="partners-wrap partners-worth-grid">
           <motion.div {...reveal}>
-            <p className="partners-kicker mb-5 text-black/45">{c.worthEyebrow}</p>
             <h2 className="partners-heading mb-7">{c.worthTitle}</h2>
             <p className="max-w-[570px] text-[16px] leading-[1.75] text-black/70">{c.worthIntro}</p>
             <p className="mt-5 max-w-[570px] text-[15px] leading-[1.75] text-black/70">{c.ratesIntro}</p>
           </motion.div>
           <motion.div {...reveal} className="partners-earnings" aria-label={c.earnings}>
-            <div className="partners-earnings-total"><span className="mb-2 block text-[10px] font-bold uppercase tracking-[.12em] text-white/55">{c.earnings}</span><strong>{language === "es" ? "US$3.000" : "US$3,000"}</strong><span className="mt-3 block text-[12px] leading-relaxed text-white/70">{c.totalAssumptions}</span><span className="mt-1 block text-[12px] leading-relaxed text-white/70">{c.annualVolume}</span></div>
+            <div className="partners-earnings-total"><span className="mb-2 block text-[14px] font-semibold text-white/65">{c.earnings}</span><strong>{language === "es" ? "US$3.000" : "US$3,000"}</strong><span className="mt-3 block text-[12px] leading-relaxed text-white/70">{c.totalAssumptions}</span><span className="mt-1 block text-[12px] leading-relaxed text-white/70">{c.annualVolume}</span></div>
             <table className="partners-table">
               <thead><tr><th>{c.volume}</th><th>{c.commission}</th></tr></thead>
               <tbody>
@@ -229,7 +227,6 @@ export default function PartnersPage() {
       <section className="partners-section partners-apply" id="partner-application">
         <div className="partners-wrap partners-apply-grid">
           <motion.div {...reveal} className="pt-1 md:pt-8">
-            <p className="partners-kicker mb-5 text-suply-mint">{c.closeEyebrow}</p>
             <h2 className="partners-heading mb-6 text-white">{c.closeTitle}</h2>
             <p className="max-w-[420px] text-[16px] leading-[1.7] text-white/60">{c.closeBody}</p>
             <p className="mt-5 max-w-[420px] text-[16px] leading-[1.7] text-white/60">{c.closeInvitation}</p>

@@ -13,15 +13,11 @@ const Badge = ({ status }: { status: "active" | "in-progress" | "roadmap" }) => 
     roadmap: "2027 Roadmap",
   };
   return (
-    <span className={`inline-block font-sans font-medium text-[11px] tracking-[0.10em] uppercase px-2.5 py-1 rounded-full ${styles[status]}`}>
+    <span className={`inline-block font-sans font-medium text-[12px] px-2.5 py-1 rounded-full ${styles[status]}`}>
       {labels[status]}
     </span>
   );
 };
-
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-5">{children}</p>
-);
 
 const H2 = ({ children }: { children: React.ReactNode }) => (
   <h2 className="font-display font-extrabold text-[28px] md:text-[36px] uppercase text-suply-black leading-[1.0] mb-8">{children}</h2>
@@ -42,7 +38,7 @@ const NeverItem = ({ children }: { children: React.ReactNode }) => (
 
 const SecurityItem = ({ title, body }: { title: string; body: string }) => (
   <div className="border border-suply-black/8 rounded-[14px] p-6">
-    <p className="font-display font-extrabold text-[14px] uppercase tracking-wide text-suply-black mb-2">{title}</p>
+    <p className="font-sans font-semibold text-[17px] text-suply-black mb-2">{title}</p>
     <p className="font-sans text-[15px] text-suply-black/65 leading-[1.65]">{body}</p>
   </div>
 );
@@ -85,7 +81,6 @@ export default function TrustPage() {
       {/* Page header */}
       <div className="bg-suply-black px-6 md:px-12 lg:px-20 pt-20 pb-16">
         <div className="max-w-[1000px] mx-auto">
-          <SectionLabel><span className="text-suply-white/30">Trust & Security</span></SectionLabel>
           <h1 className="font-display font-extrabold text-[56px] md:text-[80px] lg:text-[100px] uppercase text-suply-white leading-[1.0] mb-6">
             Trust at<br />Suply.
           </h1>
@@ -99,7 +94,6 @@ export default function TrustPage() {
 
         {/* Compliance & Certifications */}
         <section>
-          <SectionLabel>Compliance & Certifications</SectionLabel>
           <H2>Where we stand.</H2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
 
@@ -142,7 +136,6 @@ export default function TrustPage() {
 
         {/* Data Ownership */}
         <section>
-          <SectionLabel>Data Ownership</SectionLabel>
           <H2>Your data, your rules.</H2>
           <div className="space-y-6">
             <div className="flex gap-5 items-start">
@@ -173,7 +166,6 @@ export default function TrustPage() {
 
         {/* What we collect */}
         <section>
-          <SectionLabel>Data Collection</SectionLabel>
           <H2>What we collect, and why.</H2>
           <p className="text-[15px] text-suply-black/65 mb-8 leading-[1.65]">We collect only what's needed to operate the service.</p>
           <BulletList items={[
@@ -191,7 +183,6 @@ export default function TrustPage() {
 
         {/* What we never do */}
         <section>
-          <SectionLabel>Hard limits</SectionLabel>
           <H2>What we never do.</H2>
           <div className="bg-suply-black rounded-[20px] px-8 md:px-10 py-2">
             <NeverItem>We never sell customer data. To anyone. Under any circumstances.</NeverItem>
@@ -206,7 +197,6 @@ export default function TrustPage() {
 
         {/* What we may do */}
         <section>
-          <SectionLabel>Permitted uses</SectionLabel>
           <H2>What we may do, with care.</H2>
           <div className="space-y-6">
             <div className="bg-suply-off-white rounded-[14px] p-6">
@@ -228,7 +218,6 @@ export default function TrustPage() {
 
         {/* How we use AI */}
         <section>
-          <SectionLabel>Artificial intelligence</SectionLabel>
           <H2>How we use AI.</H2>
           <p className="text-[15px] text-suply-black/65 mb-8 leading-[1.65]">Suply uses AI to generate parts of arrival reports, excursion analyses, claim pack narratives, and operational intelligence summaries. We are specific about how this works.</p>
 
@@ -260,7 +249,6 @@ export default function TrustPage() {
 
         {/* Sub-processors */}
         <section>
-          <SectionLabel>Sub-processors</SectionLabel>
           <H2>Who else touches your data.</H2>
           <p className="text-[15px] text-suply-black/65 leading-[1.65] mb-4">We use a small number of carefully selected sub-processors to operate the service. The current list is maintained at <a href="/sub-processors" className="text-suply-black underline underline-offset-2">suply.co/sub-processors</a>. We notify customers of changes 30 days in advance, and any customer can subscribe to the change feed.</p>
           <p className="text-[15px] text-suply-black/65 leading-[1.65]">Categories include: cloud infrastructure, database hosting, email and notification delivery, customer support tooling, error monitoring, analytics, and AI inference.</p>
@@ -270,7 +258,6 @@ export default function TrustPage() {
 
         {/* Security practices */}
         <section>
-          <SectionLabel>Security</SectionLabel>
           <H2>How we protect your data.</H2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <SecurityItem title="Encryption" body="All data is encrypted in transit (TLS 1.3) and at rest (AES-256)." />
@@ -288,7 +275,6 @@ export default function TrustPage() {
         {/* Vulnerability reporting */}
         <section>
           <div className="bg-suply-cream rounded-[16px] p-8 md:p-10">
-            <SectionLabel>Security research</SectionLabel>
             <p className="font-display font-extrabold text-[22px] uppercase text-suply-black mb-4 leading-tight">Reporting a vulnerability</p>
             <p className="text-[15px] text-suply-black/70 leading-[1.65]">If you believe you've found a security vulnerability in Suply, please email <a href="mailto:security@suply.ai" className="text-suply-black font-semibold underline underline-offset-2">security@suply.ai</a>. We respond to all reports within 48 hours and work in good faith with researchers who report responsibly.</p>
           </div>
@@ -298,21 +284,20 @@ export default function TrustPage() {
 
         {/* Contact */}
         <section>
-          <SectionLabel>Contact</SectionLabel>
           <H2>Get in touch.</H2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="border border-suply-black/8 rounded-[14px] p-6">
-              <p className="font-display font-extrabold text-[13px] uppercase tracking-wide text-suply-black/40 mb-3">Data & Privacy</p>
+              <p className="font-display font-extrabold text-[13px] text-suply-black/40 mb-3">Data & Privacy</p>
               <a href="mailto:privacy@suply.ai" className="font-sans font-medium text-[15px] text-suply-black hover:text-suply-black/60 transition-colors">privacy@suply.ai</a>
               <p className="text-[13px] text-suply-black/45 mt-2 leading-[1.5]">DPA requests, sub-processor lists, audit reports</p>
             </div>
             <div className="border border-suply-black/8 rounded-[14px] p-6">
-              <p className="font-display font-extrabold text-[13px] uppercase tracking-wide text-suply-black/40 mb-3">Security</p>
+              <p className="font-display font-extrabold text-[13px] text-suply-black/40 mb-3">Security</p>
               <a href="mailto:security@suply.ai" className="font-sans font-medium text-[15px] text-suply-black hover:text-suply-black/60 transition-colors">security@suply.ai</a>
               <p className="text-[13px] text-suply-black/45 mt-2 leading-[1.5]">Security enquiries and incident reports</p>
             </div>
             <div className="border border-suply-black/8 rounded-[14px] p-6">
-              <p className="font-display font-extrabold text-[13px] uppercase tracking-wide text-suply-black/40 mb-3">General</p>
+              <p className="font-display font-extrabold text-[13px] text-suply-black/40 mb-3">General</p>
               <a href="mailto:hello@suply.ai" className="font-sans font-medium text-[15px] text-suply-black hover:text-suply-black/60 transition-colors">hello@suply.ai</a>
               <p className="text-[13px] text-suply-black/45 mt-2 leading-[1.5]">Everything else</p>
             </div>

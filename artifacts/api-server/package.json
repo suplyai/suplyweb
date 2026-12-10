@@ -13,6 +13,7 @@
   "dependencies": {
     "@clerk/express": "^2.1.61",
     "@clerk/shared": "^4.29.3",
+    "@ip-location-db/dbip-city-mmdb": "^2.3.2026060513",
     "@replit/connectors-sdk": "^0.4.2",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
@@ -21,6 +22,7 @@
     "drizzle-orm": "catalog:",
     "express": "^5",
     "http-proxy-middleware": "^4.2.0",
+    "maxmind": "^5.1.1",
     "multer": "^2.2.0",
     "pino": "^9",
     "pino-http": "^10",

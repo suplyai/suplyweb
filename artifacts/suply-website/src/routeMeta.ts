@@ -38,10 +38,10 @@ export const routeMeta: Record<string, RouteMeta> = {
     `/es/pilot/${count}`,
     {
       title: `Piloto Echo de carga aérea con ${count} dispositivos | Suply`,
-      description: `Confirma la entrega de tu piloto Echo con ${count} dispositivos. Dos envíos completos de carga aérea con visibilidad de principio a fin e información sobre excursiones de temperatura.`,
+      description: `Confirme la entrega de su piloto Echo con ${count} dispositivos. Dos envíos completos de carga aérea con visibilidad de principio a fin e información sobre excursiones de temperatura.`,
       canonical: `${BASE}/es/pilot/${count}`,
       lang: "es",
-      ogTitle: `Tu piloto Echo de carga aérea con ${count} dispositivos | Suply`,
+      ogTitle: `Su piloto Echo de carga aérea con ${count} dispositivos | Suply`,
       ogDescription: "Dispositivos Echo preactivados, dos envíos completos de carga aérea y una plataforma lista para usar.",
       ogUrl: `${BASE}/es/pilot/${count}`,
       ogLocale: "es_419",
@@ -68,12 +68,12 @@ export const routeMeta: Record<string, RouteMeta> = {
     ],
   },
   "/es": {
-    title: "Suply — Protegemos tu carga. Recuperamos tu margen.",
-    description: "Protegemos tu carga. Recuperamos tu margen.",
+    title: "Suply — Protegemos su carga. Recuperamos su margen.",
+    description: "Protegemos su carga. Recuperamos su margen.",
     canonical: `${BASE}/es`,
     lang: "es",
-    ogTitle: "Suply — Protegemos tu carga. Recuperamos tu margen.",
-    ogDescription: "Protegemos tu carga. Recuperamos tu margen.",
+    ogTitle: "Suply — Protegemos su carga. Recuperamos su margen.",
+    ogDescription: "Protegemos su carga. Recuperamos su margen.",
     ogUrl: `${BASE}/es`,
     ogLocale: "es_ES",
     hreflang: [
@@ -219,14 +219,14 @@ export const routeMeta: Record<string, RouteMeta> = {
     ],
   },
   "/es/stay-connected": {
-    title: "Mantente conectado a cada envío — Suply",
+    title: "Manténgase conectado a cada envío — Suply",
     description:
-      "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recogida con la app móvil. Cada dispositivo registra continuamente — no se pierde ningún dato.",
+      "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recolección con la app móvil. Cada dispositivo registra continuamente — no se pierde ningún dato.",
     canonical: `${BASE}/es/stay-connected`,
     lang: "es",
-    ogTitle: "Mantente conectado a cada envío — Suply",
+    ogTitle: "Manténgase conectado a cada envío — Suply",
     ogDescription:
-      "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recogida con la app móvil.",
+      "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recolección con la app móvil.",
     ogUrl: `${BASE}/es/stay-connected`,
     ogLocale: "es_ES",
     hreflang: [
@@ -238,12 +238,12 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/data-loggers-vs-cold-chain-intelligence": {
     title: "Data Loggers vs Real-Time Trackers vs Cold Chain Intelligence | Suply",
     description:
-      "USB data loggers, real-time trackers, and cold chain intelligence compared: cost, coverage, claims evidence, and scale. Which cold chain monitoring is right for exporters?",
+      "USB data loggers, real-time trackers, and cold chain intelligence compared: timing, journey context, claims evidence and coverage. Which cold chain monitoring is right for exporters?",
     canonical: `${BASE}/data-loggers-vs-cold-chain-intelligence`,
     lang: "en",
     ogTitle: "Data Loggers vs Cold Chain Intelligence — Suply",
     ogDescription:
-      "Loggers give you data too late. Trackers give you data with gaps. Cold chain intelligence explains what happened and produces signed claims evidence.",
+      "Loggers give you data too late. Real-time trackers give you readings. Cold chain intelligence explains what happened and produces signed claims evidence.",
     ogUrl: `${BASE}/data-loggers-vs-cold-chain-intelligence`,
     ogLocale: "en_GB",
     hreflang: [
@@ -255,12 +255,12 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/es/data-loggers-vs-cold-chain-intelligence": {
     title: "Registradores de datos vs inteligencia de cadena de frío | Suply",
     description:
-      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: coste, cobertura, evidencia para reclamos y escala. ¿Qué monitorización conviene a los exportadores?",
+      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: oportunidad, contexto del trayecto, evidencia para reclamos y cobertura. ¿Qué monitoreo conviene a los exportadores?",
     canonical: `${BASE}/es/data-loggers-vs-cold-chain-intelligence`,
     lang: "es",
     ogTitle: "Registradores de datos vs inteligencia de cadena de frío — Suply",
     ogDescription:
-      "Los registradores dan datos tarde. Los rastreadores dan datos con lagunas. La inteligencia de cadena de frío explica qué ocurrió y produce evidencia firmada.",
+      "Los registradores dan datos tarde. Los rastreadores en tiempo real dan lecturas. La inteligencia de cadena de frío explica qué ocurrió y produce evidencia firmada.",
     ogUrl: `${BASE}/es/data-loggers-vs-cold-chain-intelligence`,
     ogLocale: "es_ES",
     hreflang: [
@@ -316,7 +316,7 @@ export const routeMeta: Record<string, RouteMeta> = {
       "Cómo Suply combina monitoreo de cadena de frío, visibilidad y evidencia con acceso para agentes de IA mediante MCP y APIs REST. Precios, cobertura y datos.",
     canonical: `${BASE}/es/faq`,
     lang: "es",
-    ogTitle: "Suply FAQ — Inteligencia de Cadena de Frío para tu IA",
+    ogTitle: "Suply FAQ — Inteligencia de Cadena de Frío para su IA",
     ogDescription:
       "Visibilidad de cadena de frío, evidencia de sensores, agentes de IA, Model Context Protocol (MCP) y APIs REST: respuestas sobre Suply.",
     ogUrl: `${BASE}/es/faq`,
@@ -331,12 +331,12 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/calculator": {
     title: "Savings Calculator — Where the Savings Are in Your Shipments | Suply",
     description:
-      "See where Suply finds value in your shipments: delays and dwell, demurrage and detention, freight cost audit, carrier comparison and claims evidence. Start from conservative assumptions and put in your own numbers.",
+      "See where Suply protects margin in your shipments: recover more on cargo claims, reduce buyer deductions, save staff time, cut demurrage and detention fees, and recover carrier overcharges. Start from conservative assumptions and put in your own numbers.",
     canonical: `${BASE}/calculator`,
     lang: "en",
     ogTitle: "Where the savings are in your shipments \u2014 Suply",
     ogDescription:
-      "Delays, demurrage, freight audit, carrier comparison and claims: see the value Suply could find in your shipments.",
+      "Cargo claims, buyer deductions, staff time, demurrage and carrier overcharges: see the value Suply could find in your shipments.",
     ogUrl: `${BASE}/calculator`,
     ogLocale: "en_GB",
     ogImage: `${BASE}/og-calculator.jpg`,
@@ -383,7 +383,7 @@ export const routeMeta: Record<string, RouteMeta> = {
   },
   "/es/how-it-works": {
     title: "Cómo funciona Suply — Inteligencia de Cadena de Frío",
-    description: "De un dispositivo del tamaño de una caja de fósforos a un veredicto con calidad de evidencia. Descubre cómo Suply convierte los datos de la cadena de frío en resultados accionables.",
+    description: "De un dispositivo del tamaño de una caja de fósforos a un veredicto con calidad de evidencia. Descubra cómo Suply convierte los datos de la cadena de frío en resultados accionables.",
     canonical: `${BASE}/es/how-it-works`,
     lang: "es",
     ogTitle: "Cómo funciona Suply",

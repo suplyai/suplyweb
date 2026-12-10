@@ -1,8 +1,8 @@
-/** Copy for the savings calculator. Spanish uses "tú", as across the site. */
+/** Copy for the savings calculator. Spanish uses "usted", as across the site. */
 import type { Mode } from "../personalisation/types";
-import type { LeverId, SavingsInputs } from "./model";
+import type { ClaimRecordKey, LeverId, SavingsInputs } from "./model";
 
-type InputKey = keyof SavingsInputs;
+type InputKey = Exclude<keyof SavingsInputs, ClaimRecordKey>;
 
 export interface SavingsCopy {
   label: string;
@@ -20,7 +20,8 @@ export interface SavingsCopy {
   prefilled: (year: string | null) => string;
   enterOwn: string;
   source: string;
-  levers: Record<LeverId, { title: (mode: Mode) => string; how: (mode: Mode) => string }>;
+  /** title: what the line wins back; what: in one line, exactly what its figure counts; how: the full explanation. */
+  levers: Record<LeverId, { title: (mode: Mode) => string; what: (mode: Mode) => string; how: (mode: Mode) => string }>;
   fields: Record<Exclude<InputKey, "shipments" | "cargoValue" | "freightCost">, string>;
   adjust: string;
   hide: string;
@@ -48,7 +49,7 @@ const en: SavingsCopy = {
   label: "Savings calculator",
   headline: (s) => (s ? `Where the savings are in your ${s}.` : "Where the savings are in your shipments."),
   intro:
-    "Suply audits every shipment for delays, demurrage and charges, compares carriers on your lanes and builds the evidence for each claim. Start from conservative assumptions, then put in your own numbers.",
+    "The Suply device in each shipment gives your team the visibility to answer questions about the condition of your cargo on its way to your customers. The same data then goes to work on your margin. Because we know what happened to every shipment, where and on whose watch, your claims go to carriers and insurers with the strongest evidence, compiled in minutes instead of days. Then come dwell and demurrage charges, freight bills and carrier performance: smaller, but they add up. That financial return never came with buying a thermograph. Start from conservative assumptions, then put in your own numbers.",
   basics: "Your shipments",
   whatYouShip: "What you ship",
   howItMoves: "How it moves",
@@ -63,51 +64,62 @@ const en: SavingsCopy = {
   enterOwn: "Enter your own number. We don't estimate your volume.",
   source: "Source",
   levers: {
-    delays: {
-      title: () => "Delays and dwell",
+    claims: {
+      title: () => "Recover more on cargo claims",
+      what: () => "The extra that carriers and insurers pay on your damage claims, because your evidence is complete and on time.",
+      how: () =>
+        "For years, the carrier and the insurer have had better records than you. Now you have the better record. When a load arrives damaged, Suply puts the claim pack together for you: temperature readings, alarms, power and set-point records, port events and who had the cargo at each moment, compiled with AI into the evidence carriers and insurers act on. It's ready in minutes, well inside the carrier's notice window, so more claims settle and at a better rate. Carriers still settle for a fraction of the cargo's value, so we count only the extra.",
+    },
+    deductions: {
+      title: () => "Reduce buyer deductions",
+      what: () => "Short payments for arrival condition, withdrawn or reduced once you show the evidence.",
       how: (m) =>
-        m === "road"
-          ? "We audit every trip for delays and time lost at docks and borders, so your team acts before the cargo loses value."
-          : "We audit every shipment for delays and time lost at ports and hubs, so your team acts before the cargo loses value.",
+        `When a buyer pays short for arrival condition, someone on your team has to decide whether to accept it. Knowing the ${
+          m === "ocean" ? "container spent two extra days in transshipment" : m === "air" ? "shipment waited an extra day at a hub" : "truck waited an extra day at the border"
+        } helps, but it isn't enough. Suply shows whether conditions went outside the agreed range, for how long, and whether the timing fits the receiver's findings, so your quality and commercial teams know what evidence to ask for before they accept the deduction. We count only what's withdrawn or reduced, and each carton once: a deduction you overturn isn't also counted as a claim.`,
     },
     demurrage: {
-      title: (m) => (m === "ocean" ? "Demurrage and detention" : m === "air" ? "Storage and handling charges" : "Waiting-time charges"),
+      title: (m) => (m === "ocean" ? "Cut demurrage & detention fees" : m === "air" ? "Cut storage & handling fees" : "Cut waiting-time fees"),
+      what: (m) =>
+        m === "ocean"
+          ? "Charges for containers kept past their free days, avoided or disputed with port records."
+          : m === "air"
+            ? "Charges for cargo held at airports and hubs, avoided or disputed with handling records."
+            : "Charges for trucks kept waiting, avoided or disputed with arrival and departure records.",
       how: (m) =>
         m === "ocean"
-          ? "Timestamped port and terminal events show when the clock really started, so charges are avoided or disputed with evidence."
+          ? "Timestamped port and terminal events show how long your container really sat at each port and when the clock started, so you can avoid the charges, and dispute the ones you were never meant to notice with evidence."
           : m === "air"
-            ? "Timestamped handling events show where cargo waited and why, so charges are avoided or disputed with evidence."
-            : "Timestamped arrival and departure events show who kept the truck waiting, so charges are avoided or disputed with evidence.",
+            ? "Timestamped handling events show where cargo waited, for how long and why, so you can avoid the charges, and dispute the ones you were never meant to notice with evidence."
+            : "Timestamped arrival and departure events show how long the truck waited and who kept it waiting, so you can avoid the charges, and dispute the ones you were never meant to notice with evidence.",
+    },
+    time: {
+      title: () => "Save staff time",
+      what: () => "Hours no longer spent building claim packs and chasing shipment updates, at your team's hourly cost.",
+      how: () =>
+        "Compiling a claim pack by hand takes days: logger PDFs, carrier portals, emails and survey reports. With Suply it takes minutes. Add the tracking, chasing and reporting nobody has to do any more, and your team handles the exceptions instead of hunting for them.",
     },
     audit: {
-      title: () => "Freight cost audit",
+      title: () => "Recover overcharges, negotiate better rates",
+      what: () => "Money back on freight bills that don't match what happened, plus better rates from each carrier's real performance.",
       how: () =>
-        "We check what you're billed against what actually happened on each shipment: waiting time, storage, surcharges and re-handling.",
-    },
-    carriers: {
-      title: () => "Carrier comparison",
-      how: () =>
-        "On-time, dwell and condition performance by carrier and lane, ready for your next rate or service negotiation.",
-    },
-    claims: {
-      title: () => "Claims evidence",
-      how: () =>
-        "Readings, port events and custody for every leg, compiled into a claim pack for each shipment, so more claims succeed and close faster.",
+        "We check what you're billed against what actually happened on each shipment: waiting time, storage, surcharges and re-handling. Anything that doesn't match the facts is flagged, so you can dispute it. The same record shows on-time, dwell and condition performance by carrier and lane: insight your carriers never expected you to have, ready for your next rate negotiation.",
     },
   },
   fields: {
-    delayedShare: "Shipments delayed enough to cost value",
-    delayLossShare: "Value lost on a delayed shipment",
-    delayAvoidShare: "Share of that loss avoided by acting early",
     chargeShare: "Shipments that incur these charges",
     chargeAmount: "Average charge when it happens",
     chargeAvoidShare: "Share avoided or disputed successfully",
     auditShare: "Share of freight spend recovered",
     carrierShare: "Improvement on freight spend at negotiation",
     claimShare: "Shipments with a claim",
-    claimLossShare: "Average loss per claim, as a share of cargo value",
-    recoveryUplift: "Extra share of each claim recovered with evidence",
-    claimHours: "Hours saved per claim",
+    claimLossShare: "Average amount claimed, as a share of cargo value",
+    recoveryUplift: "Extra share of the claim settled, with a full evidence pack",
+    deductionShare: "Shipments where the buyer deducts for arrival condition",
+    deductionLossShare: "Average deduction, as a share of cargo value",
+    deductionAvoidShare: "Share of deductions withdrawn or reduced with evidence",
+    adminHours: "Hours of follow-up saved per shipment: tracking, chasing, reporting",
+    incidentHours: "Hours saved compiling each claim pack",
     hourlyCost: "Cost of an hour of your team's time",
   },
   adjust: "Adjust assumptions",
@@ -127,7 +139,7 @@ const en: SavingsCopy = {
   sendError: "We couldn't send it. Try again, or email hello@suply.ai.",
   emailNote: "We'll send this breakdown and follow up once.",
   illustrative:
-    "Illustrative. Calculated from the figures shown, which start from conservative industry assumptions. Not a projection of your results.",
+    "Illustrative. Calculated from the figures shown, which start from conservative assumptions based on our customers' average financial outcomes as of 2026. Not a projection of your results.",
   notes: (summary) => `From the savings calculator: ${summary}`,
   summary: (total, shipments, loads) => `${total} a year in illustrative value across ${shipments} ${loads}`,
   close: "Close",
@@ -135,70 +147,81 @@ const en: SavingsCopy = {
 
 const es: SavingsCopy = {
   label: "Calculadora de ahorro",
-  headline: (s) => (s ? `Dónde está el ahorro en tus ${s}.` : "Dónde está el ahorro en tus envíos."),
+  headline: (s) => (s ? `Dónde está el ahorro en sus ${s}.` : "Dónde está el ahorro en sus envíos."),
   intro:
-    "Suply audita cada envío en busca de retrasos, demoras y cargos, compara transportistas en tus rutas y arma la evidencia de cada reclamo. Parte de supuestos conservadores y luego pon tus propias cifras.",
-  basics: "Tus envíos",
-  whatYouShip: "Qué envías",
+    "El dispositivo de Suply en cada envío le da a su equipo la visibilidad para responder preguntas sobre la condición de su carga camino a sus clientes. Esos mismos datos trabajan después para su margen. Como sabemos qué le pasó a cada envío, dónde y bajo la custodia de quién, sus reclamos llegan a transportistas y aseguradoras con la evidencia más sólida, armada en minutos en lugar de días. Después vienen los cargos por tiempos de espera y demoras, las facturas de flete y el desempeño de los transportistas: menores, pero suman. Ese retorno financiero nunca vino con la compra de un termógrafo. Parta de supuestos conservadores y luego ponga sus propias cifras.",
+  basics: "Sus envíos",
+  whatYouShip: "Qué envía",
   howItMoves: "Cómo se mueve",
   shipmentsPerYear: (loads) => `${cap(loads)} al año`,
   cargoValue: (load) => `Valor de la carga por ${load}`,
   cargoValueNote: (noun, units, unitMany, unitValue, unitOne) =>
-    `Típico para ${noun}: ${units} ${unitMany} a ${unitValue} por ${unitOne}. Pon tu cifra.`,
-  cargoValueNoteFallback: "Una cifra típica. Pon la tuya.",
+    `Típico para ${noun}: ${units} ${unitMany} a ${unitValue} por ${unitOne}. Ponga su cifra.`,
+  cargoValueNoteFallback: "Una cifra típica. Ponga la suya.",
   freightCost: (load) => `Costo del flete por ${load}`,
-  freightCostNote: "Una cifra típica conservadora. Pon la tuya.",
+  freightCostNote: "Una cifra típica conservadora. Ponga la suya.",
   prefilled: (year) => (year ? `Precargado de registros públicos de comercio de ${year}.` : "Precargado de registros públicos de comercio."),
-  enterOwn: "Escribe tu propia cifra. No estimamos tu volumen.",
+  enterOwn: "Escriba su propia cifra. No estimamos su volumen.",
   source: "Fuente",
   levers: {
-    delays: {
-      title: () => "Retrasos y tiempos de espera",
+    claims: {
+      title: () => "Recupere más en reclamos de carga",
+      what: () => "Lo adicional que transportistas y aseguradoras pagan en sus reclamos por daños, porque su evidencia está completa y a tiempo.",
+      how: () =>
+        "Durante años, el transportista y la aseguradora han tenido mejores registros que usted. Ahora el mejor registro es el suyo. Cuando una carga llega dañada, Suply arma el paquete de reclamo por usted: lecturas de temperatura, alarmas, registros de energía y temperatura programada, eventos portuarios y quién tenía la carga en cada momento, compilados con IA en la evidencia que transportistas y aseguradoras toman en serio. Está listo en minutos, muy dentro del plazo de aviso del transportista, así que más reclamos se pagan y a mejor tasa. Los transportistas pagan solo una fracción del valor de la carga, así que contamos solo ese extra.",
+    },
+    deductions: {
+      title: () => "Reduzca los descuentos del comprador",
+      what: () => "Pagos de menos por la condición de llegada que se retiran o se reducen cuando usted muestra la evidencia.",
       how: (m) =>
-        m === "road"
-          ? "Auditamos cada viaje en busca de retrasos y tiempo perdido en andenes y fronteras, para que tu equipo actúe antes de que la carga pierda valor."
-          : "Auditamos cada envío en busca de retrasos y tiempo perdido en puertos y escalas, para que tu equipo actúe antes de que la carga pierda valor.",
+        `Cuando un comprador paga de menos por la condición de llegada, alguien en su equipo tiene que decidir si lo acepta. Saber que ${
+          m === "ocean" ? "el contenedor pasó dos días más en transbordo" : m === "air" ? "el envío esperó un día más en una escala" : "el camión esperó un día más en la frontera"
+        } ayuda, pero no basta. Suply muestra si las condiciones salieron del rango acordado, por cuánto tiempo y si los tiempos coinciden con lo que encontró el receptor, para que sus equipos de calidad y comercial sepan qué evidencia pedir antes de aceptar el descuento. Contamos solo lo que se retira o se reduce, y cada caja una sola vez: un descuento que se revierte no se cuenta también como reclamo.`,
     },
     demurrage: {
       title: (m) =>
-        m === "ocean" ? "Demoras y detenciones" : m === "air" ? "Cargos de almacenaje y manipulación" : "Cargos por tiempo de espera",
+        m === "ocean" ? "Reduzca demoras y detenciones" : m === "air" ? "Reduzca cargos de almacenaje y manipulación" : "Reduzca cargos por tiempo de espera",
+      what: (m) =>
+        m === "ocean"
+          ? "Cargos por contenedores retenidos más allá de sus días libres, evitados o disputados con registros portuarios."
+          : m === "air"
+            ? "Cargos por carga retenida en aeropuertos y escalas, evitados o disputados con registros de manipulación."
+            : "Cargos por camiones que esperan, evitados o disputados con registros de llegada y salida.",
       how: (m) =>
         m === "ocean"
-          ? "Los eventos de puerto y terminal con fecha y hora muestran cuándo empezó a correr el reloj, para evitar cargos o disputarlos con evidencia."
+          ? "Los eventos de puerto y terminal con fecha y hora muestran cuánto tiempo estuvo realmente su contenedor en cada puerto y cuándo empezó a correr el reloj, para evitar cargos o disputar con evidencia los que nunca debió notar."
           : m === "air"
-            ? "Los eventos de manipulación con fecha y hora muestran dónde esperó la carga y por qué, para evitar cargos o disputarlos con evidencia."
-            : "Los eventos de llegada y salida con fecha y hora muestran quién hizo esperar al camión, para evitar cargos o disputarlos con evidencia.",
+            ? "Los eventos de manipulación con fecha y hora muestran dónde esperó la carga, cuánto tiempo y por qué, para evitar cargos o disputar con evidencia los que nunca debió notar."
+            : "Los eventos de llegada y salida con fecha y hora muestran cuánto esperó el camión y quién lo hizo esperar, para evitar cargos o disputar con evidencia los que nunca debió notar.",
+    },
+    time: {
+      title: () => "Ahorre tiempo de su equipo",
+      what: () => "Horas que ya no se dedican a armar reclamos ni a perseguir actualizaciones de envíos, al costo por hora de su equipo.",
+      how: () =>
+        "Armar un paquete de reclamo a mano lleva días: PDF de registradores, portales de transportistas, correos e informes de inspección. Con Suply lleva minutos. Sume el rastreo, las llamadas y los informes que ya nadie tiene que hacer, y su equipo atiende las excepciones en lugar de buscarlas.",
     },
     audit: {
-      title: () => "Auditoría de costos de flete",
+      title: () => "Recupere sobrecargos y negocie mejores tarifas",
+      what: () => "Dinero de vuelta en facturas de flete que no cuadran con lo que pasó, y mejores tarifas con el desempeño real de cada transportista.",
       how: () =>
-        "Comparamos lo que te facturan con lo que realmente pasó en cada envío: tiempos de espera, almacenaje, recargos y remanipulación.",
-    },
-    carriers: {
-      title: () => "Comparación de transportistas",
-      how: () =>
-        "Desempeño en puntualidad, tiempos de espera y condición por transportista y por ruta, listo para tu próxima negociación de tarifas o servicio.",
-    },
-    claims: {
-      title: () => "Evidencia para reclamos",
-      how: () =>
-        "Lecturas, eventos portuarios y custodia de cada tramo, reunidos en un paquete de reclamo por envío, para que más reclamos prosperen y se cierren antes.",
+        "Comparamos lo que le facturan con lo que realmente pasó en cada envío: tiempos de espera, almacenaje, recargos y remanipulación. Lo que no cuadra con los hechos se marca, para que pueda disputarlo. El mismo registro muestra el desempeño en puntualidad, tiempos de espera y condición por transportista y por ruta: información que sus transportistas nunca esperaron que tuviera, lista para su próxima negociación de tarifas.",
     },
   },
   fields: {
-    delayedShare: "Envíos con retrasos que cuestan valor",
-    delayLossShare: "Valor perdido en un envío retrasado",
-    delayAvoidShare: "Parte de esa pérdida evitada al actuar a tiempo",
     chargeShare: "Envíos con estos cargos",
     chargeAmount: "Cargo promedio cuando ocurre",
     chargeAvoidShare: "Parte evitada o disputada con éxito",
     auditShare: "Parte del gasto en flete recuperada",
     carrierShare: "Mejora en el gasto de flete al negociar",
     claimShare: "Envíos con reclamo",
-    claimLossShare: "Pérdida promedio por reclamo, como parte del valor de la carga",
-    recoveryUplift: "Parte adicional de cada reclamo recuperada con evidencia",
-    claimHours: "Horas ahorradas por reclamo",
-    hourlyCost: "Costo de una hora de tu equipo",
+    claimLossShare: "Monto reclamado promedio, como parte del valor de la carga",
+    recoveryUplift: "Parte adicional del reclamo pagada, con un paquete de evidencia completo",
+    deductionShare: "Envíos en los que el comprador descuenta por la condición de llegada",
+    deductionLossShare: "Descuento promedio, como parte del valor de la carga",
+    deductionAvoidShare: "Parte de los descuentos retirada o reducida con evidencia",
+    adminHours: "Horas de seguimiento ahorradas por envío: rastreo, llamadas, informes",
+    incidentHours: "Horas ahorradas armando cada paquete de reclamo",
+    hourlyCost: "Costo de una hora de su equipo",
   },
   adjust: "Ajustar supuestos",
   hide: "Ocultar supuestos",
@@ -206,18 +229,18 @@ const es: SavingsCopy = {
   totalLabel: "Valor anual ilustrativo",
   perShipment: (v, load) => `Aprox. ${v} por ${load}.`,
   shareOfTotal: (pct) => `${pct} del total`,
-  pricing: "El precio se acuerda contigo, según tus envíos.",
-  talk: "Habla con nosotros →",
-  emailMe: "Envíame este desglose",
+  pricing: "El precio se acuerda con usted, según sus envíos.",
+  talk: "Hable con nosotros →",
+  emailMe: "Envíenme este desglose",
   emailLabel: "Correo de trabajo",
   companyLabel: "Empresa",
   send: "Enviar",
   sending: "Enviando…",
   sent: (email) => `Enviado a ${email}.`,
-  sendError: "No pudimos enviarlo. Inténtalo de nuevo o escribe a hello@suply.ai.",
-  emailNote: "Te enviaremos este desglose y haremos un solo seguimiento.",
+  sendError: "No pudimos enviarlo. Inténtelo de nuevo o escriba a hello@suply.ai.",
+  emailNote: "Le enviaremos este desglose y haremos un solo seguimiento.",
   illustrative:
-    "Ilustrativo. Calculado con las cifras mostradas, que parten de supuestos conservadores del sector. No es una proyección de tus resultados.",
+    "Ilustrativo. Calculado con las cifras mostradas, que parten de supuestos conservadores basados en el promedio de los resultados financieros de nuestros clientes a 2026. No es una proyección de sus resultados.",
   notes: (summary) => `Desde la calculadora de ahorro: ${summary}`,
   summary: (total, shipments, loads) => `${total} al año de valor ilustrativo en ${shipments} ${loads}`,
   close: "Cerrar",

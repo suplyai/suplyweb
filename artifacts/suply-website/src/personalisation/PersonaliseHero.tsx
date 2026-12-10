@@ -1,78 +1,46 @@
 import React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Loader2, AlertCircle, ExternalLink, RotateCcw } from "lucide-react";
+import { ArrowDown, ArrowRight, Loader2 } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
 import { COMMODITIES, COMMON_COMMODITIES, MODE_LABEL } from "./commodities";
 import { PERSONALISE_COPY } from "./copy";
-import { CompanyMark } from "./CompanyMark";
-import { COUNTRIES, countryName, placeName, placeByKey } from "./geo";
-import { commodityLabel, summaryParts } from "./labels";
+import { COUNTRY_HINTS, DEFAULT_TOP, useVisitorLocation } from "./countryHint";
+import { WEBSITE_FIELD_EVENT } from "./focusEntry";
+import { COUNTRIES, PLACES, countryName, placeName } from "./geo";
+import { commodityLabel, otherGoodsName, summaryParts } from "./labels";
 import { looksLikeWebsite, usePersonalisation, type Step } from "./PersonalisationContext";
-import type { FactRow, PersonalView } from "./resolve";
+import type { PersonalView } from "./resolve";
 import type { CommodityId, Mode } from "./types";
 
 type Lang = "en" | "es";
 
-const STEP_ORDER: Step["key"][] = ["reading_site", "reading_pages", "identifying", "applied", "trade"];
-
-function stepLabel(step: Step, lang: Lang, domain: string): string {
+/** The one line shown while we work: whatever step is running now. */
+function statusLine(steps: Step[], lang: Lang, domain: string): string | null {
   const c = PERSONALISE_COPY[lang].progress;
-  switch (step.key) {
+  const now = steps.filter((s) => s.state === "active" && s.key !== "trade").pop();
+  if (!now) return null;
+  switch (now.key) {
     case "reading_site":
-      return step.note === "unreachable" ? c.site_unreachable(domain) : c.reading_site(domain);
+      return `${c.reading_site(domain)}…`;
     case "reading_pages":
-      return c.reading_pages;
+      return `${c.reading_pages}…`;
     case "identifying":
-      return c.identifying;
-    case "applied":
-      return step.note === "cached" ? c.cached : c.applied;
-    case "trade":
-      if (step.note === "none") return c.trade_none;
-      if (step.note === "unavailable") return c.trade_unavailable;
-      return step.state === "done" ? c.trade_done : c.trade_research;
+      return `${c.identifying}…`;
+    default:
+      return null;
   }
 }
 
-function StepIcon({ state }: { state: Step["state"] }) {
-  if (state === "active") return <Loader2 className="w-3.5 h-3.5 animate-spin text-suply-mint shrink-0" aria-hidden="true" />;
-  if (state === "warn") return <AlertCircle className="w-3.5 h-3.5 text-suply-white/50 shrink-0" aria-hidden="true" />;
-  return <Check className="w-3.5 h-3.5 text-suply-mint shrink-0" aria-hidden="true" />;
-}
-
-function Progress({ steps, domain, startedAt, running }: { steps: Step[]; domain: string; startedAt: number | null; running: boolean }) {
-  const { lang } = useLang();
-  const [now, setNow] = React.useState(() => Date.now());
-  React.useEffect(() => {
-    if (!running) return;
-    const id = window.setInterval(() => setNow(Date.now()), 500);
-    return () => window.clearInterval(id);
-  }, [running]);
-  const ordered = [...steps].sort((a, b) => STEP_ORDER.indexOf(a.key) - STEP_ORDER.indexOf(b.key));
-  const elapsed = startedAt ? Math.max(0, Math.round((now - startedAt) / 1000)) : 0;
-  return (
-    <ul className="flex flex-col gap-1.5 text-[13px] leading-[1.4]" aria-live="polite">
-      {ordered.map((s) => (
-        <li key={s.key} className={`flex items-center gap-2 ${s.state === "active" ? "text-suply-white" : "text-suply-white/65"}`}>
-          <StepIcon state={s.state} />
-          <span>{stepLabel(s, lang, domain)}</span>
-          {s.state === "active" && running && s.key !== "trade" && (
-            <span className="ml-auto tabular-nums text-suply-white/45">{elapsed}s</span>
-          )}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function Chip({ active, onClick, children, title }: { active: boolean; onClick: () => void; children: React.ReactNode; title?: string }) {
+function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
     <button
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      title={title}
-      className={`rounded-full px-3 py-1 text-[12px] font-semibold transition-colors cursor-pointer ${
-        active ? "bg-suply-mint text-suply-black" : "bg-suply-white/10 text-suply-white hover:bg-suply-white/20"
+      className={`rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-colors cursor-pointer ${
+        active
+          ? "bg-suply-white border-suply-white text-suply-black"
+          : "bg-transparent border-suply-white/30 text-suply-white hover:border-suply-white/70"
       }`}
     >
       {children}
@@ -83,8 +51,8 @@ function Chip({ active, onClick, children, title }: { active: boolean; onClick: 
 function commodityChipLabel(id: CommodityId, view: PersonalView | null, lang: Lang): string {
   if (id === "other" && view) {
     if (view.commodity === "other") return commodityLabel(view, lang);
-    const detail = view.commodityDetails.other;
-    return detail ? detail.charAt(0).toUpperCase() + detail.slice(1) : COMMODITIES.other.label[lang];
+    const goods = otherGoodsName(view, lang);
+    return goods ? goods.charAt(0).toUpperCase() + goods.slice(1) : COMMODITIES.other.label[lang];
   }
   return COMMODITIES[id].label[lang];
 }
@@ -98,7 +66,7 @@ function OtherCommoditySelect({ exclude, onPick, label }: { exclude: CommodityId
       <select
         value=""
         onChange={(e) => e.target.value && onPick(e.target.value as CommodityId)}
-        className="appearance-none rounded-full bg-suply-white/10 hover:bg-suply-white/20 text-suply-white text-[12px] font-semibold pl-3 pr-7 py-1 cursor-pointer focus:outline-none focus:ring-2 focus:ring-suply-mint"
+        className="appearance-none rounded-full border border-suply-white/30 hover:border-suply-white/70 bg-transparent text-suply-white text-[13px] font-medium pl-3.5 pr-8 py-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-suply-white"
       >
         <option value="" className="text-suply-black">{label}</option>
         {options.map((c) => (
@@ -107,86 +75,67 @@ function OtherCommoditySelect({ exclude, onPick, label }: { exclude: CommodityId
           </option>
         ))}
       </select>
-      <span className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[9px] text-suply-white/70">▼</span>
+      <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-suply-white/70">▼</span>
     </label>
   );
 }
 
-function factValue(f: FactRow, view: PersonalView, lang: Lang): string {
-  const c = PERSONALISE_COPY[lang];
-  switch (f.id) {
-    case "commodity":
-      return commodityLabel(view, lang);
-    case "origin":
-      return countryName(f.value, lang);
-    case "mode":
-      return MODE_LABEL[f.value as Mode][lang];
-    case "lane":
-    case "destination": {
-      const [a, b] = f.value.split(">");
-      const pa = placeByKey(a);
-      const pb = placeByKey(b);
-      if (!pa || !pb || !view.lane) return f.value;
-      const dest = view.lane.destinationNamed ? placeName(pb, lang) : countryName(pb.country, lang);
-      return f.id === "lane" ? `${placeName(pa, lang)} → ${dest}` : dest;
-    }
-    case "loggers":
-      return c.loggersYes;
-    case "volume":
-      return Number(f.value).toLocaleString(lang);
-    case "range":
-      return `${f.value} °C`;
-    default:
-      return f.value;
-  }
-}
+const linkClass = "text-suply-white/60 hover:text-suply-white underline decoration-suply-white/25 underline-offset-2 cursor-pointer";
 
-function SourcesPanel({ view }: { view: PersonalView }) {
+const selectClass =
+  "appearance-none rounded-full border border-suply-white/30 hover:border-suply-white/70 bg-transparent text-suply-white text-[13px] font-medium pl-3.5 pr-8 py-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-suply-white";
+
+/**
+ * One end of a lane for a visitor without a website: where it leaves from or
+ * where it arrives. That end's country first, then everywhere else.
+ */
+function EndSelect({ view, end }: { view: PersonalView; end: "from" | "to" }) {
   const { lang } = useLang();
   const c = PERSONALISE_COPY[lang];
+  const { setFrom, setTo } = usePersonalisation();
+  const kind = view.mode === "air" ? "airport" : "port";
+  const current = (end === "from" ? view.lane?.origin : view.lane?.destination) ?? null;
+  const home = end === "from" ? view.originCountry ?? current?.country ?? null : current?.country ?? null;
+  // A lane can't start and end in the same country.
+  const away = end === "to" ? view.lane?.origin.country ?? null : null;
+  const byName = (a: (typeof PLACES)[number], b: (typeof PLACES)[number]) => placeName(a, lang).localeCompare(placeName(b, lang), lang);
+  const usable = PLACES.filter((p) => p.kind === kind && p.country !== away);
+  const mine = usable.filter((p) => p.country === home).sort(byName);
+  const others = usable
+    .filter((p) => p.country !== home)
+    .sort((a, b) => countryName(a.country, lang).localeCompare(countryName(b.country, lang), lang) || byName(a, b));
+  const pick = end === "from" ? setFrom : setTo;
   return (
-    <div className="mt-3 rounded-[12px] bg-suply-black/40 border border-suply-white/10 p-3 max-h-[260px] overflow-y-auto">
-      <dl className="flex flex-col divide-y divide-suply-white/10">
-        {view.facts.map((f) => (
-          <div key={f.id} className="py-2 first:pt-0 last:pb-0">
-            <div className="flex items-baseline gap-2 text-[12px]">
-              <dt className="text-suply-white/55 shrink-0">{c.fields[f.id]}</dt>
-              <dd className="text-suply-white font-semibold truncate">{factValue(f, view, lang)}</dd>
-              <span
-                className={`ml-auto shrink-0 rounded-full px-2 py-[1px] text-[10px] font-semibold uppercase tracking-wide ${
-                  f.basis === "confirmed" ? "bg-suply-mint text-suply-black" : "bg-suply-white/12 text-suply-white/75"
-                }`}
-              >
-                {c.basis[f.basis]}
-              </span>
-            </div>
-            {f.sources.length > 0 && (
-              <ul className="mt-1 flex flex-col gap-0.5">
-                {f.sources.slice(0, 2).map((s) => (
-                  <li key={s.url} className="text-[11px] leading-[1.45] text-suply-white/55">
-                    <a href={s.url} target="_blank" rel="noopener noreferrer nofollow" className="inline-flex items-center gap-1 underline decoration-suply-white/25 hover:text-suply-white">
-                      {c.sourceKind[s.kind]} · {hostOf(s.url)}
-                      <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                    </a>
-                    {s.quote && s.kind === "website" && <span className="block italic truncate">“{s.quote}”</span>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
-      </dl>
-      <p className="mt-2 text-[11px] text-suply-white/45 leading-[1.5]">{c.summary.note}</p>
-    </div>
+    <label className="relative inline-flex items-center gap-2">
+      <span className="w-[84px] shrink-0 whitespace-nowrap text-[13px] text-suply-white/70">{end === "from" ? c.summary.from : c.summary.to}</span>
+      <span className="relative inline-flex">
+        <select
+          value={current?.key ?? ""}
+          onChange={(e) => e.target.value && pick(e.target.value)}
+          className={`${selectClass} w-[230px] truncate sm:w-[260px]`}
+        >
+          {!current && <option value="" className="text-suply-black">…</option>}
+          {mine.length > 0 && (
+            <optgroup label={countryName(home!, lang)} className="text-suply-black">
+              {mine.map((p) => (
+                <option key={p.key} value={p.key} className="text-suply-black">
+                  {placeName(p, lang)}
+                </option>
+              ))}
+            </optgroup>
+          )}
+          <optgroup label={c.summary.otherCountries} className="text-suply-black">
+            {others.map((p) => (
+              <option key={p.key} value={p.key} className="text-suply-black">
+                {`${placeName(p, lang)}, ${countryName(p.country, lang)}`}
+              </option>
+            ))}
+          </optgroup>
+        </select>
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-suply-white/70">▼</span>
+      </span>
+    </label>
   );
-}
-
-function hostOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
 }
 
 function ManualChooser({ message }: { message: string | null }) {
@@ -203,55 +152,48 @@ function ManualChooser({ message }: { message: string | null }) {
   const effectiveMode: Mode = mode ?? (commodity ? COMMODITIES[commodity].defaultMode : "ocean");
   return (
     <div className="flex flex-col gap-3">
-      {message && <p className="text-[13px] text-suply-white/80 leading-[1.5]">{message}</p>}
-      <div>
-        <p className="text-[12px] text-suply-white/55 mb-1.5">{c.manual.title}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {COMMON_COMMODITIES.slice(0, 10).map((id) => (
-            <Chip key={id} active={commodity === id} onClick={() => setCommodity(id)}>
-              {COMMODITIES[id].label[lang]}
-            </Chip>
-          ))}
-          <OtherCommoditySelect exclude={COMMON_COMMODITIES.slice(0, 10)} onPick={setCommodity} label={c.summary.other} />
-        </div>
+      {message && <p className="text-[14px] text-suply-white/80 leading-[1.5]">{message}</p>}
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={c.manual.title}>
+        {COMMON_COMMODITIES.slice(0, 8).map((id) => (
+          <Chip key={id} active={commodity === id} onClick={() => setCommodity(id)}>
+            {COMMODITIES[id].label[lang]}
+          </Chip>
+        ))}
+        <OtherCommoditySelect exclude={COMMON_COMMODITIES.slice(0, 8)} onPick={setCommodity} label={c.summary.other} />
       </div>
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-[12px] text-suply-white/55">
-          {c.manual.from}
+      <div className="flex flex-wrap items-center gap-1.5">
+        {(["ocean", "air", "road"] as Mode[]).map((m) => (
+          <Chip key={m} active={effectiveMode === m} onClick={() => setMode(m)}>
+            {MODE_LABEL[m][lang]}
+          </Chip>
+        ))}
+        <label className="relative inline-flex">
+          <span className="sr-only">{c.manual.from}</span>
           <select
             value={origin}
             onChange={(e) => setOrigin(e.target.value)}
-            className="rounded-[8px] bg-suply-white text-suply-black text-[13px] px-2.5 py-1.5 min-w-[170px] focus:outline-none focus:ring-2 focus:ring-suply-mint"
+            className="appearance-none rounded-full border border-suply-white/30 hover:border-suply-white/70 bg-transparent text-suply-white text-[13px] font-medium pl-3.5 pr-8 py-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-suply-white"
           >
-            <option value="">{c.manual.anyCountry}</option>
+            <option value="" className="text-suply-black">{c.manual.anyCountry}</option>
             {countries.map((k) => (
-              <option key={k} value={k}>
+              <option key={k} value={k} className="text-suply-black">
                 {countryName(k, lang)}
               </option>
             ))}
           </select>
+          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[9px] text-suply-white/70">▼</span>
         </label>
-        <div className="flex flex-col gap-1 text-[12px] text-suply-white/55">
-          {c.manual.how}
-          <div className="flex gap-1.5">
-            {(["ocean", "air", "road"] as Mode[]).map((m) => (
-              <Chip key={m} active={effectiveMode === m} onClick={() => setMode(m)}>
-                {MODE_LABEL[m][lang]}
-              </Chip>
-            ))}
-          </div>
-        </div>
       </div>
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-4">
         <button
           type="button"
           disabled={!commodity}
           onClick={() => commodity && applyManual({ commodity, originCountry: origin || undefined, mode: effectiveMode })}
-          className="rounded-[8px] bg-suply-mint text-suply-black text-[14px] font-semibold px-4 py-2 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+          className="rounded-[8px] bg-suply-white text-suply-black text-[14px] font-medium px-5 py-2.5 transition-transform hover:scale-[0.98] disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
         >
           {c.manual.apply}
         </button>
-        <button type="button" onClick={() => openManual(false)} className="text-[13px] text-suply-white/55 hover:text-suply-white cursor-pointer">
+        <button type="button" onClick={() => openManual(false)} className={`text-[13px] ${linkClass}`}>
           {c.manual.cancel}
         </button>
       </div>
@@ -259,84 +201,159 @@ function ManualChooser({ message }: { message: string | null }) {
   );
 }
 
-function Summary({ view }: { view: PersonalView }) {
+/** Once tailored: one quiet line, with the choices tucked behind "Change". */
+function Summary({ view, onAddWebsite }: { view: PersonalView; onAddWebsite?: () => void }) {
   const { lang } = useLang();
   const c = PERSONALISE_COPY[lang];
-  const { state, setCommodity, setMode, reset, needsChoice } = usePersonalisation();
-  const [showSources, setShowSources] = React.useState(false);
-  // Until the visitor picks a commodity, don't present the fallback as known.
-  const parts = needsChoice && view.company ? [view.company.name] : summaryParts(view, lang);
+  const { setCommodity, setMode, reset, needsChoice, returning, state, chooseCargo } = usePersonalisation();
+  // Without a website, a new product can move the lane: it may be grown where they are, or not.
+  const pickCommodity = view.company ? setCommodity : chooseCargo;
+  const [open, setOpen] = React.useState(false);
+  const editing = open || needsChoice;
+  // Goods we did find that don't need care in transit (furniture, machinery), named back to the visitor.
+  const plainFact = state.profile?.commodities.find((x) => x.sensitive === false && (x.names || x.detail));
+  const plainGoods = plainFact ? (plainFact.names?.[lang] ?? plainFact.detail?.toLowerCase() ?? null) : null;
+  const [name, ...details] = needsChoice && view.company ? [view.company.name] : view.company ? summaryParts(view, lang) : [];
   const companyCommodities = view.companyCommodities.length ? view.companyCommodities : [view.commodity];
   const chips = (companyCommodities.includes(view.commodity) ? companyCommodities : [view.commodity, ...companyCommodities]).filter(
     (id, i, all) => all.findIndex((x) => commodityChipLabel(x, view, lang).toLowerCase() === commodityChipLabel(id, view, lang).toLowerCase()) === i,
   );
+  // A company's own products; otherwise the common ones, with the visitor's current choice kept in.
+  const common = COMMON_COMMODITIES.slice(0, 8);
+  const offered = needsChoice
+    ? common
+    : view.company
+      ? chips
+      : common.includes(view.commodity)
+        ? common
+        : [view.commodity, ...common];
   const modes: Mode[] = ["ocean", "air"];
   if (view.mode === "road" || view.companyModes.includes("road")) modes.push("road");
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center gap-2.5 min-w-0">
-        {view.company && <CompanyMark favicon={view.company.favicon} initial={view.company.initial} size={30} />}
-        <p className="text-[14px] sm:text-[15px] font-semibold text-suply-white truncate min-w-0" title={parts.join(" · ")}>
-          {parts.map((p, i) => (
-            <React.Fragment key={i}>
-              {i > 0 && <span className="text-suply-white/45 font-normal"> · </span>}
-              {p}
-            </React.Fragment>
-          ))}
+      <p className="text-[15px] leading-[1.5] text-suply-white/75">
+        {view.company && needsChoice ? (
+          // Nothing is tailored yet, so no "Tailored for".
+          <span className="text-suply-white font-semibold">{name}</span>
+        ) : view.company ? (
+          <>
+            {c.summary.tailoredFor} <span className="text-suply-white font-semibold">{name}</span>
+            {details.length > 0 && <span> · {details.join(" · ")}</span>}
+          </>
+        ) : (
+          // Without a website: "Avocados by [Ocean | Air] · Callao → London Gateway", the mode one click away.
+          <>
+            <span className="text-suply-white font-semibold">{commodityLabel(view, lang)}</span> {c.summary.by}{" "}
+            <span role="group" aria-label={c.summary.mode} className="mx-0.5 inline-flex translate-y-[-1px] rounded-full border border-suply-white/30 p-0.5 align-middle">
+              {(["ocean", "air"] as Mode[]).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={view.mode === m}
+                  onClick={() => view.mode !== m && setMode(m)}
+                  className={`rounded-full px-3 py-0.5 text-[13px] font-medium transition-colors cursor-pointer ${
+                    view.mode === m ? "bg-suply-white text-suply-black" : "text-suply-white/80 hover:text-suply-white"
+                  }`}
+                >
+                  {c.summary.byMode[m]}
+                </button>
+              ))}
+            </span>
+            {view.lane && (
+              <span className="text-suply-white font-semibold">
+                {" "}· {placeName(view.lane.origin, lang)} → {placeName(view.lane.destination, lang)}
+              </span>
+            )}
+          </>
+        )}
+        <span className="whitespace-nowrap">
+          {!needsChoice && (
+            <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} className={`ml-3 text-[13px] ${linkClass}`}>
+              {open ? c.summary.done : c.summary.change}
+            </button>
+          )}
+          <button type="button" onClick={reset} className={`ml-3 text-[13px] ${linkClass}`}>
+            {c.summary.reset}
+          </button>
+        </span>
+      </p>
+
+      {!view.company && (
+        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] leading-[1.5]">
+          <button
+            type="button"
+            onClick={() => document.getElementById("brief-example")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+            className="group inline-flex items-center gap-1.5 font-semibold text-suply-white underline decoration-suply-white/40 underline-offset-4 hover:decoration-suply-white cursor-pointer"
+          >
+            {c.summary.seeStake}
+            <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+          </button>
+          {onAddWebsite && (
+            <button type="button" onClick={onAddWebsite} className={linkClass}>
+              {c.summary.addWebsite}
+            </button>
+          )}
         </p>
-        <div className="ml-auto flex items-center gap-1 shrink-0">
-          <button
-            type="button"
-            onClick={() => setShowSources((v) => !v)}
-            aria-expanded={showSources}
-            className="text-[12px] text-suply-white/65 hover:text-suply-white underline decoration-suply-white/25 px-1.5 cursor-pointer"
-          >
-            {showSources ? c.summary.hideSources : c.summary.sources}
-          </button>
-          <button
-            type="button"
-            onClick={reset}
-            className="inline-flex items-center gap-1 text-[12px] text-suply-white/65 hover:text-suply-white px-1.5 cursor-pointer"
-            title={c.summary.reset}
-          >
-            <RotateCcw className="w-3 h-3" aria-hidden="true" />
-            <span className="hidden sm:inline">{c.summary.reset}</span>
-          </button>
-        </div>
-      </div>
+      )}
 
-      {needsChoice && view.company && <p className="text-[13px] text-suply-white/80">{c.failure.inconclusive(view.company.name)}</p>}
-
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={c.summary.ships}>
-          {(needsChoice ? COMMON_COMMODITIES.slice(0, 8) : chips).map((id) => (
-            <Chip key={id} active={!needsChoice && view.commodity === id} onClick={() => setCommodity(id)}>
-              {commodityChipLabel(id, view, lang)}
-            </Chip>
-          ))}
-          <OtherCommoditySelect exclude={needsChoice ? COMMON_COMMODITIES.slice(0, 8) : chips} onPick={setCommodity} label={c.summary.other} />
-        </div>
-        <div className="flex items-center gap-1.5" role="group" aria-label={c.summary.mode}>
-          {modes.map((m) => (
-            <Chip key={m} active={view.mode === m} onClick={() => setMode(m)}>
-              {MODE_LABEL[m][lang]}
-            </Chip>
-          ))}
-        </div>
-      </div>
-
-      {state.refining && (
-        <p className="flex items-center gap-2 text-[12px] text-suply-white/60" aria-live="polite">
-          <Loader2 className="w-3 h-3 animate-spin" aria-hidden="true" />
-          {c.summary.refining}
+      {view.company && !needsChoice && (
+        <p className="text-[14px] leading-[1.5]" aria-live="polite">
+          {state.refining ? (
+            <span className="inline-flex items-center gap-2 text-suply-white/70">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+              {c.summary.checking}
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => document.getElementById("brief")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+              className="group inline-flex items-center gap-1.5 font-semibold text-suply-white underline decoration-suply-white/40 underline-offset-4 hover:decoration-suply-white cursor-pointer"
+            >
+              {c.summary.seeFound(view.company.name)}
+              <ArrowDown className="h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+            </button>
+          )}
         </p>
       )}
 
       <AnimatePresence initial={false}>
-        {showSources && (
-          <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
-            <SourcesPanel view={view} />
+        {editing && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="flex flex-col gap-2 pt-1">
+              {needsChoice && view.company && (
+                <p className="text-[14px] leading-[1.55] text-suply-white/80">
+                  {plainGoods ? c.failure.plainCargo(view.company.name, plainGoods) : c.failure.noCargo(view.company.name)}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={c.summary.ships}>
+                {offered.map((id) => (
+                  <Chip key={id} active={!needsChoice && view.commodity === id} onClick={() => pickCommodity(id)}>
+                    {commodityChipLabel(id, view, lang)}
+                  </Chip>
+                ))}
+                <OtherCommoditySelect exclude={offered} onPick={pickCommodity} label={c.summary.other} />
+              </div>
+              <div className={`flex flex-wrap items-center gap-1.5 ${view.company ? "" : "hidden"}`} role="group" aria-label={c.summary.mode}>
+                {modes.map((m) => (
+                  <Chip key={m} active={view.mode === m} onClick={() => setMode(m)}>
+                    {MODE_LABEL[m][lang]}
+                  </Chip>
+                ))}
+              </div>
+              {!view.company && (
+                <div className="flex flex-col items-start gap-1.5">
+                  <EndSelect view={view} end="from" />
+                  <EndSelect view={view} end="to" />
+                </div>
+              )}
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -344,14 +361,27 @@ function Summary({ view }: { view: PersonalView }) {
   );
 }
 
-/** The hero card: entry form, live progress, then the compact profile summary. */
+/** The hero entry: one field, a quiet line while we work, then one line of summary. */
 export function PersonaliseEntry() {
   const { lang } = useLang();
   const c = PERSONALISE_COPY[lang];
-  const { state, view, active, start, openManual } = usePersonalisation();
+  const { state, heroView, active, start, openManual, chooseCargo } = usePersonalisation();
   const [value, setValue] = React.useState("");
   const [invalid, setInvalid] = React.useState(false);
+  // A visitor who chose what they ship can still add their website.
+  const [adding, setAdding] = React.useState(false);
   const running = state.status === "running";
+  const location = useVisitorLocation(!active);
+  const top = (location?.iso ? COUNTRY_HINTS[location.iso]?.top : null) ?? DEFAULT_TOP;
+
+  React.useEffect(() => {
+    const open = () => setAdding(true);
+    window.addEventListener(WEBSITE_FIELD_EVENT, open);
+    return () => window.removeEventListener(WEBSITE_FIELD_EVENT, open);
+  }, []);
+  React.useEffect(() => {
+    if (running) setAdding(false);
+  }, [running]);
 
   React.useEffect(() => {
     if (state.input) setValue(state.input);
@@ -368,77 +398,93 @@ export function PersonaliseEntry() {
   };
 
   const failureMessage = state.failure ? c.failure[state.failure.code] : null;
-  const showForm = !active || running;
-  // When the service itself is unavailable, the steps say nothing useful.
-  const serviceDown = state.failure?.code === "not_configured" || state.failure?.code === "network";
-  const showProgress = state.steps.length > 0 && (running || !active) && !serviceDown;
+  const status = running ? statusLine(state.steps, lang, state.domain ?? "") ?? c.entry.working : null;
+
+  const chosenOnly = active && heroView && !heroView.company;
+  if (active && heroView && !running && !(chosenOnly && adding)) {
+    return (
+      <div className="w-full max-w-[560px] text-suply-white">
+        <Summary view={heroView} onAddWebsite={heroView.company ? undefined : () => setAdding(true)} />
+      </div>
+    );
+  }
 
   return (
-    <div className="w-full max-w-[560px] rounded-[16px] bg-suply-black/45 backdrop-blur-md border border-suply-white/15 p-4 sm:p-5 text-suply-white">
-      {showForm && (
-        <form onSubmit={submit} noValidate>
-          <p className="font-sans font-semibold text-[16px] sm:text-[17px] leading-[1.35] mb-1">{c.entry.title}</p>
-          <p className="text-[13px] sm:text-[14px] text-suply-white/70 leading-[1.5] mb-3">{c.entry.sub}</p>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <label className="flex-1 min-w-0">
-              <span className="sr-only">{c.entry.placeholder}</span>
-              <input
-                type="text"
-                inputMode="url"
-                autoComplete="url"
-                autoCapitalize="none"
-                spellCheck={false}
-                value={value}
-                onChange={(e) => {
-                  setValue(e.target.value);
-                  if (invalid) setInvalid(false);
-                }}
-                placeholder={c.entry.placeholder}
-                aria-invalid={invalid}
-                aria-describedby={invalid ? "personalise-invalid" : undefined}
-                className="w-full rounded-[8px] bg-suply-white text-suply-black text-[15px] px-3.5 py-[11px] placeholder:text-suply-black/40 focus:outline-none focus:ring-2 focus:ring-suply-mint"
-              />
-            </label>
-            <button
-              type="submit"
-              disabled={running}
-              className="inline-flex items-center justify-center gap-2 rounded-[8px] bg-suply-mint text-suply-black text-[15px] font-semibold px-5 py-[11px] whitespace-nowrap transition-transform hover:scale-[0.98] disabled:opacity-70 cursor-pointer"
-            >
-              {running && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
-              {running ? c.entry.working : c.entry.button}
-            </button>
-          </div>
-          {invalid && (
-            <p id="personalise-invalid" className="mt-2 text-[12px] text-suply-peach">
-              {c.entry.invalid}
-            </p>
+    <div className="w-full max-w-[640px] text-suply-white">
+      <form onSubmit={submit} noValidate>
+        <div className="relative rounded-[14px] shadow-[0_0_0_6px_rgba(255,255,255,0.12),0_24px_60px_rgba(0,0,0,0.35)]">
+          <label>
+            <span className="sr-only">{c.entry.placeholder}</span>
+            <input
+              type="text"
+              inputMode="url"
+              data-personalise-input=""
+              autoComplete="url"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={value}
+              readOnly={running}
+              onChange={(e) => {
+                setValue(e.target.value);
+                if (invalid) setInvalid(false);
+              }}
+              placeholder={c.entry.placeholder}
+              aria-invalid={invalid}
+              aria-describedby="personalise-hint"
+              className="w-full rounded-[14px] bg-suply-white text-suply-black text-[17px] sm:text-[19px] pl-5 sm:pl-6 pr-16 sm:pr-[196px] py-[18px] sm:py-[22px] placeholder:text-suply-black/45 focus:outline-none focus-visible:ring-2 focus-visible:ring-suply-mint"
+            />
+          </label>
+          <button
+            type="submit"
+            disabled={running}
+            aria-label={running ? c.entry.working : c.entry.button}
+            title={c.entry.button}
+            className="absolute right-2 top-1/2 -translate-y-1/2 h-12 sm:h-[52px] w-12 sm:w-auto sm:px-5 rounded-[10px] bg-suply-black text-suply-white font-sans text-[15px] font-semibold flex items-center justify-center gap-2 transition-transform hover:scale-[0.98] disabled:opacity-80 cursor-pointer"
+          >
+            <span className="hidden sm:inline">{running ? c.entry.working : c.entry.button}</span>
+            {running ? <Loader2 className="w-[18px] h-[18px] animate-spin" aria-hidden="true" /> : <ArrowRight className="w-[18px] h-[18px]" aria-hidden="true" />}
+          </button>
+        </div>
+        <p id="personalise-hint" className="mt-4 text-[14px] sm:text-[15px] leading-[1.55] text-suply-white/75" aria-live="polite">
+          {invalid ? (
+            <span className="text-suply-white">{c.entry.invalid}</span>
+          ) : running ? (
+            status
+          ) : !state.manualOpen && failureMessage ? (
+            <span className="text-suply-white/80">{failureMessage}</span>
+          ) : (
+            <>
+              {c.entry.hint}{" "}
+              <strong className="font-bold text-suply-white underline decoration-2 underline-offset-4">{c.entry.hintStrong}</strong>
+            </>
           )}
-          {!running && !state.manualOpen && failureMessage && (
-            <p className="mt-2 text-[13px] text-suply-white/80">{failureMessage}</p>
-          )}
-          {!running && !state.manualOpen && (
-            <button type="button" onClick={() => openManual(true)} className="mt-2 text-[12px] text-suply-white/60 hover:text-suply-white underline decoration-suply-white/25 cursor-pointer">
+          {!running && !state.manualOpen && !chosenOnly && (failureMessage || invalid) && (
+            <button type="button" onClick={() => openManual(true)} className={`ml-2 ${linkClass}`}>
               {c.entry.chooseInstead}
             </button>
           )}
-        </form>
-      )}
+          {chosenOnly && !running && (
+            <button type="button" onClick={() => setAdding(false)} className={`ml-2 ${linkClass}`}>
+              {c.entry.back}
+            </button>
+          )}
+        </p>
+      </form>
 
-      {showProgress && (
-        <div className={showForm ? "mt-4" : "mb-4"}>
-          <Progress steps={state.steps} domain={state.domain ?? ""} startedAt={state.startedAt} running={running} />
-        </div>
-      )}
-
-      {active && view && !running && <Summary view={view} />}
-      {active && view && running && (
-        <div className="mt-4 pt-4 border-t border-suply-white/10">
-          <Summary view={view} />
+      {!active && !running && !state.manualOpen && (
+        <div className="mt-5 flex flex-wrap items-center gap-1.5" role="group" aria-label={c.manual.title}>
+          <span className="mb-1 w-full text-[14px] text-suply-white/75">{c.entry.noWebsite}</span>
+          {top.map((id) => (
+            <Chip key={id} active={false} onClick={() => chooseCargo(id)}>
+              {COMMODITIES[id].label[lang]}
+            </Chip>
+          ))}
+          <OtherCommoditySelect exclude={top} onPick={chooseCargo} label={c.entry.more} />
         </div>
       )}
 
       {!active && state.manualOpen && (
-        <div className="mt-4 pt-4 border-t border-suply-white/10">
+        <div className="mt-4">
           <ManualChooser message={failureMessage} />
         </div>
       )}

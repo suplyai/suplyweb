@@ -18,14 +18,12 @@ const en = {
   metaDescription:
     "How shipment data reaches Suply: automatic gateway coverage and mobile app collection. Every device records continuously — no shipment data is lost.",
   canonical: "https://suply.co/stay-connected",
-  label: "CONNECTIVITY GUIDE",
   titleLine1: "Stay connected to",
   titleLine2: "every shipment",
   reassurance:
     "Every Suply device records continuously — even when it can't transmit. No shipment data is ever lost.",
   intro:
     "Ocean shipments work differently. Suply devices travel through ports, vessels, warehouses, and inland networks across multiple countries — unlike a mobile phone, a tracker isn't always in reliable coverage. Short gaps in live data are completely normal, and everything stays safely stored on the device.",
-  howLabel: "HOW DATA REACHES SUPLY",
   opt1Title: "Option 1 · Suply Gateway",
   recommended: "Recommended",
   opt1Points: [
@@ -54,7 +52,6 @@ const en = {
     "Environmental sensor readings",
   ],
   timelineNote: "What happened, where it happened, and when it happened.",
-  bestPracticeLabel: "BEST PRACTICE — FOR THE MOST COMPLETE VISIBILITY",
   bestPractice: [
     "Install a Suply Gateway at destination facilities",
     "Encourage receivers to download the Suply app",
@@ -67,39 +64,37 @@ const en = {
 };
 
 const es: typeof en = {
-  metaTitle: "Mantente conectado a cada envío — Suply",
+  metaTitle: "Manténgase conectado a cada envío — Suply",
   metaDescription:
-    "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recogida con la app móvil. Cada dispositivo registra continuamente — no se pierde ningún dato.",
+    "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recolección con la app móvil. Cada dispositivo registra continuamente — no se pierde ningún dato.",
   canonical: "https://suply.co/es/stay-connected",
-  label: "GUÍA DE CONECTIVIDAD",
-  titleLine1: "Mantente conectado",
+  titleLine1: "Manténgase conectado",
   titleLine2: "a cada envío",
   reassurance:
     "Cada dispositivo Suply registra continuamente — incluso cuando no puede transmitir. Nunca se pierde ningún dato de envío.",
   intro:
-    "Los envíos marítimos funcionan de forma diferente. Los dispositivos Suply viajan por puertos, buques, almacenes y redes terrestres de varios países — a diferencia de un teléfono móvil, un rastreador no siempre tiene cobertura fiable. Las pausas breves en los datos en vivo son completamente normales, y todo queda guardado de forma segura en el dispositivo.",
-  howLabel: "CÓMO LLEGAN LOS DATOS A SUPLY",
+    "Los envíos marítimos funcionan de forma diferente. Los dispositivos Suply viajan por puertos, buques, almacenes y redes terrestres de varios países — a diferencia de un celular, un rastreador no siempre tiene cobertura confiable. Las pausas breves en los datos en vivo son completamente normales, y todo queda guardado de forma segura en el dispositivo.",
   opt1Title: "Opción 1 · Suply Gateway",
   recommended: "Recomendado",
   opt1Points: [
     "Gratis para clientes que envían con regularidad",
     "Se enchufa a una toma de corriente — operativo en menos de 20 segundos",
     "Detecta y sube automáticamente los datos de cualquier dispositivo Suply en un radio de 500 m — cubriendo todo un almacén",
-    "Cubre los vacíos de conectividad y recoge los envíos entrantes a su llegada — una póliza de seguro para tus envíos",
+    "Cubre los vacíos de conectividad y recoge los envíos entrantes a su llegada — una póliza de seguro para sus envíos",
   ],
   opt1Note:
-    "¿Quieres uno para tu instalación o la de un cliente? Contacta con tu ejecutivo de cuenta — la entrega es gratuita.",
+    "¿Quiere uno para su instalación o la de un cliente? Contacte a su ejecutivo de cuenta — la entrega es gratuita.",
   opt2Title: "Opción 2 · App móvil",
   opt2Intro: "Cualquier cliente puede recoger los datos del envío en solo unos segundos:",
   opt2Steps: [
-    "Descarga la app de Suply",
-    "Abre la app cerca del envío",
-    "Introduce el número de contenedor o escanea el código QR del dispositivo",
+    "Descargue la app de Suply",
+    "Abra la app cerca del envío",
+    "Ingrese el número de contenedor o escanee el código QR del dispositivo",
     "Los datos se recuperan y suben automáticamente",
   ],
   opt2Note: "El dispositivo nunca necesita tocarse ni retirarse de la carga.",
   timelineTitle: "Una cronología completa",
-  timelineIntro: "Una vez subidos, tus datos se combinan automáticamente con:",
+  timelineIntro: "Una vez subidos, sus datos se combinan automáticamente con:",
   timelineItems: [
     "Hitos del contenedor",
     "Movimientos del buque",
@@ -107,16 +102,15 @@ const es: typeof en = {
     "Lecturas de sensores ambientales",
   ],
   timelineNote: "Qué ocurrió, dónde ocurrió y cuándo ocurrió.",
-  bestPracticeLabel: "BUENAS PRÁCTICAS — PARA LA VISIBILIDAD MÁS COMPLETA",
   bestPractice: [
-    "Instala un Suply Gateway en las instalaciones de destino",
-    "Anima a los receptores a descargar la app de Suply",
-    "Escanea los envíos cada vez que se reciba carga",
+    "Instale un Suply Gateway en las instalaciones de destino",
+    "Anime a los receptores a descargar la app de Suply",
+    "Escanee los envíos cada vez que se reciba carga",
   ],
   bestPracticeNote:
-    "Cuantos más puntos de recogida haya, más rápido llegan los datos y más completo será tu historial de envíos.",
-  downloadTitle: "Descarga la app",
-  downloadBody: "Ábrelo en tu dispositivo móvil — detecta tu sistema operativo automáticamente.",
+    "Cuantos más puntos de recolección haya, más rápido llegan los datos y más completo será su historial de envíos.",
+  downloadTitle: "Descargue la app",
+  downloadBody: "Ábralo en su dispositivo móvil — detecta su sistema operativo automáticamente.",
 };
 
 const copy = { en, es };
@@ -164,9 +158,6 @@ export default function StayConnectedPage({ lang = "en" }: { lang?: "en" | "es" 
           {/* Header row */}
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 mb-8">
             <div>
-              <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/40 mb-3">
-                {t.label}
-              </p>
               <h1 className="font-display font-extrabold uppercase text-suply-black leading-[0.95] !text-[34px] sm:!text-[44px] lg:!text-[56px] xl:!text-[64px]">
                 {t.titleLine1}
                 <br />
@@ -184,9 +175,6 @@ export default function StayConnectedPage({ lang = "en" }: { lang?: "en" | "es" 
           </div>
 
           {/* Two options */}
-          <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/40 mb-4">
-            {t.howLabel}
-          </p>
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
             {/* Option 1 — Gateway (white "pivot" card) */}
             <div className="bg-suply-white rounded-[16px] p-6 lg:p-7 xl:p-9 lg:col-span-1">
@@ -199,7 +187,7 @@ export default function StayConnectedPage({ lang = "en" }: { lang?: "en" | "es" 
                 <p className="font-display font-extrabold uppercase text-suply-black text-[20px] xl:text-[24px] leading-[1.05]">
                   {t.opt1Title}
                 </p>
-                <span className="shrink-0 bg-suply-black text-suply-white font-sans font-medium text-[11px] uppercase tracking-wide rounded-full px-3 py-1">
+                <span className="shrink-0 bg-suply-black text-suply-white font-sans font-medium text-[12px] rounded-full px-3 py-1">
                   {t.recommended}
                 </span>
               </div>
@@ -257,9 +245,6 @@ export default function StayConnectedPage({ lang = "en" }: { lang?: "en" | "es" 
           {/* Bottom row: best practice + black outcome card */}
           <div className="grid grid-cols-1 lg:grid-cols-[3fr_2fr] gap-5">
             <div className="rounded-[16px] border border-suply-black/15 p-6 lg:p-7 xl:p-9">
-              <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/40 mb-4">
-                {t.bestPracticeLabel}
-              </p>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {t.bestPractice.map((line) => (
                   <div key={line} className="flex gap-2.5">

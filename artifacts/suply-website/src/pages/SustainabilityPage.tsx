@@ -3,10 +3,6 @@ import { Helmet } from "react-helmet-async";
 
 /* ─── Design atoms ─────────────────────────────────────────────────────────── */
 
-const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="font-display font-medium text-[11px] tracking-[0.14em] uppercase text-suply-black/35 mb-5">{children}</p>
-);
-
 const H2 = ({ children }: { children: React.ReactNode }) => (
   <h2 className="font-display font-extrabold text-[28px] md:text-[36px] uppercase text-suply-black leading-[1.0] mb-5">{children}</h2>
 );
@@ -24,9 +20,8 @@ const Stat = ({ value, label }: { value: string; label: string }) => (
   </div>
 );
 
-const PrincipleCard = ({ label, headline, body }: { label: string; headline: string; body: string }) => (
+const PrincipleCard = ({ headline, body }: { headline: string; body: string }) => (
   <div className="border border-suply-black/8 rounded-[16px] p-6 flex flex-col gap-3">
-    <p className="font-display font-medium text-[10px] tracking-[0.14em] uppercase text-suply-black/30">{label}</p>
     <p className="font-display font-extrabold text-[18px] uppercase text-suply-black leading-[1.1]">{headline}</p>
     <p className="font-sans text-[14px] text-suply-black/60 leading-[1.7]">{body}</p>
   </div>
@@ -88,7 +83,6 @@ function WasteCalculator() {
 
   return (
     <section className="mb-16">
-      <SectionLabel>The cost of real-time tracker monitoring</SectionLabel>
       <H2>What real-time trackers generate each year</H2>
       <p className="font-sans text-[15px] text-suply-black/60 leading-[1.65] -mt-3 mb-2">
         Real-time 5G trackers carry a lithium battery, cellular modem and antenna in every unit. Enter your shipment volumes to see the batteries discarded, e-waste generated, and — if you run a returns programme — the freight cost on top.
@@ -192,7 +186,7 @@ function WasteCalculator() {
 
           {/* Card 1: Lithium batteries */}
           <div className="bg-suply-white rounded-[14px] p-5 flex flex-col gap-2 border border-suply-black/6">
-            <p className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/30">
+            <p className="font-display font-medium text-[13px] text-suply-black/30">
               Lithium batteries discarded
             </p>
             <p className="font-sans text-[11px] text-suply-black/30 -mt-1">real-time trackers</p>
@@ -206,7 +200,7 @@ function WasteCalculator() {
 
           {/* Card 2: E-waste mass */}
           <div className="bg-suply-white rounded-[14px] p-5 flex flex-col gap-2 border border-suply-black/6">
-            <p className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/30">
+            <p className="font-display font-medium text-[13px] text-suply-black/30">
               Electronic waste generated
             </p>
             <p className="font-sans text-[11px] text-suply-black/30 -mt-1">real-time trackers</p>
@@ -221,7 +215,7 @@ function WasteCalculator() {
           {/* Card 3: conditional */}
           {returnMode === "single" ? (
             <div className="bg-suply-mint/15 rounded-[14px] p-5 flex flex-col gap-2 border border-suply-mint/40">
-              <p className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/40">
+              <p className="font-display font-medium text-[13px] text-suply-black/40">
                 Waste avoided with Suply
               </p>
               <p className="font-display font-extrabold text-[32px] md:text-[36px] uppercase text-suply-black leading-none">
@@ -233,7 +227,7 @@ function WasteCalculator() {
             </div>
           ) : (
             <div className="bg-suply-peach/20 rounded-[14px] p-5 flex flex-col gap-2 border border-suply-peach/50">
-              <p className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/40">
+              <p className="font-display font-medium text-[13px] text-suply-black/40">
                 Return freight cost
               </p>
               <p className="font-display font-extrabold text-[32px] md:text-[36px] uppercase text-suply-black leading-none">
@@ -250,7 +244,7 @@ function WasteCalculator() {
         {returnMode === "returned" && (
           <div className="bg-suply-white rounded-[14px] border border-suply-black/8 overflow-hidden">
             <div className="px-5 pt-5 pb-4">
-              <p className="font-display font-medium text-[10px] tracking-[0.12em] uppercase text-suply-black/30 mb-4">
+              <p className="font-display font-medium text-[13px] text-suply-black/30 mb-4">
                 Where your {fmt(shipments)} devices end up
               </p>
 
@@ -356,7 +350,6 @@ export default function SustainabilityPage() {
       {/* Hero */}
       <section className="bg-suply-black px-6 md:px-12 pt-20 pb-24 md:pt-28 md:pb-32">
         <div className="max-w-[860px] mx-auto">
-          <SectionLabel><span className="text-suply-white/35">Sustainability</span></SectionLabel>
           <h1 className="font-display font-extrabold text-[40px] md:text-[64px] lg:text-[76px] uppercase text-suply-white leading-[0.95] mb-8">
             The greenest shipment is the one that doesn't spoil.
           </h1>
@@ -384,7 +377,6 @@ export default function SustainabilityPage() {
 
           {/* Section 1 */}
           <section className="mb-16">
-            <SectionLabel>Loss and emissions</SectionLabel>
             <H2>Preventing loss is preventing emissions</H2>
             <Body>
               When a shipment arrives compromised, the environmental cost isn't just the cargo. It's everything already invested in growing it, cooling it, and carrying it across the world, written off in a single rejection.
@@ -401,7 +393,6 @@ export default function SustainabilityPage() {
 
           {/* Section 2 */}
           <section className="mb-16">
-            <SectionLabel>Supply chain intelligence</SectionLabel>
             <H2>Intelligence that drives waste out of your supply chain</H2>
             <Body>
               Preventing a single shipment from spoiling is only the start. The larger opportunity is what we learn across all of them.
@@ -424,7 +415,6 @@ export default function SustainabilityPage() {
 
           {/* Section 3 */}
           <section className="mb-16">
-            <SectionLabel>Coverage</SectionLabel>
             <H2>Protection you don't have to ration</H2>
             <Body>
               Monitoring only reduces waste on the shipments it's actually on. When devices are large, costly and complicated, they get reserved for the "important" loads, and every unmonitored shipment is a blind spot where spoilage goes unseen and unprevented.
@@ -441,16 +431,13 @@ export default function SustainabilityPage() {
 
           {/* Section 4 + 5 side-by-side principle cards */}
           <section className="mb-16">
-            <SectionLabel>Hardware footprint</SectionLabel>
             <H2>Designed to leave less behind</H2>
             <div className="grid md:grid-cols-2 gap-4 mt-8">
               <PrincipleCard
-                label="A smaller device, by design"
                 headline="Less material in, less waste out"
                 body="A self-connected tracker carries a lithium battery, cellular modem, antenna, and all the circuitry to drive them. Suply carries none of that. The sensor is about the size of a stick of gum, with no lithium, no modem, no antenna stack, and no hazardous battery. It doesn't need them, because it's found by our network of gateways rather than fighting to reach a cell tower itself."
               />
               <PrincipleCard
-                label="No returns programme"
                 headline="The journey ends where the cargo's does"
                 body="A durable, powered, lithium tracker is too costly and too hazardous to throw away, so it has to be collected, boxed, and freighted back to be reprocessed, journey after journey, often across the same oceans the cargo just crossed. Suply is single-trip and safe to dispose of at destination. There's no reverse logistics, no global return freight, and no fleet of powered electronics in perpetual circulation."
               />
@@ -469,7 +456,6 @@ export default function SustainabilityPage() {
 
           {/* Honest trade-off */}
           <section className="mb-16">
-            <SectionLabel>Honest accounting</SectionLabel>
             <H2>Honest about the trade-off</H2>
             <Body>
               A single-trip device is still a device that ends its life after one journey, and we don't pretend otherwise. Here's why we're confident it's the more sustainable model.
@@ -502,7 +488,6 @@ export default function SustainabilityPage() {
 
           {/* Where this is heading */}
           <section>
-            <SectionLabel>Direction</SectionLabel>
             <H2>Where this is heading</H2>
             <Body>
               Our footprint per shipment falls as the network grows and the hardware gets simpler, and as our intelligence catches more failures earlier and feeds more improvements back, the waste prevented per device keeps rising.
