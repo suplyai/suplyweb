@@ -216,9 +216,11 @@ export function SplitReveal({
               const idx = wordIndex++;
               return (
                 <Fragment key={`${li}-${wi}`}>
+                  {/* No will-change here: a layer for every word on the page is more than phone browsers
+                      draw reliably, and whole lines of a heading can go blank. */}
                   <span className="inline-block overflow-hidden pb-[0.12em] -mb-[0.12em] align-top">
                     <motion.span
-                      className={cn("inline-block will-change-transform", wc)}
+                      className={cn("inline-block", wc)}
                       initial={{ y: "110%" }}
                       animate={show ? { y: "0%" } : { y: "110%" }}
                       transition={{ duration, ease: EASE_EXPO, delay: delay + idx * stagger }}

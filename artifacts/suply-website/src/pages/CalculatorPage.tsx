@@ -11,10 +11,11 @@ export default function CalculatorPage() {
     <LangProvider lang="en">
       <Layout lang="en">
         <section className="pb-12 pt-14 md:pb-16 md:pt-24">
-          <div className="container-x grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
-            <SplitReveal as="h1" trigger="mount" text={c.headline(null)} className="type-display lg:col-span-7" />
-            <Reveal delay={0.25} y={16} className="lg:col-span-5">
-              <p className="text-body text-pretty text-gray-60">{c.intro}</p>
+          {/* Heading and intro share the left edge of the calculator below. */}
+          <div className="container-x">
+            <SplitReveal as="h1" trigger="mount" text={c.headline(null)} className="type-display max-w-[64rem]" />
+            <Reveal delay={0.25} y={16}>
+              <p className="text-l-body mt-7 max-w-[48rem] text-pretty text-gray-60">{c.intro}</p>
             </Reveal>
           </div>
         </section>

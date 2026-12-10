@@ -1,5 +1,5 @@
 import React from "react";
-import { Switch, Route, Router as WouterRouter, useLocation } from "wouter";
+import { Switch, Route, Redirect, Router as WouterRouter, useLocation } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ClerkProvider, SignIn, SignUp } from "@clerk/react";
 import { publishableKeyFromHost } from "@clerk/react/internal";
@@ -18,7 +18,6 @@ import PrivacyPage from "@/pages/PrivacyPage";
 import CookiePage from "@/pages/CookiePage";
 import TrustPage from "@/pages/TrustPage";
 import PartnersPage from "@/pages/PartnersPage";
-import EchoSupportPage from "@/pages/EchoSupportPage";
 import ScanPage from "@/pages/ScanPage";
 import InstallAndroidPage from "@/pages/InstallAndroidPage";
 import HubblePage from "@/pages/HubblePage";
@@ -32,6 +31,7 @@ import HowItWorksPage from "@/pages/how-it-works/HowItWorksPage";
 import CarriersPage from "@/pages/CarriersPage";
 import StayConnectedPage from "@/pages/StayConnectedPage";
 import ComparisonPage from "@/pages/ComparisonPage";
+import OutcomesPage from "@/pages/OutcomesPage";
 import { LangProvider } from "@/i18n/LangContext";
 import { LangSwitch } from "@/components/LangSwitch";
 import { ScrollProgress } from "@/components/ScrollProgress";
@@ -140,12 +140,21 @@ function Router() {
       <Route path="/carriers" component={CarriersPage} />
       <Route path="/scan" component={ScanPage} />
       <Route path="/install/android" component={InstallAndroidPage} />
-      <Route path="/echo-support" component={EchoSupportPage} />
+      {/* The app support page was retired; old links (app store listings) land on the home page. */}
+      <Route path="/echo-support">
+        <Redirect to="/" replace />
+      </Route>
       <Route path="/stay-connected">
         <StayConnectedPage lang="en" />
       </Route>
       <Route path="/es/stay-connected">
         <StayConnectedPage lang="es" />
+      </Route>
+      <Route path="/outcomes">
+        <OutcomesPage lang="en" />
+      </Route>
+      <Route path="/es/outcomes">
+        <OutcomesPage lang="es" />
       </Route>
       <Route path="/data-loggers-vs-cold-chain-intelligence">
         <ComparisonPage lang="en" />

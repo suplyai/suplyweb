@@ -8,12 +8,9 @@
   .pin-track {
     height: var(--pin-h, 250vh);
   }
+  /* Centred in the space under the header while pinned; never above the header. */
   .pin-stage {
     position: sticky;
-    top: 0;
-    height: 100vh;
-    display: flex;
-    align-items: center;
-    padding-top: calc(var(--header-h) * 0.5);
+    top: max(calc(var(--header-h) + 1rem), calc(50vh - var(--stage-h, 100vh) / 2 + var(--header-h) / 2));
   }
 }

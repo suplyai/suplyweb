@@ -157,21 +157,13 @@ export default function InstallAndroidPage() {
               </span>
               <p className="text-l-body pt-1.5 text-gray-60 md:pt-0">
                 {lang === "en" ? (
-                  <>Problems? Visit our{" "}
-                    <a href="/echo-support" className={linkCls}>
-                      support page
-                    </a>
-                    {" "}or email{" "}
+                  <>Problems? Email{" "}
                     <a href="mailto:hello@suply.ai" className={linkCls}>
                       hello@suply.ai
                     </a>
                   </>
                 ) : (
-                  <>遇到问题？访问我们的{" "}
-                    <a href="/echo-support" className={linkCls}>
-                      支持页面
-                    </a>
-                    {" "}或发送邮件至{" "}
+                  <>遇到问题？请发送邮件至{" "}
                     <a href="mailto:hello@suply.ai" className={linkCls}>
                       hello@suply.ai
                     </a>

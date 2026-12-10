@@ -490,7 +490,7 @@ export default function ScanPage() {
               <span aria-hidden className="text-gray-30">·</span>
               <a href="/trust" className="inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:bg-gray-5 hover:text-ink">{t.trust}</a>
               <span aria-hidden className="text-gray-30">·</span>
-              <a href="/echo-support" className="inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:bg-gray-5 hover:text-ink">Support</a>
+              <a href="mailto:hello@suply.ai" className="inline-flex min-h-11 items-center rounded-full px-3 transition-colors hover:bg-gray-5 hover:text-ink">Support</a>
             </nav>
           </div>
 

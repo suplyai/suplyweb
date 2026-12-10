@@ -198,6 +198,8 @@ function TimelineMock({ items }: { items: string[] }) {
 type Step = {
   title: string;
   media: () => ReactNode;
+  /** Phone frame shape; the timeline picture needs a taller frame than the photos. */
+  phoneAspect?: string;
   body: ReactNode;
 };
 
@@ -255,6 +257,7 @@ function buildSteps(t: Copy, lang: "en" | "es"): Step[] {
     {
       title: t.timelineTitle,
       media: () => <TimelineMock items={t.timelineItems} />,
+      phoneAspect: "aspect-[4/5]",
       body: (
         <>
           <p className="text-l-body mt-4 text-gray-60">{t.timelineIntro}</p>
@@ -340,7 +343,7 @@ export default function StayConnectedPage({ lang = "en" }: { lang?: "en" | "es" 
       {/* Why gaps happen */}
       <section className="pb-20 md:pb-32">
         <div className="container-x">
-          <ScrollFill text={t.intro} className="type-h3 mx-auto max-w-[60rem] max-md:text-[1.375rem]" />
+          <ScrollFill text={t.intro} className="type-h3 max-w-[60rem] max-md:text-[1.375rem]" />
         </div>
       </section>
 
@@ -394,7 +397,7 @@ export default function StayConnectedPage({ lang = "en" }: { lang?: "en" | "es" 
                 >
                   <Reveal>
                     <div className="mb-8 lg:hidden">
-                      <MediaFrame innerClassName="aspect-[5/4] bg-gray-10">{s.media()}</MediaFrame>
+                      <MediaFrame innerClassName={`${s.phoneAspect ?? "aspect-[5/4]"} bg-gray-10`}>{s.media()}</MediaFrame>
                     </div>
                     <div className="flex flex-wrap items-center gap-3">
                       <span

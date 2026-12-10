@@ -57,6 +57,6 @@ export function timingLine(commodity: CommodityId, country: string | null, lang:
   }
   const monthsAway = (first - m + 12) % 12;
   return lang === "es"
-    ? `Su temporada suele empezar en ${MONTHS.es[first - 1]}${monthsAway <= 3 ? `, en unas ${Math.max(1, monthsAway * 4)} semanas` : ""}. Si lo preparamos ahora, los dispositivos van en sus primeros contenedores.`
-    : `Your season usually starts in ${MONTHS.en[first - 1]}${monthsAway <= 3 ? `, about ${Math.max(1, monthsAway * 4)} weeks away` : ""}. Set it up now and the devices are in your first containers.`;
+    ? `Su temporada suele empezar en ${MONTHS.es[first - 1]}${monthsAway <= 3 ? `, en unas ${Math.max(1, monthsAway * 4)} semanas` : ""}. Si lo preparamos ahora, Suply va en sus primeros contenedores.`
+    : `Your season usually starts in ${MONTHS.en[first - 1]}${monthsAway <= 3 ? `, about ${Math.max(1, monthsAway * 4)} weeks away` : ""}. Set it up now and Suply is in your first containers.`;
 }

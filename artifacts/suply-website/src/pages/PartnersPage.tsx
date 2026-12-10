@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 
 const HERO_IMAGES = ["/pexels-kelly-6572479.jpg", "/cargopl1.webp", "/truckhero.webp"];
 /** One scene per story paragraph: the readings, the port records, the introduction. */
-const STORY_IMAGES = ["/suply_device_zoom.webp", "/pexels-njeromin-12378286 (1).jpg", "/pedro.jpg"];
+const STORY_IMAGES = ["/Avianca_flowers.webp", "/pexels-njeromin-12378286 (1).jpg", "/pedro.jpg"];
 const PERSPECTIVE_IMAGES = ["/roses.jpg", "/banana.jpg", "/cherry.png"];
 const makeId = () => window.crypto.randomUUID();
 
@@ -285,7 +285,7 @@ export default function PartnersPage() {
     <Layout lang={language}>
       <Helmet htmlAttributes={{ lang: language }}>
         <title>Founding Partners — Suply</title>
-        <meta name="description" content="Help exporters reduce shipment losses. Introduce them to Suply’s tracking devices and shipment intelligence, and earn recurring income on eligible paid shipments." />
+        <meta name="description" content="Help exporters reduce shipment losses. Introduce them to Suply’s shipment intelligence, and earn recurring income on eligible paid shipments." />
         <link rel="canonical" href="https://suply.co/partners" />
         <meta property="og:title" content="Suply Founding Partners" />
         <meta property="og:description" content="Help exporters reduce shipment losses. Earn recurring income as they ship." />
@@ -342,15 +342,12 @@ export default function PartnersPage() {
         </Reveal>
       </section>
 
-      {/* What Suply does and what partners do */}
+      {/* What Suply does and what partners do: the statement and its paragraph share the page's left edge. */}
       <section className="section">
-        <div className="container-x grid gap-12 lg:grid-cols-12 lg:gap-6">
-          <ScrollFill key={language} text={c.productIntro} className="type-h2 lg:col-span-10 lg:col-start-2" />
-          <Reveal className="lg:col-span-6 lg:col-start-6">
-            <div className="flex gap-4">
-              <span aria-hidden className="mt-3 h-2 w-2 shrink-0 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.2)]" />
-              <p className="text-l-body text-gray-60">{c.partnerIntro}</p>
-            </div>
+        <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-6">
+          <ScrollFill key={language} text={c.productIntro} className="type-h2 lg:col-span-10" />
+          <Reveal className="lg:col-span-7">
+            <p className="text-xl-body text-gray-60">{c.partnerIntro}</p>
           </Reveal>
         </div>
       </section>
@@ -368,12 +365,10 @@ export default function PartnersPage() {
       {/* What it's worth */}
       <section className="section" aria-labelledby="partners-worth-title">
         <div className="container-x">
-          <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-6">
-            <div className="lg:col-span-7">
-              <SplitReveal id="partners-worth-title" key={language} text={c.worthTitle} className="type-h1 max-w-[40rem]" />
-            </div>
-            <Reveal delay={0.1} className="lg:col-span-5 lg:pb-2">
-              <p className="text-l-body text-gray-60">{c.worthIntro}</p>
+          <div className="max-w-[52rem]">
+            <SplitReveal id="partners-worth-title" key={language} text={c.worthTitle} className="type-h1 max-w-[40rem]" />
+            <Reveal delay={0.1}>
+              <p className="text-l-body mt-6 max-w-[44rem] text-gray-60 lg:mt-8">{c.worthIntro}</p>
             </Reveal>
           </div>
 

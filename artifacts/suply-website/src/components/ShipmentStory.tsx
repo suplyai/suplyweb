@@ -218,7 +218,7 @@ export function ShipmentStory({
             id="shipment-story-panel"
             role="tabpanel"
             aria-labelledby={`shipment-story-tab-${active}`}
-            className="surface-panel relative grid overflow-hidden bg-sage-20 px-10 py-10 xl:px-14 xl:py-12"
+            className="story-panel surface-panel relative grid overflow-hidden bg-sage-20 px-10 py-10 xl:px-14 xl:py-12"
           >
             <div
               aria-hidden

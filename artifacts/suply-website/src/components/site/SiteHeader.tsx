@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronDown, Globe, Menu, X } from "lucide-react";
+import { ChevronDown, Globe } from "lucide-react";
 import {
   LOGIN_URL,
   counterpart,
@@ -58,6 +58,16 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
             <p className="type-h4">{group.label[lang]}</p>
             <p className="mt-3 text-sm leading-relaxed text-gray-60">{group.intro[lang]}</p>
           </div>
+          {group.overview && (
+            <SmartLink
+              href={hrefFor(group.overview, lang)}
+              onClick={onNavigate}
+              className="group mt-6 inline-flex items-center gap-2 self-start text-[0.9375rem] font-medium"
+            >
+              {group.overview.label[lang]}
+              <Arrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </SmartLink>
+          )}
         </div>
         <ul className="col-span-6 grid grid-cols-2 gap-3">
           {group.links.map((l, i) => (
@@ -176,6 +186,18 @@ function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                             </SmartLink>
                           </li>
                         ))}
+                        {item.overview && (
+                          <li>
+                            <SmartLink
+                              href={hrefFor(item.overview, lang)}
+                              onClick={onClose}
+                              className="flex items-center justify-between gap-4 rounded-2xl px-1 py-3 font-medium"
+                            >
+                              <span className="text-[1.0625rem]">{item.overview.label[lang]}</span>
+                              <Arrow className="h-4 w-4" />
+                            </SmartLink>
+                          </li>
+                        )}
                         <li className="h-3" aria-hidden />
                       </motion.ul>
                     )}
@@ -304,7 +326,8 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
             scrolled || open ? "border-b border-gray-10" : "border-b border-transparent",
           )}
         >
-          <div className="container-wide flex h-[var(--header-h)] items-center gap-4 lg:px-6">
+          {/* On phones the logo lines up with the page and menu text, a step in from the edge. */}
+          <div className="container-wide flex h-[var(--header-h)] items-center gap-4 px-4 lg:px-6">
             <Logo href={homeHref} onNavigate={closeAll} />
 
             <nav aria-label="Main" className="mx-auto hidden lg:block">
@@ -363,24 +386,28 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
                 <span>{ui.talk[lang]}</span>
                 <Arrow />
               </button>
+              {/* A wide pill with two long lines that fold into a cross. */}
               <button
                 type="button"
-                className="icon-btn -mr-1 lg:hidden"
+                className="icon-btn h-11 w-14 bg-gray-5 hover:bg-gray-10 lg:hidden"
                 aria-label={mobileOpen ? ui.close[lang] : ui.menu[lang]}
                 aria-expanded={mobileOpen}
                 onClick={() => setMobileOpen((v) => !v)}
               >
-                <AnimatePresence mode="wait" initial={false}>
+                <span aria-hidden className="relative block h-3 w-[1.375rem]">
                   <motion.span
-                    key={mobileOpen ? "x" : "menu"}
-                    initial={{ rotate: -90, opacity: 0 }}
-                    animate={{ rotate: 0, opacity: 1 }}
-                    exit={{ rotate: 90, opacity: 0 }}
-                    transition={{ duration: 0.2 }}
-                  >
-                    {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-                  </motion.span>
-                </AnimatePresence>
+                    className="absolute inset-x-0 top-0 h-[1.75px] rounded-full bg-current"
+                    initial={false}
+                    animate={mobileOpen ? { y: 5.125, rotate: 45 } : { y: 0, rotate: 0 }}
+                    transition={{ duration: 0.35, ease: EASE_EXPO }}
+                  />
+                  <motion.span
+                    className="absolute inset-x-0 bottom-0 h-[1.75px] rounded-full bg-current"
+                    initial={false}
+                    animate={mobileOpen ? { y: -5.125, rotate: -45 } : { y: 0, rotate: 0 }}
+                    transition={{ duration: 0.35, ease: EASE_EXPO }}
+                  />
+                </span>
               </button>
             </div>
           </div>

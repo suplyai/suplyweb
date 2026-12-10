@@ -29,6 +29,7 @@ export const SPANISH_PATHS = [
   "/faq",
   "/stay-connected",
   "/data-loggers-vs-cold-chain-intelligence",
+  "/outcomes",
   "/pilot/10",
   "/pilot/5",
   "/pilot/2",

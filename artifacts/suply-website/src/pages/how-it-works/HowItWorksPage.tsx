@@ -8,12 +8,12 @@ import {
   ChevronLeft,
   ChevronRight,
   FileText,
+  Globe2,
   MapPin,
   Plane,
-  Radio,
   ShieldCheck,
   Ship,
-  Smartphone,
+  Thermometer,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/i18n/LangContext";
@@ -126,8 +126,8 @@ const PHOTO = {
   hero: "/pexels-kelly-6572479.jpg",
   air: "/cargopl1.webp",
   ocean: "/pexels-njeromin-12378286%20(1).jpg",
-  network: "/warehouse_gw.webp",
-  scan: "/portwork_scan.webp",
+  network: "/Avianca_flowers.webp",
+  transit: "/truckhero.webp",
 };
 
 /** "Cut Roses" → "Cut roses": cargo and phase names read as sentence-case headings. */
@@ -158,13 +158,12 @@ function ChapterHeader({
     );
   }
   return (
-    <div className={cn("grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8", className)}>
-      <div className="lg:col-span-7">
-        <SplitReveal as="h2" text={title} className="type-h1" />
-      </div>
+    // Title and intro share the content's left edge, so nothing floats between columns.
+    <div className={cn("max-w-[52rem]", className)}>
+      <SplitReveal as="h2" text={title} className="type-h1" />
       {intro && (
-        <Reveal delay={0.1} className="lg:col-span-5 lg:pb-1">
-          <div className="text-xl-body text-gray-60">{intro}</div>
+        <Reveal delay={0.1}>
+          <div className="text-xl-body mt-6 max-w-[44rem] text-gray-60">{intro}</div>
         </Reveal>
       )}
     </div>
@@ -564,7 +563,7 @@ export default function HowItWorksPage() {
   const cargoIds = ["roses", "blueberries", "avocados"] as NonNullable<CargoType>[];
 
   const chapterTitles = [
-    es ? "Uno vigila. Uno demuestra." : "One watches. One proves.",
+    es ? "Junto a la carga. En todo el mundo." : "At the edge. Anywhere in the world.",
     es ? "Tres identificadores. Todo el trayecto." : "Three identifiers. The whole journey.",
     es ? "No todos los picos son iguales." : "Not all spikes are created equal.",
     es ? "Solo alertas que importan" : "Meaningful alerts only",
@@ -585,8 +584,8 @@ export default function HowItWorksPage() {
         : L("Resolves to carrier milestones and deep-sea AIS tracking.", "Se resuelve en hitos del transportista y tracking AIS de alta mar."),
     },
     {
-      title: L("Device ID", "ID del dispositivo"),
-      body: L("Connects the physical Echo device to the digital twin.", "Conecta el dispositivo Echo físico con su gemelo digital."),
+      title: L("Suply ID", "ID de Suply"),
+      body: L("Links your shipment to the Suply readings travelling with it.", "Vincula su envío con las lecturas de Suply que viajan con él."),
     },
     {
       title: L("Commodity type", "Tipo de producto"),
@@ -721,10 +720,10 @@ export default function HowItWorksPage() {
         <div className="container-x section">
           <ScrollFill
             text={L(
-              "How does Suply work? A single-use sensor travels with the cargo and records temperature, humidity and shock continuously. The platform judges the data against 120+ commodity profiles, tags every excursion to a journey phase and custodian, and issues a signed verdict — in a $430–500B cold chain market losing 526Mt of food a year.",
-              "¿Cómo funciona Suply? Un sensor de un solo uso viaja con la carga y registra temperatura, humedad e impactos de forma continua. La plataforma juzga los datos contra más de 120 perfiles de producto, etiqueta cada excursión con una fase del trayecto y un custodio, y emite un veredicto firmado — en un mercado de cadena de frío de $430–500B que pierde 526Mt de alimentos al año."
+              "How does Suply work? Suply travels with the cargo and records temperature and humidity throughout the journey. The platform judges the data against 120+ commodity profiles, tags every excursion to a journey phase and custodian, and issues a signed verdict.",
+              "¿Cómo funciona Suply? Suply viaja con la carga y registra la temperatura y la humedad durante todo el trayecto. La plataforma juzga los datos contra más de 120 perfiles de producto, etiqueta cada excursión con una fase del trayecto y un custodio, y emite un veredicto firmado."
             )}
-            className="mx-auto max-w-[62rem] text-[1.75rem] leading-[1.18] tracking-[-0.03em] md:text-[2.5rem] md:leading-[1.12]"
+            className="max-w-[62rem] text-[1.75rem] leading-[1.18] tracking-[-0.03em] md:text-[2.5rem] md:leading-[1.12]"
           />
         </div>
       </section>
@@ -802,28 +801,29 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      {/* Chapter 01: the signal */}
+      {/* Chapter 01: readings at the edge, connected anywhere. No hardware detail on purpose. */}
       <section id={sceneId("paths")} ref={sceneRef("paths")} className="border-t border-gray-20">
         <div className="container-x section">
           <ChapterHeader
-            title={es ? "Uno vigila.\nUno demuestra." : "One watches.\nOne proves."}
+            title={es ? "Junto a la carga.\nEn todo el mundo." : "At the edge.\nAnywhere in the world."}
             intro={L(
-              "Every shipment carries an Echo, a matchbox-sized sensor that just broadcasts. From there, two paths work together.",
-              "Cada envío lleva un Echo, un sensor del tamaño de una caja de fósforos que simplemente transmite. A partir de ahí, dos caminos trabajan juntos."
+              "Suply travels with every shipment, records temperature and humidity at the edge, and connects in any country in the world.",
+              "Suply viaja con cada envío, registra la temperatura y la humedad junto a la carga y se conecta en cualquier país del mundo."
             )}
           />
-          <div className="mt-14 grid gap-4 md:mt-20 lg:grid-cols-12 lg:gap-5">
-            <Reveal className="lg:col-span-7">
-              <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-gray-5">
+          {/* The two cards share their rows, so both photos start on the same line whatever the text length. */}
+          <div className="mt-14 grid gap-4 md:mt-20 lg:grid-cols-12 lg:gap-x-5 lg:gap-y-0">
+            <Reveal className="lg:col-span-7 lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+              <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-gray-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid">
                 <div className="p-6 md:p-9">
                   <IconBadge className="bg-white text-ink">
-                    <Radio strokeWidth={1.6} />
+                    <Globe2 strokeWidth={1.6} />
                   </IconBadge>
-                  <h3 className="type-h3 mt-8">{L("The Suply network", "La red Suply")}</h3>
+                  <h3 className="type-h3 mt-8">{L("Connected in any country", "Conectado en cualquier país")}</h3>
                   <p className="text-body mt-4 max-w-[32rem] text-gray-60">
                     {L(
-                      "120 million gateways worldwide pick up the Echo in transit. Wherever your shipment goes, something is listening. If a reading drifts, you know while there's still time to react.",
-                      "120 millones de gateways en todo el mundo captan el Echo en tránsito. Vaya donde vaya su envío, algo está escuchando. Si una lectura se desvía, usted lo sabe mientras aún hay tiempo para reaccionar."
+                      "Suply connects globally, wherever your shipment goes. Readings reach us on the way, so if one drifts you know while there's still time to react.",
+                      "Suply se conecta en todo el mundo, vaya donde vaya su envío. Las lecturas nos llegan durante el trayecto, así que si una se desvía, usted lo sabe mientras aún hay tiempo para reaccionar."
                     )}
                   </p>
                 </div>
@@ -837,26 +837,26 @@ export default function HowItWorksPage() {
                 </div>
               </article>
             </Reveal>
-            <Reveal delay={0.08} className="lg:col-span-5">
-              <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-ink text-white">
+            <Reveal delay={0.08} className="lg:col-span-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+              <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-ink text-white lg:row-span-2 lg:grid lg:grid-rows-subgrid">
                 <div className="p-6 md:p-9">
                   <IconBadge className="bg-white/10 text-signal">
-                    <Smartphone strokeWidth={1.6} />
+                    <Thermometer strokeWidth={1.6} />
                   </IconBadge>
-                  <h3 className="type-h3 mt-8">{L("The arrival scan", "El escaneo de llegada")}</h3>
+                  <h3 className="type-h3 mt-8">{L("The bigger questions", "Las grandes preguntas")}</h3>
                   <p className="text-body mt-4 max-w-[30rem] text-white/70">
                     {L(
-                      "When the network flags something, anyone walks within range with the app and pulls the complete history straight off the device. The definitive, evidence-grade record, exactly when you need it.",
-                      "Cuando la red marca algo, cualquiera se acerca con la app y descarga el historial completo directamente del dispositivo. El registro definitivo, con calidad de evidencia, justo cuando lo necesita."
+                      "Temperature and humidity from inside the shipment, origin to arrival. That's what lets Suply answer the bigger questions: what happened, where it happened, who's responsible and what to do next.",
+                      "Temperatura y humedad desde dentro del envío, del origen a la llegada. Eso es lo que permite a Suply responder las grandes preguntas: qué pasó, dónde pasó, quién es responsable y qué hacer después."
                     )}
                   </p>
                 </div>
                 <div className="relative mt-auto min-h-[16rem] flex-1 overflow-hidden md:min-h-[20rem]">
                   <img
-                    src={PHOTO.scan}
+                    src={PHOTO.transit}
                     alt=""
                     loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover object-[70%_center] transition-transform duration-[1.4s] ease-brand group-hover:scale-[1.04]"
+                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-brand group-hover:scale-[1.04]"
                   />
                 </div>
               </article>
@@ -864,8 +864,8 @@ export default function HowItWorksPage() {
           </div>
           <Outcome>
             {L(
-              "The network watches everywhere and tells you when to look closer. You act in transit, and land holding the record a claim rests on.",
-              "La red vigila en todas partes y le dice cuándo mirar más de cerca. Usted actúa en tránsito y aterriza con el registro sobre el que se sostiene un reclamo."
+              "Wherever your cargo goes, you get the same thing: one record, from any country, that a decision or a claim can rest on.",
+              "Vaya donde vaya su carga, usted obtiene lo mismo: un registro, desde cualquier país, sobre el que puede apoyarse una decisión o un reclamo."
             )}
           </Outcome>
         </div>
@@ -879,12 +879,12 @@ export default function HowItWorksPage() {
             intro={
               isAir
                 ? L(
-                    "Airway bill, device ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
-                    "Guía aérea, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
+                    "Airway bill, Suply ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
+                    "Guía aérea, ID de Suply, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
                   )
                 : L(
-                    "Container number, device ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
-                    "Número de contenedor, ID del dispositivo, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
+                    "Container number, Suply ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
+                    "Número de contenedor, ID de Suply, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
                   )
             }
           />
@@ -955,7 +955,7 @@ export default function HowItWorksPage() {
           )}
         </PinnedSteps>
         <div className="container-x pb-24 lg:pb-36">
-          <Outcome className="lg:mt-4">
+          <Outcome className="lg:mt-14">
             {isAir
               ? L(
                   "The entire journey is reconstructed for you, which flight, which airport, which leg, without your team lifting a finger or connecting a single system.",
@@ -969,12 +969,12 @@ export default function HowItWorksPage() {
           <LearnMore>
             {isAir
               ? L(
-                  "When your freight is rebooked onto another flight, we detect it automatically because we are already tracking that flight. That is how we identify rebookings and measure airport transit time. Satellite device connectivity, reading device data from anywhere on Earth, is on the roadmap for the next 12 to 24 months.",
-                  "Cuando su carga se reprograma en otro vuelo, lo detectamos automáticamente porque ya estamos siguiendo ese vuelo. Así identificamos reprogramaciones y medimos el tiempo de tránsito en aeropuerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
+                  "When your freight is rebooked onto another flight, we detect it automatically because we are already tracking that flight. That is how we identify rebookings and measure airport transit time.",
+                  "Cuando su carga se reprograma en otro vuelo, lo detectamos automáticamente porque ya estamos siguiendo ese vuelo. Así identificamos reprogramaciones y medimos el tiempo de tránsito en aeropuerto."
                 )
               : L(
-                  "When the carrier moves your container onto another vessel, we detect it automatically because we are already tracking that vessel. That is how we identify transshipments and measure port dwell. Satellite device connectivity, reading device data from anywhere on Earth, is on the roadmap for the next 12 to 24 months.",
-                  "Cuando el transportista mueve su contenedor a otro buque, lo detectamos automáticamente porque ya estamos siguiendo ese buque. Así identificamos transbordos y medimos la espera en puerto. La conectividad satelital del dispositivo, leer sus datos desde cualquier punto del planeta, está en la hoja de ruta para los próximos 12 a 24 meses."
+                  "When the carrier moves your container onto another vessel, we detect it automatically because we are already tracking that vessel. That is how we identify transshipments and measure port dwell.",
+                  "Cuando el transportista mueve su contenedor a otro buque, lo detectamos automáticamente porque ya estamos siguiendo ese buque. Así identificamos transbordos y medimos la espera en puerto."
                 )}
           </LearnMore>
         </div>
@@ -1283,7 +1283,7 @@ export default function HowItWorksPage() {
           )}
         </PinnedSteps>
         <div className="container-x pb-24 lg:pb-36">
-          <Outcome className="lg:mt-4">
+          <Outcome className="lg:mt-14">
             {L(
               "Every excursion is placed at sea, in a port, or on the tarmac, then cross-referenced against our ports database and enriched with ambient weather. That placement is what determines who is responsible.",
               "Cada excursión se ubica en el mar, en un puerto o en la pista, luego se cruza con nuestra base de datos de puertos y se enriquece con el clima ambiente. Esa ubicación es lo que determina quién es responsable."
@@ -1292,12 +1292,12 @@ export default function HowItWorksPage() {
           <LearnMore>
             {isAir
               ? L(
-                  "Phases are computed automatically from carrier milestones and live flight tracking, so we know which flight your freight is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the device is somewhere expected. For ocean freight the phases are origin port, vessel leg, port dwell, and post-arrival.",
-                  "Las fases se calculan automáticamente a partir de los hitos del transportista y el tracking de vuelos en vivo, así que sabemos en qué vuelo va su carga en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga marítima las fases son puerto de origen, tramo de buque, espera en puerto y post-llegada."
+                  "Phases are computed automatically from carrier milestones and live flight tracking, so we know which flight your freight is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the shipment is somewhere expected. For ocean freight the phases are origin port, vessel leg, port dwell, and post-arrival.",
+                  "Las fases se calculan automáticamente a partir de los hitos del transportista y el tracking de vuelos en vivo, así que sabemos en qué vuelo va su carga en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el envío está en un lugar esperado. Para carga marítima las fases son puerto de origen, tramo de buque, espera en puerto y post-llegada."
                 )
               : L(
-                  "Phases are computed automatically from carrier milestones and our own satellite-AIS vessel tracking, so we know which vessel your container is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the device is somewhere expected. For air freight the phases are origin airport, flight leg, airport transit, and post-arrival.",
-                  "Las fases se calculan automáticamente a partir de los hitos del transportista y nuestro propio tracking AIS satelital de buques, así que sabemos en qué buque va su contenedor en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el dispositivo está en un lugar esperado. Para carga aérea las fases son aeropuerto de origen, tramo de vuelo, tránsito en aeropuerto y post-llegada."
+                  "Phases are computed automatically from carrier milestones and our own satellite-AIS vessel tracking, so we know which vessel your container is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the shipment is somewhere expected. For air freight the phases are origin airport, flight leg, airport transit, and post-arrival.",
+                  "Las fases se calculan automáticamente a partir de los hitos del transportista y nuestro propio tracking AIS satelital de buques, así que sabemos en qué buque va su contenedor en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el envío está en un lugar esperado. Para carga aérea las fases son aeropuerto de origen, tramo de vuelo, tránsito en aeropuerto y post-llegada."
                 )}
           </LearnMore>
         </div>
@@ -1314,7 +1314,7 @@ export default function HowItWorksPage() {
               "Tres niveles, definidos con precisión, calculados automáticamente a partir de los datos. Nadie en Suply lo decide."
             )}
           />
-          <Stagger className="mt-14 grid gap-3 md:mt-20 md:grid-cols-3 md:gap-4" stagger={0.1}>
+          <Stagger className="mt-14 grid gap-3 md:mt-20 md:grid-cols-3 md:gap-x-4 md:gap-y-0" stagger={0.1}>
             {[
               {
                 key: "spec",
@@ -1350,9 +1350,14 @@ export default function HowItWorksPage() {
                 ),
               },
             ].map((v) => (
-              <StaggerItem as="article" key={v.key} className={cn("flex min-h-[14rem] flex-col rounded-[1.5rem] p-6 md:min-h-[24rem] md:p-8", v.card)}>
+              // On wider screens each card spans three shared rows, so the titles line up whatever the body length.
+              <StaggerItem
+                as="article"
+                key={v.key}
+                className={cn("flex min-h-[14rem] flex-col rounded-[1.5rem] p-6 md:row-span-3 md:grid md:min-h-0 md:grid-rows-subgrid md:p-8", v.card)}
+              >
                 <IconBadge className={v.badge}>{v.icon}</IconBadge>
-                <h3 className="type-h2 mt-auto pt-12">{v.title}</h3>
+                <h3 className="type-h2 mt-auto pt-12 md:mt-0 md:pt-40">{v.title}</h3>
                 <p className={cn("text-body mt-3", v.key === "compromised" ? "text-white/75" : "text-gray-60")}>{v.body}</p>
               </StaggerItem>
             ))}
@@ -1366,8 +1371,8 @@ export default function HowItWorksPage() {
             </Outcome>
             <LearnMore>
               {L(
-                "For pallets or reefer containers with multiple devices, device verdicts roll up: by default the worst-performing device sets the unit verdict, and the overall shipment verdict is the worst of its units. This is tunable for high-density deployments.",
-                "Para pallets o contenedores reefer con varios dispositivos, los veredictos se consolidan: por defecto el dispositivo con peor desempeño define el veredicto de la unidad, y el veredicto general del envío es el peor de sus unidades. Esto es ajustable para despliegues de alta densidad."
+                "For pallets or reefer containers monitored at several points, verdicts roll up: by default the worst-performing point sets the unit verdict, and the overall shipment verdict is the worst of its units. This is tunable for high-density deployments.",
+                "Para pallets o contenedores reefer monitoreados en varios puntos, los veredictos se consolidan: por defecto el punto con peor desempeño define el veredicto de la unidad, y el veredicto general del envío es el peor de sus unidades. Esto es ajustable para despliegues de alta densidad."
               )}
             </LearnMore>
           </div>
@@ -1437,7 +1442,7 @@ export default function HowItWorksPage() {
               items={
                 es
                   ? [
-                      "Historial completo de lecturas, cada dispositivo",
+                      "Historial completo de lecturas, cada punto monitoreado",
                       "Línea de tiempo de hitos del transportista",
                       isAir ? "Posiciones de vuelo" : "Posiciones del buque",
                       "Clima ambiente en cada evento",
@@ -1446,7 +1451,7 @@ export default function HowItWorksPage() {
                       "Exportación CSV",
                     ]
                   : [
-                      "Full readings history, every device",
+                      "Full readings history, every point monitored",
                       "Carrier milestone timeline",
                       isAir ? "Flight positions" : "Vessel positions",
                       "Ambient weather at each event",

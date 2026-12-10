@@ -13,7 +13,6 @@ import PrivacyPage from "@/pages/PrivacyPage";
 import CookiePage from "@/pages/CookiePage";
 import TrustPage from "@/pages/TrustPage";
 import PartnersPage from "@/pages/PartnersPage";
-import EchoSupportPage from "@/pages/EchoSupportPage";
 import HubblePage from "@/pages/HubblePage";
 import ScanPage from "@/pages/ScanPage";
 import InstallAndroidPage from "@/pages/InstallAndroidPage";
@@ -27,6 +26,7 @@ import SustainabilityPage from "@/pages/SustainabilityPage";
 import HowItWorksPage from "@/pages/how-it-works/HowItWorksPage";
 import StayConnectedPage from "@/pages/StayConnectedPage";
 import ComparisonPage from "@/pages/ComparisonPage";
+import OutcomesPage from "@/pages/OutcomesPage";
 import EchoPilotPage from "@/pages/EchoPilotPage";
 
 function SSRRouter() {
@@ -60,6 +60,12 @@ function SSRRouter() {
       <Route path="/es/stay-connected">
         <StayConnectedPage lang="es" />
       </Route>
+      <Route path="/outcomes">
+        <OutcomesPage lang="en" />
+      </Route>
+      <Route path="/es/outcomes">
+        <OutcomesPage lang="es" />
+      </Route>
       <Route path="/data-loggers-vs-cold-chain-intelligence">
         <ComparisonPage lang="en" />
       </Route>
@@ -73,7 +79,6 @@ function SSRRouter() {
       <Route path="/cookies" component={CookiePage} />
       <Route path="/trust" component={TrustPage} />
       <Route path="/partners" component={PartnersPage} />
-      <Route path="/echo-support" component={EchoSupportPage} />
       <Route path="/scan" component={ScanPage} />
       <Route path="/install/android" component={InstallAndroidPage} />
       <Route path="/sub-processors" component={SubProcessorsPage} />

@@ -21,7 +21,7 @@ const PHOTOS = [
   { src: "/pexels-kelly-6572479.jpg", position: "50% 50%" },
   { src: "/shrimp1.webp", position: "50% 50%" },
   { src: "/aircargol.webp", position: "62% 50%" },
-  { src: "/portwork_scan.webp", position: "70% 50%" },
+  { src: "/truckhero.webp", position: "50% 50%" },
 ];
 
 type Story = { commodity: string; route: string; outcomes: string[] };

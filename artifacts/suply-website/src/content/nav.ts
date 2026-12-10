@@ -28,6 +28,8 @@ export type NavGroup = {
   id: string;
   label: L;
   intro: L;
+  /** A link to the group's overview page, shown under the intro. */
+  overview?: { label: L; href: string; hrefEs?: string };
   links: NavLink[];
   feature?: NavFeature;
 };
@@ -43,69 +45,76 @@ export const productGroup: NavGroup = {
   id: "product",
   label: { en: "Product", es: "Producto" },
   intro: {
-    en: "Single-use devices, a global gateway network and intelligence that tells you what to do next.",
-    es: "Dispositivos de un solo uso, una red global de gateways e inteligencia que te dice qué hacer después.",
+    en: "Others sell you a thermograph and a graph. Suply finds where your margin leaks, and helps you get it back.",
+    es: "Otros te venden un termógrafo y un gráfico. Suply encuentra dónde se escapa tu margen y te ayuda a recuperarlo.",
   },
+  overview: { label: { en: "All outcomes", es: "Todos los resultados" }, href: "/outcomes", hrefEs: "/es/outcomes" },
+  // The five outcomes are the calculator's lines, in the same order.
   links: [
     {
-      label: { en: "How Suply works", es: "Cómo funciona Suply" },
+      label: { en: "Recover more on cargo claims", es: "Recupera más en reclamos de carga" },
       description: {
-        en: "From a matchbox-sized device to an evidence-grade verdict.",
-        es: "De un dispositivo del tamaño de una caja de fósforos a un veredicto con calidad de evidencia.",
+        en: "Claim packs carriers and insurers act on, ready in minutes.",
+        es: "Reclamos que transportistas y aseguradoras toman en serio, listos en minutos.",
       },
-      href: "/how-it-works",
-      hrefEs: "/es/how-it-works",
+      href: "/outcomes#claims",
+      hrefEs: "/es/outcomes#claims",
     },
     {
-      label: { en: "Stay connected to every shipment", es: "Mantente conectado a cada envío" },
+      label: { en: "Reduce buyer deductions", es: "Reduce los descuentos del comprador" },
       description: {
-        en: "Gateway coverage and app collection. No shipment data is lost.",
-        es: "Cobertura de gateways y recogida por app. No se pierde ningún dato.",
+        en: "Evidence to challenge short payments for arrival condition.",
+        es: "Evidencia para rebatir pagos de menos por la condición de llegada.",
       },
-      href: "/stay-connected",
-      hrefEs: "/es/stay-connected",
+      href: "/outcomes#deductions",
+      hrefEs: "/es/outcomes#deductions",
     },
     {
-      label: { en: "Carrier compatibility", es: "Compatibilidad de transportistas" },
+      label: { en: "Save staff time", es: "Ahorra tiempo a tu equipo" },
       description: {
-        en: "Works with 195+ global carriers. No carrier approval required.",
-        es: "Compatible con más de 195 transportistas. Sin aprobación previa.",
+        en: "No more building claim packs or chasing updates by hand.",
+        es: "Sin armar reclamos ni perseguir actualizaciones a mano.",
       },
-      href: "/carriers",
+      href: "/outcomes#time",
+      hrefEs: "/es/outcomes#time",
     },
     {
-      label: { en: "Route connectivity", es: "Conectividad de rutas" },
+      label: { en: "Cut demurrage & detention fees", es: "Reduce demoras y detenciones" },
       description: {
-        en: "Transmission coverage on your sea, air and road lanes.",
-        es: "Cobertura de transmisión en tus rutas marítimas, aéreas y terrestres.",
+        en: "Avoid or dispute port charges with timestamped events.",
+        es: "Evita o disputa cargos portuarios con eventos con fecha y hora.",
       },
-      href: "/connectivity",
+      href: "/outcomes#demurrage",
+      hrefEs: "/es/outcomes#demurrage",
     },
     {
-      label: { en: "Data loggers vs cold chain intelligence", es: "Data loggers vs inteligencia de cadena de frío" },
+      label: { en: "Recover overcharges, negotiate better rates", es: "Recupera sobrecargos y negocia mejores tarifas" },
       description: {
-        en: "Cost, coverage and claims evidence, compared.",
-        es: "Coste, cobertura y evidencia para reclamaciones, comparados.",
+        en: "Freight bills checked against what actually happened.",
+        es: "Facturas de flete comparadas con lo que realmente pasó.",
+      },
+      href: "/outcomes#audit",
+      hrefEs: "/es/outcomes#audit",
+    },
+    {
+      label: { en: "Beyond the thermograph", es: "Más allá del termógrafo" },
+      description: {
+        en: "Data loggers vs cold chain intelligence, compared.",
+        es: "Data loggers vs inteligencia de cadena de frío, comparados.",
       },
       href: "/data-loggers-vs-cold-chain-intelligence",
       hrefEs: "/es/data-loggers-vs-cold-chain-intelligence",
     },
-    {
-      label: { en: "Get the app", es: "Descarga la app" },
-      description: {
-        en: "Scan shipments, collect data and send arrival reports.",
-        es: "Escanea envíos, recoge datos y envía informes de llegada.",
-      },
-      href: "/scan",
-    },
   ],
   feature: {
-    eyebrow: { en: "The device", es: "El dispositivo" },
-    title: { en: "Smaller than a matchbox. Built for the journey.", es: "Más pequeño que una caja de fósforos. Hecho para el viaje." },
-    cta: { en: "See the device", es: "Ver el dispositivo" },
-    href: "/#device",
-    hrefEs: "/es#device",
-    image: "/handecho.webp",
+    eyebrow: { en: "Savings calculator", es: "Calculadora de ahorros" },
+    title: {
+      en: "See what your shipments could be giving back.",
+      es: "Descubre lo que tus envíos podrían devolverte.",
+    },
+    cta: { en: "Open the calculator", es: "Abrir la calculadora" },
+    href: "/calculator",
+    image: "/og-calculator.jpg",
   },
 };
 
@@ -152,20 +161,20 @@ export const resourcesGroup: NavGroup = {
       hrefEs: "/es/faq",
     },
     {
-      label: { en: "App support", es: "Soporte de la app" },
+      label: { en: "Carrier compatibility", es: "Compatibilidad de transportistas" },
       description: {
-        en: "Getting started with the Suply Echo app.",
-        es: "Primeros pasos con la app Suply Echo.",
+        en: "Works with 195+ global carriers. No carrier approval required.",
+        es: "Compatible con más de 195 transportistas. Sin aprobación previa.",
       },
-      href: "/echo-support",
+      href: "/carriers",
     },
     {
-      label: { en: "Gateway installation", es: "Instalación del gateway" },
+      label: { en: "Get the app", es: "Descarga la app" },
       description: {
-        en: "Set up a Suply Gateway at your facility.",
-        es: "Instala un Suply Gateway en tus instalaciones.",
+        en: "Scan shipments, collect data and send arrival reports.",
+        es: "Escanea envíos, recoge datos y envía informes de llegada.",
       },
-      href: "https://suply.app/gateway-setup",
+      href: "/scan",
     },
   ],
   feature: {

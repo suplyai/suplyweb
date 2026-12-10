@@ -1,5 +1,5 @@
 /*
- * Building blocks for the app pages (/scan, /install/android, /echo-support):
+ * Building blocks for the app pages (/scan, /install/android):
  * the framed app icon, big store buttons, download option rows, numbered
  * step cards and the small language control those pages carry.
  */
