@@ -18,6 +18,7 @@ import {
   animate,
   motion,
   useInView,
+  useMotionValue,
   useReducedMotion,
   useScroll,
   useTransform,
@@ -354,6 +355,29 @@ export function CountUp({
   );
 }
 
+/**
+ * Scroll progress counted from where the page loaded. The server renders
+ * scroll-linked media in its starting state; without this, media already in
+ * view when the page opens would snap to a part-scrolled state the moment the
+ * scripts start. Counting from the load position keeps the first frame
+ * identical to the server's, and the effect still finishes where it always did.
+ */
+export function useProgressFromLoad(progress: MotionValue<number>) {
+  const out = useMotionValue(0);
+  useEffect(() => {
+    const loadY = window.scrollY;
+    let base: number | null = null;
+    const update = (p: number) => {
+      // The first reading, taken before the visitor scrolls, is where the page loaded.
+      if (base === null) base = window.scrollY === loadY ? p : 0;
+      out.set(base >= 0.999 ? 1 : Math.max(0, (p - base) / (1 - base)));
+    };
+    if (progress.get() !== 0) update(progress.get());
+    return progress.on("change", update);
+  }, [progress, out]);
+  return out;
+}
+
 /** Moves its children vertically at a different speed to the page. */
 export function Parallax({
   children,
@@ -371,8 +395,9 @@ export function Parallax({
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], [-amount, amount]);
-  const s = useTransform(scrollYProgress, [0, 1], scale ?? [1, 1]);
+  const progress = useProgressFromLoad(scrollYProgress);
+  const y = useTransform(progress, [0, 1], [-amount, amount]);
+  const s = useTransform(progress, [0, 1], scale ?? [1, 1]);
   if (reduced) return <div className={className}>{children}</div>;
   return (
     <div ref={ref} className={cn("overflow-hidden", className)}>

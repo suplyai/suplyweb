@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { EASE_EXPO } from "@/components/site/motion";
+import { EASE_EXPO, useProgressFromLoad } from "@/components/site/motion";
 
 /**
- * The hero's framed photograph. It opens slightly inset and widens to the
- * frame's edge as the visitor scrolls, while the photos cross-fade with a slow
- * push-in. Children (the company lookup) sit on top in normal flow, so the
- * frame grows with them and they are never clipped.
+ * The hero's framed photograph. The photos cross-fade, and the photo drifts
+ * gently as the page scrolls away. The frame opens at its full size, exactly as
+ * the server drew it, so nothing moves when the scripts start. Children (the
+ * company lookup) sit on top in normal flow, so the frame grows with them and
+ * they are never clipped.
  */
 export function HeroMedia({
   images,
@@ -35,17 +36,14 @@ export function HeroMedia({
     return () => window.clearInterval(id);
   }, [reduced, images.length, key]);
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start 0.12"] });
-  const clip = useTransform(scrollYProgress, [0.35, 1], ["inset(0% 3.5% 0% 3.5% round 2.25rem)", "inset(0% 0% 0% 0% round 1.75rem)"]);
-  const shift = useTransform(scrollYProgress, [0, 1], ["-6%", "0%"]);
+  // Starts at rest when the page opens, and drifts down as the hero scrolls away.
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
+  const shift = useTransform(useProgressFromLoad(scrollYProgress), [0, 1], ["0%", "5%"]);
   const src = images[index % images.length];
 
   return (
     <div ref={ref} className={cn("relative flex flex-col", className)}>
-      <motion.div
-        className="absolute inset-0 overflow-hidden rounded-[1.25rem] md:rounded-[1.75rem] bg-ink"
-        style={reduced ? undefined : { clipPath: clip }}
-      >
+      <div className="absolute inset-0 overflow-hidden rounded-[1.25rem] md:rounded-[1.75rem] bg-ink">
         <motion.div className="absolute inset-[-6%_0] will-change-transform" style={reduced ? undefined : { y: shift }}>
           <AnimatePresence initial={false}>
             <motion.img
@@ -84,7 +82,7 @@ export function HeroMedia({
             ))}
           </div>
         )}
-      </motion.div>
+      </div>
       <div className="relative z-[2] grid flex-1 min-h-[30rem] md:min-h-[34rem] grid-cols-1 lg:grid-cols-12 items-end gap-6 px-4 pb-5 pt-[12rem] sm:px-6 sm:pb-8 md:px-[max(1.5rem,calc(50%-40rem))] md:pb-14 lg:pb-[min(4rem,5svh)] lg:pt-[min(3.5rem,4svh)]">
         <div className={contentClassName ?? "lg:col-span-6 xl:col-span-5"}>{children}</div>
       </div>

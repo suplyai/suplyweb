@@ -11,7 +11,7 @@ import { useRef, type ComponentProps, type ReactNode } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { DiagonalArrow, MediaFrame, SmartLink } from "@/components/site/primitives";
-import { SplitReveal, type SplitPart } from "@/components/site/motion";
+import { SplitReveal, useProgressFromLoad, type SplitPart } from "@/components/site/motion";
 
 /** Wide framed media that settles from slightly inset to full size as it scrolls up, as on trustly.com. */
 export function GrowFrame({
@@ -28,7 +28,7 @@ export function GrowFrame({
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "start start"] });
-  const scale = useTransform(scrollYProgress, [0, 0.7], [0.9, 1]);
+  const scale = useTransform(useProgressFromLoad(scrollYProgress), [0, 0.7], [0.9, 1]);
   const frame = (
     <MediaFrame dark={dark} innerClassName={innerClassName}>
       {children}
