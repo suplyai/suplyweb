@@ -636,26 +636,26 @@ export default function HowItWorksPage() {
           ["Aeropuerto de origen", "De la creación al despegue del primer vuelo", false],
           ["Tramo de vuelo", "Mientras está confirmado a bordo de un vuelo identificado", false],
           ["Tránsito en aeropuerto", "Entre vuelos, en pista y en terminales de carga. Aquí se esconden la mayoría de las excursiones.", true],
-          ["Post-llegada", "Se excluye automáticamente del veredicto. Lo que pasa después de la entrega es problema del receptor. Viene de fábrica, no es un ajuste.", false],
+          ["Post-llegada", "Se excluye automáticamente del veredicto, así que lo que pasa después de la entrega nunca se atribuye al trayecto. Viene de fábrica, no es un ajuste.", false],
         ]
       : [
           ["Origin Airport", "Creation to wheels-up on the first flight", false],
           ["Flight Leg", "While confirmed aboard a named flight", false],
           ["Airport Transit", "Between flights, on the tarmac and in cargo terminals. This is where most excursions hide.", true],
-          ["Post-Arrival", "Automatically excluded from the verdict. What happens after delivery is the receiver's problem. Baked in, not a setting.", false],
+          ["Post-Arrival", "Automatically excluded from the verdict, so what happens after delivery is never counted against the journey. Baked in, not a setting.", false],
         ]
     : es
       ? [
           ["Puerto de origen", "De la creación a la primera salida confirmada", false],
           ["Tramo de buque", "Mientras está confirmado a bordo de un buque identificado", false],
           ["Espera en puerto", "Durante el transbordo entre tramos. Aquí se esconden la mayoría de las excursiones.", true],
-          ["Post-llegada", "Se excluye automáticamente del veredicto. Lo que pasa después de la entrega es problema del receptor. Viene de fábrica, no es un ajuste.", false],
+          ["Post-llegada", "Se excluye automáticamente del veredicto, así que lo que pasa después de la entrega nunca se atribuye al trayecto. Viene de fábrica, no es un ajuste.", false],
         ]
       : [
           ["Origin Port", "Creation to first confirmed departure", false],
           ["Vessel Leg", "While confirmed aboard a named vessel", false],
           ["Port Dwell", "During transshipment between legs. This is where most excursions hide.", true],
-          ["Post-Arrival", "Automatically excluded from the verdict. What happens after delivery is the receiver's problem. Baked in, not a setting.", false],
+          ["Post-Arrival", "Automatically excluded from the verdict, so what happens after delivery is never counted against the journey. Baked in, not a setting.", false],
         ]) as [string, string, boolean][];
 
   const ModeIcon = isAir ? Plane : Ship;

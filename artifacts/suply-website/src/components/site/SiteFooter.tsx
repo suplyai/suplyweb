@@ -5,13 +5,13 @@ const copy = {
   tagline: { en: "Cold chain, understood.", es: "Cadena de frío, comprendida." },
   pitch: {
     en: "Protect your cargo. Recover your margin.",
-    es: "Protege tu carga. Recupera tu margen.",
+    es: "Proteja su carga. Recupere su margen.",
   },
-  talk: { en: "Talk to us", es: "Habla con nosotros" },
-  device: { en: "Receiving a Suply shipment?", es: "¿Recibes un envío con Suply?" },
+  talk: { en: "Talk to us", es: "Hable con nosotros" },
+  device: { en: "Receiving a Suply shipment?", es: "¿Recibe un envío con Suply?" },
   deviceBody: {
     en: "Download the Suply app to collect the shipment's data and send the arrival report.",
-    es: "Descarga la app de Suply para recoger los datos del envío y enviar el informe de llegada.",
+    es: "Descargue la app de Suply para recoger los datos del envío y enviar el informe de llegada.",
   },
   trust: { en: "Trust", es: "Confianza" },
   offices: { en: "London · Copenhagen · Nairobi · Santiago", es: "Londres · Copenhague · Nairobi · Santiago" },

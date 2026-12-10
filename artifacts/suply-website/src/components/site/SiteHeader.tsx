@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { Logo } from "./Logo";
 import { Arrow, DiagonalArrow, SmartLink, openCal } from "./primitives";
 import { setScrollLocked } from "./SmoothScroll";
+import { MenuArt } from "./MenuArt";
 import { EASE_EXPO } from "./motion";
 
 function LangSwitch({ lang, className, onNavigate }: { lang: Lang; className?: string; onNavigate?: () => void }) {
@@ -103,11 +104,10 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
             onClick={onNavigate}
             className="group col-span-3 flex flex-col"
           >
-            <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-gray-10">
-              <img
-                src={group.feature.image}
-                alt=""
-                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+            <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-sage-10">
+              <MenuArt
+                kind={group.feature.art}
+                className="absolute inset-0 h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
               />
               <span className="icon-btn icon-btn-light absolute bottom-3 right-3 h-9 w-9 transition-transform duration-300 group-hover:rotate-45">
                 <DiagonalArrow className="h-3.5 w-3.5" />

@@ -1,5 +1,5 @@
 import React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform } from "framer-motion";
 import { AlertTriangle, Anchor, Container, Package, Plane, PlaneLanding, PlaneTakeoff, Ship, Truck, Warehouse, Waves } from "lucide-react";
 import { formatTemp, formatWhen, type JourneyTrace as Trace, type MilestoneIcon } from "../personalisation/trace";
 import "./home/journey-trace.css";
@@ -16,6 +16,13 @@ const ICONS: Record<MilestoneIcon, typeof Anchor> = {
   truck: Truck,
   store: Warehouse,
 };
+
+/* How the record plays out once it's on screen: the range fades in, then the line is
+   drawn across the journey, and each milestone, the excursion and finally the finding
+   appear as the line reaches them. */
+const DRAW_DELAY = 0.5;
+const DRAW_SECONDS = 3.2;
+const DRAW_EASE = [0.45, 0.05, 0.3, 1] as const;
 
 /** Readings across every milestone, the expected range shaded, and the one excursion pinned to where it happened. */
 export function JourneyTrace({ trace }: { trace: Trace }) {
@@ -52,19 +59,53 @@ export function JourneyTrace({ trace }: { trace: Trace }) {
   const above = hover ? hover.v > band[1] : false;
   const incidentLeg = legs.find((l) => l.stop === incident.stop) ?? legs[0];
   const IncidentIcon = ICONS[incidentLeg.icon];
-  const inView = { once: true, amount: 0.4 } as const;
+
+  // The record waits until most of the chart is on screen, then plays once.
+  const chartRef = React.useRef<HTMLDivElement>(null);
+  const seen = useInView(chartRef, { once: true, amount: 0.75 });
+  const live = seen || reduce;
+  const progress = useMotionValue(0);
+  const clipWidth = useTransform(progress, (p) => p * X);
+  const firstX = mid(legs[0]);
+  const lastX = mid(legs[legs.length - 1]);
+  const route = useTransform(progress, (p) => Math.min(1, Math.max(0, (p - firstX) / (lastX - firstX))));
+  const [reached, setReached] = React.useState(0);
+  const [peaked, setPeaked] = React.useState(false);
+  const [done, setDone] = React.useState(false);
+  useMotionValueEvent(progress, "change", (p) => {
+    const n = legs.filter((l) => p >= mid(l) - 0.02).length;
+    setReached((r) => Math.max(r, n));
+    if (p >= incident.peakX - 0.01) setPeaked(true);
+  });
+  React.useEffect(() => {
+    if (reduce) {
+      progress.set(1);
+      setReached(legs.length);
+      setPeaked(true);
+      setDone(true);
+      return;
+    }
+    if (!seen) return;
+    const run = animate(progress, 1, {
+      duration: DRAW_SECONDS,
+      delay: DRAW_DELAY,
+      ease: DRAW_EASE,
+      onComplete: () => setDone(true),
+    });
+    return () => run.stop();
+  }, [seen, reduce, progress, legs.length]);
 
   return (
-    <div className="journey-trace">
+    <div className={`journey-trace${live ? " is-live" : ""}`}>
       <div className="journey-trace__head">
         <h3 className="journey-trace__title">{copy.title}</h3>
-        <span className="journey-trace__found">
+        <span className={`journey-trace__found${peaked ? "" : " is-pending"}`}>
           <AlertTriangle size={15} aria-hidden="true" />
           {copy.found}
         </span>
       </div>
 
-      <div className="journey-trace__chart">
+      <div ref={chartRef} className="journey-trace__chart">
         <div className="journey-trace__axis" aria-hidden="true">
           <span style={{ top: `${y(band[1])}%` }}>{formatTemp(band[1], lang)}</span>
           <span style={{ top: `${y(band[0])}%` }}>{formatTemp(band[0], lang)}</span>
@@ -72,7 +113,7 @@ export function JourneyTrace({ trace }: { trace: Trace }) {
         <div
           ref={plot}
           className="journey-trace__plot"
-          onPointerMove={onMove}
+          onPointerMove={done ? onMove : undefined}
           onPointerLeave={() => setHover(null)}
           role="img"
           aria-label={`${copy.label}. ${finding.title} ${finding.body}`}
@@ -80,27 +121,24 @@ export function JourneyTrace({ trace }: { trace: Trace }) {
           <svg viewBox={`0 0 ${X} 100`} preserveAspectRatio="none" className="journey-trace__svg" aria-hidden="true">
             <defs>
               <clipPath id={clipId}>
-                <motion.rect
-                  x="0"
-                  y="-10"
-                  height="120"
-                  initial={{ width: reduce ? X : 0 }}
-                  whileInView={{ width: X }}
-                  viewport={inView}
-                  transition={{ duration: reduce ? 0 : 1.8, ease: [0.4, 0, 0.2, 1] }}
-                />
+                <motion.rect x="0" y="-10" height="120" width={clipWidth} />
               </clipPath>
             </defs>
             <rect x="0" width={X} y={y(band[1])} height={y(band[0]) - y(band[1])} className="journey-trace__band" />
-            <rect x={incident.x0 * X - 6} width={(incident.x1 - incident.x0) * X + 12} y="0" height="100" className="journey-trace__window" />
+            <rect x={incident.x0 * X - 6} width={(incident.x1 - incident.x0) * X + 12} y="0" height="100" className={`journey-trace__window${peaked ? " is-on" : ""}`} />
             <g clipPath={`url(#${clipId})`}>
               <path d={overArea} className="journey-trace__over-area" />
               <path d={path} className="journey-trace__line" vectorEffect="non-scaling-stroke" />
               <path d={overLine} className="journey-trace__over-line" vectorEffect="non-scaling-stroke" />
             </g>
           </svg>
-          {legs.slice(1).map((l) => (
-            <span key={l.stop} className="journey-trace__tick" style={{ left: `${l.x0 * 100}%` }} aria-hidden="true" />
+          {legs.slice(1).map((l, i) => (
+            <span
+              key={l.stop}
+              className="journey-trace__tick"
+              style={{ left: `${l.x0 * 100}%`, transitionDelay: `${i * 70}ms` }}
+              aria-hidden="true"
+            />
           ))}
           <span className="journey-trace__band-label" style={{ top: `${y(band[0])}%` }} aria-hidden="true">
             {copy.expected}
@@ -110,9 +148,8 @@ export function JourneyTrace({ trace }: { trace: Trace }) {
             <motion.span
               className="journey-trace__peak-inner"
               initial={reduce ? false : { opacity: 0, scale: 0.6 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={inView}
-              transition={{ delay: reduce ? 0 : 1.5, duration: reduce ? 0 : 0.35 }}
+              animate={peaked ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
+              transition={{ delay: reduce ? 0 : 0.15, duration: reduce ? 0 : 0.45, ease: [0.34, 1.4, 0.64, 1] }}
             >
               <span className="journey-trace__peak-dot" />
               <span className="journey-trace__peak-label">
@@ -141,19 +178,19 @@ export function JourneyTrace({ trace }: { trace: Trace }) {
       </div>
 
       {/* Milestones as a carrier's tracking names them, each under its own stretch of the line. */}
-      <ol
+      <motion.ol
         className="journey-trace__milestones"
         aria-label={copy.hint}
-        // The route line runs from the first milestone to the last.
-        style={{ "--first": `${mid(legs[0]) * 100}%`, "--last": `${(1 - mid(legs[legs.length - 1])) * 100}%` } as React.CSSProperties}
+        // The route line runs from the first milestone to the last, and grows with the line above.
+        style={{ "--first": `${firstX * 100}%`, "--last": `${(1 - lastX) * 100}%`, "--route": route } as React.CSSProperties & Record<"--route", typeof route>}
       >
-        {legs.map((l) => {
+        {legs.map((l, i) => {
           const isIncident = l.stop === incident.stop;
           const Icon = ICONS[l.icon];
           return (
             <li
               key={l.stop}
-              className={`journey-trace__milestone${isIncident ? " is-incident" : ""}`}
+              className={`journey-trace__milestone${isIncident ? " is-incident" : ""}${i < reached ? "" : " is-pending"}`}
               style={{ "--x": `${mid(l) * 100}%`, "--w": `${(l.x1 - l.x0) * 100}%` } as React.CSSProperties}
             >
               <span className="journey-trace__num" aria-hidden="true">
@@ -171,22 +208,20 @@ export function JourneyTrace({ trace }: { trace: Trace }) {
                   aria-hidden="true"
                   style={{ originY: 0 }}
                   initial={reduce ? false : { scaleY: 0 }}
-                  whileInView={{ scaleY: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: reduce ? 0 : 0.45, delay: reduce ? 0 : 0.15, ease: [0.4, 0, 0.2, 1] }}
+                  animate={{ scaleY: done ? 1 : 0 }}
+                  transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.1, ease: [0.4, 0, 0.2, 1] }}
                 />
               )}
             </li>
           );
         })}
-      </ol>
+      </motion.ol>
       <motion.div
         className="journey-finding"
         style={{ "--ix": mid(incidentLeg) } as React.CSSProperties}
-        initial={reduce ? false : { opacity: 0, y: 14 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.3 }}
-        transition={{ duration: reduce ? 0 : 0.5, delay: reduce ? 0 : 0.45 }}
+        initial={reduce ? false : { opacity: 0, y: 18 }}
+        animate={done ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+        transition={{ duration: reduce ? 0 : 0.6, delay: reduce ? 0 : 0.45, ease: [0.22, 1, 0.36, 1] }}
       >
         {/* Points back up at the stop, where the thread lands. */}
         <span className="journey-finding__notch" aria-hidden="true" />

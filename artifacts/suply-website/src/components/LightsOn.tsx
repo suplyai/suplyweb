@@ -38,7 +38,7 @@ const COPY = {
       const noun = p?.noun ?? "cargo";
       return `Your ${noun} ${plural(noun) ? "arrive" : "arrives"} damaged. You've got three days to protect your claim.`;
     },
-    body: "The carrier wants written notice. You're chasing the shipment details through portals, inboxes and PDFs while you wait for the receiver's condition report. The clock's already running.",
+    body: "The carrier wants written notice. You're chasing the shipment details through portals, inboxes and PDFs while you wait for the condition report. The clock's already running.",
     clock: "Time to notify carrier",
     turn: "With Suply.",
     // "Without Suply" just above has already said the cargo arrived damaged.
@@ -62,7 +62,7 @@ const COPY = {
   es: {
     headline: "Sin Suply.",
     lead: (p: LightsPersonal | null) => `Su carga${p?.noun ? ` de ${p.noun}` : ""} llega dañada. Tiene tres días para proteger su reclamo.`,
-    body: "El transportista exige un aviso por escrito. Usted está buscando los datos del envío entre portales, correos y PDF mientras espera el informe de condición del receptor. El reloj ya está corriendo.",
+    body: "El transportista exige un aviso por escrito. Usted está buscando los datos del envío entre portales, correos y PDF mientras espera el informe de condición. El reloj ya está corriendo.",
     clock: "Tiempo para notificar al transportista",
     turn: "Con Suply.",
     litLead: (_p: LightsPersonal | null) => "La evidencia ya lo está esperando.",

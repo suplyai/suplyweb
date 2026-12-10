@@ -5,24 +5,20 @@ import { cn } from "@/lib/utils";
 import { CountUp, Reveal, SplitReveal } from "@/components/site/motion";
 import { Arrow } from "@/components/site/primitives";
 import { stripArrow } from "@/components/site/Layout";
-import { STAT_LINE } from "../brief/stories";
+import { STAT_LINE, STORY_STAT } from "../brief/stories";
 
-/* ─── Stat data ──────────────────────────────────────────────────────────── */
-
-const EVIDENCE = [
-  { stat: "21→6",       statSuffix: " days", statContext: "RESOLUTION TIME" },
-  { stat: "−50%",       statSuffix: "",      statContext: "REJECTED CLAIMS" },
-  { stat: "−35%",       statSuffix: "",      statContext: "LOSS FREQUENCY" },
-  { stat: "Weeks→Days", statSuffix: "",      statContext: "DISPUTE RESOLVED" },
-];
-
-/* Photography for each story, in the same order. */
+/* Photography for each story, in the stories' order (i18n customerStories). */
 const PHOTOS = [
   { src: "/pexels-kelly-6572479.jpg", position: "50% 50%" },
   { src: "/shrimp1.webp", position: "50% 50%" },
   { src: "/aircargol.webp", position: "62% 50%" },
   { src: "/truckhero.webp", position: "50% 50%" },
+  { src: "/pexels-njeromin-12378286 (1).jpg", position: "40% 50%" },
+  { src: "/pexels-nikita-grishin-128711293-10406140.jpg", position: "50% 62%" },
 ];
+
+/* The order the carousel shows them in: money recovered first, then the rest. */
+const DISPLAY_ORDER = [4, 5, 0, 3, 1, 2];
 
 type Story = { commodity: string; route: string; outcomes: string[] };
 
@@ -33,8 +29,8 @@ function Stat({ value }: { value: string }) {
   return countable ? <CountUp value={value} /> : <span>{value}</span>;
 }
 
-function StorySlide({ story, i, statContext }: { story: Story; i: number; statContext: string }) {
-  const ev = EVIDENCE[i];
+function StorySlide({ story, i, statContext, lang }: { story: Story; i: number; statContext: string; lang: "en" | "es" }) {
+  const ev = STORY_STAT[lang][i];
   const photo = PHOTOS[i];
   // The outcome that repeats the headline figure is left out: the stat card already says it.
   const [lead, ...rest] = story.outcomes.filter((_, j) => j !== STAT_LINE[i]);
@@ -66,7 +62,7 @@ function StorySlide({ story, i, statContext }: { story: Story; i: number; statCo
         <p className="text-[0.9375rem] font-medium text-sage-60">{statContext}</p>
         <p className={cn("tracking-[-0.04em] leading-[0.95]", long ? "text-[1.625rem] sm:text-[2.25rem] md:text-[2.5rem]" : "text-[2.5rem] sm:text-[3.25rem] md:text-[4rem]")}>
           {ev && <Stat value={ev.stat} />}
-          {ev?.statSuffix && <span className="ml-1 text-xl tracking-[-0.02em] text-sage-60">{ev.statSuffix}</span>}
+          {ev?.suffix && <span className="ml-2 text-xl tracking-[-0.02em] text-sage-60">{ev.suffix}</span>}
         </p>
       </div>
 
@@ -101,6 +97,7 @@ export function CustomerStories({ exclude = null, lead = null }: { exclude?: num
   const stories = t.customerStories.stories
     .map((story, i) => ({ story, i }))
     .filter(({ i }) => i !== exclude)
+    .sort((a, b) => DISPLAY_ORDER.indexOf(a.i) - DISPLAY_ORDER.indexOf(b.i))
     .sort((a, b) => Number(b.i === lead) - Number(a.i === lead));
   const reduce = useReducedMotion();
   const scroller = useRef<HTMLDivElement>(null);
@@ -186,7 +183,7 @@ export function CustomerStories({ exclude = null, lead = null }: { exclude?: num
                 aria-label={`${n + 1} / ${stories.length}`}
                 className="w-[88%] shrink-0 snap-start md:w-[86%] lg:w-full"
               >
-                <StorySlide story={story} i={i} statContext={statContexts[i]} />
+                <StorySlide story={story} i={i} statContext={statContexts[i]} lang={lang} />
               </div>
             ))}
           </div>

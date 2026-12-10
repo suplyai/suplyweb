@@ -11,7 +11,7 @@
  */
 import { COUNTRIES, countryName, type Place } from "./geo";
 import { shipmentsNoun } from "./labels";
-import { resolveView, type PersonalView } from "./resolve";
+import { resolveView, type PersonalView, type ShipperRole } from "./resolve";
 import type { CommodityId, Mode } from "./types";
 import { buildTrace, excursionPeak, formatSpan, vesselOf, type JourneyTrace, type MilestoneIcon, type TraceLeg } from "./trace";
 
@@ -32,12 +32,14 @@ export interface PersonalJourney {
   /** The company's carrier on this mode, when research found one. */
   carrier: string | null;
   receiverIssue: string | null;
-  /** Who the shipment's record is shared with, for "Your buyer sees it too". */
+  /** Who the shipment's record is shared with, for "Choose who sees each shipment". */
   buyer: {
     /** The lane's destination country, as written in a sentence ("Russia", "the Netherlands"). */
     country: string | null;
     /** The cargo arrives where they are: they share it onward with their own customers. */
     receiving: boolean;
+    /** Which way their cargo moves; "example" for a worked example before a website is entered. */
+    role: ShipperRole | "example";
     commodity: CommodityId;
   };
 }
@@ -155,6 +157,7 @@ export function journeyFor(view: PersonalView, lang: Lang, carriers: string[] = 
     buyer: {
       country: view.lane ? countryName(view.lane.destination.country, lang, true) : null,
       receiving: Boolean(view.receiving),
+      role: view.role,
       commodity: view.commodity,
     },
   };
@@ -192,7 +195,9 @@ export function journeyFor(view: PersonalView, lang: Lang, carriers: string[] = 
 export function exampleJourneyFrom(country: string, mode: Mode, lang: Lang): PersonalJourney | null {
   if (mode !== "air" && mode !== "ocean") return null;
   const view: PersonalView = { ...resolveView(null, { originCountry: country, mode }), modeBasis: "default" };
-  const journey = journeyFor(view, lang);
+  const found = journeyFor(view, lang);
+  // The visitor's own country picks the example: it is still an exporter's worked example, not a guess about them.
+  const journey = found && { ...found, buyer: { ...found.buyer, role: "example" as const } };
   // The curated routes (and anything without a lane of its own) keep their usual words.
   if (!journey?.trace || !view.lane) return journey;
   const a = countryName(view.lane.origin.country, lang, true);

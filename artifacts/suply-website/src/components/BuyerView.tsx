@@ -2,12 +2,14 @@ import React from "react";
 import { Anchor, Check, Container, Eye, Lock, Package, Plane, PlaneLanding, PlaneTakeoff, Ship, Truck, Warehouse, Waves } from "lucide-react";
 import type { CommodityId } from "../personalisation/types";
 import type { JourneyTrace, MilestoneIcon } from "../personalisation/trace";
+import type { ShipperRole } from "../personalisation/resolve";
 
 /**
- * "Your buyer sees it too": the exporter shares what Suply knows about each shipment
- * with their customer, from the point that customer takes responsibility. Built on the
- * route just above it, so the stops, ports and mode are the same. An importer (or a
- * visitor placed at the receiving end) shares it onward with the customers they supply.
+ * "Choose who sees each shipment": who can follow it, what they see and from where.
+ * Built on the route just above it, so the stops, ports and mode are the same. The
+ * general page opens for anyone, then works through an exporter sharing with their
+ * buyer; a known exporter shares with their buyer, an importer (or a visitor placed at
+ * the receiving end) with the customers they supply, and anyone else in plain terms.
  */
 
 type Lang = "en" | "es";
@@ -16,6 +18,8 @@ export interface BuyerContext {
   /** The lane's destination country, as written in a sentence; null when we don't know it. */
   country: string | null;
   receiving: boolean;
+  /** Which way their cargo moves; "example" for the general page's worked example. */
+  role: ShipperRole | "example";
   commodity: CommodityId;
 }
 
@@ -45,104 +49,182 @@ function planning(commodity: CommodityId | undefined, lang: Lang): string {
 type Stop = { event: string; short: string; icon: MilestoneIcon };
 type Point = "first" | "handover" | "arrival";
 
-function copyFor(lang: Lang, o: { ocean: boolean; receiving: boolean; country: string | null; port: string; source: string; commodity?: CommodityId }) {
-  const { ocean, receiving, country, port, source } = o;
+type Side = ShipperRole | "example";
+
+function copyFor(lang: Lang, o: { side: Side; ocean: boolean; country: string | null; port: string; source: string; commodity?: CommodityId }) {
+  const { side, ocean, country, port, source } = o;
   const plan = planning(o.commodity, lang);
   if (lang === "es") {
-    return receiving
-      ? {
-          title: "Sus clientes también lo ven.",
-          body: `Comparta lo que Suply sabe de cada envío entrante con los clientes que usted abastece: dónde está, cuándo llega a ${port} y en qué condición viene. Usted decide exactamente qué ven y desde qué punto.`,
-          points: [
-            `Un seguimiento preciso del ${ocean ? "buque les dice exactamente cuándo atraca" : "vuelo les dice exactamente cuándo aterriza"}, para planificar pedidos, almacenamiento y ventas.`,
-            `Saben qué ${ocean ? "contenedores" : "envíos"} priorizar al llegar, porque ven las condiciones que vivió cada uno.`,
-            "Se acaban las llamadas preguntando cuándo llega.",
-            "Usted les da una inteligencia que sus otros proveedores no pueden darles.",
-          ],
-          startsAt: "Usted elige desde dónde tienen visibilidad sus clientes",
-          why: {
-            first: `Desde que se ${ocean ? "llena" : "empaca"} donde su proveedor.`,
-            handover: ocean
-              ? "Desde que se embarca, donde usted suele asumir la carga en términos FOB."
-              : "Desde que la aerolínea la acepta, donde usted suele asumir la carga en términos FCA.",
-            arrival: `Desde que llega a ${port}.`,
-          } as Record<Point, string>,
-          sees: "Sus clientes lo ven",
-          only: "Solo su equipo",
-          kept: "Los paquetes de reclamo y los costos quedan con su equipo, salvo que usted decida compartirlos.",
-        }
-      : {
-          title: country ? `Su comprador en ${country} también lo ve.` : "Su comprador también lo ve.",
-          body: `Comparta lo que Suply sabe de cada envío con su comprador: dónde está, cuándo llega a ${port} y en qué condición viene. Usted decide exactamente qué ve y desde qué punto, según quién sea responsable de la carga.`,
-          points: [
-            `Un seguimiento preciso del ${ocean ? "buque le dice exactamente cuándo atraca" : "vuelo le dice exactamente cuándo aterriza"}, para planificar ${plan}.`,
-            `Sabe qué ${ocean ? "contenedores" : "envíos"} priorizar al llegar, porque ve las condiciones que vivió cada uno.`,
-            `Se acaban los correos preguntando dónde está el ${ocean ? "contenedor" : "envío"}.`,
-            "Usted le da una inteligencia que sus otros proveedores no pueden darle.",
-          ],
-          startsAt: "Usted elige desde dónde tiene visibilidad su comprador",
-          why: {
-            first: `Desde que se ${ocean ? "llena" : "empaca"} en ${source}.`,
-            handover: ocean
-              ? "En términos FOB su comprador asume la carga una vez embarcada, así que su vista empieza ahí."
-              : "En términos FCA su comprador asume la carga cuando la aerolínea la acepta, así que su vista empieza ahí.",
-            arrival: `Para términos en los que usted responde hasta la llegada, su vista empieza en ${port}.`,
-          } as Record<Point, string>,
-          sees: "Su comprador lo ve",
-          only: "Solo su equipo",
-          kept: "Los paquetes de reclamo y los costos quedan con su equipo, salvo que usted decida compartirlos.",
-        };
-  }
-  return receiving
-    ? {
-        title: "Your customers see it too.",
-        body: `Share what Suply knows about each inbound shipment with the customers you supply: where it is, when it reaches ${port} and what condition it's in. You decide exactly what they see, and from which point.`,
+    const box = ocean ? "contenedores" : "envíos";
+    const open = {
+      title: "Elija quién ve cada envío.",
+      body: "Elija quién puede seguir cada envío, qué puede ver y desde cuándo. Comparta los horarios de llegada con sus clientes y los registros de condición con los equipos que planifican las inspecciones.",
+      points: [
+        `ETA en vivo del ${ocean ? "buque" : "vuelo"} para que sus clientes planifiquen ${plan}.`,
+        `Las condiciones en tránsito muestran qué ${box} inspeccionar primero al llegar.`,
+        `Menos correos de «¿dónde está el ${ocean ? "contenedor" : "envío"}?».`,
+        "Todos trabajan con el mismo registro, no con capturas reenviadas.",
+      ],
+      kept: "Los paquetes de reclamo y los costos quedan con su equipo, salvo que usted decida compartirlos.",
+    };
+    if (side === "receiving")
+      return {
+        ...open,
+        body: `Comparta cada envío entrante con los clientes que usted abastece y con los equipos que planifican las inspecciones: dónde está, cuándo llega a ${port} y en qué condición viene. Usted decide exactamente qué ven y desde qué punto.`,
         points: [
-          `Accurate ${ocean ? "vessel tracking tells them exactly when it docks" : "flight tracking tells them exactly when it lands"}, so they can plan orders, storage and sales.`,
-          `They know which ${ocean ? "containers" : "shipments"} need priority when they land, because they can see the conditions each one went through.`,
-          "No more calls asking when it's due.",
-          "You give them intelligence their other suppliers can't.",
+          `ETA en vivo del ${ocean ? "buque" : "vuelo"} para planificar pedidos, almacenamiento y ventas.`,
+          `Las condiciones en tránsito muestran qué ${box} inspeccionar primero al llegar.`,
+          "Menos llamadas de «¿cuándo llega?».",
+          "Información de cada envío que otros proveedores no pueden ofrecer.",
         ],
-        startsAt: "You choose where your customers get visibility",
+        startsAt: "Usted elige desde dónde tienen visibilidad sus clientes",
         why: {
-          first: `From the moment it's ${ocean ? "stuffed" : "packed"} at your supplier.`,
+          first: `Desde que se ${ocean ? "llena" : "empaca"} donde su proveedor.`,
           handover: ocean
-            ? "From the moment it's loaded, where you usually take over on FOB terms."
-            : "From the moment the airline accepts it, where you usually take over on FCA terms.",
-          arrival: `From the moment it reaches ${port}.`,
+            ? "Desde que se embarca, donde usted suele asumir la carga en términos FOB."
+            : "Desde que la aerolínea la acepta, donde usted suele asumir la carga en términos FCA.",
+          arrival: `Desde que llega a ${port}.`,
         } as Record<Point, string>,
-        sees: "Your customers see this",
-        only: "Your team only",
-        kept: "Claim packs and costs stay with your team unless you choose to share them.",
-      }
-    : {
-        title: country ? `Your buyer in ${country} sees it too.` : "Your buyer sees it too.",
-        body: `Share what Suply knows about each shipment with your buyer: where it is, when it reaches ${port} and what condition it's in. You decide exactly what they see, and from which point, depending on who's responsible for the cargo.`,
-        points: [
-          `Accurate ${ocean ? "vessel tracking tells them exactly when it docks" : "flight tracking tells them exactly when it lands"}, so they can plan ${plan}.`,
-          `They know which ${ocean ? "containers" : "shipments"} need priority when they land, because they can see the conditions each one went through.`,
-          `No more emails asking where the ${ocean ? "container" : "shipment"} is.`,
-          "You give them intelligence their other suppliers can't.",
-        ],
-        startsAt: "You choose where your buyer gets visibility",
-        why: {
-          first: `From the moment it's ${ocean ? "stuffed" : "packed"} at ${source}.`,
-          handover: ocean
-            ? "On FOB terms your buyer takes over once it's loaded, so their view starts there."
-            : "On FCA terms your buyer takes over once the airline accepts it, so their view starts there.",
-          arrival: `For terms where you're responsible until it arrives, their view starts at ${port}.`,
-        } as Record<Point, string>,
-        sees: "Your buyer sees this",
-        only: "Your team only",
-        kept: "Claim packs and costs stay with your team unless you choose to share them.",
+        sees: "Sus clientes lo ven",
+        only: "Solo su equipo",
       };
+    if (side === "either")
+      return {
+        ...open,
+        startsAt: "Usted elige desde dónde empieza la visibilidad",
+        why: {
+          first: `Desde que se ${ocean ? "llena" : "empaca"} en ${source}.`,
+          handover: ocean
+            ? "Desde que se embarca, donde la responsabilidad suele pasar en términos FOB."
+            : "Desde que la aerolínea la acepta, donde la responsabilidad suele pasar en términos FCA.",
+          arrival: `Desde que llega a ${port}.`,
+        } as Record<Point, string>,
+        sees: "Lo ven",
+        only: "Solo su equipo",
+      };
+    const buyerWhy = (who: "su" | "el") => ({
+      first: `Desde que se ${ocean ? "llena" : "empaca"} en ${source}.`,
+      handover: ocean
+        ? `En términos FOB ${who} comprador asume la carga una vez embarcada, así que su vista empieza ahí.`
+        : `En términos FCA ${who} comprador asume la carga cuando la aerolínea la acepta, así que su vista empieza ahí.`,
+      arrival:
+        who === "su"
+          ? `Para términos en los que usted responde hasta la llegada, su vista empieza en ${port}.`
+          : `Para términos en los que el exportador responde hasta la llegada, la vista del comprador empieza en ${port}.`,
+    }) as Record<Point, string>;
+    if (side === "example")
+      return {
+        ...open,
+        startsAt: "En este ejemplo, un exportador elige desde dónde tiene visibilidad su comprador",
+        why: buyerWhy("el"),
+        sees: "El comprador lo ve",
+        only: "Solo el exportador",
+      };
+    return {
+      ...open,
+      title: country ? `Su comprador en ${country} también lo ve.` : open.title,
+      body: `Comparta lo que Suply sabe de cada envío con su comprador: dónde está, cuándo llega a ${port} y en qué condición viene. Usted decide exactamente qué ve y desde qué punto, según quién sea responsable de la carga.`,
+      points: [
+        `ETA en vivo del ${ocean ? "buque" : "vuelo"} para que su comprador planifique ${plan}.`,
+        `Las condiciones en tránsito muestran qué ${box} priorizar al llegar.`,
+        `Menos correos de «¿dónde está el ${ocean ? "contenedor" : "envío"}?».`,
+        "Información de cada envío que otros proveedores no pueden ofrecer.",
+      ],
+      startsAt: "Usted elige desde dónde tiene visibilidad su comprador",
+      why: buyerWhy("su"),
+      sees: "Su comprador lo ve",
+      only: "Solo su equipo",
+    };
+  }
+  const box = ocean ? "containers" : "shipments";
+  const open = {
+    title: "Choose who sees each shipment.",
+    body: "Choose who can follow each shipment, what they can see and when access starts. Share arrival times with customers and condition records with the teams planning inspections.",
+    points: [
+      `Live ${ocean ? "vessel" : "flight"} ETAs help customers plan ${plan}.`,
+      `In-transit conditions show which ${box} to inspect first on arrival.`,
+      `Fewer “where’s the ${ocean ? "container" : "shipment"}?” emails.`,
+      "Everyone works from the same record, not forwarded screenshots.",
+    ],
+    kept: "Claim packs and costs stay with your team unless you choose to share them.",
+  };
+  if (side === "receiving")
+    return {
+      ...open,
+      body: `Share each inbound shipment with the customers you supply and the teams planning inspections: where it is, when it reaches ${port} and what condition it's in. You decide exactly what they see, and from which point.`,
+      points: [
+        `Live ${ocean ? "vessel" : "flight"} ETAs help you and your customers plan orders, storage and sales.`,
+        `In-transit conditions show which ${box} to inspect first on arrival.`,
+        "Fewer “when’s it due?” calls.",
+        "Shipment insight other suppliers can’t offer.",
+      ],
+      startsAt: "You choose where your customers get visibility",
+      why: {
+        first: `From the moment it's ${ocean ? "stuffed" : "packed"} at your supplier.`,
+        handover: ocean
+          ? "From the moment it's loaded, where you usually take over on FOB terms."
+          : "From the moment the airline accepts it, where you usually take over on FCA terms.",
+        arrival: `From the moment it reaches ${port}.`,
+      } as Record<Point, string>,
+      sees: "Your customers see this",
+      only: "Your team only",
+    };
+  if (side === "either")
+    return {
+      ...open,
+      startsAt: "You choose where visibility starts",
+      why: {
+        first: `From the moment it's ${ocean ? "stuffed" : "packed"} at ${source}.`,
+        handover: ocean
+          ? "From the moment it's loaded, where responsibility usually passes on FOB terms."
+          : "From the moment the airline accepts it, where responsibility usually passes on FCA terms.",
+        arrival: `From the moment it reaches ${port}.`,
+      } as Record<Point, string>,
+      sees: "Shared",
+      only: "Your team only",
+    };
+  const buyerWhy = (who: "your" | "the") =>
+    ({
+      first: `From the moment it's ${ocean ? "stuffed" : "packed"} at ${source}.`,
+      handover: ocean
+        ? `On FOB terms ${who} buyer takes over once it's loaded, so their view starts there.`
+        : `On FCA terms ${who} buyer takes over once the airline accepts it, so their view starts there.`,
+      arrival:
+        who === "your"
+          ? `For terms where you're responsible until it arrives, their view starts at ${port}.`
+          : `For terms where the exporter is responsible until it arrives, the buyer's view starts at ${port}.`,
+    }) as Record<Point, string>;
+  if (side === "example")
+    return {
+      ...open,
+      startsAt: "In this example, an exporter chooses where their buyer gets visibility",
+      why: buyerWhy("the"),
+      sees: "The buyer sees this",
+      only: "Exporter only",
+    };
+  return {
+    ...open,
+    title: country ? `Your buyer in ${country} sees it too.` : open.title,
+    body: `Share what Suply knows about each shipment with your buyer: where it is, when it reaches ${port} and what condition it's in. You decide exactly what they see, and from which point, depending on who's responsible for the cargo.`,
+    points: [
+      `Live ${ocean ? "vessel" : "flight"} ETAs help your buyer plan ${plan}.`,
+      `In-transit conditions show which ${box} to prioritise on arrival.`,
+      `Fewer “where’s the ${ocean ? "container" : "shipment"}?” emails.`,
+      "Shipment insight other suppliers can’t offer.",
+    ],
+    startsAt: "You choose where your buyer gets visibility",
+    why: buyerWhy("your"),
+    sees: "Your buyer sees this",
+    only: "Your team only",
+  };
 }
 
 export function BuyerView({ trace, buyer, companyShort }: { trace: JourneyTrace; buyer: BuyerContext | null; companyShort: string | null }) {
   const lang = trace.lang;
   const es = lang === "es";
   const ocean = trace.legs.some((l) => l.icon === "vessel");
-  const receiving = Boolean(buyer?.receiving);
+  const side: Side = buyer?.role ?? "example";
+  const receiving = side === "receiving";
 
   // The route's own stops, from stuffing or packing: added when the route above starts at the port.
   const stops = React.useMemo<Stop[]>(() => {
@@ -153,12 +235,16 @@ export function BuyerView({ trace, buyer, companyShort }: { trace: JourneyTrace;
     if (list[0] && !packed) {
       list.unshift({
         event: ocean ? (es ? "Llenado" : "Stuffing") : es ? "Empaque" : "Packing",
-        short: receiving ? (es ? "Su proveedor" : "Your supplier") : es ? "Su empacadora" : "Your packhouse",
+        short: receiving
+          ? es ? "Su proveedor" : "Your supplier"
+          : side === "sending"
+            ? es ? "Su empacadora" : "Your packhouse"
+            : es ? "Empacadora" : "Packhouse",
         icon: ocean ? "container" : "package",
       });
     }
     return list;
-  }, [trace, ocean, es, receiving]);
+  }, [trace, ocean, es, receiving, side]);
 
   // Three places the view can start: at the packhouse, where the buyer takes over (FOB loading, FCA acceptance), or on arrival.
   const at: Record<Point, number> = React.useMemo(() => {
@@ -175,8 +261,8 @@ export function BuyerView({ trace, buyer, companyShort }: { trace: JourneyTrace;
   const from = at[point] ?? 0;
 
   const port = at.arrival >= 0 ? stops[at.arrival].short : es ? "destino" : "its destination";
-  const source = companyShort ?? (es ? "su empacadora" : "your packhouse");
-  const c = copyFor(lang, { ocean, receiving, country: buyer?.country ?? null, port, source, commodity: buyer?.commodity });
+  const source = companyShort ?? (side === "sending" ? (es ? "su empacadora" : "your packhouse") : es ? "la empacadora" : "the packhouse");
+  const c = copyFor(lang, { side, ocean, country: buyer?.country ?? null, port, source, commodity: buyer?.commodity });
   const labelId = React.useId();
 
   return (

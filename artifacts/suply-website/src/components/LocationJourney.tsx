@@ -103,7 +103,7 @@ export function LocationJourney({ personal }: { personal?: PersonalJourney | nul
         {/* Then the same shipment as the buyer sees it, from the point they take responsibility. */}
         {trace && (
           <BuyerView
-            key={`${mode}-${personal?.buyer.receiving ? "in" : "out"}`}
+            key={`${mode}-${personal?.buyer.role ?? "example"}`}
             trace={trace}
             buyer={personal ? { ...personal.buyer, country: onMode ? personal.buyer.country : null } : null}
             companyShort={onMode ? personal?.originShort ?? null : null}

@@ -15,13 +15,16 @@ export type NavLink = {
   hrefEs?: string;
 };
 
+/** Which illustration a menu's feature card shows (components/site/MenuArt). */
+export type MenuArtKind = "calculator" | "report" | "partners";
+
 export type NavFeature = {
   eyebrow: L;
   title: L;
   cta: L;
   href: string;
   hrefEs?: string;
-  image: string;
+  art: MenuArtKind;
 };
 
 export type NavGroup = {
@@ -46,13 +49,13 @@ export const productGroup: NavGroup = {
   label: { en: "Product", es: "Producto" },
   intro: {
     en: "Others sell you a thermograph and a graph. Suply finds where your margin leaks, and helps you get it back.",
-    es: "Otros te venden un termógrafo y un gráfico. Suply encuentra dónde se escapa tu margen y te ayuda a recuperarlo.",
+    es: "Otros le venden un termógrafo y un gráfico. Suply encuentra dónde se escapa su margen y le ayuda a recuperarlo.",
   },
   overview: { label: { en: "All outcomes", es: "Todos los resultados" }, href: "/outcomes", hrefEs: "/es/outcomes" },
   // The five outcomes are the calculator's lines, in the same order.
   links: [
     {
-      label: { en: "Recover more on cargo claims", es: "Recupera más en reclamos de carga" },
+      label: { en: "Recover more on cargo claims", es: "Recupere más en reclamos de carga" },
       description: {
         en: "Claim packs carriers and insurers act on, ready in minutes.",
         es: "Reclamos que transportistas y aseguradoras toman en serio, listos en minutos.",
@@ -61,7 +64,7 @@ export const productGroup: NavGroup = {
       hrefEs: "/es/outcomes#claims",
     },
     {
-      label: { en: "Reduce buyer deductions", es: "Reduce los descuentos del comprador" },
+      label: { en: "Reduce buyer deductions", es: "Reduzca los descuentos del comprador" },
       description: {
         en: "Evidence to challenge short payments for arrival condition.",
         es: "Evidencia para rebatir pagos de menos por la condición de llegada.",
@@ -70,7 +73,7 @@ export const productGroup: NavGroup = {
       hrefEs: "/es/outcomes#deductions",
     },
     {
-      label: { en: "Save staff time", es: "Ahorra tiempo a tu equipo" },
+      label: { en: "Save staff time", es: "Ahorre tiempo de su equipo" },
       description: {
         en: "No more building claim packs or chasing updates by hand.",
         es: "Sin armar reclamos ni perseguir actualizaciones a mano.",
@@ -79,16 +82,16 @@ export const productGroup: NavGroup = {
       hrefEs: "/es/outcomes#time",
     },
     {
-      label: { en: "Cut demurrage & detention fees", es: "Reduce demoras y detenciones" },
+      label: { en: "Cut demurrage & detention fees", es: "Reduzca demoras y detenciones" },
       description: {
         en: "Avoid or dispute port charges with timestamped events.",
-        es: "Evita o disputa cargos portuarios con eventos con fecha y hora.",
+        es: "Evite o dispute cargos portuarios con eventos con fecha y hora.",
       },
       href: "/outcomes#demurrage",
       hrefEs: "/es/outcomes#demurrage",
     },
     {
-      label: { en: "Recover overcharges, negotiate better rates", es: "Recupera sobrecargos y negocia mejores tarifas" },
+      label: { en: "Recover overcharges, negotiate better rates", es: "Recupere sobrecargos y negocie mejores tarifas" },
       description: {
         en: "Freight bills checked against what actually happened.",
         es: "Facturas de flete comparadas con lo que realmente pasó.",
@@ -110,11 +113,11 @@ export const productGroup: NavGroup = {
     eyebrow: { en: "Savings calculator", es: "Calculadora de ahorros" },
     title: {
       en: "See what your shipments could be giving back.",
-      es: "Descubre lo que tus envíos podrían devolverte.",
+      es: "Descubra lo que sus envíos podrían devolverle.",
     },
     cta: { en: "Open the calculator", es: "Abrir la calculadora" },
     href: "/calculator",
-    image: "/og-calculator.jpg",
+    art: "calculator",
   },
 };
 
@@ -138,7 +141,7 @@ export const resourcesGroup: NavGroup = {
       label: { en: "Cold chain assessment", es: "Evaluación de cadena de frío" },
       description: {
         en: "A free diagnostic of your monitoring and financial exposure.",
-        es: "Un diagnóstico gratuito de tu monitorización y exposición financiera.",
+        es: "Un diagnóstico gratuito de su monitoreo y su exposición financiera.",
       },
       href: "/assessment",
       hrefEs: "/assessment?lang=es",
@@ -147,7 +150,7 @@ export const resourcesGroup: NavGroup = {
       label: { en: "Savings calculator", es: "Calculadora de ahorros" },
       description: {
         en: "See where Suply finds value in your shipments.",
-        es: "Descubre dónde Suply encuentra valor en tus envíos.",
+        es: "Descubra dónde Suply encuentra valor en sus envíos.",
       },
       href: "/calculator",
     },
@@ -169,10 +172,10 @@ export const resourcesGroup: NavGroup = {
       href: "/carriers",
     },
     {
-      label: { en: "Get the app", es: "Descarga la app" },
+      label: { en: "Get the app", es: "Descargue la app" },
       description: {
         en: "Scan shipments, collect data and send arrival reports.",
-        es: "Escanea envíos, recoge datos y envía informes de llegada.",
+        es: "Escanee envíos, recoja datos y envíe informes de llegada.",
       },
       href: "/scan",
     },
@@ -182,7 +185,7 @@ export const resourcesGroup: NavGroup = {
     title: { en: "The State of Cold Chain 2026", es: "El estado de la cadena de frío 2026" },
     cta: { en: "Read the report", es: "Leer el informe" },
     href: "/cold-chain-2026",
-    image: "/og-cold-chain-2026.jpg",
+    art: "report",
   },
 };
 
@@ -207,7 +210,7 @@ export const companyGroup: NavGroup = {
       label: { en: "Partner Programme", es: "Programa de Socios" },
       description: {
         en: "Introduce exporters to Suply and earn recurring income.",
-        es: "Presenta Suply a exportadores y obtén ingresos recurrentes.",
+        es: "Presente Suply a exportadores y obtenga ingresos recurrentes.",
       },
       href: "/partners",
     },
@@ -232,11 +235,11 @@ export const companyGroup: NavGroup = {
     eyebrow: { en: "Partner Programme", es: "Programa de Socios" },
     title: {
       en: "Help exporters reduce shipment losses and earn recurring income.",
-      es: "Ayuda a los exportadores a reducir pérdidas y obtén ingresos recurrentes.",
+      es: "Ayude a los exportadores a reducir pérdidas y obtenga ingresos recurrentes.",
     },
-    cta: { en: "Become a partner", es: "Hazte socio" },
+    cta: { en: "Become a partner", es: "Hágase socio" },
     href: "/partners",
-    image: "/kenyafem.webp",
+    art: "partners",
   },
 };
 
@@ -260,7 +263,7 @@ export const mainNav: NavItem[] = [
 
 export const ui = {
   login: { en: "Log in", es: "Iniciar sesión" },
-  talk: { en: "Talk to us", es: "Habla con nosotros" },
+  talk: { en: "Talk to us", es: "Hable con nosotros" },
   menu: { en: "Menu", es: "Menú" },
   close: { en: "Close", es: "Cerrar" },
   skip: { en: "Skip to content", es: "Saltar al contenido" },

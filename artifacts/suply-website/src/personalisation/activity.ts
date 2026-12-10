@@ -22,6 +22,7 @@ export type ActivityEvent =
   | "call"
   | "lang_es"
   | "example_cta"
+  | "example"
   | "call_booked";
 
 interface Entry {

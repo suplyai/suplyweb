@@ -120,7 +120,7 @@ const en = {
   story: {
     label: "From data to action",
     headline: "Others monitor your cargo.\nWe protect its value.",
-    sub: "For years, the thermograph has been treated as a consumable. Put one in the container, get a graph at the other end. Suply works while your cargo is still moving. It follows every shipment in real time, on any lane in the world, and finds where your margin is leaking as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to answer a buyer's deduction or recover a loss from the carrier.",
+    sub: "For years, the thermograph has been treated as a consumable. Put one in the container, get a graph at the other end. Suply works while your cargo is still moving. It follows every shipment in real time, on any lane in the world, and finds where your margin is leaking as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to settle a claim, a deduction or a dispute with a supplier, customer or carrier.",
     stages: [
       {
         num: "01",
@@ -166,13 +166,13 @@ const en = {
         num: "04",
         tab: "Claim",
         title: "Who pays for the damage?",
-        short: "When your buyer pays short, you both see the same record: you know whether to accept it, and it's settled on the facts, with the relationship intact. When the carrier's at fault, have the strongest evidence in minutes and settle more of the claim.",
+        short: "When cargo arrives out of condition, see what happened and who had custody at the time. Use the same evidence to support a claim, assess a deduction or resolve a dispute with a supplier, customer or carrier.",
         chainLabel: "Timeline",
         chain: [
-          "The receiver reports damage and the buyer deducts",
-          "The record is checked against what the receiver found",
-          "Conditions held while you were responsible: you know what evidence to ask for before you accept the deduction",
-          "It went wrong on the carrier's leg: claim pack ready in minutes, sent inside the notice window.",
+          "Cargo arrives out of condition",
+          "The record is checked against what was found on arrival",
+          "It shows who had the cargo when conditions changed",
+          "It went wrong on the carrier's leg: claim pack ready in minutes, inside the notice window.",
         ],
         takeaway: "Get your evidence in before the claims window slams shut.",
       },
@@ -216,7 +216,7 @@ const en = {
     label: "The device",
     headline: "Built for the journey. Connected in any country.",
     p2: "Temperature and humidity,\nfrom inside the shipment.",
-    p3: "You ship it with the cargo.",
+    p3: "The device travels with the cargo.",
     p4: "And you never have to think about it again.",
   },
   objections: {
@@ -254,7 +254,7 @@ const en = {
     names: "Barry Rollins and Simon Porter, founders",
   },
   cta: {
-    headline: "Tell us what you ship.",
+    headline: "Tell us about your shipments.",
     body: "Your cargo. Your lanes. The losses you're tired of writing off. We'll show you what Suply looks like for your business.",
     talkToUs: "Talk to us \u2192",
   },
@@ -263,13 +263,14 @@ const en = {
     headline: "Results that compound.",
     note: "Full case studies can be shared and discussed directly with prospective customers.",
     noteCta: "Ask us for more details \u2192",
-    statContexts: ["Resolution time", "Rejected claims", "Loss frequency", "Dispute resolved"],
+    statContexts: ["Resolution time", "Rejected claims", "Loss frequency", "Buyer deductions withdrawn or reduced in one season", "Overpayments uncovered in nine months", "Claim settlement"],
     stories: [
       {
         commodity: "Blueberries",
         route: "Peru \u2192 USA",
         outcomes: [
           "Cut claim resolution time from 21 days to 6.",
+          "Cut claim-pack prep from 3 days to 20 minutes.",
           "Identified 2 repeat failure points during U.S. port dwell and inland transfer.",
           "Reduced repeat temperature excursions on the same lanes by \u223c40%.",
         ],
@@ -296,9 +297,28 @@ const en = {
         commodity: "Avocados",
         route: "Importer, London",
         outcomes: [
+          "60% of buyer deductions withdrawn or reduced over a season.",
           "Cut dispute cycles from weeks to days.",
           "Shifted from supplier-reported data to independent shipment records.",
           "Protected margin on high-value shipments previously written off.",
+        ],
+      },
+      {
+        commodity: "Grapes",
+        route: "Chile \u2192 Europe",
+        outcomes: [
+          "Uncovered $67k in demurrage, detention and freight overpayments in nine months.",
+          "Found charges they had been paying without knowing it.",
+          "Every charge checked against what actually happened at port.",
+        ],
+      },
+      {
+        commodity: "Salmon",
+        route: "Norway \u2192 Asia",
+        outcomes: [
+          "Claims settled in 7 days instead of 40.",
+          "Recovery rose from 40% to 75% of claim value.",
+          "Lost less on every damaged load, and got paid sooner.",
         ],
       },
     ],
@@ -665,7 +685,7 @@ const es: typeof en = {
   story: {
     label: "De datos a acción",
     headline: "Otros monitorean su carga.\nNosotros protegemos su valor.",
-    sub: "Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en el contenedor y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Sigue cada envío en tiempo real, en cualquier ruta del mundo, y detecta en el momento dónde se escapa su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para responder a un descuento del comprador o recuperar del transportista una pérdida.",
+    sub: "Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en el contenedor y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Sigue cada envío en tiempo real, en cualquier ruta del mundo, y detecta en el momento dónde se escapa su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para resolver un reclamo, un descuento o una disputa con un proveedor, un cliente o un transportista.",
     stages: [
       {
         num: "01",
@@ -711,13 +731,13 @@ const es: typeof en = {
         num: "04",
         tab: "Reclamar",
         title: "¿Quién paga por el daño?",
-        short: "Cuando su comprador paga de menos, ambos ven el mismo registro: sabe si debe aceptarlo y se resuelve con los hechos, cuidando la relación. Cuando la culpa es del transportista, tenga la evidencia más sólida en minutos y logre que se pague más del reclamo.",
+        short: "Cuando la carga llega en mal estado, vea qué pasó y quién tenía la custodia en ese momento. Use la misma evidencia para respaldar un reclamo, evaluar un descuento o resolver una disputa con un proveedor, un cliente o un transportista.",
         chainLabel: "Línea de tiempo",
         chain: [
-          "El receptor reporta daños y el comprador descuenta",
-          "El registro se contrasta con lo que encontró el receptor",
-          "Las condiciones se mantuvieron mientras la carga era su responsabilidad: usted sabe qué evidencia pedir antes de aceptar el descuento",
-          "Falló en el tramo del transportista: paquete de reclamo listo en minutos, enviado dentro del plazo de aviso.",
+          "La carga llega en mal estado",
+          "El registro se contrasta con lo que se encontró a la llegada",
+          "Muestra quién tenía la carga cuando cambiaron las condiciones",
+          "Falló en el tramo del transportista: paquete de reclamo listo en minutos, dentro del plazo de aviso.",
         ],
         takeaway: "Presente su evidencia antes de que se cierre de golpe el plazo de reclamo.",
       },
@@ -761,7 +781,7 @@ const es: typeof en = {
     label: "El dispositivo",
     headline: "Diseñado para el trayecto. Conectado en cualquier país.",
     p2: "Temperatura y humedad,\ndesde dentro del envío.",
-    p3: "Lo env\u00eda con la carga.",
+    p3: "El dispositivo viaja con la carga.",
     p4: "Y no tiene que volver a pensar en ello.",
   },
   objections: {
@@ -799,7 +819,7 @@ const es: typeof en = {
     names: "Barry Rollins y Simon Porter, fundadores",
   },
   cta: {
-    headline: "Cuéntenos qué envía.",
+    headline: "Cuéntenos sobre sus envíos.",
     body: "Su carga. Sus rutas. Las p\u00e9rdidas que ya no quiere tener que explicar. Le mostraremos c\u00f3mo es Suply para su negocio.",
     talkToUs: "Hable con nosotros \u2192",
   },
@@ -808,13 +828,14 @@ const es: typeof en = {
     headline: "Resultados que se acumulan.",
     note: "Los casos de estudio completos pueden compartirse y discutirse directamente con clientes potenciales.",
     noteCta: "Pídanos m\u00e1s detalles \u2192",
-    statContexts: ["Tiempo de resolución", "Reclamaciones rechazadas", "Frecuencia de pérdidas", "Disputa resuelta"],
+    statContexts: ["Tiempo de resolución", "Reclamaciones rechazadas", "Frecuencia de pérdidas", "Descuentos de compradores retirados o reducidos en una temporada", "Sobrepagos detectados en nueve meses", "Liquidación de reclamaciones"],
     stories: [
       {
         commodity: "Ar\u00e1ndanos",
         route: "Per\u00fa \u2192 Norteam\u00e9rica",
         outcomes: [
           "Redujeron el tiempo de resoluci\u00f3n de reclamaciones de 21 d\u00edas a 6.",
+          "Redujeron la preparaci\u00f3n de cada paquete de reclamaci\u00f3n de 3 d\u00edas a 20 minutos.",
           "Identificaron 2 puntos de fallo repetidos durante el tiempo de espera en puertos de EE.UU. y el transporte interior.",
           "Redujeron las excursiones de temperatura repetidas en las mismas rutas en un \u223c40%.",
         ],
@@ -841,9 +862,28 @@ const es: typeof en = {
         commodity: "Aguacates",
         route: "Importador, Londres",
         outcomes: [
+          "El 60% de los descuentos de sus compradores se retiraron o redujeron en una temporada.",
           "Redujeron los ciclos de disputas de semanas a d\u00edas.",
           "Pasaron de datos reportados por el proveedor a registros independientes de env\u00edo.",
           "Protegieron el margen en env\u00edos de alto valor previamente dados por perdidos.",
+        ],
+      },
+      {
+        commodity: "Uvas",
+        route: "Chile \u2192 Europa",
+        outcomes: [
+          "Detectaron US$67k en sobrepagos de demoras, detenciones y fletes en nueve meses.",
+          "Encontraron cargos que ven\u00edan pagando sin saberlo.",
+          "Cada cargo, contrastado con lo que realmente pas\u00f3 en el puerto.",
+        ],
+      },
+      {
+        commodity: "Salm\u00f3n",
+        route: "Noruega \u2192 Asia",
+        outcomes: [
+          "Reclamaciones liquidadas en 7 d\u00edas en lugar de 40.",
+          "La recuperaci\u00f3n subi\u00f3 del 40% al 75% del valor reclamado.",
+          "Perdieron menos en cada carga da\u00f1ada y cobraron antes.",
         ],
       },
     ],

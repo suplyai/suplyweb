@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { Layout, PageHero, SectionHeader } from "@/components/site/Layout";
-import { ButtonLink, CheckIcon, SmartLink } from "@/components/site/primitives";
+import { ButtonLink, CheckIcon } from "@/components/site/primitives";
 import { CountUp, Parallax, Reveal, Stagger, StaggerItem } from "@/components/site/motion";
-import { ArrowCard, BodyCopy, EditorialSplit, GrowFrame, StatusTag, type Status } from "@/components/company/parts";
+import { ArrowCard, EditorialSplit, GrowFrame, StatusTag, type Status } from "@/components/company/parts";
 import { cn } from "@/lib/utils";
 
 const statusLabels: Record<Status, string> = {
@@ -20,7 +20,7 @@ const compliance: { title: string; status: Status; body: string; tone: string; s
   {
     title: "SOC 2 Type 2",
     status: "in-progress",
-    body: "In progress with Vanta. Audit window underway, expected completion Q3 2026. The full report will be available under NDA on request.",
+    body: "In progress with Vanta. Audit window underway, expected completion Q2 2027. The full report will be available under NDA on request.",
     tone: "bg-ink text-white",
     span: "lg:col-span-7",
   },
@@ -41,7 +41,7 @@ const compliance: { title: string; status: Status; body: string; tone: string; s
   {
     title: "ISO 27001",
     status: "in-progress",
-    body: "In progress. Expected completion 2025. Not currently certified.",
+    body: "In progress. Expected completion 2027. Not currently certified.",
     tone: "bg-white border border-gray-20",
     span: "lg:col-span-7",
   },
@@ -74,7 +74,7 @@ const collected = [
 const neverDo = [
   "We never sell customer data. To anyone. Under any circumstances.",
   "We never share customer-identified data with third parties without your written consent.",
-  "We never use customer data to train our own AI models or third-party AI models.",
+  "We never let third-party AI providers train their models on your data.",
   "We never access your data outside operational requirements — incident response, customer-requested support, or legally required disclosure. All access is logged.",
   "We never retain data after termination beyond the deletion windows above.",
 ];
@@ -96,24 +96,20 @@ const mayDo = [
 
 const aiItems = [
   {
-    term: "Provider",
-    body: "We use Anthropic's Claude through their enterprise API, on the no-training tier. Anthropic is contractually prohibited from training on data sent through our account. Data residency is governed by our enterprise agreement.",
+    term: "Our own models",
+    body: "We train our own machine learning models on millions of shipment records, to understand the physics and biology of each shipment: how the cargo responds to temperature, time and handling. We're building foundation models for the cold chain.",
   },
   {
-    term: "What goes to AI providers",
-    body: "Shipment metadata, environmental sensor readings, dwell phase information, and journey context — the operational data needed to produce a report.",
+    term: "Reading the paperwork",
+    body: "AI reads the documents that come with each shipment, from booking confirmations and bills of lading to commercial invoices, freight invoices and carrier agreements, and turns them into data. Every field points back to where it was found, and a person confirms an invoice line before Audit builds a finding on it.",
   },
   {
-    term: "What never goes to AI providers",
-    body: "Customer identity, partner contact details, account credentials, billing information, or anything outside the operational scope of producing the report.",
+    term: "Ask Suply",
+    body: "Ask a question in plain language, in Ask Suply, over WhatsApp or on a voice call, or have Suply build an analytics panel for you. Answers come from your own shipment data, and when Suply doesn't know, it says so.",
   },
   {
-    term: "No model training on customer data",
-    body: "Suply does not train its own foundational models on customer data. We do not fine-tune models on customer-identified data. Any internal model improvements are based on aggregated, anonymised feedback or synthetic data we generate ourselves.",
-  },
-  {
-    term: "Human-in-the-loop",
-    body: "AI-generated outputs are produced from your data but never used as the sole basis for an irreversible decision affecting your business without review. Reports are reviewed before they are issued. Claim packs are reviewed before they are filed.",
+    term: "Rules for the money",
+    body: "Risk verdicts come from Suply's own rules for each commodity. Demurrage and detention clocks, overcharges, claim deadlines and carrier performance follow fixed, checkable rules, and claim letters use lawyer-reviewed templates. Anything you put in front of a carrier, insurer or lawyer traces back to the readings, milestones, tariffs and documents behind it.",
   },
 ];
 
@@ -161,7 +157,7 @@ export default function TrustPage() {
         <meta name="description" content="Suply's security practices, compliance status, and data ownership policy. SOC 2 Type 2 in progress. GDPR compliant. Your data is always yours." />
         <link rel="canonical" href="https://suply.co/trust" />
         <meta property="og:title" content="Trust &amp; Security at Suply" />
-        <meta property="og:description" content="SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No AI training on customer data. Your shipment data is always yours." />
+        <meta property="og:description" content="SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No third-party AI training on your data. Your shipment data is always yours." />
         <meta property="og:url" content="https://suply.co/trust" />
         <meta name="twitter:title" content="Trust &amp; Security at Suply" />
         <meta name="twitter:description" content="SOC 2 Type 2 in progress. GDPR compliant. Your shipment data is always yours." />
@@ -314,7 +310,7 @@ export default function TrustPage() {
             title="How we use AI."
             aside={
               <p className="text-l-body mt-6 max-w-[26rem] text-white/70">
-                Suply uses AI to generate parts of arrival reports, excursion analyses, claim pack narratives, and operational intelligence summaries. We are specific about how this works.
+                We build our own models for the cold chain, and use AI where it's genuinely good: reading and conversation. The decisions that cost or recover money follow fixed, checkable rules.
               </p>
             }
           >
@@ -333,26 +329,8 @@ export default function TrustPage() {
         </div>
       </section>
 
-      {/* Sub-processors */}
-      <Section>
-        <EditorialSplit title="Who else touches your data.">
-          <BodyCopy>
-            <p>
-              We use a small number of carefully selected sub-processors to operate the service. The current list is maintained at{" "}
-              <SmartLink href="/sub-processors" className="link-underline text-ink">suply.co/sub-processors</SmartLink>. We notify customers of changes 30 days in advance, and any customer can subscribe to the change feed.
-            </p>
-            <p>Categories include: cloud infrastructure, database hosting, email and notification delivery, customer support tooling, error monitoring, analytics, and AI inference.</p>
-          </BodyCopy>
-          <Reveal delay={0.1} className="mt-10">
-            <ArrowCard href="/sub-processors" tone="sage" className="min-h-[12rem] lg:p-8">
-              <p className="type-h3 break-words">suply.co/sub-processors</p>
-            </ArrowCard>
-          </Reveal>
-        </EditorialSplit>
-      </Section>
-
       {/* Security practices */}
-      <Section className="pt-0">
+      <Section>
         <SectionHeader title="How we protect your data." />
         <Stagger className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 lg:grid-cols-3" stagger={0.06}>
           {security.map((item) => {
@@ -362,7 +340,7 @@ export default function TrustPage() {
                 <h3 className="type-h4">{item.title}</h3>
                 {item.figure && (
                   <p className={cn("mt-8 text-[3.5rem] leading-none tracking-[-0.04em] md:text-[4.5rem]", dark ? "text-white" : "text-ink")} aria-hidden>
-                    <CountUp value={item.figure} />
+                    {/^\d/.test(item.figure) ? <CountUp value={item.figure} /> : item.figure}
                   </p>
                 )}
                 <p className={dark ? "text-body mt-auto max-w-[36rem] pt-6 text-white/75 md:pt-8" : "text-body mt-auto max-w-[36rem] pt-6 text-gray-60 md:pt-8"}>{item.body}</p>

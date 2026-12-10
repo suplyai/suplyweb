@@ -85,12 +85,12 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/partners": {
     title: "Founding Partners — Suply",
     description:
-      "Help exporters reduce shipment losses. Introduce them to Suply’s tracking devices and shipment intelligence, and earn recurring income on eligible paid shipments.",
+      "Help exporters and importers reduce shipment losses. Introduce them to Suply’s shipment intelligence, and earn recurring income on eligible paid shipments.",
     canonical: `${BASE}/partners`,
     lang: "en",
     ogTitle: "Suply Founding Partners",
     ogDescription:
-      "Help exporters reduce shipment losses. Earn recurring income as they ship.",
+      "Help exporters and importers reduce shipment losses. Earn recurring income on their shipments.",
     ogUrl: `${BASE}/partners`,
     ogLocale: "en_GB",
   },
@@ -102,7 +102,7 @@ export const routeMeta: Record<string, RouteMeta> = {
     lang: "en",
     ogTitle: "Trust & Security at Suply",
     ogDescription:
-      "SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No AI training on customer data. Your shipment data is always yours.",
+      "SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No third-party AI training on your data. Your shipment data is always yours.",
     ogUrl: `${BASE}/trust`,
     ogLocale: "en_GB",
   },
@@ -262,7 +262,7 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/data-loggers-vs-cold-chain-intelligence": {
     title: "Data Loggers vs Real-Time Trackers vs Cold Chain Intelligence | Suply",
     description:
-      "USB data loggers, real-time trackers, and cold chain intelligence compared: timing, journey context, claims evidence and coverage. Which cold chain monitoring is right for exporters?",
+      "USB data loggers, real-time trackers, and cold chain intelligence compared: timing, journey context, claims evidence and coverage. Which cold chain monitoring is right for exporters and importers?",
     canonical: `${BASE}/data-loggers-vs-cold-chain-intelligence`,
     lang: "en",
     ogTitle: "Data Loggers vs Cold Chain Intelligence — Suply",
@@ -279,7 +279,7 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/es/data-loggers-vs-cold-chain-intelligence": {
     title: "Registradores de datos vs inteligencia de cadena de frío | Suply",
     description:
-      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: oportunidad, contexto del trayecto, evidencia para reclamos y cobertura. ¿Qué monitoreo conviene a los exportadores?",
+      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: oportunidad, contexto del trayecto, evidencia para reclamos y cobertura. ¿Qué monitoreo conviene a exportadores e importadores?",
     canonical: `${BASE}/es/data-loggers-vs-cold-chain-intelligence`,
     lang: "es",
     ogTitle: "Registradores de datos vs inteligencia de cadena de frío — Suply",
@@ -296,12 +296,12 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/assessment": {
     title: "Cold Chain Maturity Assessment — Suply",
     description:
-      "Evaluate your current cold chain monitoring performance and calculate your financial exposure. A free diagnostic tool for exporters.",
+      "Evaluate your current cold chain monitoring performance and calculate your financial exposure. A free diagnostic tool for exporters and importers.",
     canonical: `${BASE}/assessment`,
     lang: "en",
     ogTitle: "Cold Chain Maturity Assessment — Suply",
     ogDescription:
-      "A free diagnostic for exporters. Measure your cold chain maturity and calculate your financial exposure from unmonitored shipments.",
+      "A free diagnostic for exporters and importers. Measure your cold chain maturity and calculate your financial exposure from unmonitored shipments.",
     ogUrl: `${BASE}/assessment`,
     ogLocale: "en_GB",
   },
@@ -396,7 +396,7 @@ export const routeMeta: Record<string, RouteMeta> = {
     canonical: `${BASE}/how-it-works`,
     lang: "en",
     ogTitle: "How Suply Works",
-    ogDescription: "From a device on a shipment to the verdict a customer shares with an insurer.",
+    ogDescription: "From the first reading on a shipment to the verdict you share with a carrier, customer or insurer.",
     ogUrl: `${BASE}/how-it-works`,
     ogLocale: "en_GB",
     hreflang: [
@@ -411,7 +411,7 @@ export const routeMeta: Record<string, RouteMeta> = {
     canonical: `${BASE}/es/how-it-works`,
     lang: "es",
     ogTitle: "Cómo funciona Suply",
-    ogDescription: "De un dispositivo en un envío al veredicto que un cliente comparte con su asegurador.",
+    ogDescription: "De la primera lectura de un envío al veredicto que comparte con un transportista, un cliente o una aseguradora.",
     ogUrl: `${BASE}/es/how-it-works`,
     ogLocale: "es_ES",
     hreflang: [
