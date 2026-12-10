@@ -8,6 +8,94 @@
 import * as zod from "zod";
 
 /**
+ * @summary Send a founding partner application to the Suply team
+ */
+export const submitPartnerApplicationBodyFullNameMin = 2;
+export const submitPartnerApplicationBodyFullNameMax = 160;
+
+export const submitPartnerApplicationBodyEmailMax = 254;
+
+export const submitPartnerApplicationBodyRoleMin = 2;
+export const submitPartnerApplicationBodyRoleMax = 160;
+
+export const submitPartnerApplicationBodyCountryMin = 2;
+export const submitPartnerApplicationBodyCountryMax = 100;
+
+export const submitPartnerApplicationBodyCityMax = 160;
+
+export const submitPartnerApplicationBodyLinkedinMax = 500;
+
+export const submitPartnerApplicationBodyCampaignSourceMax = 2000;
+
+export const SubmitPartnerApplicationBody = zod.object({
+  fullName: zod
+    .string()
+    .min(submitPartnerApplicationBodyFullNameMin)
+    .max(submitPartnerApplicationBodyFullNameMax),
+  email: zod.string().email().max(submitPartnerApplicationBodyEmailMax),
+  role: zod
+    .string()
+    .min(submitPartnerApplicationBodyRoleMin)
+    .max(submitPartnerApplicationBodyRoleMax),
+  country: zod
+    .string()
+    .min(submitPartnerApplicationBodyCountryMin)
+    .max(submitPartnerApplicationBodyCountryMax),
+  city: zod.string().max(submitPartnerApplicationBodyCityMax).optional(),
+  linkedin: zod
+    .string()
+    .max(submitPartnerApplicationBodyLinkedinMax)
+    .optional(),
+  campaignSource: zod
+    .string()
+    .max(submitPartnerApplicationBodyCampaignSourceMax)
+    .optional(),
+  submissionId: zod.string().uuid(),
+});
+
+export const SubmitPartnerApplicationResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
+ * @summary Confirm delivery details for an Echo air-freight pilot
+ */
+export const submitEchoPilotRequestBodyCompanyNameMax = 160;
+
+export const submitEchoPilotRequestBodyFirstNameMax = 100;
+
+export const submitEchoPilotRequestBodySurnameMax = 100;
+
+export const submitEchoPilotRequestBodyDeliveryAddressMin = 10;
+export const submitEchoPilotRequestBodyDeliveryAddressMax = 800;
+
+export const submitEchoPilotRequestBodyPhoneRegExp = new RegExp(
+  "^\\+[1-9][0-9 ()-]{6,24}$",
+);
+export const submitEchoPilotRequestBodyEmailMax = 254;
+
+export const SubmitEchoPilotRequestBody = zod.object({
+  deviceCount: zod.union([zod.literal(2), zod.literal(5), zod.literal(10)]),
+  companyName: zod
+    .string()
+    .min(1)
+    .max(submitEchoPilotRequestBodyCompanyNameMax),
+  firstName: zod.string().min(1).max(submitEchoPilotRequestBodyFirstNameMax),
+  surname: zod.string().min(1).max(submitEchoPilotRequestBodySurnameMax),
+  deliveryAddress: zod
+    .string()
+    .min(submitEchoPilotRequestBodyDeliveryAddressMin)
+    .max(submitEchoPilotRequestBodyDeliveryAddressMax),
+  deliveryPointConfirmed: zod.literal(true),
+  phone: zod.string().regex(submitEchoPilotRequestBodyPhoneRegExp),
+  email: zod.string().email().max(submitEchoPilotRequestBodyEmailMax),
+});
+
+export const SubmitEchoPilotRequestResponse = zod.object({
+  success: zod.boolean(),
+});
+
+/**
  * Returns server health status
  * @summary Health check
  */

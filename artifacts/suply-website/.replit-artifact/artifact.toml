@@ -1,0 +1,112 @@
+kind = "web"
+previewPath = "/"
+title = "Suply.co"
+version = "1.0.0"
+id = "artifacts/suply-website"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18652
+
+[services.development]
+run = "pnpm --filter @workspace/suply-website run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/suply-website", "run", "build" ]
+publicDir = "artifacts/suply-website/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/es"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/how-it-works"
+to = "/index.html"
+
+
+[[services.production.rewrites]]
+from = "/assessment"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/connectivity"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/scan"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/install/android"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/echo-support"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/partners"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/trust"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/sub-processors"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/terms"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/privacy"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/cookies"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/calculator"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/cold-chain-2026"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/faq"
+to = "/index.html"
+
+[[services.production.rewrites]]
+  from = "/es/faq"
+  to = "/index.html"
+
+  [[services.production.rewrites]]
+  from = "/sustainability"
+  to = "/index.html"
+
+  [services.env]
+PORT = "18652"
+BASE_PATH = "/"
+
+[[services.production.rewrites]]
+from = "/admin/presentations"
+to = "/index.html"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"

@@ -1,0 +1,72 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-border: hsl(var(--border));
+  
+  --color-suply-black: hsl(var(--suply-black));
+  --color-suply-white: hsl(var(--suply-white));
+  --color-suply-off-white: hsl(var(--suply-off-white));
+  --color-suply-mint: hsl(var(--suply-mint));
+  --color-suply-peach: hsl(var(--suply-peach));
+  --color-suply-cream: hsl(var(--suply-cream));
+  
+  --font-sans: "Inter", sans-serif;
+  --font-display: "Anton", sans-serif;
+}
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 4%;
+  --border: 0 0% 4% / 0.08;
+  
+  --suply-black: 0 0% 4%;
+  --suply-white: 0 0% 100%;
+  --suply-off-white: 36 13% 95%;
+  --suply-mint: 157 58% 89%;
+  --suply-peach: 25 100% 91%;
+  --suply-cream: 47 100% 92%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply font-sans bg-background text-foreground antialiased text-[17px] leading-[1.65];
+  }
+  h1, h2, h3 {
+    @apply font-display uppercase font-extrabold;
+  }
+  h1 {
+    @apply text-[64px] lg:text-[112px] leading-[1.0] tracking-[-0.01em];
+  }
+  h2 {
+    @apply text-[48px] lg:text-[80px] leading-[1.0];
+  }
+  h3 {
+    @apply text-[24px];
+  }
+  .section-label {
+    @apply font-display font-medium text-[12px] tracking-[0.12em] uppercase;
+  }
+  .pull-quote {
+    @apply font-sans font-semibold italic text-[24px] lg:text-[30px] leading-[1.25] border-t-2 border-suply-black pt-5;
+  }
+  .pull-quote::before {
+    content: '\201C';
+    @apply font-display not-italic text-[64px] leading-none block mb-1 opacity-20;
+  }
+  .scrollbar-hide {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  .statement-type {
+    @apply font-sans font-bold text-[24px] lg:text-[32px] leading-[1.2];
+  }
+
+}

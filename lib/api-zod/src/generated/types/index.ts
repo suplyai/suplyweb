@@ -6,4 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+export * from "./echoPilotRequestInput";
+export * from "./echoPilotRequestInputDeviceCount";
+export * from "./echoPilotRequestResult";
 export * from "./healthStatus";
+export * from "./partnerApplicationInput";
+export * from "./partnerApplicationResult";

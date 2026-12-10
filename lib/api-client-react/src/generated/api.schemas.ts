@@ -5,6 +5,79 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export interface PartnerApplicationInput {
+  /**
+   * @minLength 2
+   * @maxLength 160
+   */
+  fullName: string;
+  /** @maxLength 254 */
+  email: string;
+  /**
+   * @minLength 2
+   * @maxLength 160
+   */
+  role: string;
+  /**
+   * @minLength 2
+   * @maxLength 100
+   */
+  country: string;
+  /** @maxLength 160 */
+  city?: string;
+  /** @maxLength 500 */
+  linkedin?: string;
+  /** @maxLength 2000 */
+  campaignSource?: string;
+  submissionId: string;
+}
+
+export interface PartnerApplicationResult {
+  success: boolean;
+}
+
+export type EchoPilotRequestInputDeviceCount =
+  (typeof EchoPilotRequestInputDeviceCount)[keyof typeof EchoPilotRequestInputDeviceCount];
+
+export const EchoPilotRequestInputDeviceCount = {
+  NUMBER_2: 2,
+  NUMBER_5: 5,
+  NUMBER_10: 10,
+} as const;
+
+export interface EchoPilotRequestInput {
+  deviceCount: EchoPilotRequestInputDeviceCount;
+  /**
+   * @minLength 1
+   * @maxLength 160
+   */
+  companyName: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  firstName: string;
+  /**
+   * @minLength 1
+   * @maxLength 100
+   */
+  surname: string;
+  /**
+   * @minLength 10
+   * @maxLength 800
+   */
+  deliveryAddress: string;
+  deliveryPointConfirmed: boolean;
+  /** @pattern ^\+[1-9][0-9 ()-]{6,24}$ */
+  phone: string;
+  /** @maxLength 254 */
+  email: string;
+}
+
+export interface EchoPilotRequestResult {
+  success: boolean;
+}
+
 export interface HealthStatus {
   status: string;
 }

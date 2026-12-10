@@ -1,0 +1,6 @@
+- [Suply design language](suply-design-language.md) — mint panels + black/10 tint accents preferred; bilingual EN/ES copy rule; user is non-technical, remind to republish.
+- [Suply new-page checklist](suply-new-pages.md) — new public pages must also be added to routeMeta.ts and sitemap.xml, not just App.tsx routes.
+- [Client presentations](client-presentations.md) — password-protected client decks: deck component + registry + DB row; /:slug catch-all must stay last; admin at /admin/presentations.
+- [Resend sender domain](resend-sender-domain.md) — Suply's domain was rejected as an unverified Resend sender; use a verified sender until domain setup is confirmed.
+- [AI integration positioning](ai-integration-positioning.md) — Suply supplies physical-world intelligence to customers’ existing AI agents and enterprise systems.
+- [Fundraising deck direction](fundraising-deck.md) — same visual language and access-code gate; preserve supplied investor caveats and company relationship labels.

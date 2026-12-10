@@ -11,6 +11,52 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /partner-applications:
+    post:
+      operationId: submitPartnerApplication
+      summary: Send a founding partner application to the Suply team
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PartnerApplicationInput"
+      responses:
+        "200":
+          description: The application was accepted by the email provider
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PartnerApplicationResult"
+        "400":
+          description: Invalid application
+        "429":
+          description: Too many applications
+        "502":
+          description: Email delivery could not be confirmed
+  /echo-pilot-requests:
+    post:
+      operationId: submitEchoPilotRequest
+      summary: Confirm delivery details for an Echo air-freight pilot
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EchoPilotRequestInput"
+      responses:
+        "200":
+          description: The request was delivered to Suply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EchoPilotRequestResult"
+        "400":
+          description: Invalid delivery details
+        "429":
+          description: Too many requests
+        "502":
+          description: Notification delivery failed
   /healthz:
     get:
       operationId: healthCheck
@@ -26,6 +72,85 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    PartnerApplicationInput:
+      type: object
+      additionalProperties: false
+      required: [fullName, email, role, country, submissionId]
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 160
+        email:
+          type: string
+          format: email
+          maxLength: 254
+        role:
+          type: string
+          minLength: 2
+          maxLength: 160
+        country:
+          type: string
+          minLength: 2
+          maxLength: 100
+        city:
+          type: string
+          maxLength: 160
+        linkedin:
+          type: string
+          maxLength: 500
+        campaignSource:
+          type: string
+          maxLength: 2000
+        submissionId:
+          type: string
+          format: uuid
+    PartnerApplicationResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+    EchoPilotRequestInput:
+      type: object
+      additionalProperties: false
+      required: [deviceCount, companyName, firstName, surname, deliveryAddress, deliveryPointConfirmed, phone, email]
+      properties:
+        deviceCount:
+          type: integer
+          enum: [2, 5, 10]
+        companyName:
+          type: string
+          minLength: 1
+          maxLength: 160
+        firstName:
+          type: string
+          minLength: 1
+          maxLength: 100
+        surname:
+          type: string
+          minLength: 1
+          maxLength: 100
+        deliveryAddress:
+          type: string
+          minLength: 10
+          maxLength: 800
+        deliveryPointConfirmed:
+          type: boolean
+          enum: [true]
+        phone:
+          type: string
+          pattern: '^\+[1-9][0-9 ()-]{6,24}$'
+        email:
+          type: string
+          format: email
+          maxLength: 254
+    EchoPilotRequestResult:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
     HealthStatus:
       type: object
       properties:

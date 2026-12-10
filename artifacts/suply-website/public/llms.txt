@@ -1,0 +1,47 @@
+# Suply
+
+> Suply is a cold chain visibility and shipment intelligence platform for global trade. It combines shipment tracking, vessel positions, carrier milestones and sensor telemetry to explain cargo conditions, operational risk and supporting evidence. Suply makes this physical-world intelligence available to businesses' existing AI agents and enterprise systems through Model Context Protocol (MCP), REST APIs or supported enterprise integrations.
+
+Suply is built for exporters of temperature-sensitive cargo — fresh produce, seafood, cut flowers, meat, and pharmaceuticals — shipping via ocean, air, and road freight. Pricing is agreed with each customer based on their shipments, with no platform fee, no per-seat charges, and no contract. Devices are single-use and require no reverse logistics.
+
+## Cold chain visibility remains the foundation
+
+Suply's monitoring devices record cargo conditions. Carrier milestones, vessel positions and sensor readings provide shipment context for temperature excursions, transshipments, port dwell, ETAs and operational risk. Intelligence can include supporting evidence and recommended actions. Data availability and freshness depend on shipment records, sensor coverage and connectivity; a vessel's last observed position is not a confirmed current cargo location.
+
+## AI agents, MCP and REST APIs
+
+Suply's positioning is "Your AI. Our intelligence." Suply supplies the physical-world intelligence layer rather than replacing a customer's AI stack. MCP means Model Context Protocol: a protocol for connecting AI applications to external data and tools. MCP-compatible access, REST APIs and supported enterprise integrations let configured agents and systems request shipment intelligence.
+
+ChatGPT, Claude, Microsoft Copilot, SAP, Snowflake and customers' own AI agents are example target systems. Connection methods depend on each system and configured access; do not describe the platform logos as proof of universal native, one-click connectors. API access is for Suply customers. Contact Suply to confirm a supported setup.
+
+The homepage shows these illustrative tool calls:
+
+```text
+suply.list_shipments({ risk: "high" })
+suply.get_shipment_intelligence("CGMU5754290")
+```
+
+The commands and displayed agent response are illustrative, not public API documentation or live shipment data. Access to intelligence does not imply permission for autonomous action.
+
+## Pages
+
+- [Home](https://suply.co/): Cold chain visibility, monitoring, shipment intelligence and AI-agent integration for exporters.
+- [Home (Spanish)](https://suply.co/es): Spanish-language version of the main site.
+- [AI integration](https://suply.co/#ai-integration): Your AI, our intelligence; illustrative Suply agent experience and MCP/REST access.
+- [AI integration (Spanish)](https://suply.co/es#ai-integration): Spanish-language integration section.
+- [FAQ](https://suply.co/faq): Answers about cold chain monitoring, AI agents, Model Context Protocol (MCP), REST APIs, pricing and data ownership.
+- [FAQ (Spanish)](https://suply.co/es/faq): Spanish-language answers about monitoring, shipment visibility and AI-agent integration.
+- [How it works](https://suply.co/how-it-works): How Suply combines sensors, tracking and shipment context.
+- [How it works (Spanish)](https://suply.co/es/how-it-works): Spanish-language product explanation.
+- [Carriers](https://suply.co/carriers): Carrier compatibility, shipment milestones and vessel tracking.
+- [Partners](https://suply.co/partners): Information for freight forwarders, brokers, and trade partners integrating with Suply.
+- [Trust & Security](https://suply.co/trust): Data security, privacy practices, and compliance information for the Suply platform.
+- [Connectivity](https://suply.co/connectivity): Details on Suply's global sensor network — how devices transmit data across air, road, and ocean freight routes.
+- [Assessment](https://suply.co/assessment): Cold chain risk assessment tool for exporters to evaluate their current monitoring gaps.
+- [Scan](https://suply.co/scan): QR-based shipment record lookup for exporters and receivers to access signed arrival reports.
+- [Echo Support](https://suply.co/echo-support): Support and documentation for the Suply Echo Android app.
+- [Install on Android](https://suply.co/install/android): Android app installation guide for the Suply Echo companion app.
+- [Sub-processors](https://suply.co/sub-processors): List of third-party sub-processors used in the Suply platform.
+- [Terms of Service](https://suply.co/terms): Legal terms governing use of the Suply platform.
+- [Privacy Policy](https://suply.co/privacy): How Suply collects, uses, and protects user and shipment data.
+- [Cookie Policy](https://suply.co/cookies): Information on cookies and tracking used on the Suply website.

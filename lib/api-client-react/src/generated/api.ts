@@ -5,24 +5,210 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  EchoPilotRequestInput,
+  EchoPilotRequestResult,
+  HealthStatus,
+  PartnerApplicationInput,
+  PartnerApplicationResult,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
-import type { ErrorType } from "../custom-fetch";
+import type { ErrorType, BodyType } from "../custom-fetch";
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
 type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
+
+/**
+ * @summary Send a founding partner application to the Suply team
+ */
+export const getSubmitPartnerApplicationUrl = () => {
+  return `/api/partner-applications`;
+};
+
+export const submitPartnerApplication = async (
+  partnerApplicationInput: PartnerApplicationInput,
+  options?: RequestInit,
+): Promise<PartnerApplicationResult> => {
+  return customFetch<PartnerApplicationResult>(
+    getSubmitPartnerApplicationUrl(),
+    {
+      ...options,
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(partnerApplicationInput),
+    },
+  );
+};
+
+export const getSubmitPartnerApplicationMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitPartnerApplication>>,
+    TError,
+    { data: BodyType<PartnerApplicationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitPartnerApplication>>,
+  TError,
+  { data: BodyType<PartnerApplicationInput> },
+  TContext
+> => {
+  const mutationKey = ["submitPartnerApplication"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitPartnerApplication>>,
+    { data: BodyType<PartnerApplicationInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return submitPartnerApplication(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitPartnerApplicationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitPartnerApplication>>
+>;
+export type SubmitPartnerApplicationMutationBody =
+  BodyType<PartnerApplicationInput>;
+export type SubmitPartnerApplicationMutationError = ErrorType<void>;
+
+/**
+ * @summary Send a founding partner application to the Suply team
+ */
+export const useSubmitPartnerApplication = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitPartnerApplication>>,
+    TError,
+    { data: BodyType<PartnerApplicationInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitPartnerApplication>>,
+  TError,
+  { data: BodyType<PartnerApplicationInput> },
+  TContext
+> => {
+  return useMutation(getSubmitPartnerApplicationMutationOptions(options));
+};
+
+/**
+ * @summary Confirm delivery details for an Echo air-freight pilot
+ */
+export const getSubmitEchoPilotRequestUrl = () => {
+  return `/api/echo-pilot-requests`;
+};
+
+export const submitEchoPilotRequest = async (
+  echoPilotRequestInput: EchoPilotRequestInput,
+  options?: RequestInit,
+): Promise<EchoPilotRequestResult> => {
+  return customFetch<EchoPilotRequestResult>(getSubmitEchoPilotRequestUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(echoPilotRequestInput),
+  });
+};
+
+export const getSubmitEchoPilotRequestMutationOptions = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitEchoPilotRequest>>,
+    TError,
+    { data: BodyType<EchoPilotRequestInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof submitEchoPilotRequest>>,
+  TError,
+  { data: BodyType<EchoPilotRequestInput> },
+  TContext
+> => {
+  const mutationKey = ["submitEchoPilotRequest"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof submitEchoPilotRequest>>,
+    { data: BodyType<EchoPilotRequestInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return submitEchoPilotRequest(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SubmitEchoPilotRequestMutationResult = NonNullable<
+  Awaited<ReturnType<typeof submitEchoPilotRequest>>
+>;
+export type SubmitEchoPilotRequestMutationBody =
+  BodyType<EchoPilotRequestInput>;
+export type SubmitEchoPilotRequestMutationError = ErrorType<void>;
+
+/**
+ * @summary Confirm delivery details for an Echo air-freight pilot
+ */
+export const useSubmitEchoPilotRequest = <
+  TError = ErrorType<void>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof submitEchoPilotRequest>>,
+    TError,
+    { data: BodyType<EchoPilotRequestInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof submitEchoPilotRequest>>,
+  TError,
+  { data: BodyType<EchoPilotRequestInput> },
+  TContext
+> => {
+  return useMutation(getSubmitEchoPilotRequestMutationOptions(options));
+};
 
 /**
  * Returns server health status

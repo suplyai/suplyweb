@@ -1,0 +1,57 @@
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600&display=swap");
+@theme inline {
+  --color-suply-black: hsl(var(--suply-black));
+  --color-suply-white: hsl(var(--suply-white));
+  --color-suply-off-white: hsl(var(--suply-off-white));
+  --color-suply-mint: hsl(var(--suply-mint));
+}
+:root {
+  --background: 0 0% 100%;
+  --foreground: 0 0% 4%;
+  --border: 0 0% 4% / 0.08;
+  --suply-black: 0 0% 4%;
+  --suply-white: 0 0% 100%;
+  --suply-off-white: 36 13% 95%;
+  --suply-mint: 157 58% 89%;
+  --suply-peach: 25 100% 91%;
+  --suply-cream: 47 100% 92%;
+}
+.cargo-comparison-preview {
+  font-family: "Inter", sans-serif;
+  font-size: 17px;
+  line-height: 1.65;
+  color: hsl(var(--suply-black));
+  background: hsl(var(--suply-off-white));
+}
+.cargo-comparison-preview h2,
+.cargo-comparison-preview h3 {
+  font-family: "Anton", sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.cargo-comparison-preview h2 { font-size: 48px; line-height: 1; }
+.cargo-comparison-preview .section-label {
+  font-family: "Anton", sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+/* Match the extracted app utilities within this preview only. The sandbox's
+   Tailwind entry is compiled separately from this group's theme declarations. */
+.cargo-comparison-preview [class~="bg-suply-off-white"] { background-color: hsl(var(--suply-off-white)); }
+.cargo-comparison-preview [class~="bg-suply-black"] { background-color: hsl(var(--suply-black)); }
+.cargo-comparison-preview [class~="text-suply-white"] { color: hsl(var(--suply-white)); }
+.cargo-comparison-preview [class~="text-suply-mint"] { color: hsl(var(--suply-mint)); }
+.cargo-comparison-preview [class~="text-suply-black/65"] { color: hsl(var(--suply-black) / .65); }
+.cargo-comparison-preview [class~="text-suply-white/75"] { color: hsl(var(--suply-white) / .75); }
+.cargo-comparison-preview [class~="text-suply-white/60"] { color: hsl(var(--suply-white) / .60); }
+.cargo-comparison-preview [class~="text-suply-white/55"] { color: hsl(var(--suply-white) / .55); }
+.cargo-comparison-preview [class~="text-suply-white/45"] { color: hsl(var(--suply-white) / .45); }
+.cargo-comparison-preview [class~="text-suply-white/40"] { color: hsl(var(--suply-white) / .40); }
+.cargo-comparison-preview [class~="border-suply-white/15"] { border-color: hsl(var(--suply-white) / .15); }
+.cargo-comparison-preview [class~="border-suply-white/10"] { border-color: hsl(var(--suply-white) / .10); }
+.cargo-comparison-preview [class~="decoration-suply-black/25"] { text-decoration-color: hsl(var(--suply-black) / .25); }
+@media (min-width: 1024px) {
+  .cargo-comparison-preview h2 { font-size: 80px; }
+}
