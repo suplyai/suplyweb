@@ -6,7 +6,23 @@
  * invented figures; staff time keeps the calculator's own explanation.
  */
 import type { ReactNode } from "react";
-import { FileMinus, Hourglass, Receipt, Scale, UsersRound, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowRightLeft,
+  FileMinus,
+  Flag,
+  Hourglass,
+  Leaf,
+  Plane,
+  Receipt,
+  Scale,
+  Ship,
+  TriangleAlert,
+  TrendingDown,
+  UsersRound,
+  Wind,
+  type LucideIcon,
+} from "lucide-react";
 import type { Lang } from "../i18n/translations";
 import { SAVINGS_COPY } from "../savings/copy";
 import type { LeverId } from "../savings/model";
@@ -15,6 +31,18 @@ import { Arrow, ButtonLink, SmartLink } from "@/components/site/primitives";
 import { Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { Mark } from "@/components/explainers/Marks";
 import { cn } from "@/lib/utils";
+
+/** The icon for each source of data in "It's the combination that counts". */
+const SOURCE_ICONS: Record<string, LucideIcon> = {
+  vessel: Ship,
+  aircraft: Plane,
+  milestones: Flag,
+  transshipment: ArrowRightLeft,
+  risk: TriangleAlert,
+  physics: Wind,
+  biology: Leaf,
+  impact: TrendingDown,
+};
 
 const CAL_URL = "https://cal.com/suply/30min";
 
@@ -54,17 +82,41 @@ const COPY = {
       ],
       foot: "On every shipment, wherever it goes.",
     },
-    compoundTitle: "It all compounds.",
+    compoundTitle: "It's the combination that counts.",
     compoundIntro:
-      "On its own, each of these is a graph or a map. Together, they answer the questions that cost you money.",
-    sources: [
-      "Readings from inside the shipment",
-      "The vessel",
-      "Carrier milestones",
-      "The physics of the cold chain",
-      "The biology of what you ship",
+      "On its own, each of these is a dot on a map or a line on a graph. Combined, they answer the questions that quietly erode your margin across a global supply chain.",
+    groups: [
+      {
+        title: "Where it is",
+        items: [
+          { icon: "vessel", lead: "The vessel", detail: "Tracked by satellite, wherever it is at sea." },
+          { icon: "aircraft", lead: "The aircraft", detail: "Followed on every leg of the flight." },
+          { icon: "milestones", lead: "Milestones", detail: "Straight from the carrier's own systems." },
+          { icon: "transshipment", lead: "Transshipments", detail: "Spotted when your cargo changes vessel or aircraft." },
+        ],
+      },
+      {
+        title: "What it goes through",
+        items: [
+          { icon: "risk", lead: "The risky stretches", detail: "The ports, hubs and handovers where conditions slip, flagged automatically." },
+          { icon: "physics", lead: "The physics", detail: "How air moves through a reefer container, and how a ULD heats up on the tarmac in Miami." },
+        ],
+      },
+      {
+        title: "What it does to your cargo",
+        items: [
+          { icon: "biology", lead: "The biology", detail: "How frozen shrimp, fresh salmon or cherries respond to what they've been through." },
+          { icon: "impact", lead: "The impact", detail: "What the conditions actually cost your cargo, not just whether a line crossed a limit." },
+        ],
+      },
     ],
-    result: "Where your margin leaks, found in real time.",
+    resultTitle: "Together, they answer the questions that erode your margin.",
+    questions: [
+      "Who had the cargo when conditions slipped?",
+      "Did that transshipment cost you shelf life?",
+      "Is this deduction justified?",
+      "Which lanes and carriers keep costing you money?",
+    ],
     calcLink: "Calculate it for your shipments",
     statement:
       "Yes, we give you the condition of your cargo. Yes, what happened, where, how and who's responsible. And we find where you're leaking cash, and help you get it back.",
@@ -170,17 +222,41 @@ const COPY = {
       ],
       foot: "En cada envío, vaya donde vaya.",
     },
-    compoundTitle: "Todo se suma.",
+    compoundTitle: "Lo que cuenta es la combinación.",
     compoundIntro:
-      "Por separado, cada uno es un gráfico o un mapa. Juntos, responden las preguntas que le cuestan dinero.",
-    sources: [
-      "Lecturas desde dentro del envío",
-      "El buque",
-      "Hitos del transportista",
-      "La física de la cadena de frío",
-      "La biología de lo que envía",
+      "Por separado, cada uno es un punto en un mapa o una línea en un gráfico. Combinados, responden las preguntas que van erosionando su margen en una cadena de suministro global.",
+    groups: [
+      {
+        title: "Dónde está",
+        items: [
+          { icon: "vessel", lead: "El buque", detail: "Seguido por satélite, esté donde esté en el mar." },
+          { icon: "aircraft", lead: "El avión", detail: "Seguido en cada tramo del vuelo." },
+          { icon: "milestones", lead: "Los hitos", detail: "Directamente de los sistemas del transportista." },
+          { icon: "transshipment", lead: "Los transbordos", detail: "Detectados cuando su carga cambia de buque o de avión." },
+        ],
+      },
+      {
+        title: "Por lo que pasa",
+        items: [
+          { icon: "risk", lead: "Los tramos de riesgo", detail: "Los puertos, hubs y traspasos donde las condiciones fallan, señalados automáticamente." },
+          { icon: "physics", lead: "La física", detail: "Cómo circula el aire dentro de un contenedor refrigerado y cómo se calienta un ULD en la pista de Miami." },
+        ],
+      },
+      {
+        title: "Lo que le hace a su carga",
+        items: [
+          { icon: "biology", lead: "La biología", detail: "Cómo responden el camarón congelado, el salmón fresco o las cerezas a lo que han vivido." },
+          { icon: "impact", lead: "El impacto", detail: "Lo que las condiciones le costaron de verdad a su carga, no solo si una línea cruzó un límite." },
+        ],
+      },
     ],
-    result: "Dónde se escapa su margen, en tiempo real.",
+    resultTitle: "Juntos, responden las preguntas que erosionan su margen.",
+    questions: [
+      "¿Quién tenía la carga cuando fallaron las condiciones?",
+      "¿Le costó vida útil ese transbordo?",
+      "¿Está justificado este descuento?",
+      "¿Qué rutas y transportistas le siguen costando dinero?",
+    ],
     calcLink: "Calcúlelo para sus envíos",
     statement:
       "Sí, le damos la condición de su carga. Sí, qué pasó, dónde, cómo y quién es responsable. Y encontramos dónde está perdiendo dinero, y le ayudamos a recuperarlo.",
@@ -529,35 +605,50 @@ export default function OutcomesPage({ lang = "en" }: { lang?: Lang }) {
         </div>
       </section>
 
-      {/* Why Suply can answer it: everything compounds */}
+      {/* Why Suply can answer it: the combination of data. Where the cargo is, what it goes
+          through and what that does to it, then the questions only the combination answers. */}
       <section className="bg-sage-5 py-20 md:py-28">
-        <div className="container-x grid gap-10 lg:grid-cols-12 lg:gap-8">
-          <div className="lg:col-span-5">
-            <SplitReveal as="h2" text={c.compoundTitle} className="type-h1" />
-            <Reveal delay={0.1}>
-              <p className="text-xl-body mt-6 text-gray-60">{c.compoundIntro}</p>
+        <div className="container-x">
+          <div className="grid gap-6 lg:grid-cols-12 lg:items-end lg:gap-8">
+            <SplitReveal as="h2" text={c.compoundTitle} className="type-h1 lg:col-span-7" />
+            <Reveal delay={0.1} className="lg:col-span-5">
+              <p className="text-l-body text-gray-60">{c.compoundIntro}</p>
             </Reveal>
           </div>
-          <div className="lg:col-span-6 lg:col-start-7">
-            <Stagger as="ul" className="grid gap-2.5" stagger={0.1}>
-              {c.sources.map((s, i) => (
-                <StaggerItem as="li" key={s} y={10}>
-                  <span className="flex items-center gap-4 rounded-[1rem] border border-sage-20 bg-white px-5 py-4 text-l-body">
-                    <span aria-hidden className="w-4 text-center text-gray-40">
-                      {i === 0 ? "" : "+"}
-                    </span>
-                    {s}
-                  </span>
-                </StaggerItem>
-              ))}
-              <StaggerItem as="li" y={10}>
-                <span className="mt-2 flex items-center gap-4 rounded-[1rem] bg-ink px-5 py-5 text-l-body text-white">
-                  <span aria-hidden className="w-4 text-center text-signal">=</span>
-                  {c.result}
-                </span>
+          <Stagger className="mt-12 grid gap-4 md:mt-16 md:grid-cols-2 lg:grid-cols-3" stagger={0.1}>
+            {c.groups.map((g, gi) => (
+              <StaggerItem key={g.title} className={cn("card flex flex-col bg-white lg:p-8", gi === 0 && "md:col-span-2")}>
+                <h3 className="type-h3">{g.title}</h3>
+                <ul className={cn("mt-5 grid flex-1 content-start", gi === 0 && "sm:grid-cols-2 sm:gap-x-8")}>
+                  {g.items.map((it) => {
+                    const Icon = SOURCE_ICONS[it.icon];
+                    return (
+                      <li key={it.lead} className={cn("flex gap-4 border-t border-gray-10 py-5 last:pb-0", gi === 0 && "sm:[&:nth-last-child(2)]:pb-0")}>
+                        <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-sage-5 text-ink">
+                          <Icon className="h-[1.125rem] w-[1.125rem]" strokeWidth={1.6} />
+                        </span>
+                        <div>
+                          <p className="text-[1.0625rem] font-medium leading-[1.35] text-ink">{it.lead}</p>
+                          <p className="mt-1 text-[0.9375rem] leading-[1.55] text-gray-60">{it.detail}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
               </StaggerItem>
-            </Stagger>
-          </div>
+            ))}
+            <StaggerItem className="card flex flex-col justify-between gap-8 bg-sage-20 md:col-span-2 lg:p-8">
+              <h3 className="type-h3 max-w-[30rem]">{c.resultTitle}</h3>
+              <ul className="grid gap-2.5 sm:grid-cols-2">
+                {c.questions.map((q) => (
+                  <li key={q} className="flex items-start gap-3 rounded-[1rem] bg-white px-5 py-4 text-[1.0625rem] leading-[1.45] text-ink">
+                    <ArrowRight aria-hidden className="mt-[0.2rem] h-4 w-4 shrink-0 text-sage-60" strokeWidth={1.75} />
+                    {q}
+                  </li>
+                ))}
+              </ul>
+            </StaggerItem>
+          </Stagger>
         </div>
       </section>
 
