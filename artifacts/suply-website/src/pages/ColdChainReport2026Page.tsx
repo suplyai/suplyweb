@@ -448,9 +448,9 @@ export default function ColdChainReport2026Page() {
             <MediaFrame innerClassName="aspect-[4/3] bg-ink sm:aspect-[16/9] lg:aspect-[21/9]">
               <Parallax amount={24} scale={[1.12, 1.04]} className="h-full w-full">
                 <img
-                  src="/og-cold-chain-2026.jpg"
+                  src="/aircargol.webp"
                   alt=""
-                  className="h-full w-full object-cover object-[60%_50%]"
+                  className="h-full w-full object-cover object-[50%_55%]"
                   fetchPriority="high"
                 />
               </Parallax>

@@ -33,6 +33,8 @@ export type NavGroup = {
   intro: L;
   /** A link to the group's overview page, shown under the intro. */
   overview?: { label: L; href: string; hrefEs?: string };
+  /** A postal address shown at the foot of the intro card, with the contact email. */
+  address?: string[];
   links: NavLink[];
   feature?: NavFeature;
 };
@@ -193,9 +195,10 @@ export const companyGroup: NavGroup = {
   id: "company",
   label: { en: "Company", es: "Empresa" },
   intro: {
-    en: "Cold chain, understood. Offices in London, Copenhagen, Nairobi and Santiago.",
-    es: "Cadena de frío, comprendida. Oficinas en Londres, Copenhague, Nairobi y Santiago.",
+    en: "Cold chain, understood.",
+    es: "Cadena de frío, comprendida.",
   },
+  address: ["20 Wenlock Road", "London N1 7GU"],
   links: [
     {
       label: { en: "Why we built Suply", es: "Por qué creamos Suply" },
@@ -209,8 +212,8 @@ export const companyGroup: NavGroup = {
     {
       label: { en: "Partner Programme", es: "Programa de Socios" },
       description: {
-        en: "Introduce exporters to Suply and earn recurring income.",
-        es: "Presente Suply a exportadores y obtenga ingresos recurrentes.",
+        en: "Introduce exporters and importers to Suply and earn recurring income.",
+        es: "Presente Suply a exportadores e importadores y obtenga ingresos recurrentes.",
       },
       href: "/partners",
     },
@@ -234,8 +237,8 @@ export const companyGroup: NavGroup = {
   feature: {
     eyebrow: { en: "Partner Programme", es: "Programa de Socios" },
     title: {
-      en: "Help exporters reduce shipment losses and earn recurring income.",
-      es: "Ayude a los exportadores a reducir pérdidas y obtenga ingresos recurrentes.",
+      en: "Help exporters and importers reduce shipment losses and earn recurring income.",
+      es: "Ayude a exportadores e importadores a reducir pérdidas y obtenga ingresos recurrentes.",
     },
     cta: { en: "Become a partner", es: "Hágase socio" },
     href: "/partners",
