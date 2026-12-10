@@ -54,10 +54,10 @@ function copyFor(lang: Lang, o: { ocean: boolean; receiving: boolean; country: s
           title: "Sus clientes también lo ven.",
           body: `Comparta lo que Suply sabe de cada envío entrante con los clientes que usted abastece: dónde está, cuándo llega a ${port} y en qué condición viene. Usted decide exactamente qué ven y desde qué punto.`,
           points: [
-            `Un seguimiento preciso del ${ocean ? "buque les dice exactamente cuándo atraca" : "vuelo les dice exactamente cuándo aterriza"}, para planificar pedidos, almacenamiento y ventas.`,
-            `Saben qué ${ocean ? "contenedores" : "envíos"} priorizar al llegar, porque ven las condiciones que vivió cada uno.`,
-            "Se acaban las llamadas preguntando cuándo llega.",
-            "Usted les da una inteligencia que sus otros proveedores no pueden darles.",
+            `ETA en vivo del ${ocean ? "buque" : "vuelo"} para planificar pedidos, almacenamiento y ventas.`,
+            `Las condiciones en tránsito muestran qué ${ocean ? "contenedores" : "envíos"} priorizar al llegar.`,
+            "Menos llamadas de «¿cuándo llega?».",
+            "Información de cada envío que otros proveedores no pueden ofrecer.",
           ],
           startsAt: "Usted elige desde dónde tienen visibilidad sus clientes",
           why: {
@@ -75,10 +75,10 @@ function copyFor(lang: Lang, o: { ocean: boolean; receiving: boolean; country: s
           title: country ? `Su comprador en ${country} también lo ve.` : "Su comprador también lo ve.",
           body: `Comparta lo que Suply sabe de cada envío con su comprador: dónde está, cuándo llega a ${port} y en qué condición viene. Usted decide exactamente qué ve y desde qué punto, según quién sea responsable de la carga.`,
           points: [
-            `Un seguimiento preciso del ${ocean ? "buque le dice exactamente cuándo atraca" : "vuelo le dice exactamente cuándo aterriza"}, para planificar ${plan}.`,
-            `Sabe qué ${ocean ? "contenedores" : "envíos"} priorizar al llegar, porque ve las condiciones que vivió cada uno.`,
-            `Se acaban los correos preguntando dónde está el ${ocean ? "contenedor" : "envío"}.`,
-            "Usted le da una inteligencia que sus otros proveedores no pueden darle.",
+            `ETA en vivo del ${ocean ? "buque" : "vuelo"} para que su comprador planifique ${plan}.`,
+            `Las condiciones en tránsito muestran qué ${ocean ? "contenedores" : "envíos"} priorizar al llegar.`,
+            `Menos correos de «¿dónde está el ${ocean ? "contenedor" : "envío"}?».`,
+            "Información de cada envío que otros proveedores no pueden ofrecer.",
           ],
           startsAt: "Usted elige desde dónde tiene visibilidad su comprador",
           why: {
@@ -98,10 +98,10 @@ function copyFor(lang: Lang, o: { ocean: boolean; receiving: boolean; country: s
         title: "Your customers see it too.",
         body: `Share what Suply knows about each inbound shipment with the customers you supply: where it is, when it reaches ${port} and what condition it's in. You decide exactly what they see, and from which point.`,
         points: [
-          `Accurate ${ocean ? "vessel tracking tells them exactly when it docks" : "flight tracking tells them exactly when it lands"}, so they can plan orders, storage and sales.`,
-          `They know which ${ocean ? "containers" : "shipments"} need priority when they land, because they can see the conditions each one went through.`,
-          "No more calls asking when it's due.",
-          "You give them intelligence their other suppliers can't.",
+          `Live ${ocean ? "vessel" : "flight"} ETAs help customers plan orders, storage and sales.`,
+          `In-transit conditions show which ${ocean ? "containers" : "shipments"} to prioritise on arrival.`,
+          "Fewer “when’s it due?” calls.",
+          "Shipment insight other suppliers can’t offer.",
         ],
         startsAt: "You choose where your customers get visibility",
         why: {
@@ -119,10 +119,10 @@ function copyFor(lang: Lang, o: { ocean: boolean; receiving: boolean; country: s
         title: country ? `Your buyer in ${country} sees it too.` : "Your buyer sees it too.",
         body: `Share what Suply knows about each shipment with your buyer: where it is, when it reaches ${port} and what condition it's in. You decide exactly what they see, and from which point, depending on who's responsible for the cargo.`,
         points: [
-          `Accurate ${ocean ? "vessel tracking tells them exactly when it docks" : "flight tracking tells them exactly when it lands"}, so they can plan ${plan}.`,
-          `They know which ${ocean ? "containers" : "shipments"} need priority when they land, because they can see the conditions each one went through.`,
-          `No more emails asking where the ${ocean ? "container" : "shipment"} is.`,
-          "You give them intelligence their other suppliers can't.",
+          `Live ${ocean ? "vessel" : "flight"} ETAs help your buyer plan ${plan}.`,
+          `In-transit conditions show which ${ocean ? "containers" : "shipments"} to prioritise on arrival.`,
+          `Fewer “where’s the ${ocean ? "container" : "shipment"}?” emails.`,
+          "Shipment insight other suppliers can’t offer.",
         ],
         startsAt: "You choose where your buyer gets visibility",
         why: {
