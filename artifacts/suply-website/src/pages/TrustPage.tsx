@@ -20,7 +20,7 @@ const compliance: { title: string; status: Status; body: string; tone: string; s
   {
     title: "SOC 2 Type 2",
     status: "in-progress",
-    body: "In progress with Vanta. Audit window underway, expected completion Q3 2026. The full report will be available under NDA on request.",
+    body: "In progress with Vanta. Audit window underway, expected completion Q2 2027. The full report will be available under NDA on request.",
     tone: "bg-ink text-white",
     span: "lg:col-span-7",
   },
@@ -157,7 +157,7 @@ export default function TrustPage() {
         <meta name="description" content="Suply's security practices, compliance status, and data ownership policy. SOC 2 Type 2 in progress. GDPR compliant. Your data is always yours." />
         <link rel="canonical" href="https://suply.co/trust" />
         <meta property="og:title" content="Trust &amp; Security at Suply" />
-        <meta property="og:description" content="SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No AI training on customer data. Your shipment data is always yours." />
+        <meta property="og:description" content="SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No third-party AI training on your data. Your shipment data is always yours." />
         <meta property="og:url" content="https://suply.co/trust" />
         <meta name="twitter:title" content="Trust &amp; Security at Suply" />
         <meta name="twitter:description" content="SOC 2 Type 2 in progress. GDPR compliant. Your shipment data is always yours." />

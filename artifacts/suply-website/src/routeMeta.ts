@@ -102,7 +102,7 @@ export const routeMeta: Record<string, RouteMeta> = {
     lang: "en",
     ogTitle: "Trust & Security at Suply",
     ogDescription:
-      "SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No AI training on customer data. Your shipment data is always yours.",
+      "SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No third-party AI training on your data. Your shipment data is always yours.",
     ogUrl: `${BASE}/trust`,
     ogLocale: "en_GB",
   },
