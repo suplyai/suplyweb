@@ -732,11 +732,17 @@ function VolumeControl({
   lang,
   shipments,
   onShipments,
+  onSlide,
+  onSlideEnd,
 }: {
   view: PersonalView;
   lang: Lang;
   shipments: number;
   onShipments: (n: number) => void;
+  /** Each step of the slider while it moves. */
+  onSlide: (n: number) => void;
+  /** The slider let go of. */
+  onSlideEnd: () => void;
 }) {
   const c = BRIEF_COPY[lang].brief;
   const loads = loadsNoun(view, lang);
@@ -801,7 +807,10 @@ function VolumeControl({
         min={0}
         max={1000}
         value={toSlider(shipments)}
-        onChange={(e) => onShipments(fromSlider(Number(e.target.value)))}
+        onChange={(e) => onSlide(fromSlider(Number(e.target.value)))}
+        onPointerUp={onSlideEnd}
+        onKeyUp={onSlideEnd}
+        onBlur={onSlideEnd}
         aria-label={c.volumeQuestion(loads)}
         aria-valuetext={`${shipments.toLocaleString(locale)} ${loads}`}
         className="volume-range mt-4 w-full"
@@ -836,6 +845,28 @@ function StakeCard({
   onResetAssumptions?: () => void;
 }) {
   const c = BRIEF_COPY[lang].brief;
+  // While the slider moves, the card follows it on its own. The shared state, which redraws the
+  // whole page, catches up when the slider pauses or is let go, so dragging stays smooth.
+  const [live, setLive] = React.useState<number | null>(null);
+  const pending = React.useRef<number | null>(null);
+  const timer = React.useRef<number | undefined>(undefined);
+  const settle = React.useCallback(() => {
+    window.clearTimeout(timer.current);
+    if (pending.current !== null) onShipments?.(pending.current);
+    pending.current = null;
+    setLive(null);
+  }, [onShipments]);
+  const slide = React.useCallback(
+    (n: number) => {
+      pending.current = n;
+      setLive(n);
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(settle, 350);
+    },
+    [settle],
+  );
+  React.useEffect(() => () => window.clearTimeout(timer.current), []);
+  shipments = live ?? shipments;
   const inputs = React.useMemo(
     () => (interactive ? inputsFor(view.commodity, view.mode, shipments, assumptions) : defaultInputs(view.commodity, view.mode, shipments)),
     [interactive, view.commodity, view.mode, shipments, assumptions],
@@ -844,7 +875,6 @@ function StakeCard({
   const edited = interactive && Object.keys(assumptions ?? {}).length > 0;
   const loads = loadsNoun(view, lang);
   const noun = view.commodity === "other" ? commodityLabel(view, lang).toLowerCase() : view.preset.noun[lang];
-  const figureLength = money(result.total, lang).length;
 
   return (
     <div
@@ -859,29 +889,29 @@ function StakeCard({
       <div className="relative grid grid-cols-1 gap-10 lg:grid-cols-[1.1fr_1fr] lg:items-start lg:gap-16">
         {/* The title above asks the question; the figure answers it. */}
         <div className={interactive ? "lg:sticky lg:top-[calc(var(--header-h)+2.5rem)]" : "lg:self-center"}>
-          <p className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-            <TweenFigure
-              value={result.total}
-              format={(n) => money(n, lang)}
-              className={cn(
-                // Sized by the figure's length, so "USD 148.9 k" fits the column as well as "$4,803".
-                figureLength <= 7
-                  ? "text-[clamp(3.75rem,8.6vw,8.25rem)]"
-                  : figureLength <= 9
-                    ? "text-[clamp(3.25rem,7vw,6.75rem)]"
-                    : "text-[clamp(2.75rem,5.6vw,5.5rem)]",
-                // After the size: tailwind-merge drops a line-height that comes before a font size.
-                "leading-[0.9] tracking-[-0.045em]",
-              )}
-            />
-            <span className="text-[1.125rem] text-white/55 lg:text-[1.25rem]">{c.stakePer}</span>
-          </p>
+          {/* One size for every value, set by the column's width so the widest figure ("$123.5M",
+              "USD 123.5 M") still fits: the figure never changes size or wraps as it moves. */}
+          <div className="@container">
+            <p className="whitespace-nowrap">
+              <TweenFigure
+                value={result.total}
+                format={(n) => money(n, lang)}
+                className={cn(
+                  lang === "es" ? "text-[min(7rem,16.8cqi)]" : "text-[min(8.25rem,24cqi)]",
+                  // After the size: tailwind-merge drops a line-height that comes before a font size.
+                  "leading-[0.9] tracking-[-0.045em]",
+                )}
+              />
+            </p>
+          </div>
           <p className="mt-6 max-w-[32rem] text-[1.0625rem] leading-[1.6] text-white/70 lg:text-[1.125rem]">
             {c.stakeAcross}{" "}
             <strong className="font-medium text-white tabular-nums">{shipments.toLocaleString(lang === "es" ? "es-419" : "en-US")}</strong>{" "}
             {loads} {c.stakeAcrossTail(noun)}
           </p>
-          {interactive && onShipments && <VolumeControl view={view} lang={lang} shipments={shipments} onShipments={onShipments} />}
+          {interactive && onShipments && (
+            <VolumeControl view={view} lang={lang} shipments={shipments} onShipments={onShipments} onSlide={slide} onSlideEnd={settle} />
+          )}
         </div>
         {/* The lines, "Email me this" and the note sit together, centred against the figure and the volume. */}
         <div className="lg:self-center">
@@ -1033,7 +1063,10 @@ function Story({ view, lang }: { view: PersonalView; lang: Lang }) {
   return i === null ? null : <CaseStory index={i} lang={lang} company={view.company?.name ?? ""} />;
 }
 
-/** A published customer story as one card: the result on the left, the rest of what changed on the right. */
+/**
+ * A published customer story as one light card, titled as one so it isn't read as part of the
+ * example above it: who and the headline result on the left, the rest of what changed on the right.
+ */
 function CaseStory({ index: i, lang, company }: { index: number; lang: Lang; company: string }) {
   const { t } = useLang();
   const story = t.customerStories.stories[i];
@@ -1048,24 +1081,26 @@ function CaseStory({ index: i, lang, company }: { index: number; lang: Lang; com
   };
   return (
     <Reveal y={32}>
-      <div className="grid grid-cols-1 overflow-hidden rounded-[1.25rem] bg-white md:grid-cols-[minmax(16rem,22rem)_1fr] md:rounded-[2rem]">
-        <div className="relative flex flex-col justify-between gap-10 overflow-hidden bg-ink p-6 text-white sm:p-8 lg:p-10">
-          <div className="pointer-events-none absolute inset-0 dot-grid opacity-60 mask-fade-b" aria-hidden="true" />
-          <p className="relative text-[1rem] leading-[1.45] text-white/85">
-            {story.commodity} <span className="text-white/35">·</span> {story.route}
-          </p>
+      <div className="grid grid-cols-1 overflow-hidden rounded-[1.25rem] bg-white ring-1 ring-gray-10 md:grid-cols-[minmax(16rem,22rem)_1fr] md:rounded-[2rem]">
+        <div className="flex flex-col justify-between gap-10 bg-sage-20 p-6 text-ink sm:p-8 lg:p-10">
+          <div>
+            <h3 className="text-[1.375rem] leading-[1.2] tracking-[-0.02em] lg:text-[1.5rem]">{c.storyTitle}</h3>
+            <p className="mt-2 text-[1rem] leading-[1.45] text-sage-60">
+              {story.commodity} <span className="text-sage-60/50">·</span> {story.route}
+            </p>
+          </div>
           {figure && (
-            <div className="relative">
+            <div>
               <p
                 className={cn(
                   long ? "text-[2.75rem] lg:text-[3.25rem]" : "text-[3.75rem] lg:text-[4.75rem]",
-                  "leading-[0.95] tracking-[-0.04em] tabular-nums text-white",
+                  "leading-[0.95] tracking-[-0.04em] tabular-nums text-ink",
                 )}
               >
                 {figure.stat}
-                {figure.suffix && <span className="mono ml-2 text-[1rem] tracking-normal text-white/55">{figure.suffix}</span>}
+                {figure.suffix && <span className="mono ml-2 text-[1rem] tracking-normal text-sage-60">{figure.suffix}</span>}
               </p>
-              <p className="mt-3 text-[0.9375rem] text-white/60">{context}</p>
+              <p className="mt-3 text-[0.9375rem] text-sage-60">{context}</p>
             </div>
           )}
         </div>
@@ -1417,7 +1452,7 @@ export function BriefExample({ examples, prefer }: { examples: WorkedExample[]; 
           </Reveal>
         </div>
         {example.case !== null && (
-          <div className="mt-3">
+          <div className="mt-8 lg:mt-10">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div key={current.id} {...fade}>
                 <CaseStory index={example.case} lang={lang} company="" />

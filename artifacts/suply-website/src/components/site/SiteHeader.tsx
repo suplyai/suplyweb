@@ -19,6 +19,7 @@ import { Logo } from "./Logo";
 import { Arrow, DiagonalArrow, SmartLink, openCal } from "./primitives";
 import { setScrollLocked } from "./SmoothScroll";
 import { MenuArt } from "./MenuArt";
+import { OfficeMap } from "./OfficeMap";
 import { EASE_EXPO } from "./motion";
 
 function LangSwitch({ lang, className, onNavigate }: { lang: Lang; className?: string; onNavigate?: () => void }) {
@@ -55,7 +56,7 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
   return (
     <div className="container-wide">
       <div className="mt-3 grid grid-cols-12 gap-4 rounded-[1.75rem] bg-white p-4 shadow-[0_30px_80px_-30px_rgba(7,7,7,0.35)]">
-        <div className="col-span-3 flex flex-col justify-between rounded-[1.25rem] bg-gray-5 p-5">
+        <div className="col-span-3 flex flex-col justify-between overflow-hidden rounded-[1.25rem] bg-gray-5 p-5">
           <div>
             <p className="type-h4">{group.label[lang]}</p>
             <p className="mt-3 text-sm leading-relaxed text-gray-60">{group.intro[lang]}</p>
@@ -71,19 +72,21 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
             </SmartLink>
           )}
           {group.address && (
-            <address className="mt-6 text-sm not-italic leading-relaxed text-gray-60">
-              {group.address.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
-              ))}
-              <a
-                href={`mailto:${CONTACT_EMAIL}`}
-                className="mt-3 inline-block text-[0.9375rem] font-medium text-ink underline decoration-gray-30 underline-offset-4 transition-colors hover:decoration-ink"
-              >
-                {CONTACT_EMAIL}
-              </a>
-            </address>
+            <>
+              <address className="mt-4 text-sm not-italic leading-relaxed text-gray-60">
+                {group.address.join(", ")}
+                <a
+                  href={`mailto:${CONTACT_EMAIL}`}
+                  className="mt-1.5 block w-fit text-[0.9375rem] font-medium text-ink underline decoration-gray-30 underline-offset-4 transition-colors hover:decoration-ink"
+                >
+                  {CONTACT_EMAIL}
+                </a>
+              </address>
+              {/* The map fills the rest of the card, out to its edges, fading in under the text. */}
+              <div className="relative -mx-5 -mb-5 mt-2 min-h-[7.5rem] flex-1">
+                <OfficeMap className="absolute inset-0 h-full w-full [mask-image:linear-gradient(180deg,transparent,#000_30%)]" />
+              </div>
+            </>
           )}
         </div>
         <ul className="col-span-6 grid grid-cols-2 gap-3">

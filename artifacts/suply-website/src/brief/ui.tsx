@@ -61,6 +61,7 @@ export function TweenFigure({ value, format, className }: { value: number; forma
   const inView = useInView(ref, { once: true, margin: "0px 0px -8% 0px" });
   const [shown, setShown] = React.useState(value);
   const current = React.useRef(value);
+  const lastChange = React.useRef(0);
 
   // Below the fold on arrival: start from zero so it counts up when it comes into view.
   React.useEffect(() => {
@@ -82,8 +83,12 @@ export function TweenFigure({ value, format, className }: { value: number; forma
     if (!inView) return;
     const from = current.current;
     if (from === value) return;
+    // A run of quick changes (a slider being dragged) is followed closely, not chased.
+    const now = performance.now();
+    const quick = now - lastChange.current < 400;
+    lastChange.current = now;
     const controls = animate(from, value, {
-      duration: from === 0 ? 1.6 : 0.7,
+      duration: from === 0 ? 1.6 : quick ? 0.16 : 0.7,
       ease: EASE_EXPO,
       onUpdate: (n) => {
         current.current = n;

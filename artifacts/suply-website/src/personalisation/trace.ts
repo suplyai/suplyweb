@@ -186,7 +186,7 @@ export function buildTrace(opts: {
       ],
     },
     copy: {
-      label: es ? "Registro de condiciones · ilustrativo" : "Condition record · illustrative",
+      label: es ? "Registro de condiciones" : "Condition record",
       title: es ? "Cada hito del trayecto. Una lectura que destaca." : "Every milestone of the journey. One reading that stands out.",
       found: es ? "1 excursión encontrada" : "1 excursion found",
       expected: es ? `Rango esperado ${range}` : `Expected range ${range}`,

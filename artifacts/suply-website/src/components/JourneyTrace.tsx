@@ -243,8 +243,6 @@ export function JourneyTrace({ trace }: { trace: Trace }) {
           ))}
         </dl>
       </motion.div>
-      {/* "Condition record · illustrative": what this chart is, said once as its small print. */}
-      <p className="journey-trace__note">{copy.label}</p>
     </div>
   );
 }

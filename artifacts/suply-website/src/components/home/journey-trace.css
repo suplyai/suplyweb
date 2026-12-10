@@ -345,13 +345,6 @@
 }
 .journey-finding__stats div.is-over dd { color: var(--jt-alert); }
 
-.journey-trace__note {
-  margin-top: 1rem;
-  font-size: 0.875rem;
-  line-height: 1.4;
-  color: var(--color-gray-50);
-}
-
 @media (max-width: 900px) {
   .journey-finding { grid-template-columns: minmax(0, 1fr); }
   /* The milestones run down the page here, so there's no stop above the card to point at. */
