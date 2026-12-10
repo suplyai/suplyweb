@@ -1,6 +1,8 @@
 /** What the brief and pilot forms send: the tailored context, never free text about the company. */
 import { commodityLabel, laneArrow } from "../personalisation/labels";
 import type { Overrides, PersonalView } from "../personalisation/resolve";
+import { COMMODITIES } from "../personalisation/commodities";
+import type { CommodityId, Mode } from "../personalisation/types";
 import { inputsFor, DEFAULT_SHIPMENTS, type Assumptions, type SavingsInputs } from "../savings/model";
 import { activitySnapshot } from "../personalisation/activity";
 import { timingLine } from "./seasons";
@@ -44,6 +46,112 @@ export function leadContext(view: PersonalView, lang: Lang, shipments: number, o
     laneChosen: Boolean(own || (overrides.laneKey && view.lane?.key === overrides.laneKey)),
     timing: timingLine(view.commodity, view.originCountry, lang),
   };
+}
+
+/** A pilot request from a visitor who filled the plan in themselves: no lookup behind it, only their answers. */
+export function openLeadContext(o: {
+  domain: string;
+  lang: Lang;
+  commodity: CommodityId;
+  mode: Mode;
+  lane: string | null;
+  originCountry: string | null;
+}): LeadContext {
+  const lane = o.lane ? tidyLane(o.lane) : "";
+  return {
+    domain: o.domain,
+    lang: o.lang,
+    commodity: o.commodity,
+    commodityLabel: COMMODITIES[o.commodity].label[o.lang],
+    mode: o.mode,
+    shipments: DEFAULT_SHIPMENTS,
+    inputs: inputsFor(o.commodity, o.mode, DEFAULT_SHIPMENTS),
+    lane: lane || null,
+    laneIllustrative: false,
+    laneChosen: Boolean(lane),
+    timing: timingLine(o.commodity, o.originCountry, o.lang),
+  };
+}
+
+/** "Quito -> Amsterdam" as the server takes it: plain words and an arrow. */
+export function tidyLane(text: string): string {
+  return text
+    .replace(/\s*(?:-+>|=>|>)\s*/g, " → ")
+    .replace(/[^\p{L}\p{N} .,'’()&→:;/+%–—-]/gu, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 120);
+}
+
+/** The bare company domain a website or address points at: "https://www.acme.com/about" → "acme.com". */
+export function domainOf(website: string): string | null {
+  const s = website.trim();
+  if (!s) return null;
+  try {
+    return new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`).hostname.replace(/^www\./, "").toLowerCase();
+  } catch {
+    return null;
+  }
+}
+
+/* Mailboxes anyone can open: their domain says nothing about where someone works. */
+const FREEMAIL = /^(gmail|googlemail|outlook|hotmail|live|msn|yahoo|ymail|icloud|me|mac|aol|proton|protonmail|pm|gmx|mail|zoho|yandex|qq|163|126|web|t-online|orange|free|libero|terra|uol|bol)\./i;
+
+/** The company website a work email points at, or null for a personal mailbox. */
+export function websiteFromEmail(email: string): string | null {
+  const at = email.trim().split("@")[1]?.toLowerCase() ?? "";
+  if (!/^[^\s@]+\.[a-z]{2,}$/i.test(at) || FREEMAIL.test(at)) return null;
+  return at;
+}
+
+/**
+ * Looks the company up the way the hero does, without tailoring the page, so a
+ * pilot request from a visitor who never used the lookup can still be sent:
+ * requests are only accepted for companies already looked up. Resolves true
+ * once a usable profile is on file.
+ */
+export async function prepareCompany(website: string, timeoutMs = 45_000): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = window.setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch("/api/personalise", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/x-ndjson" },
+      body: JSON.stringify({ url: website.trim() }),
+      signal: controller.signal,
+    });
+    if (!res.ok || !res.body) return false;
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buf = "";
+    let ready = false;
+    const read = (line: string) => {
+      const t = line.trim();
+      if (!t) return;
+      try {
+        const e = JSON.parse(t) as { type?: string; profile?: { phase?: string }; cached?: boolean };
+        if (e.type === "profile" && (e.cached || e.profile?.phase === "enriched")) ready = true;
+      } catch {
+        /* not a whole line */
+      }
+    };
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += decoder.decode(value, { stream: true });
+      let i: number;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        read(buf.slice(0, i));
+        buf = buf.slice(i + 1);
+      }
+    }
+    read(buf);
+    return ready;
+  } catch {
+    return false;
+  } finally {
+    window.clearTimeout(timer);
+  }
 }
 
 export async function sendLead(

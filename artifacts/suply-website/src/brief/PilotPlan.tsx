@@ -12,40 +12,15 @@ import { BRIEF_COPY } from "./copy";
 import { LaneChooser } from "./LaneChooser";
 import { leadContext, looksLikeEmail, reportBooking, sendLead, shipmentsFor } from "./lead";
 import { timingLine } from "./seasons";
-import { FramedMark, Tick } from "./ui";
+import { FramedMark } from "./ui";
+import { callWhen, Confirmed, Row } from "./pilotParts";
+import { OpenPilot } from "./OpenPilot";
 // The role select's drawn chevron.
 import "@/components/tools/tools.css";
 
 type Lang = "en" | "es";
 
-function Row({ label, value, children }: { label: string; value?: string; children?: React.ReactNode }) {
-  return (
-    <div className="grid grid-cols-1 gap-1.5 border-t border-white/10 py-4 sm:grid-cols-[9rem_1fr] sm:gap-6 sm:py-5">
-      <dt className="text-[0.9375rem] leading-[1.5] text-white/50 sm:pt-px">{label}</dt>
-      <dd className="text-[1.0625rem] leading-[1.45] text-white">{children ?? value}</dd>
-    </div>
-  );
-}
-
 /** The pilot, drafted from the research, and a request that takes a name and an email. */
-/** "Tuesday, December 15 at 3:30 PM" / "martes, 15 de diciembre a las 3:30 p.m.", in the visitor's own time. */
-function callWhen(d: Date, lang: Lang): string {
-  if (lang !== "es") return new Intl.DateTimeFormat("en-US", { weekday: "long", day: "numeric", month: "long", hour: "numeric", minute: "2-digit" }).format(d);
-  const day = new Intl.DateTimeFormat("es-419", { weekday: "long", day: "numeric", month: "long" }).format(d);
-  const time = new Intl.DateTimeFormat("es-419", { hour: "numeric", minute: "2-digit" }).format(d);
-  return `${day} a las ${time}`;
-}
-
-/** The green-ticked confirmation once the request is in. */
-function Confirmed({ children }: { children: React.ReactNode }) {
-  return (
-    <p className="flex items-start gap-3 rounded-[1rem] bg-gray-5 px-4 py-4 text-[1.0625rem] font-medium leading-[1.5] text-ink">
-      <Tick tone="success" className="mt-0.5" />
-      <span>{children}</span>
-    </p>
-  );
-}
-
 export function PilotPlan() {
   const { lang: l } = useLang();
   const lang = l as Lang;
@@ -59,7 +34,8 @@ export function PilotPlan() {
   const token = React.useRef<string | null>(null);
   const listening = React.useRef(false);
   const ids = React.useId();
-  if (!view?.company) return null;
+  // Without a looked-up company, the visitor fills the plan in themselves.
+  if (!view?.company) return <OpenPilot />;
   const c = BRIEF_COPY[lang].pilot;
   const company = view.company;
   const carriers = companyCarriers(state.profile, view.mode).names.slice(0, 3);
