@@ -77,9 +77,9 @@ export default function InstallAndroidPage() {
       {/* Hero and download */}
       <section className="pb-14 pt-8 md:pb-20 md:pt-14">
         <div className="container-x flex flex-col items-center text-center" lang={htmlLang}>
-          <LangSegmented<"en" | "zh">
+          <LangSegmented
             value={lang}
-            onChange={setLang}
+            onChange={(v: "en" | "zh") => setLang(v)}
             options={[
               { code: "en", label: "EN", htmlLang: "en" },
               { code: "zh", label: "中文", htmlLang: "zh" },
