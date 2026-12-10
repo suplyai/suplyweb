@@ -66,7 +66,8 @@
 .journey-trace__plot { position: relative; cursor: crosshair; touch-action: pan-y; }
 .journey-trace__svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .journey-trace__band { fill: var(--color-sage-20); }
-.journey-trace__window { fill: var(--jt-alert); opacity: 0.12; }
+.journey-trace__window { fill: var(--jt-alert); opacity: 0; transition: opacity 0.6s ease; }
+.journey-trace__window.is-on { opacity: 0.12; }
 .journey-trace__line { fill: none; stroke: var(--jt-ink); stroke-width: 1.75; stroke-linejoin: round; stroke-linecap: round; }
 .journey-trace__over-area { fill: var(--jt-alert); opacity: 0.32; }
 .journey-trace__over-line { fill: none; stroke: var(--jt-alert-deep); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
@@ -188,6 +189,8 @@
   left: var(--first);
   right: var(--last);
   border-top: 1px solid var(--color-gray-30);
+  transform: scaleX(var(--route, 1));
+  transform-origin: left center;
 }
 .journey-trace__milestone {
   position: absolute;
@@ -365,6 +368,8 @@
     right: auto;
     border-top: 0;
     border-left: 1px solid var(--color-gray-30);
+    transform: scaleY(var(--route, 1));
+    transform-origin: center top;
   }
   .journey-trace__milestone {
     position: relative;
@@ -392,6 +397,39 @@
   .journey-finding__stats div { padding: 0.875rem; }
   .journey-finding__stats dd { font-size: 1.1875rem; }
 }
+/* The staged reveal. The range, axis and stop lines wait for the record to come into view;
+   the badge waits for the excursion; each stop waits for the line to reach it. */
+.journey-trace__band,
+.journey-trace__axis,
+.journey-trace__tick,
+.journey-trace__band-label {
+  transition: opacity 0.7s ease;
+}
+.journey-trace:not(.is-live) :is(.journey-trace__band, .journey-trace__axis, .journey-trace__tick, .journey-trace__band-label) {
+  opacity: 0;
+}
+.journey-trace__found {
+  transition: opacity 0.5s ease 0.35s, translate 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s;
+}
+.journey-trace__found.is-pending { opacity: 0; translate: 0 0.5rem; }
+.journey-trace__milestone {
+  transition: opacity 0.6s ease, translate 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.journey-trace__milestone.is-pending { opacity: 0; translate: 0 0.75rem; }
+.journey-trace__num {
+  transition: scale 0.55s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.6s ease 0.2s;
+}
+.journey-trace__milestone.is-pending .journey-trace__num { scale: 0.5; }
+.journey-trace__milestone.is-incident.is-pending .journey-trace__num { box-shadow: 0 0 0 0 rgb(255 162 91 / 0); }
+
 @media (prefers-reduced-motion: reduce) {
   .journey-trace__peak-dot::after { animation: none; }
+  .journey-trace__band,
+  .journey-trace__axis,
+  .journey-trace__tick,
+  .journey-trace__band-label,
+  .journey-trace__window,
+  .journey-trace__found,
+  .journey-trace__milestone,
+  .journey-trace__num { transition: none; }
 }

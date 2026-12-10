@@ -263,13 +263,14 @@ const en = {
     headline: "Results that compound.",
     note: "Full case studies can be shared and discussed directly with prospective customers.",
     noteCta: "Ask us for more details \u2192",
-    statContexts: ["Resolution time", "Rejected claims", "Loss frequency", "Dispute resolved"],
+    statContexts: ["Resolution time", "Rejected claims", "Loss frequency", "Buyer deductions withdrawn or reduced in one season", "Overpayments uncovered in nine months", "Claim settlement"],
     stories: [
       {
         commodity: "Blueberries",
         route: "Peru \u2192 USA",
         outcomes: [
           "Cut claim resolution time from 21 days to 6.",
+          "Cut claim-pack prep from 3 days to 20 minutes.",
           "Identified 2 repeat failure points during U.S. port dwell and inland transfer.",
           "Reduced repeat temperature excursions on the same lanes by \u223c40%.",
         ],
@@ -296,9 +297,28 @@ const en = {
         commodity: "Avocados",
         route: "Importer, London",
         outcomes: [
+          "60% of buyer deductions withdrawn or reduced over a season.",
           "Cut dispute cycles from weeks to days.",
           "Shifted from supplier-reported data to independent shipment records.",
           "Protected margin on high-value shipments previously written off.",
+        ],
+      },
+      {
+        commodity: "Grapes",
+        route: "Chile \u2192 Europe",
+        outcomes: [
+          "Uncovered $67k in demurrage, detention and freight overpayments in nine months.",
+          "Found charges they had been paying without knowing it.",
+          "Every charge checked against what actually happened at port.",
+        ],
+      },
+      {
+        commodity: "Salmon",
+        route: "Norway \u2192 Asia",
+        outcomes: [
+          "Claims settled in 7 days instead of 40.",
+          "Recovery rose from 40% to 75% of claim value.",
+          "Lost less on every damaged load, and got paid sooner.",
         ],
       },
     ],
@@ -808,13 +828,14 @@ const es: typeof en = {
     headline: "Resultados que se acumulan.",
     note: "Los casos de estudio completos pueden compartirse y discutirse directamente con clientes potenciales.",
     noteCta: "Pídanos m\u00e1s detalles \u2192",
-    statContexts: ["Tiempo de resolución", "Reclamaciones rechazadas", "Frecuencia de pérdidas", "Disputa resuelta"],
+    statContexts: ["Tiempo de resolución", "Reclamaciones rechazadas", "Frecuencia de pérdidas", "Descuentos de compradores retirados o reducidos en una temporada", "Sobrepagos detectados en nueve meses", "Liquidación de reclamaciones"],
     stories: [
       {
         commodity: "Ar\u00e1ndanos",
         route: "Per\u00fa \u2192 Norteam\u00e9rica",
         outcomes: [
           "Redujeron el tiempo de resoluci\u00f3n de reclamaciones de 21 d\u00edas a 6.",
+          "Redujeron la preparaci\u00f3n de cada paquete de reclamaci\u00f3n de 3 d\u00edas a 20 minutos.",
           "Identificaron 2 puntos de fallo repetidos durante el tiempo de espera en puertos de EE.UU. y el transporte interior.",
           "Redujeron las excursiones de temperatura repetidas en las mismas rutas en un \u223c40%.",
         ],
@@ -841,9 +862,28 @@ const es: typeof en = {
         commodity: "Aguacates",
         route: "Importador, Londres",
         outcomes: [
+          "El 60% de los descuentos de sus compradores se retiraron o redujeron en una temporada.",
           "Redujeron los ciclos de disputas de semanas a d\u00edas.",
           "Pasaron de datos reportados por el proveedor a registros independientes de env\u00edo.",
           "Protegieron el margen en env\u00edos de alto valor previamente dados por perdidos.",
+        ],
+      },
+      {
+        commodity: "Uvas",
+        route: "Chile \u2192 Europa",
+        outcomes: [
+          "Detectaron US$67k en sobrepagos de demoras, detenciones y fletes en nueve meses.",
+          "Encontraron cargos que ven\u00edan pagando sin saberlo.",
+          "Cada cargo, contrastado con lo que realmente pas\u00f3 en el puerto.",
+        ],
+      },
+      {
+        commodity: "Salm\u00f3n",
+        route: "Noruega \u2192 Asia",
+        outcomes: [
+          "Reclamaciones liquidadas en 7 d\u00edas en lugar de 40.",
+          "La recuperaci\u00f3n subi\u00f3 del 40% al 75% del valor reclamado.",
+          "Perdieron menos en cada carga da\u00f1ada y cobraron antes.",
         ],
       },
     ],

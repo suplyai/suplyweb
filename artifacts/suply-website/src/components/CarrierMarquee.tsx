@@ -37,47 +37,90 @@ import turkish from "../assets/carriers/turkish.png";
 import united from "../assets/carriers/united.png";
 import ups from "../assets/carriers/ups.png";
 import zim from "../assets/carriers/zim.png";
+import apl from "../assets/compat/apl.png";
+import crowley from "../assets/compat/crowley-maritime.png";
+import evergreen from "../assets/compat/evergreen-marine.png";
+import grimaldi from "../assets/compat/grimaldi-group.png";
+import kmtc from "../assets/compat/kmtc-line.png";
+import matson from "../assets/compat/matson.png";
+import samskip from "../assets/compat/samskip.png";
+import sinokor from "../assets/compat/sinokor-merchant-marine.png";
+import swire from "../assets/compat/swire-shipping.png";
+import tslines from "../assets/compat/ts-lines.png";
+import xpress from "../assets/compat/x-press-feeders.png";
+import yangming from "../assets/compat/yang-ming-marine-transport.png";
 
 type Carrier = { name: string; icon: string };
 
-const carriers: Carrier[] = [
+/* Ocean lines, with the multimodal forwarders spaced through them. */
+const sea: Carrier[] = [
   { name: "Maersk", icon: maersk },
-  { name: "Emirates SkyCargo", icon: emirates },
-  { name: "DSV", icon: dsv },
-  { name: "Cathay Cargo", icon: cathay },
   { name: "MSC", icon: msc },
+  { name: "Hapag-Lloyd", icon: hapag },
+  { name: "CMA CGM", icon: cmacgm },
+  { name: "DSV", icon: dsv },
+  { name: "COSCO Shipping", icon: cosco },
+  { name: "Ocean Network Express", icon: one },
+  { name: "Evergreen", icon: evergreen },
+  { name: "HMM", icon: hmm },
+  { name: "Kuehne+Nagel", icon: kuehnenagel },
+  { name: "ZIM", icon: zim },
+  { name: "Yang Ming", icon: yangming },
+  { name: "APL", icon: apl },
+  { name: "Matson", icon: matson },
+  { name: "Expeditors", icon: expeditors },
+  { name: "Swire Shipping", icon: swire },
+  { name: "Crowley", icon: crowley },
+  { name: "KMTC Line", icon: kmtc },
+  { name: "TS Lines", icon: tslines },
+  { name: "Grimaldi", icon: grimaldi },
+  { name: "GEODIS", icon: geodis },
+  { name: "Samskip", icon: samskip },
+  { name: "Sinokor", icon: sinokor },
+  { name: "X-Press Feeders", icon: xpress },
+];
+
+const air: Carrier[] = [
+  { name: "Emirates SkyCargo", icon: emirates },
+  { name: "Cathay Cargo", icon: cathay },
   { name: "Lufthansa Cargo", icon: lufthansa },
   { name: "FedEx Express", icon: fedex },
-  { name: "Hapag-Lloyd", icon: hapag },
   { name: "Turkish Cargo", icon: turkish },
-  { name: "Kuehne+Nagel", icon: kuehnenagel },
-  { name: "COSCO Shipping", icon: cosco },
   { name: "Singapore Airlines Cargo", icon: singapore },
-  { name: "DHL Aviation", icon: dhl },
-  { name: "CMA CGM", icon: cmacgm },
   { name: "Korean Air Cargo", icon: korean },
-  { name: "Expeditors", icon: expeditors },
-  { name: "Ocean Network Express", icon: one },
+  { name: "DHL Aviation", icon: dhl },
   { name: "Air France Cargo", icon: airfrance },
-  { name: "UPS Air Cargo", icon: ups },
-  { name: "HMM", icon: hmm },
   { name: "British Airways Cargo", icon: british },
-  { name: "GEODIS", icon: geodis },
-  { name: "ZIM", icon: zim },
-  { name: "United Airlines Cargo", icon: united },
   { name: "KLM Cargo", icon: klm },
-  { name: "Delta Cargo", icon: delta },
-  { name: "Etihad Cargo", icon: etihad },
-  { name: "American Airlines Cargo", icon: american },
-  { name: "Qantas Freight", icon: qantas },
-  { name: "ANA Cargo", icon: ana },
+  { name: "UPS Air Cargo", icon: ups },
   { name: "LATAM Cargo", icon: latam },
+  { name: "Etihad Cargo", icon: etihad },
+  { name: "ANA Cargo", icon: ana },
+  { name: "Qantas Freight", icon: qantas },
+  { name: "United Airlines Cargo", icon: united },
+  { name: "Delta Cargo", icon: delta },
+  { name: "American Airlines Cargo", icon: american },
   { name: "Swiss WorldCargo", icon: swiss },
   { name: "Air Canada Cargo", icon: aircanada },
   { name: "Iberia Cargo", icon: iberia },
   { name: "Finnair Cargo", icon: finnair },
   { name: "Saudia Cargo", icon: saudia },
 ];
+
+/* Spread the two lists evenly through each other, so ocean and air alternate
+   along the whole strip rather than bunching up. */
+function interleave<T>(a: T[], b: T[]): T[] {
+  const out: T[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    const takeA = j >= b.length || (i < a.length && (i + 0.5) / a.length <= (j + 0.5) / b.length);
+    out.push(takeA ? a[i++] : b[j++]);
+  }
+  return out;
+}
+
+const carriers = interleave(sea, air);
 
 /* Wide, soft edge fades, as on the reference logo strip. */
 const FADE = "linear-gradient(to right, transparent, #000 12%, #000 88%, transparent)";
@@ -127,10 +170,10 @@ export function CarrierMarquee({ variant = "light" }: { variant?: "light" | "dar
     <div
       className={cn("w-full select-none", dark ? "text-white" : "bg-white py-12 text-ink md:py-16")}
       role="group"
-      aria-label={lang === "es" ? "Aerolíneas de carga compatibles" : "Supported cargo carriers"}
+      aria-label={lang === "es" ? "Navieras y aerolíneas de carga compatibles" : "Supported ocean and air carriers"}
     >
       <p className={cn("px-6 text-center text-[0.9375rem] lg:text-base", dark ? "text-white/70" : "text-gray-60")}>
-        {lang === "es" ? "Con el respaldo de las mejores aerolíneas de carga del mundo" : "Supported by the world's best carriers"}
+        {lang === "es" ? "Con el respaldo de las mejores navieras y aerolíneas de carga del mundo" : "Supported by the world's best carriers"}
       </p>
       <div
         className="group/strip mt-7 overflow-hidden md:mt-9"
@@ -138,7 +181,7 @@ export function CarrierMarquee({ variant = "light" }: { variant?: "light" | "dar
       >
         <div
           className="flex w-max animate-marquee will-change-transform group-hover/strip:[animation-play-state:paused]"
-          style={{ animationDuration: "110s" }}
+          style={{ animationDuration: "140s" }}
         >
           <CarrierList dark={dark} />
           <CarrierList dark={dark} hidden />

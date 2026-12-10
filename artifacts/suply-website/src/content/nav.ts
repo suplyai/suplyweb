@@ -15,13 +15,16 @@ export type NavLink = {
   hrefEs?: string;
 };
 
+/** Which illustration a menu's feature card shows (components/site/MenuArt). */
+export type MenuArtKind = "calculator" | "report" | "partners";
+
 export type NavFeature = {
   eyebrow: L;
   title: L;
   cta: L;
   href: string;
   hrefEs?: string;
-  image: string;
+  art: MenuArtKind;
 };
 
 export type NavGroup = {
@@ -114,7 +117,7 @@ export const productGroup: NavGroup = {
     },
     cta: { en: "Open the calculator", es: "Abrir la calculadora" },
     href: "/calculator",
-    image: "/og-calculator.jpg",
+    art: "calculator",
   },
 };
 
@@ -182,7 +185,7 @@ export const resourcesGroup: NavGroup = {
     title: { en: "The State of Cold Chain 2026", es: "El estado de la cadena de frío 2026" },
     cta: { en: "Read the report", es: "Leer el informe" },
     href: "/cold-chain-2026",
-    image: "/og-cold-chain-2026.jpg",
+    art: "report",
   },
 };
 
@@ -236,7 +239,7 @@ export const companyGroup: NavGroup = {
     },
     cta: { en: "Become a partner", es: "Hazte socio" },
     href: "/partners",
-    image: "/kenyafem.webp",
+    art: "partners",
   },
 };
 
