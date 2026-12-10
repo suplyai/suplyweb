@@ -90,7 +90,7 @@ const clerkAppearance = {
 
 function SignInPage() {
   return (
-    <div className="min-h-[100dvh] bg-suply-black px-5 py-10 flex items-center justify-center">
+    <div className="suply-legacy min-h-[100dvh] bg-suply-black px-5 py-10 flex items-center justify-center">
       <SignIn
         routing="path"
         path={`${basePath}/sign-in`}
@@ -102,7 +102,7 @@ function SignInPage() {
 
 function SignUpPage() {
   return (
-    <div className="min-h-[100dvh] bg-suply-black px-5 py-10 flex items-center justify-center">
+    <div className="suply-legacy min-h-[100dvh] bg-suply-black px-5 py-10 flex items-center justify-center">
       <SignUp
         routing="path"
         path={`${basePath}/sign-up`}
@@ -163,10 +163,14 @@ function Router() {
       <Route path="/es/pilot/5"><EchoPilotPage deviceCount={5} lang="es" /></Route>
       <Route path="/es/pilot/2"><EchoPilotPage deviceCount={2} lang="es" /></Route>
       <Route path="/admin/presentations">
-        <AdminPresentationsPage />
+        <div className="suply-legacy">
+          <AdminPresentationsPage />
+        </div>
       </Route>
       <Route path="/admin/pilots">
-        <PilotsPage />
+        <div className="suply-legacy">
+          <PilotsPage />
+        </div>
       </Route>
       <Route path="/es">
         <LangProvider lang="es">
@@ -180,7 +184,13 @@ function Router() {
           <LangBanner />
         </LangProvider>
       </Route>
-      <Route path="/:slug">{(params) => <PresentationPage slug={params.slug} />}</Route>
+      <Route path="/:slug">
+        {(params) => (
+          <div className="suply-legacy">
+            <PresentationPage slug={params.slug} />
+          </div>
+        )}
+      </Route>
       <Route component={NotFound} />
     </Switch>
   );

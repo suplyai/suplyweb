@@ -1,0 +1,424 @@
+import { useEffect, useRef, useState } from "react";
+import { useLocation } from "wouter";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ChevronDown, Globe, Menu, X } from "lucide-react";
+import {
+  LOGIN_URL,
+  counterpart,
+  href as hrefFor,
+  isGroup,
+  mainNav,
+  rememberLang,
+  ui,
+  type Lang,
+  type NavGroup,
+} from "@/content/nav";
+import { cn } from "@/lib/utils";
+import { Logo } from "./Logo";
+import { Arrow, DiagonalArrow, SmartLink, openCal } from "./primitives";
+import { setScrollLocked } from "./SmoothScroll";
+import { EASE_EXPO } from "./motion";
+
+function LangSwitch({ lang, className, onNavigate }: { lang: Lang; className?: string; onNavigate?: () => void }) {
+  const [location] = useLocation();
+  const target = counterpart(location, lang);
+  if (!target) return null;
+  const other: Lang = lang === "en" ? "es" : "en";
+  return (
+    <a
+      href={target}
+      hrefLang={other}
+      onClick={() => {
+        rememberLang(other);
+        onNavigate?.();
+      }}
+      className={cn(
+        "inline-flex h-10 items-center gap-1.5 rounded-full border border-gray-20 px-3 text-sm transition-colors hover:border-ink",
+        className,
+      )}
+      aria-label={other === "es" ? "Ver en español" : "View in English"}
+    >
+      <Globe className="h-4 w-4 text-gray-50" aria-hidden />
+      <span className="font-medium">{lang.toUpperCase()}</span>
+      <span className="text-gray-40" aria-hidden>
+        /
+      </span>
+      <span className="text-gray-50">{other.toUpperCase()}</span>
+    </a>
+  );
+}
+
+function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; onNavigate: () => void }) {
+  const reduced = useReducedMotion();
+  return (
+    <div className="container-wide">
+      <div className="mt-3 grid grid-cols-12 gap-4 rounded-[1.75rem] bg-white p-4 shadow-[0_30px_80px_-30px_rgba(7,7,7,0.35)]">
+        <div className="col-span-3 flex flex-col justify-between rounded-[1.25rem] bg-gray-5 p-5">
+          <div>
+            <p className="type-h4">{group.label[lang]}</p>
+            <p className="mt-3 text-sm leading-relaxed text-gray-60">{group.intro[lang]}</p>
+          </div>
+        </div>
+        <ul className="col-span-6 grid grid-cols-2 gap-3">
+          {group.links.map((l, i) => (
+            <motion.li
+              key={l.href}
+              initial={reduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.45, ease: EASE_EXPO, delay: 0.04 + i * 0.03 }}
+            >
+              <SmartLink
+                href={hrefFor(l, lang)}
+                onClick={onNavigate}
+                className="group flex h-full flex-col rounded-[1rem] border border-gray-20 px-4 py-3.5 transition-colors hover:border-ink hover:bg-gray-2"
+              >
+                <span className="flex items-center justify-between gap-2 text-[0.9375rem] font-medium">
+                  {l.label[lang]}
+                  {/^https?:/.test(l.href) ? (
+                    <DiagonalArrow className="h-3.5 w-3.5 text-gray-40 transition-colors group-hover:text-ink" />
+                  ) : (
+                    <Arrow className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+                  )}
+                </span>
+                {l.description && (
+                  <span className="mt-1 block text-[0.8125rem] leading-snug text-gray-60">{l.description[lang]}</span>
+                )}
+              </SmartLink>
+            </motion.li>
+          ))}
+        </ul>
+        {group.feature && (
+          <SmartLink
+            href={hrefFor(group.feature, lang)}
+            onClick={onNavigate}
+            className="group col-span-3 flex flex-col"
+          >
+            <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-gray-10">
+              <img
+                src={group.feature.image}
+                alt=""
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
+              />
+              <span className="icon-btn icon-btn-light absolute bottom-3 right-3 h-9 w-9 transition-transform duration-300 group-hover:rotate-45">
+                <DiagonalArrow className="h-3.5 w-3.5" />
+              </span>
+            </span>
+            <span className="mt-3 px-1">
+              <span className="eyebrow block text-gray-50">{group.feature.eyebrow[lang]}</span>
+              <span className="mt-1.5 block text-[0.9375rem] leading-snug">{group.feature.title[lang]}</span>
+            </span>
+          </SmartLink>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
+  const [openId, setOpenId] = useState<string | null>("product");
+  const reduced = useReducedMotion();
+  return (
+    <motion.div
+      key="mobile"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className="fixed inset-x-0 bottom-0 top-[var(--header-h)] z-40 flex flex-col overflow-y-auto bg-white lg:hidden"
+      data-lenis-prevent
+    >
+      <nav aria-label="Mobile" className="container-x flex-1 py-4">
+        <ul className="divide-y divide-gray-10">
+          {mainNav.map((item, i) => (
+            <motion.li
+              key={item.id}
+              initial={reduced ? false : { opacity: 0, y: 18 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: EASE_EXPO, delay: 0.05 + i * 0.05 }}
+              className="py-1"
+            >
+              {isGroup(item) ? (
+                <>
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between py-4 text-left text-[1.625rem] leading-tight tracking-[-0.03em]"
+                    aria-expanded={openId === item.id}
+                    onClick={() => setOpenId((v) => (v === item.id ? null : item.id))}
+                  >
+                    {item.label[lang]}
+                    <ChevronDown
+                      className={cn("h-5 w-5 text-gray-50 transition-transform duration-300", openId === item.id && "rotate-180")}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {openId === item.id && (
+                      <motion.ul
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.4, ease: EASE_EXPO }}
+                        className="overflow-hidden"
+                      >
+                        {item.links.map((l) => (
+                          <li key={l.href}>
+                            <SmartLink
+                              href={hrefFor(l, lang)}
+                              onClick={onClose}
+                              className="flex items-start justify-between gap-4 rounded-2xl px-1 py-3"
+                            >
+                              <span>
+                                <span className="block text-[1.0625rem]">{l.label[lang]}</span>
+                                {l.description && (
+                                  <span className="mt-0.5 block text-sm text-gray-50">{l.description[lang]}</span>
+                                )}
+                              </span>
+                              <Arrow className="mt-1.5 h-4 w-4 text-gray-40" />
+                            </SmartLink>
+                          </li>
+                        ))}
+                        <li className="h-3" aria-hidden />
+                      </motion.ul>
+                    )}
+                  </AnimatePresence>
+                </>
+              ) : (
+                <SmartLink
+                  href={hrefFor(item, lang)}
+                  onClick={onClose}
+                  className="flex items-center justify-between py-4 text-[1.625rem] leading-tight tracking-[-0.03em]"
+                >
+                  {item.label[lang]}
+                  <Arrow className="h-5 w-5 text-gray-40" />
+                </SmartLink>
+              )}
+            </motion.li>
+          ))}
+        </ul>
+      </nav>
+      <div className="container-x sticky bottom-0 border-t border-gray-10 bg-white py-4">
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            className="btn btn-primary flex-1"
+            onClick={() => {
+              onClose();
+              openCal();
+            }}
+          >
+            <span>{ui.talk[lang]}</span>
+            <Arrow />
+          </button>
+          <a href={LOGIN_URL} className="btn btn-outline-lg">
+            {ui.login[lang]}
+          </a>
+        </div>
+        <div className="mt-3 flex justify-center">
+          <LangSwitch lang={lang} onNavigate={onClose} />
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
+  const [location] = useLocation();
+  const [open, setOpen] = useState<string | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const closeTimer = useRef<number | undefined>(undefined);
+  const hoverOpenedAt = useRef(0);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    setOpen(null);
+    setMobileOpen(false);
+  }, [location]);
+
+  // Shadow once scrolled; slide away when scrolling down, back when scrolling up.
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 4);
+      const delta = y - lastY.current;
+      if (y < 400) setHidden(false);
+      else if (delta > 6) setHidden(true);
+      else if (delta < -6) setHidden(false);
+      lastY.current = y;
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(null);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  useEffect(() => {
+    setScrollLocked(mobileOpen);
+    return () => setScrollLocked(false);
+  }, [mobileOpen]);
+
+  const openGroup = mainNav.find((n) => isGroup(n) && n.id === open) as NavGroup | undefined;
+  const showHeader = !hidden || !!open || mobileOpen;
+
+  const scheduleClose = () => {
+    window.clearTimeout(closeTimer.current);
+    closeTimer.current = window.setTimeout(() => setOpen(null), 160);
+  };
+  const cancelClose = () => window.clearTimeout(closeTimer.current);
+  const closeAll = () => {
+    setOpen(null);
+    setMobileOpen(false);
+  };
+  const homeHref = lang === "es" ? "/es" : "/";
+
+  return (
+    <>
+      <a
+        href="#main"
+        className="btn btn-primary-sm sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100]"
+      >
+        {ui.skip[lang]}
+      </a>
+      <header
+        className={cn(
+          "sticky top-0 z-50 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]",
+          showHeader ? "translate-y-0" : "-translate-y-full",
+        )}
+        onMouseLeave={scheduleClose}
+        onMouseEnter={cancelClose}
+      >
+        <div
+          className={cn(
+            "relative z-10 bg-white transition-[border-color,box-shadow] duration-300",
+            scrolled || open ? "border-b border-gray-10" : "border-b border-transparent",
+          )}
+        >
+          <div className="container-wide flex h-[var(--header-h)] items-center gap-4 lg:px-6">
+            <Logo href={homeHref} onNavigate={closeAll} />
+
+            <nav aria-label="Main" className="mx-auto hidden lg:block">
+              <ul className="flex items-center gap-0.5">
+                {mainNav.map((item) =>
+                  isGroup(item) ? (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={cn(
+                          "flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.9375rem] transition-colors hover:bg-gray-5",
+                          open === item.id && "bg-gray-5",
+                        )}
+                        aria-expanded={open === item.id}
+                        aria-controls="mega-panel"
+                        onClick={() => {
+                          const justHovered = Date.now() - hoverOpenedAt.current < 600;
+                          setOpen((v) => (v === item.id && !justHovered ? null : item.id));
+                        }}
+                        onMouseEnter={() => {
+                          cancelClose();
+                          if (open !== item.id) hoverOpenedAt.current = Date.now();
+                          setOpen(item.id);
+                        }}
+                      >
+                        {item.label[lang]}
+                        <ChevronDown
+                          className={cn("h-3.5 w-3.5 transition-transform duration-300", open === item.id && "rotate-180")}
+                        />
+                      </button>
+                    </li>
+                  ) : (
+                    <li key={item.id}>
+                      <SmartLink
+                        href={hrefFor(item, lang)}
+                        onMouseEnter={() => setOpen(null)}
+                        className="block rounded-full px-3.5 py-2 text-[0.9375rem] transition-colors hover:bg-gray-5"
+                      >
+                        {item.label[lang]}
+                      </SmartLink>
+                    </li>
+                  ),
+                )}
+              </ul>
+            </nav>
+
+            <div className="ml-auto flex items-center gap-2 lg:ml-0">
+              <LangSwitch lang={lang} className="hidden xl:inline-flex" />
+              <a
+                href={LOGIN_URL}
+                className="hidden rounded-full px-3.5 py-2 text-[0.9375rem] transition-colors hover:bg-gray-5 md:inline-flex"
+              >
+                {ui.login[lang]}
+              </a>
+              <button type="button" className="btn btn-primary-sm hidden sm:inline-flex" onClick={openCal}>
+                <span>{ui.talk[lang]}</span>
+                <Arrow />
+              </button>
+              <button
+                type="button"
+                className="icon-btn -mr-1 lg:hidden"
+                aria-label={mobileOpen ? ui.close[lang] : ui.menu[lang]}
+                aria-expanded={mobileOpen}
+                onClick={() => setMobileOpen((v) => !v)}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={mobileOpen ? "x" : "menu"}
+                    initial={{ rotate: -90, opacity: 0 }}
+                    animate={{ rotate: 0, opacity: 1 }}
+                    exit={{ rotate: 90, opacity: 0 }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                  </motion.span>
+                </AnimatePresence>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <AnimatePresence>
+          {openGroup && (
+            <motion.div
+              id="mega-panel"
+              key={openGroup.id}
+              initial={{ opacity: 0, y: -10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.3, ease: EASE_EXPO }}
+              className="absolute inset-x-0 top-full hidden lg:block"
+            >
+              <MegaPanel group={openGroup} lang={lang} onNavigate={() => setOpen(null)} />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        <AnimatePresence>{mobileOpen && <MobileMenu lang={lang} onClose={closeAll} />}</AnimatePresence>
+      </header>
+
+      <AnimatePresence>
+        {openGroup && (
+          <motion.div
+            key="scrim"
+            aria-hidden
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+            onClick={() => setOpen(null)}
+            className="fixed inset-0 z-40 hidden bg-[rgba(140,137,136,0.45)] backdrop-blur-[6px] lg:block"
+          />
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
