@@ -19,11 +19,11 @@ const COPY = {
   en: {
     title: "Data Loggers vs Real-Time Trackers vs Cold Chain Intelligence | Suply",
     metaDescription:
-      "USB data loggers, real-time trackers, and cold chain intelligence compared: timing, journey context, claims evidence and coverage. Which cold chain monitoring is right for exporters?",
+      "USB data loggers, real-time trackers, and cold chain intelligence compared: timing, journey context, claims evidence and coverage. Which cold chain monitoring is right for exporters and importers?",
     label: "COMPARISON",
     headline: "Data loggers vs cold chain intelligence.",
     directAnswer:
-      "A data logger gives you a graph after arrival: too late to act, and easy to dispute. A real-time tracker shows you readings as they happen, on a map if you're lucky. That's where Suply starts. We put the readings from inside your shipment together with the vessel, the carrier milestones, the physics of the cold chain and the biology of what you ship, and it all compounds: in real time, Suply finds where carriers, buyers and insurers are eroding your margin, and gives you the evidence to get it back.",
+      "A data logger gives you a graph after arrival: too late to act, and easy to dispute. A real-time tracker shows you readings as they happen, on a map if you're lucky. That's where Suply starts. We put the readings from inside your shipment together with the vessel, the carrier milestones, the physics of the cold chain and the biology of your cargo, and it all compounds: in real time, Suply finds where carriers, customers, suppliers and insurers are eroding your margin, and gives you the evidence to get it back.",
     tableCaption: "Cold chain monitoring options compared",
     colCriterion: "Criterion",
     colLogger: "USB data logger",
@@ -64,7 +64,43 @@ const COPY = {
         criterion: "Claims evidence",
         logger: "A temperature trace, often challenged by insurers",
         tracker: "Readings, without the cause or custodian attached",
-        suply: "Signed, timestamped record plus a ready-to-file claim pack",
+        suply: "Signed, timestamped record, with the documents gathered and the letters drafted from lawyer-reviewed templates",
+      },
+      {
+        criterion: "Claim deadlines",
+        logger: "Not tracked: you work out the notice window yourself",
+        tracker: "Not tracked",
+        suply: "Notice periods and time limits by country and convention, researched across 99 countries, with a reminder before each one passes",
+      },
+      {
+        criterion: "Deductions and disputes",
+        logger: "A trace the other side may not accept",
+        tracker: "Readings, but not whether the timing fits what was found on arrival",
+        suply: "Whether conditions left the agreed range, for how long and who had the cargo, so a deduction or a supplier dispute is settled on the facts",
+      },
+      {
+        criterion: "Demurrage and detention",
+        logger: "Not covered",
+        tracker: "Not covered: where the box is, not the days you're billed",
+        suply: "Each container's real days at port, checked against the invoice, with anything billed beyond them flagged",
+      },
+      {
+        criterion: "Freight invoices",
+        logger: "Not covered",
+        tracker: "Not covered",
+        suply: "Every charge checked against what you agreed, the published tariffs and what happened to the container",
+      },
+      {
+        criterion: "Carrier performance",
+        logger: "Not covered",
+        tracker: "Transit times, if you compile them yourself",
+        suply: "On time against promised, transit times and temperature on their watch, lane by lane, ready for your rate negotiation",
+      },
+      {
+        criterion: "Staff time",
+        logger: "Days pulling files, portals and emails together after each problem",
+        tracker: "Hours watching dashboards and chasing updates",
+        suply: "One claim pack in minutes, and no chasing for updates",
       },
       {
         criterion: "Which shipments",
@@ -76,12 +112,18 @@ const COPY = {
         criterion: "A record everyone accepts",
         logger: "One party's file",
         tracker: "One party's view",
-        suply: "One neutral account every party can read, in their own language",
+        suply: "One neutral account every party can read, in their own language, shared with whoever you choose",
+      },
+      {
+        criterion: "Getting answers",
+        logger: "Read the file yourself",
+        tracker: "Dashboards to read",
+        suply: "Ask in plain language, in Ask Suply, on WhatsApp or on a call, and get answers from your own shipment data",
       },
     ] as Row[],
     verdictLabel: "The bottom line",
     verdict:
-      "Loggers give you data too late. Trackers give you data in time, but every reading still has to be explained, and neither shows you who is responsible or where your money goes. Suply puts the data from inside the shipment together with the vessel, the milestones, the physics and the biology, and the result compounds: real-time answers on where your margin is eroding, and the evidence to recover it.",
+      "Loggers give you data too late. Trackers give you data in time, but every reading still has to be explained, and neither shows you who is responsible or where your money goes. Suply puts the data from inside the shipment together with the vessel, the milestones, the physics and the biology, and the result compounds: real-time answers on where your margin is eroding, the evidence to recover it, and every claim deadline, deduction, port charge and freight bill checked for you.",
     faqLabel: "Common questions",
     faqs: [
       {
@@ -106,11 +148,11 @@ const COPY = {
   es: {
     title: "Registradores de datos vs rastreadores vs inteligencia de cadena de frío | Suply",
     metaDescription:
-      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: oportunidad, contexto del trayecto, evidencia para reclamos y cobertura. ¿Qué monitoreo conviene a los exportadores?",
+      "Registradores USB, rastreadores en tiempo real e inteligencia de cadena de frío comparados: oportunidad, contexto del trayecto, evidencia para reclamos y cobertura. ¿Qué monitoreo conviene a exportadores e importadores?",
     label: "COMPARACIÓN",
     headline: "Registradores de datos vs inteligencia de cadena de frío.",
     directAnswer:
-      "Un registrador de datos le da una gráfica tras la llegada: demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real le muestra las lecturas a medida que ocurren, en un mapa si tiene suerte. Ahí es donde Suply empieza. Unimos las lecturas desde dentro de su envío con el buque, los hitos del transportista, la física de la cadena de frío y la biología de lo que exporta, y todo suma: en tiempo real, Suply encuentra dónde transportistas, compradores y aseguradoras están erosionando su margen, y le da la evidencia para recuperarlo.",
+      "Un registrador de datos le da una gráfica tras la llegada: demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real le muestra las lecturas a medida que ocurren, en un mapa si tiene suerte. Ahí es donde Suply empieza. Unimos las lecturas desde dentro de su envío con el buque, los hitos del transportista, la física de la cadena de frío y la biología de su carga, y todo suma: en tiempo real, Suply encuentra dónde transportistas, clientes, proveedores y aseguradoras están erosionando su margen, y le da la evidencia para recuperarlo.",
     tableCaption: "Opciones de monitoreo de cadena de frío comparadas",
     colCriterion: "Criterio",
     colLogger: "Registrador USB",
@@ -151,7 +193,43 @@ const COPY = {
         criterion: "Evidencia para reclamos",
         logger: "Una traza de temperatura, a menudo cuestionada por las aseguradoras",
         tracker: "Lecturas, sin la causa ni el custodio vinculados",
-        suply: "Registro firmado y con marcas de tiempo, más un expediente de reclamo listo para presentar",
+        suply: "Registro firmado y con marcas de tiempo, con los documentos reunidos y las cartas preparadas con plantillas revisadas por abogados",
+      },
+      {
+        criterion: "Plazos de reclamo",
+        logger: "Sin seguimiento: usted calcula el plazo de aviso",
+        tracker: "Sin seguimiento",
+        suply: "Plazos de aviso y de prescripción según el país y el convenio, investigados en 99 países, con un aviso antes de que venza cada uno",
+      },
+      {
+        criterion: "Descuentos y disputas",
+        logger: "Una traza que la otra parte puede no aceptar",
+        tracker: "Lecturas, pero no si los tiempos coinciden con lo encontrado a la llegada",
+        suply: "Si las condiciones salieron del rango acordado, por cuánto tiempo y quién tenía la carga, para que un descuento o una disputa con un proveedor se resuelva con los hechos",
+      },
+      {
+        criterion: "Demoras y detenciones",
+        logger: "No lo cubre",
+        tracker: "No lo cubre: dónde está el contenedor, no los días que le cobran",
+        suply: "Los días reales de cada contenedor en el puerto, contrastados con la factura, y lo cobrado de más queda marcado",
+      },
+      {
+        criterion: "Facturas de flete",
+        logger: "No lo cubre",
+        tracker: "No lo cubre",
+        suply: "Cada cargo contrastado con lo acordado, las tarifas publicadas y lo que le pasó al contenedor",
+      },
+      {
+        criterion: "Desempeño de transportistas",
+        logger: "No lo cubre",
+        tracker: "Tiempos de tránsito, si usted los reúne",
+        suply: "Llegadas a tiempo frente a lo prometido, tiempos de tránsito y temperatura bajo su custodia, ruta por ruta, listos para negociar tarifas",
+      },
+      {
+        criterion: "Tiempo del equipo",
+        logger: "Días reuniendo archivos, portales y correos después de cada problema",
+        tracker: "Horas vigilando paneles y persiguiendo novedades",
+        suply: "Un paquete de reclamo en minutos, y sin perseguir novedades",
       },
       {
         criterion: "Qué envíos",
@@ -163,12 +241,18 @@ const COPY = {
         criterion: "Un registro que todos aceptan",
         logger: "El archivo de una parte",
         tracker: "La vista de una parte",
-        suply: "Un relato neutral que todas las partes pueden leer, en su propio idioma",
+        suply: "Un relato neutral que todas las partes pueden leer, en su propio idioma, compartido con quien usted elija",
+      },
+      {
+        criterion: "Respuestas",
+        logger: "Lea el archivo usted mismo",
+        tracker: "Paneles que leer",
+        suply: "Pregunte en lenguaje natural, en Ask Suply, por WhatsApp o en una llamada, con respuestas de sus propios datos de envío",
       },
     ] as Row[],
     verdictLabel: "En resumen",
     verdict:
-      "Los registradores le dan datos demasiado tarde. Los rastreadores le dan datos a tiempo, pero cada lectura aún hay que explicarla, y ninguno le muestra quién es responsable ni adónde se va su dinero. Suply une los datos desde dentro del envío con el buque, los hitos, la física y la biología, y el resultado suma: respuestas en tiempo real sobre dónde se erosiona su margen, y la evidencia para recuperarlo.",
+      "Los registradores le dan datos demasiado tarde. Los rastreadores le dan datos a tiempo, pero cada lectura aún hay que explicarla, y ninguno le muestra quién es responsable ni adónde se va su dinero. Suply une los datos desde dentro del envío con el buque, los hitos, la física y la biología, y el resultado suma: respuestas en tiempo real sobre dónde se erosiona su margen, la evidencia para recuperarlo, y cada plazo de reclamo, descuento, cargo portuario y factura de flete revisados para usted.",
     faqLabel: "Preguntas frecuentes",
     faqs: [
       {
@@ -202,8 +286,15 @@ const MARKS: [MarkKind, MarkKind][] = [
   ["no", "partly"], // What you get back
   ["no", "no"], // Responsibility
   ["partly", "partly"], // Claims evidence
+  ["no", "no"], // Claim deadlines
+  ["partly", "partly"], // Deductions and disputes
+  ["no", "no"], // Demurrage and detention
+  ["no", "no"], // Freight invoices
+  ["no", "partly"], // Carrier performance
+  ["no", "no"], // Staff time
   ["partly", "partly"], // Which shipments
   ["no", "no"], // A record everyone accepts
+  ["no", "partly"], // Getting answers
 ];
 
 type Copy = (typeof COPY)[Lang];

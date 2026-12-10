@@ -18,6 +18,24 @@ import type { CommodityId, Mode } from "./types";
 type Lang = "en" | "es";
 type Text = Record<Lang, string>;
 
+/** A worked example in the brief before a website is entered: whose brief it is and what Suply does for them. */
+export interface ExampleProfile {
+  /** The selector's label: who the example is. */
+  tab: Text;
+  badge: Text;
+  /** Their products. */
+  ships: Text;
+  /** Their trade lanes, origin → destination. */
+  goes: Text;
+  /** Transport mode, and where it leaves from or arrives at. */
+  leaves: Text;
+  carriers: Text;
+  /** What Suply does for a company like this one, in a sentence or two. */
+  focus: Text;
+  /** The published customer story that matches this example exactly, shown with it; null when none does. */
+  case: number | null;
+}
+
 export interface CountryHint {
   /** The country as the site names it (a key of COUNTRIES). */
   country: string;
@@ -26,7 +44,7 @@ export interface CountryHint {
   /** The country's main perishable exports, offered first when the visitor chooses what they ship. */
   top: CommodityId[];
   mode: Mode;
-  example: { badge: Text; ships: Text; goes: Text; leaves: Text; carriers: Text };
+  example: ExampleProfile;
   /** The published customer story closest to this origin, shown first. */
   story: number | null;
   /** The step every export from here goes through before it leaves: shown in the example timeline. */
@@ -37,6 +55,9 @@ export interface CountryHint {
 
 const OCEAN_CARRIERS = { en: "Maersk, MSC, CMA CGM", es: "Maersk, MSC, CMA CGM" };
 
+/** What Suply does for an exporter: the buyer's deduction first, then the carrier's claim. */
+const EXPORTER_FOCUS: Text = { en: "When a buyer deducts for arrival condition, the record shows whether conditions held while the cargo was yours, so an unsupported deduction can be challenged with evidence. When the carrier's at fault, the claim pack is ready in minutes.", es: "Cuando un comprador descuenta por la condición de llegada, el registro muestra si las condiciones se mantuvieron mientras la carga era suya, así que un descuento sin fundamento se puede rebatir con evidencia. Cuando la culpa es del transportista, el paquete de reclamo está listo en minutos." };
+
 export const COUNTRY_HINTS: Record<string, CountryHint> = {
   EC: {
     country: "Ecuador",
@@ -44,11 +65,14 @@ export const COUNTRY_HINTS: Record<string, CountryHint> = {
     mode: "ocean",
     top: ["bananas", "shrimp", "flowers", "pineapples", "mangoes"],
     example: {
+      tab: { en: "Banana exporter, Ecuador", es: "Exportador de banano, Ecuador" },
       badge: { en: "Example: a banana exporter in Ecuador", es: "Ejemplo: un exportador de banano en Ecuador" },
       ships: { en: "Bananas, shrimp, pineapples", es: "Banano, camarón, piña" },
-      goes: { en: "United States, Netherlands, Russia", es: "Estados Unidos, Países Bajos, Rusia" },
-      leaves: { en: "Ocean from Guayaquil and Puerto Bolívar", es: "Marítimo desde Guayaquil y Puerto Bolívar" },
+      goes: { en: "Ecuador → United States, Netherlands, Russia", es: "Ecuador → Estados Unidos, Países Bajos, Rusia" },
+      leaves: { en: "Ocean, from Guayaquil and Puerto Bolívar", es: "Marítimo, desde Guayaquil y Puerto Bolívar" },
       carriers: OCEAN_CARRIERS,
+      focus: EXPORTER_FOCUS,
+      case: null,
     },
     story: 1,
     inspection: { en: "Phytosanitary inspection (Agrocalidad)", es: "Inspección fitosanitaria (Agrocalidad)" },
@@ -60,11 +84,14 @@ export const COUNTRY_HINTS: Record<string, CountryHint> = {
     mode: "ocean",
     top: ["berries", "avocados", "grapes", "mangoes", "citrus"],
     example: {
+      tab: { en: "Blueberry exporter, Peru", es: "Exportador de arándanos, Perú" },
       badge: { en: "Example: a blueberry exporter in Peru", es: "Ejemplo: un exportador de arándanos en Perú" },
       ships: { en: "Blueberries, grapes, avocados", es: "Arándanos, uva, palta" },
-      goes: { en: "United States, Netherlands, China", es: "Estados Unidos, Países Bajos, China" },
-      leaves: { en: "Ocean from Callao and Paita", es: "Marítimo desde Callao y Paita" },
+      goes: { en: "Peru → United States, Netherlands, China", es: "Perú → Estados Unidos, Países Bajos, China" },
+      leaves: { en: "Ocean, from Callao and Paita", es: "Marítimo, desde Callao y Paita" },
       carriers: { en: "Maersk, MSC, Hapag-Lloyd", es: "Maersk, MSC, Hapag-Lloyd" },
+      focus: EXPORTER_FOCUS,
+      case: 0,
     },
     story: 0,
     inspection: { en: "Phytosanitary inspection (SENASA)", es: "Inspección fitosanitaria (SENASA)" },
@@ -76,11 +103,14 @@ export const COUNTRY_HINTS: Record<string, CountryHint> = {
     mode: "ocean",
     top: ["cherries", "grapes", "berries", "apples_pears", "fish"],
     example: {
+      tab: { en: "Cherry exporter, Chile", es: "Exportador de cerezas, Chile" },
       badge: { en: "Example: a cherry exporter in Chile", es: "Ejemplo: un exportador de cerezas en Chile" },
       ships: { en: "Cherries, grapes, blueberries", es: "Cerezas, uva, arándanos" },
-      goes: { en: "China, United States, Netherlands", es: "China, Estados Unidos, Países Bajos" },
-      leaves: { en: "Ocean from San Antonio and Valparaíso", es: "Marítimo desde San Antonio y Valparaíso" },
+      goes: { en: "Chile → China, United States, Netherlands", es: "Chile → China, Estados Unidos, Países Bajos" },
+      leaves: { en: "Ocean, from San Antonio and Valparaíso", es: "Marítimo, desde San Antonio y Valparaíso" },
       carriers: { en: "Maersk, MSC, Hapag-Lloyd", es: "Maersk, MSC, Hapag-Lloyd" },
+      focus: EXPORTER_FOCUS,
+      case: null,
     },
     story: 2,
     inspection: { en: "Phytosanitary inspection (SAG)", es: "Inspección fitosanitaria (SAG)" },
@@ -92,11 +122,14 @@ export const COUNTRY_HINTS: Record<string, CountryHint> = {
     mode: "air",
     top: ["flowers", "bananas", "avocados", "fish", "berries"],
     example: {
+      tab: { en: "Flower exporter, Colombia", es: "Exportador de flores, Colombia" },
       badge: { en: "Example: a flower exporter in Colombia", es: "Ejemplo: un exportador de flores en Colombia" },
       ships: { en: "Roses, carnations, hydrangeas", es: "Rosas, claveles, hortensias" },
-      goes: { en: "United States, Canada, Netherlands", es: "Estados Unidos, Canadá, Países Bajos" },
-      leaves: { en: "Air from Bogotá", es: "Aéreo desde Bogotá" },
+      goes: { en: "Colombia → United States, Canada, Netherlands", es: "Colombia → Estados Unidos, Canadá, Países Bajos" },
+      leaves: { en: "Air, from Bogotá", es: "Aéreo, desde Bogotá" },
       carriers: { en: "Avianca Cargo, LATAM Cargo", es: "Avianca Cargo, LATAM Cargo" },
+      focus: EXPORTER_FOCUS,
+      case: null,
     },
     story: null,
     inspection: { en: "Phytosanitary inspection (ICA)", es: "Inspección fitosanitaria (ICA)" },
@@ -108,11 +141,14 @@ export const COUNTRY_HINTS: Record<string, CountryHint> = {
     mode: "ocean",
     top: ["pineapples", "bananas", "flowers", "vegetables", "mangoes"],
     example: {
+      tab: { en: "Pineapple exporter, Costa Rica", es: "Exportador de piña, Costa Rica" },
       badge: { en: "Example: a pineapple exporter in Costa Rica", es: "Ejemplo: un exportador de piña en Costa Rica" },
       ships: { en: "Pineapples, bananas, melons", es: "Piña, banano, melón" },
-      goes: { en: "United States, Netherlands, Belgium", es: "Estados Unidos, Países Bajos, Bélgica" },
-      leaves: { en: "Ocean from Moín", es: "Marítimo desde Moín" },
+      goes: { en: "Costa Rica → United States, Netherlands, Belgium", es: "Costa Rica → Estados Unidos, Países Bajos, Bélgica" },
+      leaves: { en: "Ocean, from Moín", es: "Marítimo, desde Moín" },
       carriers: OCEAN_CARRIERS,
+      focus: EXPORTER_FOCUS,
+      case: null,
     },
     story: null,
     inspection: { en: "Phytosanitary inspection (SFE)", es: "Inspección fitosanitaria (SFE)" },
@@ -124,11 +160,14 @@ export const COUNTRY_HINTS: Record<string, CountryHint> = {
     mode: "air",
     top: ["flowers", "avocados", "vegetables", "mangoes", "fish"],
     example: {
+      tab: { en: "Flower exporter, Kenya", es: "Exportador de flores, Kenia" },
       badge: { en: "Example: a flower exporter in Kenya", es: "Ejemplo: un exportador de flores en Kenia" },
       ships: { en: "Roses, summer flowers, avocados", es: "Rosas, flores de verano, aguacate" },
-      goes: { en: "Netherlands, United Kingdom, Germany", es: "Países Bajos, Reino Unido, Alemania" },
-      leaves: { en: "Air from Nairobi", es: "Aéreo desde Nairobi" },
+      goes: { en: "Kenya → Netherlands, United Kingdom, Germany", es: "Kenia → Países Bajos, Reino Unido, Alemania" },
+      leaves: { en: "Air, from Nairobi", es: "Aéreo, desde Nairobi" },
       carriers: { en: "Kenya Airways, KLM, Qatar Airways", es: "Kenya Airways, KLM, Qatar Airways" },
+      focus: EXPORTER_FOCUS,
+      case: null,
     },
     story: null,
     inspection: { en: "Phytosanitary inspection (KEPHIS)", es: "Inspección fitosanitaria (KEPHIS)" },
@@ -140,11 +179,14 @@ export const COUNTRY_HINTS: Record<string, CountryHint> = {
     mode: "ocean",
     top: ["citrus", "grapes", "avocados", "apples_pears", "berries"],
     example: {
+      tab: { en: "Citrus exporter, South Africa", es: "Exportador de cítricos, Sudáfrica" },
       badge: { en: "Example: a citrus exporter in South Africa", es: "Ejemplo: un exportador de cítricos en Sudáfrica" },
       ships: { en: "Citrus, grapes, avocados", es: "Cítricos, uva, aguacate" },
-      goes: { en: "Netherlands, United Kingdom, China", es: "Países Bajos, Reino Unido, China" },
-      leaves: { en: "Ocean from Durban and Cape Town", es: "Marítimo desde Durban y Ciudad del Cabo" },
+      goes: { en: "South Africa → Netherlands, United Kingdom, China", es: "Sudáfrica → Países Bajos, Reino Unido, China" },
+      leaves: { en: "Ocean, from Durban and Cape Town", es: "Marítimo, desde Durban y Ciudad del Cabo" },
       carriers: OCEAN_CARRIERS,
+      focus: EXPORTER_FOCUS,
+      case: null,
     },
     story: null,
     inspection: { en: "Export inspection (PPECB)", es: "Inspección de exportación (PPECB)" },
@@ -157,6 +199,34 @@ export const DEFAULT_TOP: CommodityId[] = ["bananas", "avocados", "berries", "fl
 
 /** The example the page shows when there is no hint: unchanged from before. */
 export const DEFAULT_EXAMPLE = COUNTRY_HINTS.PE;
+
+/**
+ * The second worked example, beside the exporter: the London avocado importer from the
+ * published customer stories, on the route the journey section follows (Callao to London Gateway).
+ */
+export const IMPORTER_EXAMPLE = {
+  commodity: "avocados" as CommodityId,
+  mode: "ocean" as Mode,
+  fromPort: "callao",
+  toPort: "london-gateway",
+  example: {
+    tab: { en: "Avocado importer, London", es: "Importador de aguacates, Londres" },
+    badge: { en: "Example: an avocado importer in London", es: "Ejemplo: un importador de aguacates en Londres" },
+    ships: { en: "Avocados", es: "Aguacates" },
+    goes: { en: "Peru → United Kingdom", es: "Perú → Reino Unido" },
+    leaves: { en: "Ocean, into London Gateway", es: "Marítimo, hacia London Gateway" },
+    carriers: { en: "Maersk, MSC, Hapag-Lloyd", es: "Maersk, MSC, Hapag-Lloyd" },
+    focus: {
+      en: "When avocados arrive out of condition, independent readings from inside each container show when it happened and who had the cargo. Losses are backed by your own records, not the supplier's report, in disputes with suppliers and carriers.",
+      es: "Cuando los aguacates llegan en mal estado, las lecturas independientes desde dentro de cada contenedor muestran cuándo ocurrió y quién tenía la carga. Las pérdidas se respaldan con sus propios registros, no con el informe del proveedor, en disputas con proveedores y transportistas.",
+    },
+    case: 3,
+  } satisfies ExampleProfile,
+};
+
+/** Where most perishable cargo arrives rather than leaves: the importer's example is shown first here. */
+const IMPORT_MARKETS = new Set(["GB", "IE", "NL", "BE", "DE", "FR", "LU", "CH", "AT", "DK", "SE", "NO", "FI", "IS"]);
+export const importMarket = (iso: string | null) => Boolean(iso && IMPORT_MARKETS.has(iso));
 
 const SPANISH = new Set(["AR", "BO", "CL", "CO", "CR", "CU", "DO", "EC", "ES", "GQ", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
 export const spanishCountry = (iso: string | null) => Boolean(iso && SPANISH.has(iso));

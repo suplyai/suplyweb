@@ -8,12 +8,12 @@ import { usePersonalisation } from "../personalisation/PersonalisationContext";
 import { COMMODITIES, LOAD_NOUN, MODE_LABEL } from "../personalisation/commodities";
 import { companyCarriers, destinationCountries, exportPlaces, speaksSpanish, uniq } from "../personalisation/facts";
 import { commodityLabel, loadsNoun, shipmentsNoun } from "../personalisation/labels";
-import { placeName } from "../personalisation/geo";
+import { countryName, placeName } from "../personalisation/geo";
 import { track } from "../personalisation/activity";
 import { goToWebsiteField } from "../personalisation/focusEntry";
 import type { PersonalView } from "../personalisation/resolve";
 import type { CompanyProfile, Mode } from "../personalisation/types";
-import type { CountryHint } from "../personalisation/countryHint";
+import type { ExampleProfile } from "../personalisation/countryHint";
 import { barWidth, scaleTop, useSteadyScaleTop } from "../savings/scale";
 import { localPreset } from "../personalisation/localWords";
 import {
@@ -1029,17 +1029,22 @@ function EmailMe({ view, lang, shipments, assumptions }: { view: PersonalView; l
 }
 
 function Story({ view, lang }: { view: PersonalView; lang: Lang }) {
-  const { t } = useLang();
   const i = storyIndex(view);
-  const story = i === null ? null : t.customerStories.stories[i];
-  if (i === null || !story) return null;
+  return i === null ? null : <CaseStory index={i} lang={lang} company={view.company?.name ?? ""} />;
+}
+
+/** A published customer story as one card: the result on the left, the rest of what changed on the right. */
+function CaseStory({ index: i, lang, company }: { index: number; lang: Lang; company: string }) {
+  const { t } = useLang();
+  const story = t.customerStories.stories[i];
+  if (!story) return null;
   const c = BRIEF_COPY[lang].brief;
   const figure = STORY_STAT[lang][i];
   const context = t.customerStories.statContexts[i];
   const long = (figure?.stat.length ?? 0) > 6;
   const talk = () => {
     track("call");
-    openCalWithNotes(c.storyNotes(`${story.commodity}, ${story.route}`, view.company?.name ?? ""));
+    openCalWithNotes(c.storyNotes(`${story.commodity}, ${story.route}`, company));
   };
   return (
     <Reveal y={32}>
@@ -1166,7 +1171,8 @@ function tilesFor(view: PersonalView, profile: CompanyProfile | null, lang: Lang
   const others = view.companyCommodities.filter((x) => x !== view.commodity && x !== "other").map((x) => localPreset(COMMODITIES[x], view.originCountry).label[lang]);
   const tiles: Tile[] = [{ label: c.tiles.ships, value: uniq([main, ...others]).slice(0, 4).join(", "), kind: "ships" }];
   const dest = destinationCountries(view, profile, lang);
-  if (dest.length) tiles.push({ label: c.tiles.goes, value: dest.slice(0, 4).join(", "), note: dest.length > 1 ? c.mainMarkets : undefined, kind: "goes" });
+  const origin = view.originCountry ? countryName(view.originCountry, lang) : null;
+  if (dest.length) tiles.push({ label: c.tiles.goes, value: c.laneValue(origin, dest.slice(0, 4)), note: dest.length > 1 ? c.mainMarkets : undefined, kind: "goes" });
   tiles.push({ label: c.tiles.leaves, value: c.leavesValue(MODE_LABEL[view.mode][lang], exportPlaces(view, profile).slice(0, 3)), kind: "leaves" });
   const carriers = companyCarriers(profile, view.mode);
   if (carriers.names.length) {
@@ -1328,39 +1334,97 @@ export function BriefChosen({ view }: { view: PersonalView }) {
   );
 }
 
-/** For visitors who haven't entered a website: what their brief will look like, and the one step to get it. */
-export function BriefExample({ exampleView, example }: { exampleView: PersonalView; example: CountryHint["example"] }) {
+export interface WorkedExample {
+  id: "exporter" | "importer";
+  view: PersonalView;
+  profile: ExampleProfile;
+}
+
+/**
+ * For visitors who haven't entered a website: what their brief will look like, and the one step to get it.
+ * Two worked examples, an exporter and an importer, so either can see themselves in it.
+ */
+export function BriefExample({ examples, prefer }: { examples: WorkedExample[]; prefer?: WorkedExample["id"] | null }) {
   const { lang: l } = useLang();
   const lang = l as Lang;
   const c = BRIEF_COPY[lang].brief;
+  const reduce = useReducedMotion();
+  const [picked, setPicked] = React.useState<WorkedExample["id"] | null>(null);
+  const id = picked ?? prefer ?? examples[0].id;
+  const current = examples.find((e) => e.id === id) ?? examples[0];
+  const example = current.profile;
   const tiles: Tile[] = [
     { label: c.tiles.ships, value: example.ships[lang], kind: "ships" },
-    { label: c.tiles.goes, value: example.goes[lang], note: c.mainMarkets, kind: "goes" },
+    { label: c.tiles.goes, value: example.goes[lang], note: current.id === "exporter" ? c.mainMarkets : undefined, kind: "goes" },
     { label: c.tiles.leaves, value: example.leaves[lang], kind: "leaves" },
     { label: c.tiles.carriers, value: example.carriers[lang], note: c.tradeRecords, kind: "carriers" },
   ];
+  const fade = reduce ? {} : { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 }, transition: { duration: 0.35, ease: EASE } };
   return (
     <section id="brief-example" data-track="brief_example" className="w-full bg-gray-5 py-16 sm:py-20 lg:py-28">
       <div className="container-x">
         <ExampleHeader body={c.exampleBody} cta={c.exampleCta} />
-        <div className="relative mt-12 lg:mt-16" aria-hidden="true">
+        <Reveal y={16} delay={0.1} className="mt-12 lg:mt-16">
+          <div role="radiogroup" aria-label={c.examplesLabel} className="flex w-full gap-1 rounded-[1.375rem] bg-white p-1 ring-1 ring-gray-10 sm:w-fit sm:rounded-full">
+            {examples.map((e) => {
+              const on = e.id === current.id;
+              return (
+                <button
+                  key={e.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => {
+                    track("example", e.id);
+                    setPicked(e.id);
+                  }}
+                  className={cn(
+                    "inline-flex min-h-11 flex-1 items-center justify-center rounded-[1.125rem] px-4 py-2 text-center text-[0.9375rem] font-medium leading-[1.25] transition-colors sm:rounded-full sm:py-0 duration-300 ease-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:flex-none sm:px-5",
+                    on ? "bg-ink text-white" : "text-gray-60 hover:text-ink",
+                  )}
+                >
+                  {e.profile.tab[lang]}
+                </button>
+              );
+            })}
+          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.p key={current.id} {...fade} className="text-l-body mt-6 max-w-[46rem] text-pretty text-ink" aria-live="polite">
+              {example.focus[lang]}
+            </motion.p>
+          </AnimatePresence>
+        </Reveal>
+        <div className="relative mt-8 lg:mt-10" aria-hidden="true">
           <Reveal y={40} duration={1.1}>
             <div className="pointer-events-none select-none rounded-[1.5rem] border border-dashed border-gray-30 p-2 sm:rounded-[2.25rem] sm:p-4">
-              {/* Where the visitor's own masthead will be: for now, who the example is. */}
-              <div className="flex items-center gap-4 px-3 pb-5 pt-4 sm:px-4 sm:pb-6 sm:pt-5">
-                <FramedMark favicon={null} initial="?" size={44} />
-                <div className="min-w-0">
-                  <p className="text-l-body text-pretty text-ink">{example.badge[lang]}</p>
-                  <p className="mt-0.5 text-[0.9375rem] leading-[1.4] text-gray-50">{c.exampleName}</p>
-                </div>
-              </div>
-              <div className="mb-2 sm:mb-3">
-                <FactGrid tiles={tiles} mode={exampleView.mode} />
-              </div>
-              <StakeCard view={exampleView} lang={lang} shipments={300} interactive={false} />
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div key={current.id} {...fade}>
+                  {/* Where the visitor's own masthead will be: for now, who the example is. */}
+                  <div className="flex items-center gap-4 px-3 pb-5 pt-4 sm:px-4 sm:pb-6 sm:pt-5">
+                    <FramedMark favicon={null} initial="?" size={44} />
+                    <div className="min-w-0">
+                      <p className="text-l-body text-pretty text-ink">{example.badge[lang]}</p>
+                      <p className="mt-0.5 text-[0.9375rem] leading-[1.4] text-gray-50">{c.exampleName}</p>
+                    </div>
+                  </div>
+                  <div className="mb-2 sm:mb-3">
+                    <FactGrid tiles={tiles} mode={current.view.mode} />
+                  </div>
+                  <StakeCard view={current.view} lang={lang} shipments={300} interactive={false} />
+                </motion.div>
+              </AnimatePresence>
             </div>
           </Reveal>
         </div>
+        {example.case !== null && (
+          <div className="mt-3">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div key={current.id} {...fade}>
+                <CaseStory index={example.case} lang={lang} company="" />
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        )}
       </div>
     </section>
   );

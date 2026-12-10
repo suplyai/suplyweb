@@ -75,17 +75,23 @@ const COPY = {
       claims: {
         what: "When perishable cargo arrives damaged, get the loss back from the carrier or insurer, on time and with evidence that holds up.",
         how: "Readings from inside the container, tied to where it was in its journey, show when your cargo went out of range, for how long, and whether the carrier had it. Suply works out the notice periods and time limits that apply by country and convention, researched across 99 countries and reviewed by lawyers, and reminds you before they pass. It gathers the documents and drafts the letters from lawyer-reviewed templates, in one evidence pack for the carrier, insurer or surveyor. If the evidence points elsewhere, you'll know before you claim, and nothing is sent without you.",
+        proof: { stat: "40% → 75%", text: "Share of claim value recovered by a salmon exporter, Norway → Asia." },
       },
       deductions: {
         how: "When a buyer pays short for arrival condition, the same record that wins a claim answers them. Readings from inside the shipment, tied to each stage of the journey, show whether conditions left the agreed range, for how long, and whether the timing fits what the receiver found. If the cargo arrived fine, you can show it. If it didn't, you know who had it at the time, and whether the loss belongs in a claim instead.",
+        proof: { stat: "60%", text: "Of buyer deductions withdrawn or reduced over a season, for an avocado importer in London." },
+      },
+      time: {
+        proof: { stat: "3 days → 20 min", text: "Claim-pack prep for a blueberry exporter, Peru → USA." },
       },
       demurrage: {
         what: "Charges for containers kept past their free days, avoided or disputed with the real dates.",
         how: "Carriers bill on days at the terminal. Suply shows the days each container actually spent there, before the invoice arrives. When it does, every day of demurrage, detention, storage and reefer power is checked against the container's real time at port, and anything billed beyond it is flagged with the evidence. It also shows who normally pays each charge under your sale terms, so costs that belong to your buyer don't stay with you.",
+        proof: { stat: "$67k", text: "In demurrage, detention and freight overpayments found in nine months, for a grape exporter, Chile → Europe." },
       },
       audit: {
         what: "Money back on freight bills that don't match what you agreed or what happened, and better rates from each carrier's real performance.",
-        how: "Upload your invoices and carrier agreements. Every charge is checked against what you agreed, the published tariffs and what actually happened to the container, and each finding shows its working. The same history becomes a meeting pack for each carrier: on-time arrival against the date promised, transit times and temperature problems on their watch, lane by lane, with every shipment in a spreadsheet so they can check the numbers.",
+        how: "Upload your invoices and carrier agreements. Every charge is checked against what you agreed, the published tariffs and what actually happened to the container, and each finding shows its working. We cover the ports our customers operate from. The same history becomes a meeting pack for each carrier: on-time arrival against the date promised, transit times and temperature problems on their watch, lane by lane, with every shipment in a spreadsheet so they can check the numbers.",
       },
     },
     claims: {
@@ -185,17 +191,23 @@ const COPY = {
       claims: {
         what: "Cuando la carga perecedera llega dañada, recupere la pérdida del transportista o la aseguradora, a tiempo y con evidencia que se sostiene.",
         how: "Las lecturas desde dentro del contenedor, ligadas a dónde estaba en su viaje, muestran cuándo la carga salió de rango, por cuánto tiempo y si la tenía el transportista. Suply calcula los plazos de aviso y de prescripción que aplican según el país y el convenio, investigados en 99 países y revisados por abogados, y le avisa antes de que venzan. Reúne los documentos y prepara las cartas con plantillas revisadas por abogados, en un solo paquete de evidencia para el transportista, la aseguradora o el inspector. Si la evidencia apunta a otro lado, lo sabrá antes de reclamar, y nada se envía sin usted.",
+        proof: { stat: "40% → 75%", text: "Del valor reclamado, recuperado por un exportador de salmón, Noruega → Asia." },
       },
       deductions: {
         how: "Cuando un comprador paga de menos por la condición de llegada, el mismo registro que gana un reclamo le responde. Las lecturas desde dentro del envío, ligadas a cada etapa del viaje, muestran si las condiciones salieron del rango acordado, por cuánto tiempo y si los tiempos coinciden con lo que encontró el receptor. Si la carga llegó bien, puede demostrarlo. Si no, sabe quién la tenía en ese momento y si la pérdida corresponde a un reclamo.",
+        proof: { stat: "60%", text: "De los descuentos de sus compradores, retirados o reducidos en una temporada, para un importador de aguacates en Londres." },
+      },
+      time: {
+        proof: { stat: "3 días → 20 min", text: "Para preparar cada paquete de reclamo, en un exportador de arándanos, Perú → EE. UU." },
       },
       demurrage: {
         what: "Cargos por contenedores retenidos más allá de sus días libres, evitados o disputados con las fechas reales.",
         how: "Los transportistas cobran por días en la terminal. Suply muestra los días que cada contenedor pasó realmente allí, antes de que llegue la factura. Cuando llega, cada día de demora, detención, almacenaje y energía para el reefer se compara con el tiempo real del contenedor en el puerto, y lo cobrado de más queda marcado con la evidencia. También muestra quién paga normalmente cada cargo según sus términos de venta, para que los costos que le corresponden a su comprador no se queden con usted.",
+        proof: { stat: "US$67k", text: "En sobrepagos de demoras, detenciones y fletes detectados en nueve meses, para un exportador de uvas, Chile → Europa." },
       },
       audit: {
         what: "Dinero de vuelta en facturas de flete que no cuadran con lo acordado o con lo que pasó, y mejores tarifas según el desempeño real de cada transportista.",
-        how: "Suba sus facturas y sus acuerdos con transportistas. Cada cargo se compara con lo acordado, las tarifas publicadas y lo que realmente le pasó al contenedor, y cada hallazgo muestra su cálculo. El mismo historial se convierte en un paquete para su reunión con cada transportista: llegadas a tiempo frente a la fecha prometida, tiempos de tránsito y problemas de temperatura bajo su custodia, ruta por ruta, con cada envío en una hoja de cálculo para que puedan revisar las cifras.",
+        how: "Suba sus facturas y sus acuerdos con transportistas. Cada cargo se compara con lo acordado, las tarifas publicadas y lo que realmente le pasó al contenedor, y cada hallazgo muestra su cálculo. Cubrimos los puertos desde los que operan nuestros clientes. El mismo historial se convierte en un paquete para su reunión con cada transportista: llegadas a tiempo frente a la fecha prometida, tiempos de tránsito y problemas de temperatura bajo su custodia, ruta por ruta, con cada envío en una hoja de cálculo para que puedan revisar las cifras.",
       },
     },
     claims: {
@@ -427,7 +439,7 @@ const VISUALS: Record<LeverId, (props: { c: Copy }) => ReactNode> = {
 
 function Outcome({ id, index, lang, c }: { id: LeverId; index: number; lang: Lang; c: Copy }) {
   const lever = SAVINGS_COPY[lang].levers[id];
-  const own = (c.sections as Partial<Record<LeverId, { what?: string; how?: string }>>)[id];
+  const own = (c.sections as Partial<Record<LeverId, { what?: string; how?: string; proof?: { stat: string; text: string } }>>)[id];
   const Icon = ICONS[id];
   const Visual = VISUALS[id];
   const flip = index % 2 === 1;
@@ -444,6 +456,12 @@ function Outcome({ id, index, lang, c }: { id: LeverId; index: number; lang: Lan
           <Reveal delay={0.1}>
             <p className="text-xl-body mt-6 text-ink">{own?.what ?? lever.what("ocean")}</p>
             <p className="text-l-body mt-5 text-gray-60">{own?.how ?? lever.how("ocean")}</p>
+            {own?.proof && (
+              <p className="mt-8 flex flex-col gap-1 border-t border-gray-20 pt-6 sm:flex-row sm:items-baseline sm:gap-4">
+                <span className="shrink-0 text-[1.75rem] leading-none tracking-[-0.03em] tabular-nums text-ink">{own.proof.stat}</span>
+                <span className="text-[0.9375rem] leading-[1.5] text-gray-60">{own.proof.text}</span>
+              </p>
+            )}
             <SmartLink
               href="/calculator"
               className="group mt-8 inline-flex items-center gap-2 border-b border-ink pb-1 text-[1rem] font-medium"

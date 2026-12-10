@@ -31,7 +31,7 @@ import { personalStory } from "../personalisation/story";
 import { countryExampleStory } from "../personalisation/exampleStory";
 import { exampleJourneyFrom, journeyFor } from "../personalisation/journey";
 import { companyCarriers } from "../personalisation/facts";
-import { COUNTRY_HINTS, DEFAULT_EXAMPLE, useVisitorCountry } from "../personalisation/countryHint";
+import { COUNTRY_HINTS, DEFAULT_EXAMPLE, IMPORTER_EXAMPLE, importMarket, useVisitorCountry } from "../personalisation/countryHint";
 import { CompanyMark } from "../personalisation/CompanyMark";
 
 const PRODUCT_SCHEMA = {
@@ -194,6 +194,25 @@ function HomeContent() {
     () => resolveView(null, { commodity: example.commodity, originCountry: example.country, mode: example.mode }),
     [example],
   );
+  // Beside it, the importer: the London avocado importer from the customer stories. Shown first where cargo mostly arrives.
+  const importerView = React.useMemo(
+    () =>
+      resolveView(null, {
+        commodity: IMPORTER_EXAMPLE.commodity,
+        mode: IMPORTER_EXAMPLE.mode,
+        fromPort: IMPORTER_EXAMPLE.fromPort,
+        toPort: IMPORTER_EXAMPLE.toPort,
+        receiving: true,
+      }),
+    [],
+  );
+  const workedExamples = React.useMemo(
+    () => [
+      { id: "exporter" as const, view: exampleView, profile: example.example },
+      { id: "importer" as const, view: importerView, profile: IMPORTER_EXAMPLE.example },
+    ],
+    [exampleView, importerView, example],
+  );
   const story = React.useMemo(() => (view ? personalStory(view, lang, t.story) : null), [view, lang, t.story]);
   const lights = React.useMemo(() => (view ? lightsFor(view, lang) : null), [view, lang]);
   // Before a website is entered: the site's story, with timelines from a typical exporter in the visitor's likely country.
@@ -245,7 +264,7 @@ function HomeContent() {
 
       {/* The brief: what we found about the company, or an example of it before they enter a website. */}
       <SectionBoundary name="brief">
-        {view?.company ? <BriefSection /> : view ? <BriefChosen view={view} /> : <BriefExample exampleView={exampleView} example={example.example} />}
+        {view?.company ? <BriefSection /> : view ? <BriefChosen view={view} /> : <BriefExample examples={workedExamples} prefer={importMarket(visitorCountry) ? "importer" : null} />}
       </SectionBoundary>
 
       {/* Without Suply / With Suply: the notice clock running, then the evidence already waiting. */}

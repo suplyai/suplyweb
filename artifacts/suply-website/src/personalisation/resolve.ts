@@ -94,6 +94,12 @@ export interface PersonalView {
   customer: { name: string; country: string | null } | null;
   /** The cargo arrives where they are: an importer, or a visitor placed at the receiving end. */
   receiving?: boolean;
+  /**
+   * Which way their cargo moves, for the wording: sending (an exporter, or a visitor who chose a product
+   * grown where they are), receiving (an importer, a retailer, or a visitor placed at the receiving end),
+   * or either when research found another role, or none.
+   */
+  role: ShipperRole;
   facts: FactRow[];
 }
 
@@ -409,8 +415,21 @@ export function resolveView(profile: CompanyProfile | null, o: Overrides): Perso
     receiving: profile
       ? profile.role?.value === "importer_distributor" || profile.role?.value === "retailer"
       : Boolean(o.receiving),
+    role: shipperRole(profile, o.receiving),
     facts,
   };
+}
+
+export type ShipperRole = "sending" | "receiving" | "either";
+
+function shipperRole(profile: CompanyProfile | null, receiving: boolean | undefined): ShipperRole {
+  if (profile) {
+    const r = profile.role?.value;
+    if (r === "importer_distributor" || r === "retailer") return "receiving";
+    if (r === "exporter" || r === "grower_exporter") return "sending";
+    return "either";
+  }
+  return receiving === true ? "receiving" : receiving === false ? "sending" : "either";
 }
 
 /** One named customer for the examples: one in the lane's destination country if possible, the company's own words before trade records. */

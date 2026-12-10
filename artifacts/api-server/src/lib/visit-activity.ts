@@ -21,6 +21,7 @@ export const EVENTS = [
   "call",
   "lang_es",
   "example_cta",
+  "example",
   "call_booked",
 ] as const;
 export type ActivityEventName = (typeof EVENTS)[number];
@@ -161,6 +162,8 @@ function describe(e: ActivityEntry): string {
       return "Switched to Spanish";
     case "example_cta":
       return "Clicked through from the example brief";
+    case "example":
+      return e.v === "importer" ? "Looked at the importer example" : "Looked at the exporter example";
     case "call_booked":
       return "Booked the call";
   }

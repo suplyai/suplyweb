@@ -124,7 +124,7 @@ function placeCargo(commodity: CommodityId, loc: VisitorLocation): Ends {
   // A country we have no ports for counts as the one its nearest port is in (Ireland as the UK).
   const here = known ?? nearPort?.country ?? nearAirport?.country ?? null;
   if (here && growsIn(commodity, here)) {
-    return { originCountry: here, fromPort: nearPort?.key, fromAirport: nearAirport?.key };
+    return { originCountry: here, fromPort: nearPort?.key, fromAirport: nearAirport?.key, receiving: false };
   }
   const supplier = mainSupplier(commodity, here);
   return {

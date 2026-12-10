@@ -51,7 +51,7 @@ const en: SavingsCopy = {
   intro:
     "Suply in each shipment gives your team the visibility to answer questions about the condition of your cargo on its way to your customers. The same data then goes to work on your margin. Because we know what happened to every shipment, where and on whose watch, your claims go to carriers and insurers with the strongest evidence, compiled in minutes instead of days. Then come dwell and demurrage charges, freight bills and carrier performance: smaller, but they add up. That financial return never came with buying a thermograph. Start from conservative assumptions, then put in your own numbers.",
   basics: "Your shipments",
-  whatYouShip: "What you ship",
+  whatYouShip: "Your product",
   howItMoves: "How it moves",
   shipmentsPerYear: (loads) => `${cap(loads)} per year`,
   cargoValue: (load) => `Cargo value per ${load}`,
@@ -68,7 +68,7 @@ const en: SavingsCopy = {
       title: () => "Recover more on cargo claims",
       what: () => "The extra that carriers and insurers pay on your damage claims, because your evidence is complete and on time.",
       how: () =>
-        "For years, the carrier and the insurer have had better records than you. Now you have the better record. When a load arrives damaged, Suply puts the claim pack together for you: temperature readings, alarms, power and set-point records, port events and who had the cargo at each moment, compiled with AI into the evidence carriers and insurers act on. It's ready in minutes, well inside the carrier's notice window, so more claims settle and at a better rate. Carriers still settle for a fraction of the cargo's value, so we count only the extra.",
+        "For years, the carrier and the insurer have had better records than you. Now you have the better record. When a load arrives damaged, Suply puts the claim pack together for you: temperature readings, alarms, power and set-point records, port events and who had the cargo at each moment, in one evidence pack carriers and insurers act on, with letters drafted from lawyer-reviewed templates. It's ready in minutes, well inside the carrier's notice window, so more claims settle and at a better rate. Carriers still settle for a fraction of the cargo's value, so we count only the extra.",
     },
     deductions: {
       title: () => "Reduce buyer deductions",
@@ -151,7 +151,7 @@ const es: SavingsCopy = {
   intro:
     "Suply en cada envío le da a su equipo la visibilidad para responder preguntas sobre la condición de su carga camino a sus clientes. Esos mismos datos trabajan después para su margen. Como sabemos qué le pasó a cada envío, dónde y bajo la custodia de quién, sus reclamos llegan a transportistas y aseguradoras con la evidencia más sólida, armada en minutos en lugar de días. Después vienen los cargos por tiempos de espera y demoras, las facturas de flete y el desempeño de los transportistas: menores, pero suman. Ese retorno financiero nunca vino con la compra de un termógrafo. Parta de supuestos conservadores y luego ponga sus propias cifras.",
   basics: "Sus envíos",
-  whatYouShip: "Qué envía",
+  whatYouShip: "Su producto",
   howItMoves: "Cómo se mueve",
   shipmentsPerYear: (loads) => `${cap(loads)} al año`,
   cargoValue: (load) => `Valor de la carga por ${load}`,
@@ -168,7 +168,7 @@ const es: SavingsCopy = {
       title: () => "Recupere más en reclamos de carga",
       what: () => "Lo adicional que transportistas y aseguradoras pagan en sus reclamos por daños, porque su evidencia está completa y a tiempo.",
       how: () =>
-        "Durante años, el transportista y la aseguradora han tenido mejores registros que usted. Ahora el mejor registro es el suyo. Cuando una carga llega dañada, Suply arma el paquete de reclamo por usted: lecturas de temperatura, alarmas, registros de energía y temperatura programada, eventos portuarios y quién tenía la carga en cada momento, compilados con IA en la evidencia que transportistas y aseguradoras toman en serio. Está listo en minutos, muy dentro del plazo de aviso del transportista, así que más reclamos se pagan y a mejor tasa. Los transportistas pagan solo una fracción del valor de la carga, así que contamos solo ese extra.",
+        "Durante años, el transportista y la aseguradora han tenido mejores registros que usted. Ahora el mejor registro es el suyo. Cuando una carga llega dañada, Suply arma el paquete de reclamo por usted: lecturas de temperatura, alarmas, registros de energía y temperatura programada, eventos portuarios y quién tenía la carga en cada momento, en un solo paquete de evidencia que transportistas y aseguradoras toman en serio, con cartas preparadas a partir de plantillas revisadas por abogados. Está listo en minutos, muy dentro del plazo de aviso del transportista, así que más reclamos se pagan y a mejor tasa. Los transportistas pagan solo una fracción del valor de la carga, así que contamos solo ese extra.",
     },
     deductions: {
       title: () => "Reduzca los descuentos del comprador",

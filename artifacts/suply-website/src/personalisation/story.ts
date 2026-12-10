@@ -10,7 +10,7 @@ import type { StoryChainItem, StoryContent, StoryStage } from "../components/Shi
 import { LOAD_NOUN } from "./commodities";
 import { countryName, placeName } from "./geo";
 import { commodityNoun, laneEnds, shipmentsNoun } from "./labels";
-import type { PersonalView } from "./resolve";
+import type { PersonalView, ShipperRole } from "./resolve";
 import type { Mode } from "./types";
 
 type Lang = "en" | "es";
@@ -44,6 +44,8 @@ interface Ctx {
   /** Where that load arrives: the customer's country (or its port on the lane), else the lane's destination. */
   arrival: string | null;
   hi: string;
+  /** Which way their cargo moves: the claim is told from their side of it. */
+  role: ShipperRole;
 }
 
 function context(view: PersonalView, lang: Lang): Ctx {
@@ -66,6 +68,7 @@ function context(view: PersonalView, lang: Lang): Ctx {
     hi: lang === "es" ? String(view.preset.range[1]).replace(".", ",") : String(view.preset.range[1]),
     customer: view.customer?.name ?? null,
     arrival: arrivalPlace(view, lane, lang),
+    role: view.role,
   };
 }
 
@@ -91,6 +94,29 @@ function claimLeadEn(x: Ctx): string {
   return `Say the receiver reports ${x.issue}.`;
 }
 
+/** An importer's side: the load reaches them. */
+function inboundLeadEn(x: Ctx): string {
+  const load = `${article(x.load)} ${x.load}`;
+  const from = x.origin ? ` from ${x.origin}` : "";
+  return x.dest ? `Say ${load}${from} reaches ${x.dest} and your team finds ${x.issue}.` : `Say ${load}${from} arrives and your team finds ${x.issue}.`;
+}
+
+function inboundLeadEs(x: Ctx): string {
+  const from = x.origin ? ` desde ${x.origin}` : "";
+  return x.dest ? `Suponga que un ${x.load}${from} llega a ${x.dest} y su equipo encuentra ${x.issue}.` : `Suponga que un ${x.load}${from} llega y su equipo encuentra ${x.issue}.`;
+}
+
+/** Neither side assumed: someone receives it out of condition. */
+function neutralLeadEn(x: Ctx): string {
+  const place = x.arrival ?? x.dest;
+  return place ? `Say ${article(x.load)} ${x.load} reaches ${place} and the receiver reports ${x.issue}.` : `Say the receiver reports ${x.issue}.`;
+}
+
+function neutralLeadEs(x: Ctx): string {
+  const place = x.arrival ?? x.dest;
+  return place ? `Suponga que un ${x.load} llega a ${place} y el receptor reporta ${x.issue}.` : `Suponga que el receptor reporta ${x.issue}.`;
+}
+
 function claimLeadEs(x: Ctx): string {
   if (x.customer) return `Suponga que un ${x.load} para ${x.customer} llega${x.arrival ? ` a ${x.arrival}` : ""} y el receptor reporta ${x.issue}.`;
   if (x.arrival) return `Suponga que un ${x.load} llega a su cliente en ${x.arrival} y el receptor reporta ${x.issue}.`;
@@ -98,6 +124,77 @@ function claimLeadEs(x: Ctx): string {
 }
 
 const markIf = (text: string, company: string | null): StoryChainItem => (company ? { text, mark: true } : text);
+
+/** The Claim stage from their side: an exporter answers a buyer, an importer backs a loss, anyone else settles on the facts. */
+function claimEn(x: Ctx): Pick<StoryStage, "short" | "chainLabel" | "chain"> {
+  if (x.role === "receiving")
+    return {
+      short: `${inboundLeadEn(x)} You'll see when conditions changed and who had the cargo at the time: your supplier, the carrier or the terminal. The loss is backed by independent records, not the supplier's own report, so a claim or a supplier dispute is settled on the facts.`,
+      chainLabel: "Example",
+      chain: [
+        x.dest ? `Arrival inspection at ${x.dest} finds ${x.issue}` : `Arrival inspection finds ${x.issue}`,
+        "The record shows when conditions changed, and who had the cargo",
+        "Out of range before loading: take it up with your supplier, with independent records",
+        "It went wrong on the carrier's leg: claim pack ready in minutes, inside the notice window.",
+      ],
+    };
+  if (x.role === "either")
+    return {
+      short: `${neutralLeadEn(x)} You'll see what happened and who had custody at the time. Use the same evidence to support a claim, assess a deduction or resolve a dispute with a supplier, customer or carrier.`,
+      chainLabel: "Example",
+      chain: [
+        x.arrival ?? x.dest ? `Receiver in ${x.arrival ?? x.dest} reports ${x.issue}` : `The receiver reports ${x.issue}`,
+        "The record is checked against what the receiver found",
+        "It shows who had the cargo when conditions changed",
+        "It went wrong on the carrier's leg: claim pack ready in minutes, inside the notice window.",
+      ],
+    };
+  return {
+    short: `${claimLeadEn(x)} If the buyer pays short, you both see the same record: you'll know whether to accept it, and it's settled on the facts, with the relationship intact. If the carrier's at fault, you'll have the strongest evidence in minutes, and more of the claim is paid.`,
+    chainLabel: "Example",
+    chain: [
+      x.arrival ? `Receiver in ${x.arrival} reports ${x.issue} and the buyer deducts` : `The receiver reports ${x.issue} and the buyer deducts`,
+      "The record is checked against what the receiver found",
+      "Conditions held while you were responsible: you know what evidence to ask for before you accept the deduction",
+      "It went wrong on the carrier's leg: claim pack ready in minutes, inside the notice window.",
+    ],
+  };
+}
+
+function claimEs(x: Ctx): Pick<StoryStage, "short" | "chainLabel" | "chain"> {
+  if (x.role === "receiving")
+    return {
+      short: `${inboundLeadEs(x)} Verá cuándo cambiaron las condiciones y quién tenía la carga en ese momento: su proveedor, el transportista o la terminal. La pérdida se respalda con registros independientes, no con el informe del propio proveedor, así que un reclamo o una disputa con el proveedor se resuelve con los hechos.`,
+      chainLabel: "Ejemplo",
+      chain: [
+        x.dest ? `La inspección a la llegada a ${x.dest} encuentra ${x.issue}` : `La inspección a la llegada encuentra ${x.issue}`,
+        "El registro muestra cuándo cambiaron las condiciones y quién tenía la carga",
+        "Fuera de rango antes de embarcar: plantéelo a su proveedor, con registros independientes",
+        "Falló en el tramo del transportista: paquete de reclamo listo en minutos, dentro del plazo de aviso.",
+      ],
+    };
+  if (x.role === "either")
+    return {
+      short: `${neutralLeadEs(x)} Verá qué pasó y quién tenía la custodia en ese momento. Use la misma evidencia para respaldar un reclamo, evaluar un descuento o resolver una disputa con un proveedor, un cliente o un transportista.`,
+      chainLabel: "Ejemplo",
+      chain: [
+        x.arrival ?? x.dest ? `El receptor en ${x.arrival ?? x.dest} reporta ${x.issue}` : `El receptor reporta ${x.issue}`,
+        "El registro se contrasta con lo que encontró el receptor",
+        "Muestra quién tenía la carga cuando cambiaron las condiciones",
+        "Falló en el tramo del transportista: paquete de reclamo listo en minutos, dentro del plazo de aviso.",
+      ],
+    };
+  return {
+    short: `${claimLeadEs(x)} Si el comprador paga de menos, ambos ven el mismo registro: sabrá si debe aceptarlo y se resolverá con los hechos, cuidando la relación. Si la culpa es del transportista, tendrá la evidencia más sólida en minutos y se pagará más del reclamo.`,
+    chainLabel: "Ejemplo",
+    chain: [
+      x.arrival ? `El receptor en ${x.arrival} reporta ${x.issue} y el comprador descuenta` : `El receptor reporta ${x.issue} y el comprador descuenta`,
+      "El registro se contrasta con lo que encontró el receptor",
+      "Las condiciones se mantuvieron mientras la carga era su responsabilidad: usted sabe qué evidencia pedir antes de aceptar el descuento",
+      "Falló en el tramo del transportista: paquete de reclamo listo en minutos, dentro del plazo de aviso.",
+    ],
+  };
+}
 
 function en(x: Ctx, base: BaseStory): PersonalStory {
   const [analyze, audit, compare, claim] = base.stages;
@@ -112,10 +209,13 @@ function en(x: Ctx, base: BaseStory): PersonalStory {
   const stages: StoryStage[] = [
     {
       ...analyze,
-      short: `See where delays, temperature exposure and operational failures are costing your ${x.shipments} quality and price${route}.`,
+      short:
+        x.role === "receiving"
+          ? `See which of your inbound ${x.shipments}${route} are arriving late or out of condition, so inspections go where they're needed.`
+          : `See where delays, temperature exposure and operational failures are costing your ${x.shipments} quality and price${route}.`,
       chainLabel: "Example timeline",
       chain: [
-        markIf(x.company ? `${loaded} at ${x.company}` : loaded, x.company),
+        x.role === "receiving" ? `${loaded} at your supplier` : markIf(x.company ? `${loaded} at ${x.company}` : loaded, x.company),
         {
           ocean: x.originPort ? `Loaded on vessel at ${x.originPort}` : "Loaded on vessel",
           air: x.originPort ? `Loaded on aircraft at ${x.originPort}` : "Loaded on aircraft",
@@ -127,7 +227,9 @@ function en(x: Ctx, base: BaseStory): PersonalStory {
           road: "Wait at the border",
         }[x.mode],
         `Temperature above ${x.hi} °C`,
-        `Loss driver identified: excessive dwell + temperature exposure behind ${x.issue}`,
+        x.role === "receiving"
+          ? `Flagged for inspection on arrival: excessive dwell + temperature exposure behind ${x.issue}`
+          : `Loss driver identified: excessive dwell + temperature exposure behind ${x.issue}`,
       ],
       takeaway: "Act while the cargo's still moving.",
     },
@@ -166,23 +268,18 @@ function en(x: Ctx, base: BaseStory): PersonalStory {
       ],
       takeaway: "When it's time to talk rates, bring the receipts.",
     },
-    {
-      ...claim,
-      short: `${claimLeadEn(x)} If the buyer pays short, you both see the same record: you'll know whether to accept it, and it's settled on the facts, with the relationship intact. If the carrier's at fault, you'll have the strongest evidence in minutes, and more of the claim is paid.`,
-      chainLabel: "Example",
-      chain: [
-        x.arrival ? `Receiver in ${x.arrival} reports ${x.issue} and the buyer deducts` : `The receiver reports ${x.issue} and the buyer deducts`,
-        "The record is checked against what the receiver found",
-        "Conditions held while you were responsible: you know what evidence to ask for before you accept the deduction",
-        "It went wrong on the carrier's leg: claim pack ready in minutes, sent inside the notice window.",
-      ],
-      takeaway: "Get your evidence in before the claims window slams shut.",
-    },
+    { ...claim, ...claimEn(x), takeaway: "Get your evidence in before the claims window slams shut." },
   ];
   const box = { ocean: "container", air: "shipment", road: "truck" }[x.mode];
   return {
     headline: `Others monitor your ${x.shipments}.\nWe protect their value.`,
-    sub: `For years, the thermograph has been treated as a consumable. Put one in the ${box}, get a graph at the other end. Suply works while your cargo is still moving. It follows every shipment in real time, on any lane in the world, and finds where your margin is leaking as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to answer a buyer's deduction or recover a loss from the carrier.`,
+    sub: `For years, the thermograph has been treated as a consumable. Put one in the ${box}, get a graph at the other end. Suply works while your cargo is still moving. It follows every shipment in real time, on any lane in the world, and finds where your margin is leaking as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and ${
+      {
+        sending: "the evidence to answer a buyer's deduction or recover a loss from the carrier",
+        receiving: "independent evidence to back a loss with your supplier or the carrier",
+        either: "the evidence to settle a claim, a deduction or a dispute with a supplier, customer or carrier",
+      }[x.role]
+    }.`,
     stages,
     outcomesLabel: base.outcomesLabel,
     outcomes: base.outcomes,
@@ -202,10 +299,13 @@ function es(x: Ctx, base: BaseStory): PersonalStory {
   const stages: StoryStage[] = [
     {
       ...analyze,
-      short: `Descubra dónde los retrasos, la exposición a temperaturas y las fallas operativas le cuestan calidad y precio a sus ${x.shipments}${route}.`,
+      short:
+        x.role === "receiving"
+          ? `Vea cuáles de sus ${x.shipments} entrantes${route} llegan tarde o en mal estado, para que las inspecciones vayan donde se necesitan.`
+          : `Descubra dónde los retrasos, la exposición a temperaturas y las fallas operativas le cuestan calidad y precio a sus ${x.shipments}${route}.`,
       chainLabel: "Línea de tiempo de ejemplo",
       chain: [
-        markIf(x.company ? `${loaded} en ${x.company}` : loaded, x.company),
+        x.role === "receiving" ? `${loaded} donde su proveedor` : markIf(x.company ? `${loaded} en ${x.company}` : loaded, x.company),
         {
           ocean: x.originPort ? `Embarcado en el buque en ${x.originPort}` : "Embarcado en el buque",
           air: x.originPort ? `Embarcado en el avión en ${x.originPort}` : "Embarcado en el avión",
@@ -217,7 +317,9 @@ function es(x: Ctx, base: BaseStory): PersonalStory {
           road: "Espera en la frontera",
         }[x.mode],
         `Temperatura por encima de ${x.hi} °C`,
-        `Causa de ${x.issue} identificada: tiempo de espera excesivo + exposición a temperaturas`,
+        x.role === "receiving"
+          ? `Marcado para inspección a la llegada: tiempo de espera excesivo + exposición a temperaturas detrás de ${x.issue}`
+          : `Causa de ${x.issue} identificada: tiempo de espera excesivo + exposición a temperaturas`,
       ],
       takeaway: "Actúe mientras la carga aún está en movimiento.",
     },
@@ -260,23 +362,18 @@ function es(x: Ctx, base: BaseStory): PersonalStory {
       ],
       takeaway: "Cuando llegue el momento de negociar tarifas, llegue con las pruebas en la mano.",
     },
-    {
-      ...claim,
-      short: `${claimLeadEs(x)} Si el comprador paga de menos, ambos ven el mismo registro: sabrá si debe aceptarlo y se resolverá con los hechos, cuidando la relación. Si la culpa es del transportista, tendrá la evidencia más sólida en minutos y se pagará más del reclamo.`,
-      chainLabel: "Ejemplo",
-      chain: [
-        x.arrival ? `El receptor en ${x.arrival} reporta ${x.issue} y el comprador descuenta` : `El receptor reporta ${x.issue} y el comprador descuenta`,
-        "El registro se contrasta con lo que encontró el receptor",
-        "Las condiciones se mantuvieron mientras la carga era su responsabilidad: usted sabe qué evidencia pedir antes de aceptar el descuento",
-        "Falló en el tramo del transportista: paquete de reclamo listo en minutos, enviado dentro del plazo de aviso.",
-      ],
-      takeaway: "Presente su evidencia antes de que se cierre de golpe el plazo de reclamo.",
-    },
+    { ...claim, ...claimEs(x), takeaway: "Presente su evidencia antes de que se cierre de golpe el plazo de reclamo." },
   ];
   const box = { ocean: "el contenedor", air: "el envío", road: "el camión" }[x.mode];
   return {
     headline: `Otros monitorean sus ${x.shipments}.\nNosotros protegemos su valor.`,
-    sub: `Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en ${box} y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Sigue cada envío en tiempo real, en cualquier ruta del mundo, y detecta en el momento dónde se escapa su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para responder a un descuento del comprador o recuperar del transportista una pérdida.`,
+    sub: `Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en ${box} y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Sigue cada envío en tiempo real, en cualquier ruta del mundo, y detecta en el momento dónde se escapa su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y ${
+      {
+        sending: "la evidencia para responder a un descuento del comprador o recuperar del transportista una pérdida",
+        receiving: "evidencia independiente para respaldar una pérdida ante su proveedor o el transportista",
+        either: "la evidencia para resolver un reclamo, un descuento o una disputa con un proveedor, un cliente o un transportista",
+      }[x.role]
+    }.`,
     stages,
     outcomesLabel: base.outcomesLabel,
     outcomes: base.outcomes,
