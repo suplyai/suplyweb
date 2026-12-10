@@ -8,7 +8,6 @@ import { Layout, stripArrow } from "@/components/site/Layout";
 import { Button, openCal } from "@/components/site/primitives";
 import { Parallax, Reveal, SplitReveal } from "@/components/site/motion";
 import { HeroMedia } from "@/components/home/HeroMedia";
-import { TraceCard } from "@/components/home/HeroTelemetry";
 import { WorldMap } from "@/components/home/WorldMap";
 import { SectionBoundary } from "@/components/home/SectionBoundary";
 import { LightsOn, lightsFor } from "../components/LightsOn";
@@ -263,8 +262,6 @@ function HomeContent() {
     view?.company ? <CompanyMark favicon={view.company.favicon} initial={view.company.initial} size={size} /> : undefined;
 
   const heroImages = React.useMemo(() => (view ? [MODE_IMAGE[view.mode]] : HERO_IMAGES), [view]);
-  const heroMode = view?.mode === "air" ? "air" : "ocean";
-  const signals = heroMode === "air" ? t.intel.signalAir : t.intel.signalOcean;
 
   return (
     <Layout>
@@ -277,7 +274,6 @@ function HomeContent() {
           alt=""
           className="min-h-[calc(100svh-var(--header-h)-1rem)]"
           contentClassName="lg:col-span-9"
-          aside={<TraceCard label={signals[0]} caption={(heroMode === "air" ? t.intel.suplyWayAir : t.intel.suplyWayOcean)[1]} live={t.connectedRecord.live} />}
         >
           <SplitReveal
             as="h1"

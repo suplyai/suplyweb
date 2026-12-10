@@ -13,14 +13,12 @@ export function HeroMedia({
   images,
   alt,
   children,
-  aside,
   className,
   contentClassName,
 }: {
   images: string[];
   alt: string;
   children?: ReactNode;
-  aside?: ReactNode;
   className?: string;
   /** Column classes for the content, replacing the default half width. */
   contentClassName?: string;
@@ -89,7 +87,6 @@ export function HeroMedia({
       </motion.div>
       <div className="relative z-[2] grid flex-1 min-h-[34rem] md:min-h-[40rem] lg:min-h-[46rem] grid-cols-1 lg:grid-cols-12 items-end gap-6 px-4 pb-5 pt-[12rem] sm:px-6 sm:pb-8 md:px-[calc(3.5%+1.75rem)] md:pb-14 lg:pb-16 lg:pt-14">
         <div className={contentClassName ?? "lg:col-span-6 xl:col-span-5"}>{children}</div>
-        {aside && <div className="pointer-events-none hidden lg:absolute lg:bottom-16 lg:right-[calc(3.5%+1.75rem)] lg:flex flex-col items-end gap-4 [&>*]:pointer-events-auto">{aside}</div>}
       </div>
     </div>
   );

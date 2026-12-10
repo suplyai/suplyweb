@@ -70,7 +70,7 @@ Headlines are sentence case. Copy written in capitals for the old design ("THE T
 
 The order follows the live site: hero with the company-website field as its one action, the brief (`src/brief/`: an example before a website is entered, the company's brief after a lookup, or the chosen cargo), Without / With Suply (`LightsOn`), the journey (`LocationJourney` + `JourneyTrace`), the four stages (`ShipmentStory`), the pilot plan, the founders, the product marquee, the device, customer stories and the close. Sections the live site hides at the client's request (device network, AI integration, pricing, "from data to decisions", arrival report, connected record, objections) are not rendered; their components remain.
 
-- `components/home/HeroMedia.tsx`: the framed hero photo (cross-fades, widens on scroll); `HeroTelemetry.tsx`: the floating live trace card; `WorldMap.tsx`: the animated dotted map with moving shipments (canvas, still under reduced motion).
+- `components/home/HeroMedia.tsx`: the framed hero photo (cross-fades, widens on scroll), with no cards over it; `WorldMap.tsx`: the animated dotted map with moving shipments (canvas, still under reduced motion).
 - `components/home/SectionBoundary.tsx` wraps the AI-driven sections, so a malformed company profile costs one section, not the page.
 - `PersonaliseEntry` (the website field) is designed for the dark hero photo.
 
