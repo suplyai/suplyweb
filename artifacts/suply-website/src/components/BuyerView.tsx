@@ -65,7 +65,6 @@ function copyFor(lang: Lang, o: { side: Side; ocean: boolean; country: string | 
         `Menos correos de «¿dónde está el ${ocean ? "contenedor" : "envío"}?».`,
         "Todos trabajan con el mismo registro, no con capturas reenviadas.",
       ],
-      kept: "Los paquetes de reclamo y los costos quedan con su equipo, salvo que usted decida compartirlos.",
     };
     if (side === "receiving")
       return {
@@ -146,7 +145,6 @@ function copyFor(lang: Lang, o: { side: Side; ocean: boolean; country: string | 
       `Fewer “where’s the ${ocean ? "container" : "shipment"}?” emails.`,
       "Everyone works from the same record, not forwarded screenshots.",
     ],
-    kept: "Claim packs and costs stay with your team unless you choose to share them.",
   };
   if (side === "receiving")
     return {
@@ -338,7 +336,6 @@ export function BuyerView({ trace, buyer, companyShort }: { trace: JourneyTrace;
                 );
               })}
             </ol>
-            <p className="mt-5 text-sm leading-[1.5] text-gray-60">{c.kept}</p>
           </div>
         </div>
       </div>
