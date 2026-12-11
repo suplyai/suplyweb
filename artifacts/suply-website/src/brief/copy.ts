@@ -94,8 +94,8 @@ const en = {
       "Claims take days to build, miss the notice window and get settled on the carrier's version of events",
       "Then it goes in the bin, and so does the money it could have recovered",
     ],
-    newTitle: "What Suply does with the same moment",
-    newBody: "It still answers the quality question. Then it puts the facts on your side, because it knows what happened, where and on whose watch.",
+    newTitle: "Put Suply to work in the same shipment",
+    newBody: "It still answers the quality question. Then it goes looking for margin to recover, and puts the facts on your side, because it knows what happened, where and on whose watch.",
     newPoints: [
       "Live readings and alerts while there's still time to act",
       "Every port, vessel and handover on one timeline",
@@ -315,7 +315,7 @@ const es: Copy = {
       "Luego va a la basura, y con él el dinero que podría haber recuperado",
     ],
     newTitle: "Lo que hace Suply con ese mismo momento",
-    newBody: "Sigue respondiendo la pregunta de calidad. Y luego pone los hechos de su lado, porque sabe qué pasó, dónde y bajo la custodia de quién.",
+    newBody: "Sigue respondiendo la pregunta de calidad. Y luego busca margen que recuperar y pone los hechos de su lado, porque sabe qué pasó, dónde y bajo la custodia de quién.",
     newPoints: [
       "Lecturas y alertas en vivo, cuando aún hay tiempo de actuar",
       "Cada puerto, buque y traspaso en una sola línea de tiempo",

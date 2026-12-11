@@ -52,8 +52,8 @@ export const productGroup: NavGroup = {
   id: "product",
   label: { en: "Product", es: "Producto" },
   intro: {
-    en: "Others sell you a thermograph and a graph. Suply finds where your margin leaks, and helps you get it back.",
-    es: "Otros le venden un termógrafo y un gráfico. Suply encuentra dónde se escapa su margen y le ayuda a recuperarlo.",
+    en: "Others sell you a thermograph and a graph. Put Suply to work in your shipments, and it finds where your margin leaks and helps you get it back.",
+    es: "Otros le venden un termógrafo y un gráfico. Ponga a Suply a trabajar en sus envíos, y encontrará dónde se escapa su margen y le ayudará a recuperarlo.",
   },
   overview: { label: { en: "All outcomes", es: "Todos los resultados" }, href: "/outcomes", hrefEs: "/es/outcomes" },
   // The six outcomes are the calculator's lines, in the same order.

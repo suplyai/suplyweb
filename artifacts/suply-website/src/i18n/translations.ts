@@ -120,7 +120,7 @@ const en = {
   story: {
     label: "From data to action",
     headline: "Others monitor your cargo.\nWe protect its value.",
-    sub: "For years, the thermograph has been treated as a consumable. Put one in the container, get a graph at the other end. Suply works while your cargo is still moving. It follows every shipment in real time, on any lane in the world, and finds where your margin is leaking as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to settle a claim, a deduction or a dispute with a supplier, customer or carrier.",
+    sub: "For years, the thermograph has been treated as a consumable. Put one in the container, get a graph at the other end. Put Suply to work in your shipments instead. It follows every one in real time, on any lane in the world, and goes looking for the margin you're losing while your cargo is still moving: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and the evidence to settle a claim, a deduction or a dispute with a supplier, customer or carrier.",
     stages: [
       {
         num: "01",
@@ -255,7 +255,7 @@ const en = {
   },
   cta: {
     headline: "Tell us about your shipments.",
-    body: "Your cargo. Your lanes. The losses you're tired of writing off. We'll show you what Suply looks like for your business.",
+    body: "Your cargo. Your lanes. The losses you're tired of writing off. We'll show you what Suply finds when you put it to work in your shipments.",
     talkToUs: "Talk to us \u2192",
   },
   customerStories: {
@@ -685,7 +685,7 @@ const es: typeof en = {
   story: {
     label: "De datos a acción",
     headline: "Otros monitorean su carga.\nNosotros protegemos su valor.",
-    sub: "Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en el contenedor y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Sigue cada envío en tiempo real, en cualquier ruta del mundo, y detecta en el momento dónde se escapa su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para resolver un reclamo, un descuento o una disputa con un proveedor, un cliente o un transportista.",
+    sub: "Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en el contenedor y se recibe una gráfica en destino. En cambio, ponga a Suply a trabajar en sus envíos. Sigue cada uno en tiempo real, en cualquier ruta del mundo, y busca el margen que está perdiendo mientras su carga todavía está en movimiento: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y la evidencia para resolver un reclamo, un descuento o una disputa con un proveedor, un cliente o un transportista.",
     stages: [
       {
         num: "01",
@@ -820,7 +820,7 @@ const es: typeof en = {
   },
   cta: {
     headline: "Cuéntenos sobre sus envíos.",
-    body: "Su carga. Sus rutas. Las p\u00e9rdidas que ya no quiere tener que explicar. Le mostraremos c\u00f3mo es Suply para su negocio.",
+    body: "Su carga. Sus rutas. Las p\u00e9rdidas que ya no quiere tener que explicar. Le mostraremos lo que Suply encuentra cuando lo pone a trabajar en sus envíos.",
     talkToUs: "Hable con nosotros \u2192",
   },
   customerStories: {

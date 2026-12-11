@@ -273,7 +273,7 @@ function en(x: Ctx, base: BaseStory): PersonalStory {
   const box = { ocean: "container", air: "shipment", road: "truck" }[x.mode];
   return {
     headline: `Others monitor your ${x.shipments}.\nWe protect their value.`,
-    sub: `For years, the thermograph has been treated as a consumable. Put one in the ${box}, get a graph at the other end. Suply works while your cargo is still moving. It follows every shipment in real time, on any lane in the world, and finds where your margin is leaking as it happens: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and ${
+    sub: `For years, the thermograph has been treated as a consumable. Put one in the ${box}, get a graph at the other end. Put Suply to work in your ${x.shipments} instead. It follows every one in real time, on any lane in the world, and goes looking for the margin you're losing while your cargo is still moving: problems you can still act on, freight charges you shouldn't pay, carriers that aren't performing, and ${
       {
         sending: "the evidence to answer a buyer's deduction or recover a loss from the carrier",
         receiving: "independent evidence to back a loss with your supplier or the carrier",
@@ -367,7 +367,7 @@ function es(x: Ctx, base: BaseStory): PersonalStory {
   const box = { ocean: "el contenedor", air: "el envío", road: "el camión" }[x.mode];
   return {
     headline: `Otros monitorean sus ${x.shipments}.\nNosotros protegemos su valor.`,
-    sub: `Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en ${box} y se recibe una gráfica en destino. Suply trabaja mientras su carga todavía está en movimiento. Sigue cada envío en tiempo real, en cualquier ruta del mundo, y detecta en el momento dónde se escapa su margen: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y ${
+    sub: `Durante años, el termógrafo se ha tratado como un consumible. Se pone uno en ${box} y se recibe una gráfica en destino. En cambio, ponga a Suply a trabajar en sus ${x.shipments}. Sigue cada uno en tiempo real, en cualquier ruta del mundo, y busca el margen que está perdiendo mientras su carga todavía está en movimiento: problemas en los que todavía puede actuar, cargos de flete que no debería pagar, transportistas que no cumplen y ${
       {
         sending: "la evidencia para responder a un descuento del comprador o recuperar del transportista una pérdida",
         receiving: "evidencia independiente para respaldar una pérdida ante su proveedor o el transportista",

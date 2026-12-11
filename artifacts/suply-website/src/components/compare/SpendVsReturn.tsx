@@ -20,7 +20,7 @@ const COPY = {
   en: {
     title: "The same spend on hardware.\nA very different return.",
     intro:
-      "For years, loggers have gone into shipments as a cost: an expensive consumable, bought, packed and thrown away, with little thought for what it gives back. Suply costs about the same in hardware. The difference is what comes back to you.",
+      "For years, loggers have gone into shipments as a cost: an expensive consumable, bought, packed and thrown away, with little thought for what it gives back. Suply costs about the same in hardware, but it goes to work in your shipments, looking for margin to recover. That's what comes back to you.",
     cargo: "Cargo",
     volume: "Containers a year",
     spend: "Spent on hardware",
@@ -32,7 +32,7 @@ const COPY = {
       suply: {
         name: "Suply",
         price: "About the same as a real-time tracker",
-        note: "Found in claims, buyer deductions, team time, port charges and freight bills.",
+        note: "Found in claims, buyer deductions, team time, port charges, freight bills and carrier rates.",
       },
     },
     nothing: "Little or nothing",
@@ -43,7 +43,7 @@ const COPY = {
   es: {
     title: "El mismo gasto en hardware.\nUn retorno muy distinto.",
     intro:
-      "Durante años, los registradores han viajado en los envíos como un costo: un consumible caro que se compra, se empaca y se tira, sin pensar mucho en lo que devuelve. Suply cuesta más o menos lo mismo en hardware. La diferencia es lo que vuelve a usted.",
+      "Durante años, los registradores han viajado en los envíos como un costo: un consumible caro que se compra, se empaca y se tira, sin pensar mucho en lo que devuelve. Suply cuesta más o menos lo mismo en hardware, pero se pone a trabajar en sus envíos, buscando margen que recuperar. Eso es lo que vuelve a usted.",
     cargo: "Carga",
     volume: "Contenedores al año",
     spend: "Gasto en hardware",
@@ -55,7 +55,7 @@ const COPY = {
       suply: {
         name: "Suply",
         price: "Más o menos lo mismo que un rastreador en tiempo real",
-        note: "En reclamos, descuentos de compradores, tiempo del equipo, cargos portuarios y facturas de flete.",
+        note: "En reclamos, descuentos de compradores, tiempo del equipo, cargos portuarios, facturas de flete y tarifas de transporte.",
       },
     },
     nothing: "Poco o nada",

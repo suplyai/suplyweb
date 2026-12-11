@@ -86,7 +86,7 @@ const ICONS: Record<LeverId, LucideIcon> = {
 const COPY = {
   en: {
     title: "Outcomes: recover claims, deductions, fees and overcharges | Suply",
-    meta: "Others sell you a thermograph and a graph. Suply finds where your margin leaks in real time, on cargo claims, buyer deductions, demurrage and detention, freight bills and staff time, and helps you get it back.",
+    meta: "Others sell you a thermograph and a graph. Suply finds where your margin leaks in real time, on cargo claims, buyer deductions, demurrage and detention, freight bills, carrier rates and staff time, and helps you get it back.",
     headline: "Others give you a graph.\nWe get your margin back.",
     intro:
       "A thermograph gives you a graph. A tracker, a map if you're lucky. For Suply, that's the start. We understand the vessel, the carrier milestones, the physics of the cold chain and the biology of what you ship, so we can tell you what happened to your cargo, where, how and who's responsible. Then we find where you're leaking cash, and help you get it back.",
@@ -146,8 +146,8 @@ const COPY = {
     calcLink: "Calculate it for your shipments",
     statement:
       "Yes, we give you the condition of your cargo. Yes, what happened, where, how and who's responsible. But most importantly, we find where you're leaking cash, and help you get it back.",
-    ctaTitle: "What could your shipments be giving back?",
-    ctaSub: "Start from conservative assumptions, then put in your own numbers.",
+    ctaTitle: "Put Suply to work in your shipments.",
+    ctaSub: "See what they could be giving back. Start from conservative assumptions, then put in your own numbers.",
     ctaCalc: "Open the calculator",
     sections: {
       claims: {
@@ -247,7 +247,7 @@ const COPY = {
   },
   es: {
     title: "Resultados: recupere reclamos, descuentos, cargos y sobrecargos | Suply",
-    meta: "Otros le venden un termógrafo y un gráfico. Suply encuentra en tiempo real dónde se escapa su margen, en reclamos de carga, descuentos del comprador, demoras y detenciones, facturas de flete y tiempo de su equipo, y le ayuda a recuperarlo.",
+    meta: "Otros le venden un termógrafo y un gráfico. Suply encuentra en tiempo real dónde se escapa su margen, en reclamos de carga, descuentos del comprador, demoras y detenciones, facturas de flete, tarifas de transporte y tiempo de su equipo, y le ayuda a recuperarlo.",
     headline: "Otros le dan un gráfico.\nNosotros recuperamos su margen.",
     intro:
       "Un termógrafo le da un gráfico. Un rastreador, un mapa si tiene suerte. Para Suply, ese es el punto de partida. Entendemos el buque, los hitos del transportista, la física de la cadena de frío y la biología de lo que envía, así que podemos decirle qué le pasó a su carga, dónde, cómo y quién es responsable. Después encontramos dónde está perdiendo dinero, y le ayudamos a recuperarlo.",
@@ -307,8 +307,8 @@ const COPY = {
     calcLink: "Calcúlelo para sus envíos",
     statement:
       "Sí, le damos la condición de su carga. Sí, qué pasó, dónde, cómo y quién es responsable. Pero, sobre todo, encontramos dónde está perdiendo dinero, y le ayudamos a recuperarlo.",
-    ctaTitle: "¿Cuánto podrían devolverle sus envíos?",
-    ctaSub: "Parta de supuestos conservadores y luego ponga sus propias cifras.",
+    ctaTitle: "Ponga a Suply a trabajar en sus envíos.",
+    ctaSub: "Vea lo que podrían devolverle. Parta de supuestos conservadores y luego ponga sus propias cifras.",
     ctaCalc: "Abrir la calculadora",
     sections: {
       claims: {
