@@ -170,47 +170,23 @@ function ChapterHeader({
   );
 }
 
-function LearnMore({ children }: { children: ReactNode }) {
+/** The takeaway under a chapter, with optional detail that opens inside the same card. */
+function Outcome({
+  children,
+  more,
+  className,
+  tone = "sage",
+}: {
+  children: ReactNode;
+  more?: ReactNode;
+  className?: string;
+  tone?: "sage" | "white";
+}) {
   const { lang } = useLang();
   const [open, setOpen] = useState(false);
   const reduced = useReducedMotion();
-  const id = `learn-more-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
-  return (
-    <div className="mt-6">
-      <button
-        type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-expanded={open}
-        aria-controls={id}
-        className="group inline-flex min-h-11 items-center gap-3 text-[0.9375rem] font-medium text-ink"
-      >
-        <span
-          aria-hidden
-          className={cn(
-            "flex h-8 w-8 items-center justify-center rounded-full border transition-colors duration-300 ease-brand",
-            open ? "border-ink bg-ink text-white" : "border-gray-30 group-hover:border-ink",
-          )}
-        >
-          <PlusIcon className={cn("h-3.5 w-3.5 transition-transform duration-500 ease-brand", open && "rotate-45")} />
-        </span>
-        {lang === "es" ? "Saber más" : "Learn more"}
-      </button>
-      <motion.div
-        id={id}
-        initial={false}
-        animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
-        transition={reduced ? { duration: 0 } : { duration: 0.5, ease: EASE_EXPO, opacity: { duration: 0.3 } }}
-        aria-hidden={!open}
-        inert={!open}
-        className="overflow-hidden"
-      >
-        <div className="text-body max-w-[36rem] pt-4 text-gray-60">{children}</div>
-      </motion.div>
-    </div>
-  );
-}
-
-function Outcome({ children, className, tone = "sage" }: { children: ReactNode; className?: string; tone?: "sage" | "white" }) {
+  const id = `outcome-more-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const es = lang === "es";
   return (
     <Reveal
       className={cn(
@@ -222,7 +198,46 @@ function Outcome({ children, className, tone = "sage" }: { children: ReactNode; 
       <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-signal">
         <Arrow className="h-4 w-4" />
       </span>
-      <p className="text-l-body pt-1 text-ink">{children}</p>
+      <div className="min-w-0 flex-1 pt-1">
+        <p className="text-l-body text-ink">{children}</p>
+        {more && (
+          <>
+            <motion.div
+              id={id}
+              initial={false}
+              animate={{ height: open ? "auto" : 0, opacity: open ? 1 : 0 }}
+              transition={reduced ? { duration: 0 } : { duration: 0.5, ease: EASE_EXPO, opacity: { duration: 0.3 } }}
+              aria-hidden={!open}
+              inert={!open}
+              className="overflow-hidden"
+            >
+              <div className="text-body pt-3 text-gray-60">{more}</div>
+            </motion.div>
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              aria-expanded={open}
+              aria-controls={id}
+              className="group -mb-2 mt-1 inline-flex min-h-11 items-center gap-2.5 text-[0.9375rem] font-medium text-ink"
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-300 ease-brand",
+                  open
+                    ? "bg-ink text-white"
+                    : tone === "sage"
+                      ? "bg-white group-hover:bg-ink group-hover:text-white"
+                      : "border border-gray-30 group-hover:border-ink",
+                )}
+              >
+                <PlusIcon className={cn("h-3 w-3 transition-transform duration-500 ease-brand", open && "rotate-45")} />
+              </span>
+              {open ? (es ? "Ver menos" : "Show less") : es ? "Saber más" : "Learn more"}
+            </button>
+          </>
+        )}
+      </div>
     </Reveal>
   );
 }
@@ -948,7 +963,20 @@ export default function HowItWorksPage() {
           )}
         </PinnedSteps>
         <div className="container-x pb-24 lg:pb-36">
-          <Outcome className="lg:mt-14">
+          <Outcome
+            className="lg:mt-14"
+            more={
+              isAir
+                ? L(
+                    "When your freight is rebooked onto another flight, we detect it automatically because we are already tracking that flight. That is how we identify rebookings and measure airport transit time.",
+                    "Cuando su carga se reprograma en otro vuelo, lo detectamos automáticamente porque ya estamos siguiendo ese vuelo. Así identificamos reprogramaciones y medimos el tiempo de tránsito en aeropuerto."
+                  )
+                : L(
+                    "When the carrier moves your container onto another vessel, we detect it automatically because we are already tracking that vessel. That is how we identify transshipments and measure port dwell.",
+                    "Cuando el transportista mueve su contenedor a otro buque, lo detectamos automáticamente porque ya estamos siguiendo ese buque. Así identificamos transbordos y medimos la espera en puerto."
+                  )
+            }
+          >
             {isAir
               ? L(
                   "The entire journey is reconstructed for you, which flight, which airport, which leg, without your team lifting a finger or connecting a single system.",
@@ -959,17 +987,6 @@ export default function HowItWorksPage() {
                   "Todo el trayecto se reconstruye por usted, qué buque, qué puerto, qué tramo, sin que su equipo mueva un dedo ni conecte un solo sistema."
                 )}
           </Outcome>
-          <LearnMore>
-            {isAir
-              ? L(
-                  "When your freight is rebooked onto another flight, we detect it automatically because we are already tracking that flight. That is how we identify rebookings and measure airport transit time.",
-                  "Cuando su carga se reprograma en otro vuelo, lo detectamos automáticamente porque ya estamos siguiendo ese vuelo. Así identificamos reprogramaciones y medimos el tiempo de tránsito en aeropuerto."
-                )
-              : L(
-                  "When the carrier moves your container onto another vessel, we detect it automatically because we are already tracking that vessel. That is how we identify transshipments and measure port dwell.",
-                  "Cuando el transportista mueve su contenedor a otro buque, lo detectamos automáticamente porque ya estamos siguiendo ese buque. Así identificamos transbordos y medimos la espera en puerto."
-                )}
-          </LearnMore>
         </div>
       </section>
 
@@ -1067,18 +1084,19 @@ export default function HowItWorksPage() {
                     ]
               }
             />
-            <Outcome>
+            <Outcome
+              more={
+                L(
+                  "You can override any field if your spec is tighter than standard, or create a fully private custom profile for a novel packaging format, a proprietary blend, or a pharmaceutical product. When a shipment is created, the platform resolves its spec through a hierarchy: master profile with your overrides applied, then custom profile, then a simple fallback.",
+                  "Puede sobrescribir cualquier campo si su spec es más estricta que la estándar, o crear un perfil personalizado totalmente privado para un formato de empaque nuevo, una mezcla propietaria o un producto farmacéutico. Cuando se crea un envío, la plataforma resuelve su spec por jerarquía: perfil maestro con sus ajustes aplicados, luego perfil personalizado, luego un respaldo simple."
+                )
+              }
+            >
               {L(
                 "When we say \"in breach\", we mean outside the thresholds this specific commodity requires, with tolerance for its biology. That is what turns readings into evidence.",
                 "Cuando decimos \"en incumplimiento\", queremos decir fuera de los umbrales que este producto específico requiere, con tolerancia para su biología. Eso es lo que convierte lecturas en evidencia."
               )}
             </Outcome>
-            <LearnMore>
-              {L(
-                "You can override any field if your spec is tighter than standard, or create a fully private custom profile for a novel packaging format, a proprietary blend, or a pharmaceutical product. When a shipment is created, the platform resolves its spec through a hierarchy: master profile with your overrides applied, then custom profile, then a simple fallback.",
-                "Puede sobrescribir cualquier campo si su spec es más estricta que la estándar, o crear un perfil personalizado totalmente privado para un formato de empaque nuevo, una mezcla propietaria o un producto farmacéutico. Cuando se crea un envío, la plataforma resuelve su spec por jerarquía: perfil maestro con sus ajustes aplicados, luego perfil personalizado, luego un respaldo simple."
-              )}
-            </LearnMore>
           </div>
         </div>
       </section>
@@ -1286,23 +1304,25 @@ export default function HowItWorksPage() {
           )}
         </PinnedSteps>
         <div className="container-x pb-24 lg:pb-36">
-          <Outcome className="lg:mt-14">
+          <Outcome
+            className="lg:mt-14"
+            more={
+              isAir
+                ? L(
+                    "Phases are computed automatically from carrier milestones and live flight tracking, so we know which flight your freight is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the shipment is somewhere expected. For ocean freight the phases are origin port, vessel leg, port dwell, and post-arrival.",
+                    "Las fases se calculan automáticamente a partir de los hitos del transportista y el tracking de vuelos en vivo, así que sabemos en qué vuelo va su carga en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el envío está en un lugar esperado. Para carga marítima las fases son puerto de origen, tramo de buque, espera en puerto y post-llegada."
+                  )
+                : L(
+                    "Phases are computed automatically from carrier milestones and our own satellite-AIS vessel tracking, so we know which vessel your container is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the shipment is somewhere expected. For air freight the phases are origin airport, flight leg, airport transit, and post-arrival.",
+                    "Las fases se calculan automáticamente a partir de los hitos del transportista y nuestro propio tracking AIS satelital de buques, así que sabemos en qué buque va su contenedor en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el envío está en un lugar esperado. Para carga aérea las fases son aeropuerto de origen, tramo de vuelo, tránsito en aeropuerto y post-llegada."
+                  )
+            }
+          >
             {L(
               "Every excursion is placed at sea, in a port, or on the tarmac, then cross-referenced against our ports database and enriched with ambient weather. That placement is what determines who is responsible.",
               "Cada excursión se ubica en el mar, en un puerto o en la pista, luego se cruza con nuestra base de datos de puertos y se enriquece con el clima ambiente. Esa ubicación es lo que determina quién es responsable."
             )}
           </Outcome>
-          <LearnMore>
-            {isAir
-              ? L(
-                  "Phases are computed automatically from carrier milestones and live flight tracking, so we know which flight your freight is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the shipment is somewhere expected. For ocean freight the phases are origin port, vessel leg, port dwell, and post-arrival.",
-                  "Las fases se calculan automáticamente a partir de los hitos del transportista y el tracking de vuelos en vivo, así que sabemos en qué vuelo va su carga en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el envío está en un lugar esperado. Para carga marítima las fases son puerto de origen, tramo de buque, espera en puerto y post-llegada."
-                )
-              : L(
-                  "Phases are computed automatically from carrier milestones and our own satellite-AIS vessel tracking, so we know which vessel your container is on at any point and when it moves between them. Every GPS check-in is checked against our ports and airports database, so we know whether the shipment is somewhere expected. For air freight the phases are origin airport, flight leg, airport transit, and post-arrival.",
-                  "Las fases se calculan automáticamente a partir de los hitos del transportista y nuestro propio tracking AIS satelital de buques, así que sabemos en qué buque va su contenedor en cada momento y cuándo se mueve entre ellos. Cada registro GPS se verifica contra nuestra base de datos de puertos y aeropuertos, así que sabemos si el envío está en un lugar esperado. Para carga aérea las fases son aeropuerto de origen, tramo de vuelo, tránsito en aeropuerto y post-llegada."
-                )}
-          </LearnMore>
         </div>
       </section>
 
@@ -1366,18 +1386,19 @@ export default function HowItWorksPage() {
             ))}
           </Stagger>
           <div className="mx-auto max-w-[44rem]">
-            <Outcome>
+            <Outcome
+              more={
+                L(
+                  "For pallets or reefer containers monitored at several points, verdicts roll up: by default the worst-performing point sets the unit verdict, and the overall shipment verdict is the worst of its units. This is tunable for high-density deployments.",
+                  "Para pallets o contenedores reefer monitoreados en varios puntos, los veredictos se consolidan: por defecto el punto con peor desempeño define el veredicto de la unidad, y el veredicto general del envío es el peor de sus unidades. Esto es ajustable para despliegues de alta densidad."
+                )
+              }
+            >
               {L(
                 "You, your counterparty, and your insurer all read the same verdict, computed the same way, from the same data. Nothing to argue about.",
                 "Usted, su contraparte y su asegurador leen el mismo veredicto, calculado de la misma forma, con los mismos datos. No hay nada que discutir."
               )}
             </Outcome>
-            <LearnMore>
-              {L(
-                "For pallets or reefer containers monitored at several points, verdicts roll up: by default the worst-performing point sets the unit verdict, and the overall shipment verdict is the worst of its units. This is tunable for high-density deployments.",
-                "Para pallets o contenedores reefer monitoreados en varios puntos, los veredictos se consolidan: por defecto el punto con peor desempeño define el veredicto de la unidad, y el veredicto general del envío es el peor de sus unidades. Esto es ajustable para despliegues de alta densidad."
-              )}
-            </LearnMore>
           </div>
         </div>
       </section>
@@ -1464,17 +1485,18 @@ export default function HowItWorksPage() {
                     ]
               }
             />
-            <Outcome>
+            <Outcome
+              more={
+                es
+                  ? `La IA recibe la spec resuelta, las métricas de excursión, la clasificación de patrones, el contexto de fase y la posición y velocidad ${isAir ? "del vuelo" : "del buque"}. Tiene instrucciones de mantener un lenguaje mesurado, evitar recomendar acciones y nunca afirmar daño como un hecho salvo que los datos lo justifiquen claramente. La contraevidencia, como temperaturas que se mantuvieron el 95% del trayecto, se señala de forma explícita.`
+                  : <>The AI is given the resolved spec, excursion metrics, pattern classification, phase context, and {isAir ? "flight" : "vessel"} position and speed. It is instructed to keep language measured, to avoid recommending actions, and to never state damage as fact unless the data clearly warrants it. Counter-evidence, like temperatures holding for 95% of the journey, is called out explicitly.</>
+              }
+            >
               {L(
                 "You don't have to explain the data. The report makes the case for you, and the counter-evidence keeps it honest, so the other side trusts it too.",
                 "No tiene que explicar los datos. El informe presenta el caso por usted, y la contraevidencia lo mantiene honesto, así la otra parte también confía en él."
               )}
             </Outcome>
-            <LearnMore>
-              {es
-                ? `La IA recibe la spec resuelta, las métricas de excursión, la clasificación de patrones, el contexto de fase y la posición y velocidad ${isAir ? "del vuelo" : "del buque"}. Tiene instrucciones de mantener un lenguaje mesurado, evitar recomendar acciones y nunca afirmar daño como un hecho salvo que los datos lo justifiquen claramente. La contraevidencia, como temperaturas que se mantuvieron el 95% del trayecto, se señala de forma explícita.`
-                : <>The AI is given the resolved spec, excursion metrics, pattern classification, phase context, and {isAir ? "flight" : "vessel"} position and speed. It is instructed to keep language measured, to avoid recommending actions, and to never state damage as fact unless the data clearly warrants it. Counter-evidence, like temperatures holding for 95% of the journey, is called out explicitly.</>}
-            </LearnMore>
           </div>
         </div>
       </section>
