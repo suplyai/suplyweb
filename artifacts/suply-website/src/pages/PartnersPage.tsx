@@ -104,7 +104,8 @@ function StorySteps({ paragraphs }: { paragraphs: readonly string[] }) {
             <div className="mb-6 overflow-hidden rounded-2xl lg:hidden">
               <img src={STORY_IMAGES[i]} alt="" loading="lazy" className="aspect-[16/10] w-full object-cover" />
             </div>
-            <div className="flex items-center gap-4">
+            {/* The step marker follows the scroll beside the pinned photo; on a phone each step has its own photo instead. */}
+            <div className="hidden items-center gap-4 lg:flex">
               <span
                 className={cn(
                   "flex h-3 w-3 shrink-0 rounded-full border transition-colors duration-500 ease-brand motion-reduce:transition-none",
@@ -112,7 +113,7 @@ function StorySteps({ paragraphs }: { paragraphs: readonly string[] }) {
                 )}
                 aria-hidden
               />
-              <span className="hidden h-px flex-1 bg-gray-20 lg:block" aria-hidden>
+              <span className="h-px flex-1 bg-gray-20" aria-hidden>
                 <span
                   className={cn(
                     "block h-px origin-left bg-ink transition-transform duration-700 ease-brand motion-reduce:transition-none",
@@ -123,7 +124,7 @@ function StorySteps({ paragraphs }: { paragraphs: readonly string[] }) {
             </div>
             <p
               className={cn(
-                "mt-6 transition-colors duration-500 ease-brand motion-reduce:transition-none",
+                "transition-colors duration-500 ease-brand motion-reduce:transition-none lg:mt-6",
                 active === i ? "lg:text-ink" : "lg:text-gray-40",
               )}
             >
