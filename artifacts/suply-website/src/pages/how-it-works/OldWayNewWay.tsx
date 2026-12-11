@@ -1,12 +1,23 @@
 /*
  * The How it works hero: a logger's spreadsheet, the old way, becomes what
  * Suply makes of the same readings as the visitor scrolls: what happened, the
- * money in it and what to do next. The stage is pinned while it plays; with
- * reduced motion it shows the end state.
+ * money in it and what to do next. A switch above the stage says which way is
+ * on screen, and moves across as the change happens. The stage is pinned while
+ * it plays; with reduced motion it shows the end state, and the switch flips
+ * between the two.
  */
 import { useEffect, useRef, useState } from "react";
-import { motion, useMotionValue, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import {
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from "framer-motion";
 import { useProgressFromLoad } from "@/components/site/motion";
+import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { cn } from "@/lib/utils";
 
 type Lang = "en" | "es";
@@ -32,6 +43,10 @@ function stamp(i: number): [string, string] {
 
 const COPY = {
   en: {
+    ways: [
+      { title: "The old way", sub: "Hours in spreadsheets" },
+      { title: "With Suply", sub: "Answers in minutes" },
+    ],
     file: "logger_export_20418.csv",
     question: "2,880 readings. Which ones matter?",
     cols: ["Date", "Time", "Temp (°C)", "RH (%)"],
@@ -72,6 +87,10 @@ const COPY = {
       "A logger's spreadsheet of temperature and humidity readings becomes what Suply makes of them: an early warning with US$46,000 of cargo at stake, a US$18,400 cargo claim ready to send, US$2,150 of port charges to dispute, and a late arrival for the carrier review. US$20,550 to recover on one shipment.",
   },
   es: {
+    ways: [
+      { title: "La forma antigua", sub: "Horas en hojas de cálculo" },
+      { title: "Con Suply", sub: "Respuestas en minutos" },
+    ],
     file: "exportacion_registrador_20418.csv",
     question: "2.880 lecturas. ¿Cuáles importan?",
     cols: ["Fecha", "Hora", "Temp. (°C)", "HR (%)"],
@@ -119,15 +138,22 @@ const money = (v: number, lang: Lang) => {
   return `US$${lang === "es" ? s.replace(/,/g, ".") : s}`;
 };
 
-/** Where each part of the story plays, as a share of the pinned scroll. */
+/**
+ * Where each part of the story plays, as a share of the pinned scroll: a short
+ * look at the old way, the switch to Suply, Suply picking out the readings that
+ * matter, then what they're worth.
+ */
 const T = {
-  drift: [0, 0.4],
-  spot: [0.2, 0.34],
-  fade: [0.42, 0.6],
-  head: [0.5, 0.62],
-  card: (i: number) => [0.52 + i * 0.06, 0.66 + i * 0.06] as const,
-  count: [0.58, 0.84],
+  drift: [0, 0.32],
+  flip: [0.17, 0.25],
+  spot: [0.25, 0.35],
+  fade: [0.37, 0.51],
+  head: [0.45, 0.57],
+  card: (i: number) => [0.47 + i * 0.06, 0.61 + i * 0.06] as const,
+  count: [0.53, 0.79],
 } as const;
+/** Where each side of the switch takes the story. */
+const REST = [0.06, 0.86] as const;
 
 export function OldWayNewWay({ lang }: { lang: Lang }) {
   const reduced = useReducedMotion();
@@ -137,29 +163,83 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
   const { scrollYProgress: p } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const { scrollYProgress: arriving } = useScroll({ target: ref, offset: ["start end", "start start"] });
   const grow = useTransform(useProgressFromLoad(arriving), [0, 1], [0.92, 1]);
+  // With reduced motion the switch flips the stage itself, at once.
+  const manual = useMotionValue(1);
+
+  /** Scroll to where the story shows one way or the other. */
+  const show = (way: 0 | 1) => {
+    if (reduced) {
+      manual.set(way);
+      return;
+    }
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    scrollToTarget(top + (el.offsetHeight - window.innerHeight) * REST[way]);
+  };
 
   if (reduced) {
     return (
       <div ref={ref} className="container-wide relative mt-14 md:mt-20">
         <p className="sr-only">{c.summary}</p>
-        <Frame className="h-[44rem] max-h-[calc(100svh-var(--header-h)-2rem)] min-h-[38rem]">
-          <Stage c={c} lang={lang} p={null} />
+        <WaySwitch c={c} p={manual} onPick={show} />
+        <Frame className="h-[44rem] max-h-[calc(100svh-var(--header-h)-6rem)] min-h-[38rem]">
+          <Stage c={c} lang={lang} p={manual} />
         </Frame>
       </div>
     );
   }
 
   return (
-    <div ref={ref} className="container-wide relative mt-14 h-[260vh] md:mt-20">
+    <div ref={ref} className="container-wide relative mt-14 h-[240vh] md:mt-20">
       <p className="sr-only">{c.summary}</p>
       <motion.div
         style={{ scale: grow }}
-        className="sticky top-[calc(var(--header-h)+1rem)] h-[calc(100svh-var(--header-h)-2rem)] max-h-[54rem] origin-top will-change-transform"
+        className="sticky top-[calc(var(--header-h)+1rem)] flex h-[calc(100svh-var(--header-h)-2rem)] max-h-[58rem] origin-top flex-col will-change-transform"
       >
-        <Frame className="h-full">
+        <WaySwitch c={c} p={p} onPick={show} />
+        <Frame className="min-h-0 flex-1">
           <Stage c={c} lang={lang} p={p} />
         </Frame>
       </motion.div>
+    </div>
+  );
+}
+
+/**
+ * The old way or the new: an ink thumb sits on the way on screen and slides
+ * across as the story turns from one to the other. Each side takes the story
+ * there.
+ */
+function WaySwitch({ c, p, onPick }: { c: Copy; p: MotionValue<number>; onPick: (way: 0 | 1) => void }) {
+  const side = useTransform(p, [...T.flip], [0, 1]);
+  const x = useTransform(side, (v) => `${v * 100}%`);
+  const [now, setNow] = useState<0 | 1>(side.get() > 0.5 ? 1 : 0);
+  useMotionValueEvent(side, "change", (v) => setNow(v > 0.5 ? 1 : 0));
+  const ink = [useTransform(side, [0, 1], ["#ffffff", "#777574"]), useTransform(side, [0, 1], ["#777574", "#ffffff"])];
+  const sub = [
+    useTransform(side, [0, 1], ["rgba(255,255,255,0.7)", "rgba(119,117,116,0.85)"]),
+    useTransform(side, [0, 1], ["rgba(119,117,116,0.85)", "rgba(255,255,255,0.7)"]),
+  ];
+  return (
+    <div className="relative mx-auto mb-3 grid w-full max-w-[32rem] shrink-0 grid-cols-2 rounded-[1.25rem] bg-white p-1 ring-1 ring-gray-20 md:mb-4">
+      <motion.span aria-hidden="true" style={{ x }} className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[1rem] bg-ink" />
+      {c.ways.map((way, i) => (
+        <button
+          key={way.title}
+          type="button"
+          aria-pressed={now === i}
+          onClick={() => onPick(i as 0 | 1)}
+          className="relative rounded-[1rem] px-3 py-2 text-center sm:py-2.5"
+        >
+          <motion.span style={{ color: ink[i] }} className="block text-[0.9375rem] font-medium leading-tight sm:text-[1rem]">
+            {way.title}
+          </motion.span>
+          <motion.span style={{ color: sub[i] }} className="mt-0.5 block text-[0.75rem] leading-tight sm:text-[0.8125rem]">
+            {way.sub}
+          </motion.span>
+        </button>
+      ))}
     </div>
   );
 }
@@ -176,11 +256,8 @@ function Frame({ className, children }: { className?: string; children: React.Re
 
 type Copy = (typeof COPY)[Lang];
 
-/** Both states, layered: p drives the change; null shows the end state. */
-function Stage({ c, lang, p }: { c: Copy; lang: Lang; p: MotionValue<number> | null }) {
-  // With no scroll to follow, the story rests at its end.
-  const still = useMotionValue(1);
-  const progress = p ?? still;
+/** Both states, layered: p drives the change from one to the other. */
+function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<number> }) {
   const drift = useTransform(progress, [...T.drift], ["0%", "-20%"]);
   const others = useTransform(progress, [...T.spot], [1, 0.28]);
   const spikeBg = useTransform(progress, [...T.spot], ["rgba(7,7,7,0)", "rgba(7,7,7,1)"]);
