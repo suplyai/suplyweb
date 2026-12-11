@@ -280,7 +280,6 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
   const [location] = useLocation();
   const [open, setOpen] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
   const hoverOpenedAt = useRef(0);
@@ -291,11 +290,10 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
     setMobileOpen(false);
   }, [location]);
 
-  // Shadow once scrolled; slide away when scrolling down, back when scrolling up.
+  // Slide away when scrolling down, back when scrolling up.
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 4);
       const delta = y - lastY.current;
       if (y < 400) setHidden(false);
       else if (delta > 6) setHidden(true);
@@ -354,12 +352,7 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
         onMouseLeave={scheduleClose}
         onMouseEnter={cancelClose}
       >
-        <div
-          className={cn(
-            "relative z-10 bg-white transition-[border-color,box-shadow] duration-300",
-            scrolled || open ? "border-b border-gray-10" : "border-b border-transparent",
-          )}
-        >
+        <div className="relative z-10 bg-white">
           {/* On phones the logo lines up with the page and menu text, a step in from the edge. */}
           <div className="container-wide flex h-[var(--header-h)] items-center gap-4 px-4 lg:px-6">
             <Logo href={homeHref} onNavigate={closeAll} />

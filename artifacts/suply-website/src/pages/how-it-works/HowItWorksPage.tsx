@@ -28,10 +28,10 @@ import {
   PlusIcon,
   openCal,
 } from "@/components/site/primitives";
-import { EASE, EASE_EXPO, Parallax, Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { EASE, EASE_EXPO, Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { scrollToTarget } from "@/components/site/SmoothScroll";
-import { GrowMedia } from "@/components/explainers/GrowMedia";
 import { PinnedSteps } from "@/components/explainers/PinnedSteps";
+import { OldWayNewWay } from "./OldWayNewWay";
 import { VoyageMap } from "@/components/explainers/VoyageMap";
 
 // Data types
@@ -56,8 +56,8 @@ const CARGO_SPECS_EN: Record<NonNullable<CargoType>, CargoSpec> = {
     temp: "1°C - 3°C",
     spike: "45-min spike tolerance",
     sustained: "2-hour material deviation",
-    risk: "Ethylene sensitive",
-    biology: "Highly sensitive to ethylene from neighbors. Temperature control prevents premature blooming.",
+    risk: "Heat shortens vase life",
+    biology: "Every hour above 3°C costs vase life. Temperature control prevents premature blooming.",
   },
   blueberries: {
     name: "Blueberries",
@@ -89,8 +89,8 @@ const CARGO_SPECS_ES: Record<NonNullable<CargoType>, CargoSpec> = {
     temp: "1°C - 3°C",
     spike: "Tolerancia a picos de 45 min",
     sustained: "Desviación material de 2 horas",
-    risk: "Sensible al etileno",
-    biology: "Muy sensible al etileno de las cargas vecinas. El control de temperatura evita la floración prematura.",
+    risk: "El calor acorta su vida en florero",
+    biology: "Cada hora por encima de 3°C le resta vida en florero. El control de temperatura evita la floración prematura.",
   },
   blueberries: {
     name: "Arándanos",
@@ -124,7 +124,6 @@ const FIRST_CHAPTER = 2;
 const LAST_CHAPTER = 8;
 
 const PHOTO = {
-  hero: "/pexels-kelly-6572479.jpg",
   air: "/cargopl1.webp",
   ocean: "/pexels-njeromin-12378286%20(1).jpg",
   network: "/Avianca_flowers.webp",
@@ -704,20 +703,7 @@ export default function HowItWorksPage() {
             </div>
           </Reveal>
         </div>
-        <div className="container-wide mt-14 md:mt-20">
-          <GrowMedia from={0.92}>
-            <MediaFrame innerClassName="aspect-[4/5] sm:aspect-[16/10] lg:aspect-[16/7.5]">
-              <Parallax amount={40} scale={[1.12, 1]} className="absolute inset-0">
-                <img
-                  src={PHOTO.hero}
-                  alt={L("Suply cold chain freight", "Carga de cadena de frío Suply")}
-                  className="h-full w-full object-cover object-center"
-                />
-              </Parallax>
-              <div aria-hidden className="grain pointer-events-none absolute inset-0" />
-            </MediaFrame>
-          </GrowMedia>
-        </div>
+        <OldWayNewWay lang={es ? "es" : "en"} />
         <div className="container-x section">
           <ScrollFill
             text={L(
@@ -1065,7 +1051,6 @@ export default function HowItWorksPage() {
                       "Rango de humedad",
                       "Vida útil",
                       "Tasa de respiración",
-                      "Sensibilidad al etileno",
                       "Riesgo de daño por frío",
                       "Reglas de picos y sostenidos",
                       "Specs de mar vs aire",
@@ -1076,7 +1061,6 @@ export default function HowItWorksPage() {
                       "Humidity range",
                       "Shelf life",
                       "Respiration rate",
-                      "Ethylene sensitivity",
                       "Chilling-injury risk",
                       "Spike & sustained rules",
                       "Ocean vs air specs",
@@ -1168,8 +1152,8 @@ export default function HowItWorksPage() {
           </Stagger>
           <Reveal className="mt-6 flex flex-wrap justify-center gap-2">
             {[
-              L("4-hour dedup: one alert per shipment breach, you already know", "Dedup de 4 horas: una alerta por incumplimiento por envío, ya lo sabe"),
-              L("Per-recipient throttle: no one gets paged twice for the same thing", "Límite por destinatario: nadie recibe dos avisos por lo mismo"),
+              L("One alert per problem, not a new one every few minutes", "Una alerta por problema, no una nueva cada pocos minutos"),
+              L("No one hears about the same thing twice", "Nadie recibe dos avisos por lo mismo"),
             ].map((t) => (
               <span key={t} className="rounded-full bg-white/60 px-4 py-2.5 text-[0.875rem] leading-tight text-ink">
                 {t}
