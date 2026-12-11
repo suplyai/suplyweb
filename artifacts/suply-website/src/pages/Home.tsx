@@ -12,7 +12,8 @@ import { WorldMap } from "@/components/home/WorldMap";
 import { SectionBoundary } from "@/components/home/SectionBoundary";
 import { LightsOn, lightsFor } from "../components/LightsOn";
 import { LocationJourney } from "../components/LocationJourney";
-import { ShipmentStory } from "../components/ShipmentStory";
+import { StoryOutcomes } from "../components/ShipmentStory";
+import { JourneyOutcomes } from "@/components/home/JourneyOutcomes";
 import { AssessmentInvite } from "../components/AssessmentInvite";
 import { ProductMarquee } from "../components/ProductMarquee";
 import { CarrierMarquee } from "../components/CarrierMarquee";
@@ -28,7 +29,6 @@ import { PersonalisedCta, openCalWithNotes } from "../personalisation/Personalis
 import { enquiryLine } from "../personalisation/labels";
 import { PERSONALISE_COPY } from "../personalisation/copy";
 import { personalStory } from "../personalisation/story";
-import { countryExampleStory } from "../personalisation/exampleStory";
 import { exampleJourneyFrom, journeyFor } from "../personalisation/journey";
 import { companyCarriers } from "../personalisation/facts";
 import { COUNTRY_HINTS, DEFAULT_EXAMPLE, IMPORTER_EXAMPLE, importMarket, useVisitorCountry } from "../personalisation/countryHint";
@@ -214,12 +214,10 @@ function HomeContent() {
     [exampleView, importerView, example],
   );
   const story = React.useMemo(() => (view ? personalStory(view, lang, t.story) : null), [view, lang, t.story]);
+  // The journey the outcomes are found on: the visitor's own lane by sea or air, otherwise the worked example's.
+  const ownJourney = Boolean(view?.lane && (view.mode === "ocean" || view.mode === "air"));
+  const journeyView = ownJourney && view ? view : exampleView;
   const lights = React.useMemo(() => (view ? lightsFor(view, lang) : null), [view, lang]);
-  // Before a website is entered: the site's story, with timelines from a typical exporter in the visitor's likely country.
-  const hintedStory = React.useMemo(
-    () => (!view && hint ? countryExampleStory(t.story, exampleView, hint, lang) : undefined),
-    [view, hint, exampleView, lang, t.story],
-  );
   const journey = React.useMemo(
     () =>
       view
@@ -278,24 +276,31 @@ function HomeContent() {
         </div>
       </SectionBoundary>
 
-      {/* Every shipment tells a story: the four stages. */}
+      {/* Every shipment tells a story: one journey, and the four places on it where Suply finds money. */}
       <section data-track="story" className="section bg-gray-5">
         <div className="container-x">
-          {/* Heading and intro share one left edge with the story panel's text below. */}
+          {/* Heading and intro share one left edge with the journey's lane below. */}
           <div className="max-w-[52rem]">
             <SplitReveal as="h2" text={story ? story.headline : t.story.headline} className="type-h1 whitespace-pre-line" />
             <Reveal delay={0.1}>
               <p className="text-l-body mt-6 max-w-[44rem] text-pretty text-gray-60 lg:mt-8">{story ? story.sub : t.story.sub}</p>
             </Reveal>
           </div>
-          <Reveal delay={0.1} className="mt-14 lg:mt-20">
-            <SectionBoundary name="story">
-              {story ? (
-                <ShipmentStory story={story} mark={companyMark(32)} cta={<AssessmentInvite />} backdrop={backdropUrl(view, personalState.status === "ready")} />
-              ) : (
-                <ShipmentStory story={hintedStory} cta={<AssessmentInvite />} />
-              )}
-            </SectionBoundary>
+        </div>
+        <SectionBoundary name="story">
+          <JourneyOutcomes view={journeyView} mark={ownJourney ? companyMark(28) : undefined} className="mt-10 lg:mt-14" />
+        </SectionBoundary>
+        <div className="container-x mt-14 lg:mt-20">
+          <Reveal>
+            <StoryOutcomes
+              label={(story ?? t.story).outcomesLabel}
+              outcomes={(story ?? t.story).outcomes}
+              backdrop={story ? backdropUrl(view, personalState.status === "ready") : null}
+              cta={<AssessmentInvite />}
+              href={lang === "es" ? "/assessment?lang=es" : "/assessment"}
+              assessLabel={t.s3.assessLabel}
+              assessSub={t.s3.assessSub}
+            />
           </Reveal>
         </div>
       </section>
