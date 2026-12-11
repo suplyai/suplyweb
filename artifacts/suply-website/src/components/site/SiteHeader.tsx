@@ -100,14 +100,22 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
               <SmartLink
                 href={hrefFor(l, lang)}
                 onClick={onNavigate}
-                className="group flex h-full flex-col rounded-[1rem] border border-gray-20 px-4 py-3.5 transition-colors hover:border-ink hover:bg-gray-2"
+                className={cn(
+                  "group flex h-full flex-col rounded-[1rem] border px-4 py-3.5 transition-colors hover:border-ink",
+                  l.highlight ? "border-sage-20 bg-sage-20" : "border-gray-20 hover:bg-gray-2",
+                )}
               >
                 <span className="flex items-center justify-between gap-2 text-[0.9375rem] font-medium">
                   {l.label[lang]}
                   {/^https?:/.test(l.href) ? (
                     <DiagonalArrow className="h-3.5 w-3.5 text-gray-40 transition-colors group-hover:text-ink" />
                   ) : (
-                    <Arrow className="h-3.5 w-3.5 -translate-x-1 opacity-0 transition-all group-hover:translate-x-0 group-hover:opacity-100" />
+                    <Arrow
+                      className={cn(
+                        "h-3.5 w-3.5 transition-all",
+                        l.highlight ? "group-hover:translate-x-[3px]" : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100",
+                      )}
+                    />
                   )}
                 </span>
                 {l.description && (
@@ -193,7 +201,10 @@ function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                             <SmartLink
                               href={hrefFor(l, lang)}
                               onClick={onClose}
-                              className="flex items-start justify-between gap-4 rounded-2xl px-1 py-3"
+                              className={cn(
+                                "flex items-start justify-between gap-4 rounded-2xl py-3",
+                                l.highlight ? "my-1 bg-sage-20 px-4" : "px-1",
+                              )}
                             >
                               <span>
                                 <span className="block text-[1.0625rem]">{l.label[lang]}</span>
@@ -201,7 +212,7 @@ function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                                   <span className="mt-0.5 block text-sm text-gray-50">{l.description[lang]}</span>
                                 )}
                               </span>
-                              <Arrow className="mt-1.5 h-4 w-4 text-gray-40" />
+                              <Arrow className={cn("mt-1.5 h-4 w-4", l.highlight ? "text-ink" : "text-gray-40")} />
                             </SmartLink>
                           </li>
                         ))}

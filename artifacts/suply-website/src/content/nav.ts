@@ -13,6 +13,8 @@ export type NavLink = {
   href: string;
   /** Spanish counterpart, where the page has one. */
   hrefEs?: string;
+  /** Shown as the menu's standout item. */
+  highlight?: boolean;
 };
 
 /** Which illustration a menu's feature card shows (components/site/MenuArt). */
@@ -132,14 +134,6 @@ export const resourcesGroup: NavGroup = {
   },
   links: [
     {
-      label: { en: "State of Cold Chain 2026", es: "Estado de la cadena de frío 2026" },
-      description: {
-        en: "Why the next decade belongs to intelligence, not hardware.",
-        es: "Por qué la próxima década pertenece a la inteligencia, no al hardware.",
-      },
-      href: "/cold-chain-2026",
-    },
-    {
       label: { en: "Cold chain assessment", es: "Evaluación de cadena de frío" },
       description: {
         en: "A free diagnostic of your monitoring and financial exposure.",
@@ -147,6 +141,15 @@ export const resourcesGroup: NavGroup = {
       },
       href: "/assessment",
       hrefEs: "/assessment?lang=es",
+      highlight: true,
+    },
+    {
+      label: { en: "State of Cold Chain 2026", es: "Estado de la cadena de frío 2026" },
+      description: {
+        en: "Why the next decade belongs to intelligence, not hardware.",
+        es: "Por qué la próxima década pertenece a la inteligencia, no al hardware.",
+      },
+      href: "/cold-chain-2026",
     },
     {
       label: { en: "Savings calculator", es: "Calculadora de ahorros" },
