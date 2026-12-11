@@ -13,7 +13,8 @@ import { Check, Plane, Ship } from "lucide-react";
 import { useLang } from "@/i18n/LangContext";
 import { cn } from "@/lib/utils";
 import { EASE, EASE_EXPO } from "@/components/site/motion";
-import { Arrow } from "@/components/site/primitives";
+import { Arrow, SmartLink } from "@/components/site/primitives";
+import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { worldDots } from "@/components/explainers/VoyageMap";
 import { WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
 import type { Place } from "@/personalisation/geo";
@@ -182,9 +183,11 @@ interface JourneyEvent {
   after?: boolean;
   /** Which stop it shows beside: 0 origin, 1 hub, last destination; -1 for open sea or air. */
   stop: number;
+  /** What happened on this journey, pinned to the map where it happened. */
   tag: string;
   title: string;
-  line: string;
+  /** What Suply does about it. */
+  detail: string;
   href: string;
 }
 
@@ -210,7 +213,9 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
         ? es ? "Temperatura en aumento en el mar" : "Temperature rising at sea"
         : es ? "Demasiado calor en la pista" : "Too warm on the tarmac",
     title: es ? "Evite la pérdida a tiempo" : "Stop the loss early",
-    line: es ? "Su equipo recibe la alerta cuando aún hay tiempo de actuar." : "Your team is alerted while there's still time to act.",
+    detail: es
+      ? "Las lecturas se comparan con lo que necesita esta carga, no con un límite genérico. Su equipo se entera mientras el envío sigue en camino, con tiempo para actuar."
+      : "Readings are checked against what this cargo needs, not a generic limit. Your team hears about it while the shipment is still moving, with time to act.",
     href: href("warning"),
   };
   const rates: JourneyEvent = {
@@ -225,7 +230,9 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
           ? es ? `Conexión perdida en ${hub}` : `Missed connection at ${hub}`
           : es ? "Vuelo con 5 horas de retraso" : "Flight 5 hours late",
     title: es ? "Negocie mejores tarifas" : "Negotiate better rates",
-    line: es ? "Cada demora contada, transportista por transportista." : "Every delay counted, carrier by carrier.",
+    detail: es
+      ? "Cada demora se mide y se atribuye al transportista responsable. En una temporada, usted ve cómo rinde realmente cada transportista en sus rutas y lo lleva a la negociación de tarifas."
+      : "Every delay is timed and put down to the carrier responsible. Over a season you see how each carrier really performs on your lanes, and take that into your rate talks.",
     href: href("rates"),
   };
   const fees: JourneyEvent = {
@@ -240,10 +247,14 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
       mode === "ocean"
         ? es ? "Reduzca demoras y detenciones" : "Cut demurrage & detention fees"
         : es ? "Recupere sobrecargos de flete" : "Recover freight overcharges",
-    line:
+    detail:
       mode === "ocean"
-        ? es ? "Verificado con el registro del puerto. Disputa lista." : "Checked against the port record. Dispute ready."
-        : es ? "Verificado con lo que realmente pasó. Disputa lista." : "Checked against what really happened. Dispute ready.",
+        ? es
+          ? "Los tiempos de llegada, descarga y retiro se comparan con cada cargo de la factura. Si los días facturados no coinciden, la disputa está lista para enviar."
+          : "Arrival, discharge and pick-up times are checked against every charge on the invoice. When the days billed don't match, the dispute is ready to send."
+        : es
+          ? "Cada cargo se compara con lo que realmente pasó: cuándo aterrizó la carga y cuándo se retiró. Si un cargo no cuadra, la disputa está lista para enviar."
+          : "Each charge is checked against what really happened: when the cargo landed and when it was collected. When a charge doesn't add up, the dispute is ready to send.",
     href: href(mode === "ocean" ? "fees" : "air-fees"),
   };
   const claim: JourneyEvent = {
@@ -253,7 +264,9 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
     stop: last,
     tag: es ? "Llega fuera de condición" : "Arrives out of condition",
     title: es ? "Recupere más en reclamos de carga" : "Recover more on cargo claims",
-    line: es ? "Reclamo listo en minutos, dentro del plazo de aviso." : "Claim pack ready in minutes, inside the notice window.",
+    detail: es
+      ? "El registro muestra cuándo cambiaron las condiciones y quién tenía la carga en ese momento. Su expediente de reclamo está listo en minutos, dentro del plazo de aviso."
+      : "The record shows when conditions changed and who had the cargo at the time. Your claim pack is ready in minutes, well inside the notice window.",
     href: href("claim"),
   };
   return [warning, rates, fees, claim].sort((a, b) => a.f - b.f || Number(a.after ?? 0) - Number(b.after ?? 0));
@@ -272,6 +285,12 @@ function eventTimes(events: JourneyEvent[]): number[] {
   return out;
 }
 
+const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
+
+/** The map's muted grey, and the soft edge that keeps place names legible on it. */
+const MAP_BG = "#e6e6e4";
+const NAME_HALO = `0 0 3px ${MAP_BG}, 0 0 6px ${MAP_BG}, 0 0 10px ${MAP_BG}`;
+
 export interface JourneyOutcomesProps {
   /** The visitor's tailored view, or the worked example's. Needs an ocean or air lane. */
   view: PersonalView;
@@ -283,8 +302,9 @@ export interface JourneyOutcomesProps {
 /**
  * One shipment's journey, origin to destination, and the four places on it
  * where Suply finds money: an early warning, a carrier's delay, a port's bill
- * and a claim. The map grows to fill the screen as it scrolls in, then stays
- * pinned while the shipment travels; each outcome lights up as it's reached.
+ * and a claim. A panel stays pinned while the page scrolls: the shipment
+ * travels the map on the right, and each outcome opens on the left as it's
+ * reached, with what happened and what Suply does about it.
  */
 export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps) {
   const { lang } = useLang();
@@ -313,12 +333,12 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
   const times = useMemo(() => eventTimes(events), [events]);
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 1200, h: 620 });
+  const [size, setSize] = useState({ w: 720, h: 600 });
   const [reached, setReached] = useState(0);
   const travel = useMotionValue(0);
-  const scale = useMotionValue(0.9);
-  const radius = useMotionValue(32);
+  const scale = useMotionValue(0.94);
   const { scrollY } = useScroll();
 
   // Without motion: the whole journey at once, every outcome found.
@@ -326,29 +346,32 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
     if (!reduced) return;
     travel.set(1);
     scale.set(1);
-    radius.set(0);
     setReached(events.length);
-  }, [reduced, travel, scale, radius, events.length]);
+  }, [reduced, travel, scale, events.length]);
+
+  const measure = useCallback(() => {
+    const wrap = wrapRef.current;
+    const pin = pinRef.current;
+    if (!wrap || !pin) return null;
+    const w = wrap.getBoundingClientRect();
+    const p = pin.getBoundingClientRect();
+    return { w, p, span: w.height - p.height, top: parseFloat(getComputedStyle(pin).top) || 0 };
+  }, []);
 
   const update = useCallback(() => {
-    const wrap = wrapRef.current;
-    if (!wrap || reduced) return;
-    const rect = wrap.getBoundingClientRect();
+    if (reduced) return;
+    const m = measure();
+    if (!m) return;
     const vh = window.innerHeight;
-    const vw = window.innerWidth;
-    // Grows from the content's width to the full screen as its top travels from the bottom of the screen to the top.
-    const content = vw < 768 ? vw - 32 : Math.min(vw - 48, 1280);
-    const s0 = Math.max(0.8, Math.min(0.95, content / vw));
-    const e = Math.max(0, Math.min(1, (vh - rect.top) / vh));
-    const eased = e * e * (3 - 2 * e);
-    scale.set(s0 + (1 - s0) * eased);
-    radius.set(32 * (1 - eased) + 0.0001);
-    const span = rect.height - vh;
-    const j = span > 0 ? Math.max(0, Math.min(1, -rect.top / span)) : 1;
-    travel.set(Math.max(0, Math.min(1, (j - LEAD) / TRAVEL)));
+    // Settles to full size as it rises into place.
+    const e = clamp01((vh - m.p.top) / Math.max(1, vh - m.top));
+    scale.set(0.94 + 0.06 * e * e * (3 - 2 * e));
+    // Then, once pinned, the scroll drives the journey.
+    const j = m.span > 0 ? clamp01((m.p.top - m.w.top) / m.span) : 1;
+    travel.set(clamp01((j - LEAD) / TRAVEL));
     const n = times.filter((t) => j >= t).length;
     setReached((prev) => (prev === n ? prev : n));
-  }, [reduced, scale, radius, travel, times]);
+  }, [reduced, measure, scale, travel, times]);
 
   useMotionValueEvent(scrollY, "change", update);
   useEffect(() => {
@@ -356,6 +379,17 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [update]);
+
+  /** An outcome picked from the list scrolls the journey to it, so the page and the panel never disagree. */
+  const goTo = useCallback(
+    (i: number) => {
+      const m = measure();
+      if (!m || reduced) return;
+      const j = Math.min(1, times[i] + 0.02);
+      scrollToTarget(Math.ceil(window.scrollY + m.w.top - m.top + j * m.span));
+    },
+    [measure, reduced, times],
+  );
 
   useEffect(() => {
     const el = mapRef.current;
@@ -372,40 +406,57 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
   const active = Math.max(0, reached - 1);
   const cargo = commodityNoun(view, l);
   const laneLabel = `${cargo.charAt(0).toUpperCase()}${cargo.slice(1)} · ${names[0]} → ${names[names.length - 1]}`;
+  const intro = es
+    ? "Cuatro puntos de este trayecto donde suele perderse dinero, y lo que hace Suply en cada uno."
+    : "Four points on this journey where money is usually lost, and what Suply does at each one.";
+  const laneRow = (
+    <div className="flex items-center justify-between gap-4">
+      <p className="flex min-w-0 items-center gap-3 text-[1rem] font-medium leading-snug tracking-[-0.01em] text-ink md:text-[1.125rem]">
+        {mark && <span className="inline-flex shrink-0">{mark}</span>}
+        <span className="text-balance">{laneLabel}</span>
+      </p>
+      <span className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-gray-5 px-2.5 text-[0.8125rem] text-ink md:px-3.5">
+        {mode === "air" ? <Plane className="h-3.5 w-3.5" aria-hidden /> : <Ship className="h-3.5 w-3.5" aria-hidden />}
+        <span className="sr-only md:not-sr-only">{mode === "air" ? (es ? "Carga aérea" : "Air freight") : es ? "Carga marítima" : "Ocean freight"}</span>
+      </span>
+    </div>
+  );
 
   return (
     <div className={cn("relative", className)}>
-      {/* What the map shows, for screen readers: the outcomes, in the order they're reached. */}
-      <ul className="sr-only">
-        {events.map((ev) => (
-          <li key={ev.kind}>
-            {ev.tag}: {ev.title}. {ev.line}
-          </li>
-        ))}
-      </ul>
-      <div ref={wrapRef} className={cn("relative", reduced ? "" : "h-[340vh] md:h-[380vh]")}>
-        <div className={cn("top-0 flex h-[100svh] items-stretch", reduced ? "relative max-h-[56rem]" : "sticky")}>
+      {/* Phones and tablets show one outcome at a time: the four in full, for screen readers. */}
+      {!reduced && (
+        <ul className="sr-only lg:hidden">
+          {events.map((ev) => (
+            <li key={ev.kind}>
+              {ev.title}. {ev.tag}. {ev.detail}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div ref={wrapRef} className={cn("relative", !reduced && "h-[300vh] lg:h-[320vh]")}>
+        {/* Pinned below the header, centred in the screen where there's room. */}
+        <div ref={pinRef} className={cn("container-x", !reduced && "sticky top-[4.75rem] lg:top-[max(5.5rem,calc(50svh_-_23rem))]")}>
           <motion.div
-            className="relative isolate flex h-full w-full flex-col overflow-hidden bg-sage-10 will-change-transform"
-            style={{ scale, borderRadius: radius }}
+            style={{ scale }}
+            className={cn(
+              "flex flex-col gap-2 rounded-[2rem] bg-white p-2 will-change-transform md:p-2.5 lg:grid lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:gap-3 lg:p-3",
+              reduced ? "lg:min-h-[44rem]" : "h-[calc(100svh_-_9.75rem)] lg:h-[min(46rem,calc(100svh_-_7rem))]",
+            )}
           >
-            <div
-              aria-hidden
-              className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(80%_70%_at_85%_0%,rgba(255,255,255,0.7),transparent_60%)]"
-            />
-            {/* The lane, and how it travels */}
-            <div className="container-x flex items-center justify-between gap-4 pt-6 md:pt-10">
-              <p className="flex min-w-0 items-center gap-3 text-[0.9375rem] font-medium leading-snug text-ink md:text-[1.0625rem]">
-                {mark && <span className="inline-flex shrink-0">{mark}</span>}
-                <span className="text-balance">{laneLabel}</span>
-              </p>
-              <span className="inline-flex h-8 shrink-0 items-center gap-2 rounded-full bg-white px-2.5 text-[0.8125rem] text-ink ring-1 ring-inset ring-gray-20 md:px-3.5">
-                {mode === "air" ? <Plane className="h-3.5 w-3.5" aria-hidden /> : <Ship className="h-3.5 w-3.5" aria-hidden />}
-                <span className="sr-only md:not-sr-only">{mode === "air" ? (es ? "Carga aérea" : "Air freight") : es ? "Carga marítima" : "Ocean freight"}</span>
-              </span>
+            {/* The lane, and the four outcomes found along it */}
+            <div className={cn("min-h-0 flex-col px-3 pb-4 pt-4 lg:col-span-5 lg:flex lg:px-4 lg:pt-5 xl:px-6 xl:pt-7", reduced ? "flex" : "hidden")}>
+              {laneRow}
+              <p className="mt-3 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem]">{intro}</p>
+              <OutcomeList events={events} reached={reached} reduced={reduced} onPick={goTo} lang={l} />
             </div>
+            {!reduced && <div className="px-2 pt-2 md:px-3 lg:hidden">{laneRow}</div>}
 
-            <div ref={mapRef} className="relative min-h-0 flex-1">
+            <div
+              ref={mapRef}
+              className={cn("relative isolate min-h-0 flex-1 overflow-hidden rounded-[1.5rem] lg:col-span-7", reduced && "min-h-[22rem] lg:min-h-0")}
+              style={{ backgroundColor: MAP_BG }}
+            >
               <JourneyMap
                 route={route}
                 size={size}
@@ -419,7 +470,7 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
               />
             </div>
 
-            <OutcomeCards events={events} reached={reached} active={active} reduced={reduced} />
+            {!reduced && <OutcomeCard events={events} reached={reached} active={active} lang={l} />}
           </motion.div>
         </div>
       </div>
@@ -489,6 +540,8 @@ function JourneyMap({
 
   const wraps = vb.x < 0 || vb.x + vb.w > WORLD_DOT_COLS;
   const rows = WORLD_DOT_ROWS.length;
+  // A phone-width map spells out only the latest finding.
+  const phone = size.w < 560;
 
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -503,7 +556,7 @@ function JourneyMap({
             </clipPath>
           </defs>
         )}
-        <g className="transition-opacity duration-1000" style={{ opacity: dots ? 1 : 0 }} fill="none" stroke="#070707" strokeOpacity={0.15} strokeWidth={0.5} strokeLinecap="round">
+        <g className="transition-opacity duration-1000" style={{ opacity: dots ? 1 : 0 }} fill="none" stroke="#070707" strokeOpacity={0.17} strokeWidth={0.5} strokeLinecap="round">
           <path d={dots} />
           {/* Past either edge of the map, the world carries on. */}
           {wraps && (
@@ -537,8 +590,7 @@ function JourneyMap({
         const roomR = size.w - roomL;
         const roomU = (y / 100) * size.h;
         const roomD = size.h - roomU;
-        const phone = size.w < 700;
-        const need = phone ? 180 : 260;
+        const need = phone ? 170 : 240;
         // Height of what's shown beside the pin: its name and, on a phone, only the latest finding.
         const shown = pin.idx.filter((i) => i < reached && (!phone || i === active)).length;
         const needV = 36 + shown * 36;
@@ -583,14 +635,14 @@ function JourneyMap({
             )}
             <div
               className={cn(
-                "absolute top-0 flex w-max max-w-[14rem] gap-1.5 md:max-w-[19rem]",
+                "absolute top-0 flex w-max max-w-[15.5rem] gap-1.5 md:max-w-[17rem]",
                 side === "r" ? "left-0 items-start" : "right-0 items-end",
                 vert === "u" ? "flex-col-reverse" : "flex-col",
               )}
               style={{ transform: `translate(${along}, ${across})` }}
             >
               {pin.name && (
-                <span className="text-[0.75rem] leading-none text-gray-60 [text-shadow:0_0_3px_#edf2ed,0_0_6px_#edf2ed,0_0_10px_#edf2ed] md:text-[0.8125rem]">
+                <span className="text-[0.75rem] leading-none text-gray-60 md:text-[0.8125rem]" style={{ textShadow: NAME_HALO }}>
                   {pin.name}
                 </span>
               )}
@@ -603,9 +655,8 @@ function JourneyMap({
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.5, ease: EASE_EXPO }}
                     className={cn(
-                      "items-center gap-2 rounded-[0.875rem] bg-white py-1.5 pl-2.5 pr-3.5 text-[0.8125rem] leading-tight text-ink shadow-[0_10px_30px_-12px_rgba(7,7,7,0.35)] ring-1 ring-inset ring-gray-10 md:text-[0.875rem]",
-                      // On a phone only the latest finding is spelled out.
-                      i === active ? "flex" : "hidden md:flex",
+                      "items-center gap-2 rounded-[0.875rem] bg-white py-1.5 pl-2.5 pr-3.5 text-[0.8125rem] leading-tight text-ink shadow-[0_10px_30px_-12px_rgba(7,7,7,0.3)] md:text-[0.875rem]",
+                      !phone || i === active ? "flex" : "hidden",
                     )}
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full bg-warning" />
@@ -631,76 +682,135 @@ function JourneyMap({
 
 /* ------------------------------------------------------------------ */
 
-function OutcomeCards({
+/** An outcome's place in the journey: its number until it's reached, then a tick. */
+function Step({ n, lit }: { n: number; lit: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.8125rem] tabular-nums transition-colors duration-500",
+        lit ? "bg-signal text-ink" : "border border-gray-30 text-gray-50",
+      )}
+    >
+      {lit ? <Check className="h-3.5 w-3.5" strokeWidth={2.75} /> : n}
+    </span>
+  );
+}
+
+const learnMore = (lang: Lang) => (lang === "es" ? "Saber más" : "Learn more");
+
+/** Beside the map on a wide screen: the four outcomes, the latest one open with what happened and what Suply does. */
+function OutcomeList({
   events,
   reached,
-  active,
   reduced,
+  onPick,
+  lang,
 }: {
   events: JourneyEvent[];
   reached: number;
-  active: number;
   reduced: boolean;
+  onPick: (i: number) => void;
+  lang: Lang;
 }) {
-  const card = (ev: JourneyEvent, i: number, className?: string) => {
-    const lit = i < reached;
-    return (
-      <a
-        href={ev.href}
-        className={cn(
-          "group flex h-full flex-col rounded-[1.25rem] bg-white p-4 transition-[opacity,box-shadow] duration-500 ease-brand md:p-5",
-          lit ? "opacity-100 shadow-[0_18px_40px_-24px_rgba(7,7,7,0.35)]" : "opacity-45",
-          className,
-        )}
-      >
-        <span className="flex items-center justify-between gap-3">
-          <span
-            className={cn(
-              "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[0.8125rem] tabular-nums transition-colors duration-500",
-              lit ? "bg-signal text-ink" : "border border-gray-30 text-gray-50",
-            )}
-          >
-            {lit ? <Check className="h-3.5 w-3.5" strokeWidth={2.75} /> : i + 1}
-          </span>
-          <span className="icon-btn h-8 w-8 border border-gray-20 text-ink transition-transform duration-300 group-hover:translate-x-0.5">
-            <Arrow className="h-3 w-3" />
-          </span>
-        </span>
-        <span className="mt-4 block text-[1.0625rem] font-medium leading-snug tracking-[-0.01em] text-ink md:mt-5">{ev.title}</span>
-        <span className="mt-1.5 block text-[0.875rem] leading-snug text-gray-60">{ev.line}</span>
-      </a>
-    );
-  };
-
   return (
-    <div className="container-x pb-[4.75rem] pt-3 md:pb-[5.75rem]">
-      {/* Desktop: all four, each lighting up as the shipment reaches it. */}
-      <ol className="hidden grid-cols-4 gap-3 md:grid lg:gap-4">
-        {events.map((ev, i) => (
-          <li key={ev.kind}>{card(ev, i)}</li>
-        ))}
-      </ol>
-      {/* Phones: the latest one, with the four as dots. */}
-      <div className="md:hidden">
-        <div className="mb-3 flex justify-center gap-1.5" aria-hidden>
-          {events.map((ev, i) => (
-            <span key={ev.kind} className={cn("h-1.5 rounded-full transition-all duration-500", i < reached ? "w-5 bg-ink" : "w-1.5 bg-gray-30")} />
-          ))}
-        </div>
-        <div className="grid">
-          <AnimatePresence initial={false} mode="popLayout">
-            <motion.div
-              key={events[active].kind}
-              className="[grid-area:1/1]"
-              initial={reduced ? false : { opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.4, ease: EASE }}
+    <ol className="mt-6 border-t border-gray-10 xl:mt-8">
+      {events.map((ev, i) => {
+        const lit = i < reached;
+        const open = reduced || i === reached - 1;
+        const head = (
+          <>
+            <Step n={i + 1} lit={lit} />
+            <span
+              className={cn(
+                "text-[1.0625rem] font-medium leading-snug tracking-[-0.01em] transition-colors duration-500 xl:text-[1.125rem]",
+                lit ? "text-ink" : "text-gray-50 group-hover:text-ink",
+              )}
             >
-              {card(events[active], active)}
-            </motion.div>
-          </AnimatePresence>
-        </div>
+              {ev.title}
+            </span>
+          </>
+        );
+        return (
+          <li key={ev.kind} className="border-b border-gray-10" aria-current={!reduced && open ? "step" : undefined}>
+            {reduced ? (
+              <div className="flex items-center gap-3.5 py-4">{head}</div>
+            ) : (
+              <button type="button" onClick={() => onPick(i)} className="group flex w-full items-center gap-3.5 py-3.5 text-left xl:py-4">
+                {head}
+              </button>
+            )}
+            <AnimatePresence initial={false}>
+              {open && (
+                <motion.div
+                  key="detail"
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.55, ease: EASE_EXPO }}
+                  className="overflow-hidden"
+                >
+                  <div className="pb-5 pl-[2.625rem]">
+                    <p className="inline-flex items-center gap-2 rounded-full bg-gray-5 py-1.5 pl-2.5 pr-3 text-[0.8125rem] leading-tight text-ink">
+                      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-warning" />
+                      {ev.tag}
+                    </p>
+                    <p className="mt-3 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem]">{ev.detail}</p>
+                    <SmartLink href={ev.href} className="group/more mt-3 inline-flex items-center gap-2 text-[0.875rem] font-medium text-ink">
+                      {learnMore(lang)}
+                      <Arrow className="h-3 w-3 transition-transform duration-300 group-hover/more:translate-x-0.5" />
+                    </SmartLink>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+            {!open && (
+              <p className="sr-only">
+                {ev.tag}. {ev.detail}
+              </p>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Below the map on phones and tablets: the latest outcome, with the four as dots. */
+function OutcomeCard({ events, reached, active, lang }: { events: JourneyEvent[]; reached: number; active: number; lang: Lang }) {
+  const ev = events[active];
+  return (
+    <div className="lg:hidden" aria-hidden>
+      <div className="mb-2 mt-1 flex justify-center gap-1.5">
+        {events.map((e, i) => (
+          <span key={e.kind} className={cn("h-1.5 rounded-full transition-all duration-500", i < reached ? "w-5 bg-ink" : "w-1.5 bg-gray-30")} />
+        ))}
+      </div>
+      <div className="grid">
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={ev.kind}
+            className="rounded-[1.5rem] bg-gray-5 p-4 [grid-area:1/1] md:p-5"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.4, ease: EASE }}
+          >
+            <div className="flex items-center gap-3">
+              <Step n={active + 1} lit={reached > 0} />
+              <span className="min-w-0 flex-1 text-[1rem] font-medium leading-snug tracking-[-0.01em] text-ink">{ev.title}</span>
+              <SmartLink
+                href={ev.href}
+                tabIndex={-1}
+                aria-label={`${learnMore(lang)}: ${ev.title}`}
+                className="pointer-events-auto icon-btn h-8 w-8 shrink-0 border border-gray-20 bg-white text-ink"
+              >
+                <Arrow className="h-3 w-3" />
+              </SmartLink>
+            </div>
+            <p className="mt-2.5 text-[0.875rem] leading-relaxed text-gray-60">{ev.detail}</p>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
