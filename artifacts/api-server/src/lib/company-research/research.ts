@@ -2,6 +2,7 @@ import { normaliseCompanyUrl, safeFetch, SafeFetchError } from "../safe-fetch";
 import { normaliseSourceUrl, openAiConfigured, structuredChat, webResearch } from "../openai";
 import { extractPage, pickSubpages, type PageExtract } from "./html-extract";
 import { fetchFavicon, ICON_VERSION } from "./favicon";
+import { crossBorderRoad, modeSources } from "./mode-evidence";
 import {
   COMMODITY_IDS,
   CUSTOMER_KINDS,
@@ -445,7 +446,8 @@ function profileFromSite(
     if (value.name && sources.length) pushUnique(profile.originPorts, confirmed(value, sources), (v) => norm(v.name));
   }
   for (const m of raw.modes ?? []) {
-    const sources = verifySiteEvidence(m.evidence, index);
+    // The company's own words about its lorries are usually about deliveries at home.
+    const sources = verifySiteEvidence(m.evidence, index).filter((s) => m.value !== "road" || crossBorderRoad(s));
     if ((MODES as readonly string[]).includes(m.value) && sources.length) {
       pushUnique(profile.modes, confirmed(m.value, sources), (v) => v);
     }
@@ -509,6 +511,7 @@ Rules:
 - Every fact needs at least one source URL that appeared in your search results. Never invent or reconstruct URLs.
 - Lanes: report specific port-of-loading to port-of-discharge pairs that shipment records show for this company. Note that importing-country records often list a transshipment hub as the port of lading.
 - Air freight: bills of lading and most customs data only cover sea freight, so they never show air. Many perishable exporters (flowers, berries, fresh fish, pharma) fly most of their goods. Look for air separately: air waybills, cargo airlines, airports of departure (e.g. Bogotá, Quito, Lima, Nairobi), air-cargo or export statistics naming this company, and the company's own pages. Report airports in originPorts, destinations and lanes (with mode "air"), and airlines in airlines, never in shippingLines.
+- Road: only when a source shows this company's goods trucked from one country to another (e.g. Spain to the UK, Mexico to the US). Goods leave every port and airport by truck, so an inland destination, warehouse or depot is not evidence of road.
 - usesTemperatureLoggers: true only with a source showing this company uses temperature loggers or recorders in transit.
 - Customers: buyers that receive this company's goods, such as the consignee on its bills of lading, or a buyer a news or industry source names. Each note must name the buyer. Never freight forwarders, customs brokers, logistics or shipping companies, notify parties or "to order".
 - additionalCommodities: other goods this company ships. sensitive: whether they are perishable or sensitive to temperature or humidity in transit; furniture, machinery or clothing are not. For id "other", nameEn and nameEs: the goods' usual name in English and in Spanish.
@@ -598,6 +601,7 @@ function mergeTrade(profile: CompanyProfile, raw: TradeResearch, consulted: Map<
     };
     const sources = verifyWebEvidence(l.evidence, consulted);
     if (!sources.length || !(lane.destinationPort || lane.destinationCountry)) continue;
+    if (lane.mode && !modeSources(lane.mode, sources).length) lane.mode = null;
     pushUnique(profile.lanes, confirmed(lane, sources), (v) =>
       norm(`${v.originPort ?? ""}>${v.destinationPort ?? ""}>${v.destinationCountry ?? ""}`),
     );
@@ -605,7 +609,7 @@ function mergeTrade(profile: CompanyProfile, raw: TradeResearch, consulted: Map<
     if (profile.lanes.length >= 6) break;
   }
   for (const m of raw.modes ?? []) {
-    const sources = verifyWebEvidence(m.evidence, consulted);
+    const sources = modeSources(m.value, verifyWebEvidence(m.evidence, consulted));
     if ((MODES as readonly string[]).includes(m.value) && sources.length) {
       pushUnique(profile.modes, confirmed(m.value, sources), (v) => v);
       added++;

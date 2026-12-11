@@ -134,7 +134,10 @@ function pickCommodity(profile: CompanyProfile | null, o: Overrides): { id: Comm
 /**
  * How the company mostly ships. Its own website counts most. Public shipment
  * records only cover sea freight, so for goods that mostly fly they don't
- * outweigh the usual mode; the commodity's usual mode breaks ties.
+ * outweigh the usual mode; the commodity's usual mode breaks ties. A single
+ * third-party record of road counts for half, so it takes two, or the
+ * company's own site, to outweigh the usual mode. Keep in step with mainMode
+ * in artifacts/api-server/src/lib/company-research/mode.ts.
  */
 function pickMode(profile: CompanyProfile | null, commodity: CommodityId, o: Overrides): { mode: Mode; basis: ViewBasis } {
   if (o.mode) {
@@ -148,7 +151,7 @@ function pickMode(profile: CompanyProfile | null, commodity: CommodityId, o: Ove
     const host = sourceDomain(s.url);
     return Boolean(own) && (host === own || host.endsWith(`.${own}`));
   };
-  const weight = (mode: Mode, s: Source) => (ownSite(s) ? 2 : mode === "ocean" && preset.mostlyFlown ? 0 : 1);
+  const weight = (mode: Mode, s: Source) => (ownSite(s) ? 2 : mode === "ocean" && preset.mostlyFlown ? 0 : mode === "road" ? 0.5 : 1);
   let best: { mode: Mode; basis: ViewBasis; score: number } = { mode: preset.defaultMode, basis: "default", score: 0.5 };
   for (const f of profile?.modes ?? []) {
     const evidence = f.sources.reduce((t, s) => t + weight(f.value, s), 0);

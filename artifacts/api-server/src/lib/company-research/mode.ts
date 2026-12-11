@@ -32,7 +32,11 @@ const host = (url: string) => {
   }
 };
 
-/** The company's own website counts most; the usual mode for the goods breaks ties. */
+/**
+ * The company's own website counts most; the usual mode for the goods breaks
+ * ties. A single third-party record of road counts for half: it takes two, or
+ * the company's own site, to outweigh the usual mode.
+ */
 export function mainMode(p: CompanyProfile | null): Mode {
   const commodity = mainCommodity(p);
   const usual = usualMode(commodity);
@@ -42,7 +46,8 @@ export function mainMode(p: CompanyProfile | null): Mode {
     const h = host(s.url);
     return Boolean(own) && (h === own || h.endsWith(`.${own}`));
   };
-  const weight = (mode: Mode, s: Source) => (ownSite(s) ? 2 : mode === "ocean" && MOSTLY_FLOWN.has(commodity) ? 0 : 1);
+  const weight = (mode: Mode, s: Source) =>
+    ownSite(s) ? 2 : mode === "ocean" && MOSTLY_FLOWN.has(commodity) ? 0 : mode === "road" ? 0.5 : 1;
   let best = { mode: usual, score: 0.5 };
   for (const f of p?.modes ?? []) {
     const evidence = f.sources.reduce((t, s) => t + weight(f.value, s), 0);

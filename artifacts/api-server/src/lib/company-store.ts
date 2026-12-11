@@ -4,6 +4,7 @@
  * Every call fails soft: without a database the site works as before.
  */
 import type { CompanyProfile } from "./company-research/schema";
+import { screenModeEvidence } from "./company-research/mode-evidence";
 
 interface Queryable {
   query: (text: string, values?: unknown[]) => Promise<{ rows: Record<string, unknown>[] }>;
@@ -38,8 +39,9 @@ async function run(text: string, values: unknown[]): Promise<Record<string, unkn
   }
 }
 
+/** A stored profile, held to today's rules on evidence for how goods travel. */
 const asProfile = (v: unknown): CompanyProfile | null =>
-  v && typeof v === "object" && (v as { version?: unknown }).version === 1 ? (v as CompanyProfile) : null;
+  v && typeof v === "object" && (v as { version?: unknown }).version === 1 ? screenModeEvidence(v as CompanyProfile) : null;
 
 export async function loadProfile(domain: string): Promise<CompanyProfile | null> {
   const rows = await run(
