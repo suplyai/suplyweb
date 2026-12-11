@@ -65,10 +65,10 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
             <SmartLink
               href={hrefFor(group.overview, lang)}
               onClick={onNavigate}
-              className="group mt-6 inline-flex items-center gap-2 self-start text-[0.9375rem] font-medium"
+              className="btn btn-primary-sm mt-6 self-start px-5 py-3 text-[0.9375rem]"
             >
-              {group.overview.label[lang]}
-              <Arrow className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+              <span>{group.overview.label[lang]}</span>
+              <Arrow className="h-3.5 w-3.5" />
             </SmartLink>
           )}
           {group.address && (
