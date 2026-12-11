@@ -412,6 +412,10 @@ const BILINGUAL: BilingualCategory[] = [
           a: "No. You can start alongside what you use now: Suply goes in with the cargo and the shipment moves as normal. There's no configuration on your side.",
         },
         {
+          q: "Can we use our existing hardware?",
+          a: "No. To answer these questions with confidence, we need a source of truth we can guarantee, both its calibration and its connectivity anywhere in the world. So we recommend our own device, running our own firmware, and it costs no more than comparable devices on the market. We're not a device company. We make our money from the outcomes: the money that lands back in your bank once we've found the margin that keeps eroding in the darkest parts of your supply chain. Others make their money selling devices, so with us you'll often pay less for the hardware.",
+        },
+        {
           q: "Can I run it alongside my current solution to compare?",
           a: "Yes, and many people do exactly that. Run Suply on the same shipments and see what the reports add to what you have today.",
         },
@@ -440,6 +444,10 @@ const BILINGUAL: BilingualCategory[] = [
         {
           q: "Ya uso una etiqueta sensora. ¿Cambiar es complicado?",
           a: "No. Puede empezar junto a lo que usa ahora: Suply va con la carga y el envío sigue con normalidad. No hay nada que configurar por su parte.",
+        },
+        {
+          q: "¿Podemos usar nuestro hardware actual?",
+          a: "No. Para responder a estas preguntas con certeza necesitamos una fuente de verdad que podamos garantizar, tanto en su calibración como en su conectividad en cualquier parte del mundo. Por eso recomendamos nuestro propio dispositivo, con nuestro propio firmware, y no cuesta más que los dispositivos comparables del mercado. No somos una empresa de dispositivos. Ganamos dinero con los resultados: el dinero que vuelve a su cuenta bancaria una vez que encontramos el margen que se sigue erosionando en los puntos más oscuros de su cadena de suministro. Otras empresas ganan dinero vendiendo dispositivos, así que con nosotros a menudo pagará menos por el hardware.",
         },
         {
           q: "¿Puedo usarlo junto con mi solución actual para comparar?",

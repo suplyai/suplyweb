@@ -81,7 +81,7 @@ const s = StyleSheet.create({
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function ScoreText({ score, lang }: { score: 'pass'|'partial'|'fail'; lang: Lang }) {
-  const label = score === 'pass' ? (lang === 'en' ? 'Meets good' : 'Cumple')
+  const label = score === 'pass' ? (lang === 'en' ? 'In place' : 'Cumple')
     : score === 'partial' ? (lang === 'en' ? 'Partial' : 'Parcial')
     : (lang === 'en' ? 'Gap' : 'Brecha');
   const color = score === 'pass' ? ACCENT : score === 'partial' ? AMBER : RED;
@@ -494,7 +494,7 @@ function ScorecardPage({ cat, mode, maturity, lang }: {
             <ScoreText score={dim.score} lang={lang} />
           </View>
           <View style={{ flex: 3, alignItems: 'flex-end', justifyContent: 'center' }}>
-            <Text style={[s.small, { color: ACCENT, fontWeight: 600 }]}>{lang === 'en' ? 'Meets good' : 'Cumple'}</Text>
+            <Text style={[s.small, { color: ACCENT, fontWeight: 600 }]}>{lang === 'en' ? 'In place' : 'Cumple'}</Text>
           </View>
         </View>
       ))}
