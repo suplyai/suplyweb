@@ -335,7 +335,9 @@ function panelSize(vw: number, vh: number, e: number) {
   const wide = vw >= 1024;
   const pad = vw < 768 ? 16 : 24;
   const from = { w: Math.min(vw, 1328) - 2 * pad, h: wide ? Math.min(736, vh - 112) : vh - 156 };
-  const to = wide ? { w: Math.min(vw - 48, 1840), h: vh - 40 } : { w: vw - 16, h: vh - 84 };
+  // Wide rather than tall: tall enough for the outcomes beside it, and no taller.
+  const toW = Math.min(vw - 48, 2240);
+  const to = wide ? { w: toW, h: Math.min(vh - 40, Math.max(800, toW / 2.1), 920) } : { w: vw - 16, h: vh - 84 };
   return { w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
 }
 
@@ -480,12 +482,12 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
             {/* The lane, and the outcomes found along it */}
             <div
               className={cn(
-                "min-h-0 shrink-0 flex-col px-3 pb-4 pt-4 lg:flex lg:w-[27rem] lg:px-4 lg:pt-5 xl:w-[31rem] xl:px-6 xl:pt-7",
+                "min-h-0 shrink-0 flex-col px-3 pb-4 pt-4 lg:flex lg:w-[27rem] lg:px-4 lg:pt-5 xl:w-[31rem] xl:px-6 xl:pt-7 2xl:w-[33rem]",
                 reduced ? "flex" : "hidden",
               )}
             >
               {header(false)}
-              <p className="mt-5 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem] [@media(max-height:780px)]:hidden">
+              <p className="mt-4 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem] [@media(max-height:780px)]:hidden">
                 {intro}
               </p>
               <OutcomeList events={events} reached={reached} reduced={reduced} onPick={goTo} lang={l} />
@@ -559,7 +561,7 @@ function RouteHeader({
       </div>
 
       {/* Where: origin to destination, filling as it travels */}
-      <div className={cn("grid grid-cols-[auto_minmax(2.5rem,1fr)_auto] items-center gap-x-3", compact ? "mt-3" : "mt-6 [@media(max-height:760px)]:mt-4")}>
+      <div className={cn("grid grid-cols-[auto_minmax(2.5rem,1fr)_auto] items-center gap-x-3", compact ? "mt-3" : "mt-5 [@media(max-height:760px)]:mt-4")}>
         <span className={cn("font-medium leading-tight tracking-[-0.02em] text-ink", compact ? "text-[1.0625rem]" : "text-[1.25rem] xl:text-[1.5rem]")}>
           {names[0]}
         </span>
@@ -834,10 +836,11 @@ function OutcomeList({
   lang: Lang;
 }) {
   return (
-    <ol className="mt-6 border-t border-gray-10 xl:mt-7 [@media(max-height:760px)]:mt-4!">
+    <ol className="mt-5 border-t border-gray-10 xl:mt-6 [@media(max-height:760px)]:mt-4!">
       {events.map((ev, i) => {
         const lit = i < reached;
-        const open = reduced || i === reached - 1;
+        // Before the shipment sets off, the first one is already open: what's coming.
+        const open = reduced || i === Math.max(0, reached - 1);
         const head = (
           <>
             <Step n={i + 1} lit={lit} />
