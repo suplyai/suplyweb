@@ -61,22 +61,45 @@ function rateLimited(key: string): boolean {
   return current.count > PER_CLIENT_LIMIT;
 }
 
-// One "came back" email per visitor and company every 12 hours; entering the
-// website counts too, so moving around the site after a lookup sends nothing.
-// A stored profile's icon was chosen by an earlier, weaker picker: choose it again once, in the background, for the next visit.
-const refreshing = new Set<string>();
-function refreshIcon(domain: string, profile: CompanyProfile): void {
-  if (profile.iconVersion === ICON_VERSION || refreshing.has(domain)) return;
-  refreshing.add(domain);
-  void refreshFavicon(profile)
+// A stored profile with no icon, or one chosen by an earlier, weaker picker:
+// look again, and keep what's found for every later visit. A company with no
+// icon is looked for at most every six hours; one lookup runs at a time.
+const ICON_RETRY_MS = 6 * 60 * 60 * 1000;
+/** How long a visitor's request waits for an icon still being looked for. */
+const ICON_WAIT_MS = 6000;
+const iconTried = new Map<string, number>();
+const iconJobs = new Map<string, Promise<CompanyProfile | null>>();
+function refreshIcon(domain: string, profile: CompanyProfile): Promise<CompanyProfile | null> | null {
+  const upgrade = profile.iconVersion !== ICON_VERSION;
+  if (!upgrade && profile.favicon) return null;
+  const running = iconJobs.get(domain);
+  if (running) return running;
+  const now = Date.now();
+  if (!upgrade && (iconTried.get(domain) ?? 0) > now) return null;
+  if (iconTried.size > 5000) for (const [k, t] of iconTried) if (t <= now) iconTried.delete(k);
+  iconTried.set(domain, now + ICON_RETRY_MS);
+  const job = refreshFavicon(profile)
     .then(async (favicon) => {
+      if (!favicon && !upgrade) return null;
       const next = { ...profile, favicon: favicon ?? profile.favicon, iconVersion: ICON_VERSION };
       cacheSet(domain, next);
       await saveProfile(domain, next);
+      return next;
     })
-    .catch(() => undefined)
-    .finally(() => refreshing.delete(domain));
+    .catch(() => null)
+    .finally(() => iconJobs.delete(domain));
+  iconJobs.set(domain, job);
+  return job;
 }
+
+/** The icon job's result, or null once the visitor has waited long enough (the job carries on). */
+function iconWithin(job: Promise<CompanyProfile | null> | null): Promise<CompanyProfile | null> {
+  if (!job) return Promise.resolve(null);
+  return Promise.race([job, new Promise<null>((r) => setTimeout(() => r(null), ICON_WAIT_MS))]);
+}
+
+// One "came back" email per visitor and company every 12 hours; entering the
+// website counts too, so moving around the site after a lookup sends nothing.
 
 const RETURN_QUIET_MS = 12 * 60 * 60 * 1000;
 const recentlySeen = new Map<string, number>();
@@ -119,7 +142,7 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
   const send = (event: ResearchEvent & { at?: number; cached?: boolean }) => {
     if (event.type === "profile") latest = event.profile;
     if (event.type === "error") lastError = event.message;
-    if (res.writableEnded) return;
+    if (res.writableEnded || res.destroyed) return;
     res.write(`${JSON.stringify({ ...event, at: Date.now() - started })}\n`);
   };
   // Every website entered is emailed to Barry, whatever the visitor does next.
@@ -135,11 +158,16 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
   if (cached) {
     send({ type: "stage", stage: "reading_site", detail: { domain } });
     send({ type: "profile", profile: cached, cached: true });
+    const iconJob = refreshIcon(domain, cached);
+    // No icon yet: worth a short wait, so this visitor sees it if it's found now.
+    if (!cached.favicon) {
+      const next = await iconWithin(iconJob);
+      if (next?.favicon) send({ type: "profile", profile: next, cached: true });
+    }
     send({ type: "done" });
     res.end();
     if (!restore) void noteLookup(domain);
     notify("cached");
-    refreshIcon(domain, cached);
     return;
   }
 
@@ -186,6 +214,32 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
     res.end();
     notify(outcome);
   }
+});
+
+/**
+ * POST /api/personalise/icon  { domain }
+ *
+ * The icon of a company already looked up, for a page this browser restored
+ * from its own storage without one: what the server has found since, or a new
+ * look (at most every six hours per company). Unknown companies get nothing.
+ */
+router.post("/personalise/icon", async (req: Request, res: Response): Promise<void> => {
+  res.setHeader("Cache-Control", "no-store");
+  const input = typeof req.body?.domain === "string" ? req.body.domain.slice(0, 253) : "";
+  let domain: string;
+  try {
+    domain = normaliseCompanyUrl(input).hostname.replace(/^www\./, "");
+  } catch {
+    res.status(400).json({ favicon: null });
+    return;
+  }
+  const profile = await findProfile(domain).catch(() => null);
+  if (!profile) {
+    res.json({ favicon: null });
+    return;
+  }
+  const next = profile.favicon ? profile : await iconWithin(refreshIcon(domain, profile));
+  res.json({ favicon: next?.favicon ?? null });
 });
 
 /**
