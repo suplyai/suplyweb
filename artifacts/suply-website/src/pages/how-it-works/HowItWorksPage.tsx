@@ -32,6 +32,7 @@ import { EASE, EASE_EXPO, Parallax, Reveal, ScrollFill, SplitReveal, Stagger, St
 import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { GrowMedia } from "@/components/explainers/GrowMedia";
 import { PinnedSteps } from "@/components/explainers/PinnedSteps";
+import { VoyageMap } from "@/components/explainers/VoyageMap";
 
 // Data types
 type CargoType = "roses" | "blueberries" | "avocados" | null;
@@ -1205,15 +1206,27 @@ export default function HowItWorksPage() {
                   />
                 </div>
                 <div className="lg:col-span-7">
-                  <div className="relative flex min-h-[27rem] flex-col overflow-hidden rounded-[2rem] bg-ink p-6 text-white md:min-h-[32rem] md:p-10 lg:h-[min(34rem,70vh)]">
-                    <div aria-hidden className="dot-grid absolute inset-0 opacity-70 mask-fade-b" />
-                    <div className="relative flex items-center justify-end gap-4">
-                      <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[0.875rem] text-white/80">
+                  <div className="relative flex flex-col overflow-hidden rounded-[2rem] bg-ink p-6 text-white md:p-10 lg:h-[min(34rem,70vh)]">
+                    {/* The voyage on a dotted map, moving with the timeline below. */}
+                    <div className="relative flex h-[14rem] flex-none items-center justify-center pt-10 [container-type:size] sm:h-[16rem] md:h-[17rem] md:pt-0 lg:h-auto lg:min-h-0 lg:flex-1">
+                      <VoyageMap
+                        key={isAir ? "air" : "ocean"}
+                        mode={isAir ? "air" : "ocean"}
+                        phase={active}
+                        stops={
+                          isAir
+                            ? ["Bogotá", "Miami", L("Amsterdam", "Ámsterdam")]
+                            : ["Callao", "Balboa", L("Rotterdam", "Róterdam")]
+                        }
+                      />
+                    </div>
+                    <div className="absolute right-6 top-6 z-10 flex md:right-10 md:top-10">
+                      <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-[0.875rem] text-white/80 backdrop-blur-sm">
                         <ModeIcon className="h-3.5 w-3.5" strokeWidth={1.75} aria-hidden />
                         {isAir ? L("Air Freight", "Carga aérea") : L("Ocean Freight", "Carga marítima")}
                       </span>
                     </div>
-                    <div className="relative mt-auto pt-16">
+                    <div className="relative pt-6">
                       <div className="flex justify-between text-[0.875rem] text-white/50">
                         <span>{L("Origin", "Origen")}</span>
                         <span>{L("Arrival", "Llegada")}</span>
