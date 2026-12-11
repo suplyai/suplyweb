@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import {
   ArrowRight,
   ArrowRightLeft,
+  BellRing,
   FileMinus,
   FileSpreadsheet,
   FileText,
@@ -174,8 +175,17 @@ const COPY = {
         proof: { stat: "3 days → 20 min", text: "Claim-pack prep for a blueberry exporter, Peru → USA." },
       },
       demurrage: {
-        what: "Charges for containers kept past their free days, avoided or disputed with the real dates.",
-        how: "Carriers bill on days at the terminal. Suply knows where each container is, and the conditions inside it, at all times and in real time, and relates that automatically to your contracts and to the carrier's own milestones. Those milestones often don't match where the container really was, and the granular record shows it. So you know the days each container actually spent at port before the invoice arrives. When it does, every day of demurrage, detention, storage and reefer power is checked automatically against that real time at port, and anything billed beyond it is flagged with the evidence.",
+        what: "Charges for containers kept past their free time, avoided with a warning before they start, or disputed with the real dates.",
+        how: [
+          {
+            lead: "Free-time warnings.",
+            text: "Demurrage and detention charges start the day a container's free time runs out, and they're usually only noticed when the invoice arrives. Suply counts down every container's free time from its actual milestones: discharge, gate-out and empty return. It uses your own agreement with the carrier, or the carrier's published terms for that port, and never guesses. Before charges begin, Suply warns the people who can act, by email or WhatsApp. Your buyer can be warned directly when it collects the container. So you avoid the cost instead of disputing it afterwards.",
+          },
+          {
+            lead: "Every day billed, checked.",
+            text: "Suply knows where each container is, and the conditions inside it, at all times and in real time. The carrier's own milestones often don't match where the container really was, and the granular record shows it. When the invoice arrives, every day of demurrage, detention, storage and reefer power is checked automatically against the real time at port, and anything billed beyond it is flagged with the evidence.",
+          },
+        ],
         proof: { stat: "$67k", text: "In demurrage, detention and freight overpayments found in nine months, for a grape exporter, Chile → Europe." },
       },
       audit: {
@@ -238,10 +248,12 @@ const COPY = {
     },
     demurrage: {
       title: "Container at port",
-      rows: ["Discharged", "Free days end", "Gate out", "Empty returned"],
+      rows: ["Discharged", "Free-time warning sent", "Gate out, within free time", "Empty returned"],
       tag: "Confirmed live",
+      warnAt: 1,
+      warnTag: "Email · WhatsApp",
       flag: { label: "Storage billed after gate-out", status: "Flagged" },
-      foot: "Each carrier milestone and day billed, checked against where the box really was.",
+      foot: "Free time counted down from the real milestones, and every day billed checked against where the box really was.",
     },
     audit: {
       title: "Freight bill",
@@ -359,8 +371,17 @@ const COPY = {
         proof: { stat: "3 días → 20 min", text: "Para preparar cada paquete de reclamo, en un exportador de arándanos, Perú → EE. UU." },
       },
       demurrage: {
-        what: "Cargos por contenedores retenidos más allá de sus días libres, evitados o disputados con las fechas reales.",
-        how: "Los transportistas cobran por días en la terminal. Suply sabe dónde está cada contenedor, y en qué condiciones viaja, en todo momento y en tiempo real, y lo relaciona automáticamente con sus contratos y con los propios hitos del transportista. Esos hitos a menudo no coinciden con dónde estuvo realmente el contenedor, y el registro detallado lo demuestra. Así, antes de que llegue la factura, sabe los días que cada contenedor pasó realmente en el puerto. Cuando llega, cada día de demora, detención, almacenaje y energía para el reefer se compara automáticamente con ese tiempo real en el puerto, y lo cobrado de más queda marcado con la evidencia.",
+        what: "Cargos por contenedores retenidos más allá de sus días libres, evitados con un aviso antes de que empiecen, o disputados con las fechas reales.",
+        how: [
+          {
+            lead: "Avisos de días libres.",
+            text: "Los cargos por demora y detención empiezan el día en que se acaban los días libres de un contenedor, y normalmente solo se notan cuando llega la factura. Suply lleva la cuenta regresiva de los días libres de cada contenedor a partir de sus hitos reales: la descarga, la salida del puerto y la devolución del vacío. Usa su propio acuerdo con el transportista, o las condiciones publicadas por el transportista para ese puerto, y nunca supone. Antes de que empiecen los cargos, Suply avisa por correo electrónico o WhatsApp a las personas que pueden actuar. También puede avisarse directamente a su comprador cuando retira el contenedor. Así usted evita el costo en lugar de disputarlo después.",
+          },
+          {
+            lead: "Cada día cobrado, verificado.",
+            text: "Suply sabe dónde está cada contenedor, y en qué condiciones viaja, en todo momento y en tiempo real. Los propios hitos del transportista a menudo no coinciden con dónde estuvo realmente el contenedor, y el registro detallado lo demuestra. Cuando llega la factura, cada día de demora, detención, almacenaje y energía para el reefer se compara automáticamente con el tiempo real en el puerto, y lo cobrado de más queda marcado con la evidencia.",
+          },
+        ],
         proof: { stat: "US$67k", text: "En sobrepagos de demoras, detenciones y fletes detectados en nueve meses, para un exportador de uvas, Chile → Europa." },
       },
       audit: {
@@ -423,10 +444,12 @@ const COPY = {
     },
     demurrage: {
       title: "Contenedor en puerto",
-      rows: ["Descargado", "Fin de los días libres", "Salida del puerto", "Devolución del vacío"],
+      rows: ["Descargado", "Aviso de días libres enviado", "Salida, dentro de los días libres", "Devolución del vacío"],
       tag: "Confirmado en vivo",
+      warnAt: 1,
+      warnTag: "Correo · WhatsApp",
       flag: { label: "Almacenaje cobrado después de la salida", status: "Marcado" },
-      foot: "Cada hito del transportista y cada día cobrado, comparados con dónde estuvo de verdad el contenedor.",
+      foot: "Días libres contados desde los hitos reales, y cada día cobrado comparado con dónde estuvo de verdad el contenedor.",
     },
     audit: {
       title: "Factura de flete",
@@ -558,24 +581,40 @@ function DemurrageCard({ c }: { c: Copy }) {
         stagger={0.14}
         delay={0.2}
       >
-        {d.rows.map((r, i) => (
-          <StaggerItem as="li" key={r} y={8} className="relative flex items-center justify-between gap-4 py-3">
-            <span className="flex items-center gap-4">
+        {d.rows.map((r, i) => {
+          // The free-time warning is a stop of its own: a bell, and how it went out, where the others are confirmed.
+          const warn = i === d.warnAt;
+          return (
+            <StaggerItem as="li" key={r} y={8} className="relative flex items-center justify-between gap-4 py-3">
+              <span className="flex items-center gap-4">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2",
+                    warn ? "border-ink bg-ink text-signal" : "bg-white",
+                    !warn && (i === d.rows.length - 1 ? "border-ink" : "border-gray-30"),
+                  )}
+                >
+                  {warn ? (
+                    <BellRing className="h-3.5 w-3.5" strokeWidth={2} />
+                  ) : (
+                    <span className={cn("h-2 w-2 rounded-full", i === d.rows.length - 1 ? "bg-signal" : "bg-ink")} />
+                  )}
+                </span>
+                <span className="text-[0.9375rem] text-ink">{r}</span>
+              </span>
+              {/* On a phone the tag would squeeze each stop onto two lines; the card's note says the same. */}
               <span
-                aria-hidden
                 className={cn(
-                  "relative z-10 grid h-6 w-6 place-items-center rounded-full border-2 bg-white",
-                  i === d.rows.length - 1 ? "border-ink" : "border-gray-30",
+                  "hidden shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.8125rem] sm:inline",
+                  warn ? "bg-sage-20 text-ink" : "bg-gray-5 text-gray-60",
                 )}
               >
-                <span className={cn("h-2 w-2 rounded-full", i === d.rows.length - 1 ? "bg-signal" : "bg-ink")} />
+                {warn ? d.warnTag : d.tag}
               </span>
-              <span className="text-[0.9375rem] text-ink">{r}</span>
-            </span>
-            {/* On a phone the tag would squeeze each stop onto two lines; the card's note says the same. */}
-            <span className="hidden shrink-0 whitespace-nowrap rounded-full bg-gray-5 px-2.5 py-1 text-[0.8125rem] text-gray-60 sm:inline">{d.tag}</span>
-          </StaggerItem>
-        ))}
+            </StaggerItem>
+          );
+        })}
       </Stagger>
       <Reveal y={8} delay={0.8} className="mt-4 flex items-center justify-between gap-4 rounded-[1rem] bg-gray-5 px-4 py-3">
         <span className="text-[0.9375rem] text-ink">{d.flag.label}</span>
@@ -761,10 +800,14 @@ const VISUALS: Record<SectionId, (props: { c: Copy }) => ReactNode> = {
   carriers: CarriersCard,
 };
 
+/** An outcome's explanation: one paragraph, or several that each open with a short lead-in. */
+type How = string | readonly { lead: string; text: string }[];
+
 function Outcome({ id, index, lang, c }: { id: SectionId; index: number; lang: Lang; c: Copy }) {
   // Learning has no line in the calculator: its title is its own, and it links to the report instead.
   const lever = id === "learn" ? null : SAVINGS_COPY[lang].levers[id];
-  const own = (c.sections as Partial<Record<SectionId, { what?: string; how?: string; proof?: { stat: string; text: string } }>>)[id];
+  const own = (c.sections as Partial<Record<SectionId, { what?: string; how?: How; proof?: { stat: string; text: string } }>>)[id];
+  const how = own?.how ?? lever?.how("ocean");
   const link = lever
     ? { href: "/calculator", label: c.calcLink }
     : { href: lang === "es" ? "/es/how-it-works#hiw-report" : "/how-it-works#hiw-report", label: c.learn.link };
@@ -783,7 +826,16 @@ function Outcome({ id, index, lang, c }: { id: SectionId; index: number; lang: L
           <SplitReveal as="h2" id={`${id}-title`} text={lever ? lever.title("ocean") : c.learn.title} className="type-h2 mt-7" />
           <Reveal delay={0.1}>
             <p className="text-xl-body mt-6 text-ink">{own?.what ?? lever?.what("ocean")}</p>
-            <p className="text-l-body mt-5 text-gray-60">{own?.how ?? lever?.how("ocean")}</p>
+            {/* One paragraph, or a few that each open on what they do, in ink. */}
+            {how === undefined || typeof how === "string" ? (
+              <p className="text-l-body mt-5 text-gray-60">{how}</p>
+            ) : (
+              how.map((p) => (
+                <p key={p.lead} className="text-l-body mt-5 text-gray-60">
+                  <span className="font-medium text-ink">{p.lead}</span> {p.text}
+                </p>
+              ))
+            )}
             {/* The proof: the figure on its own line, what it measures beneath, both on the text's left edge. */}
             {own?.proof && (
               <div className="mt-8 border-t border-gray-20 pt-6">
