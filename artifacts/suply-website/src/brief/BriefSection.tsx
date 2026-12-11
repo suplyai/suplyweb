@@ -945,23 +945,24 @@ function SentNote({ children, className }: { children: React.ReactNode; classNam
   );
 }
 
-/** "Email me this": a link under the volume that opens a short form (name, company, work email) and sends the brief. */
+/** "Email me this": a link under the volume that opens a short form (first name, surname, company, work email) and sends the brief. */
 function EmailMe({ view, lang, shipments, assumptions }: { view: PersonalView; lang: Lang; shipments: number; assumptions?: Assumptions }) {
   const c = BRIEF_COPY[lang].brief;
   const { laneKey, laneText } = usePersonalisation().state.overrides;
   const [open, setOpen] = React.useState(false);
-  const [name, setName] = React.useState("");
+  const [firstName, setFirstName] = React.useState("");
+  const [lastName, setLastName] = React.useState("");
   const [company, setCompany] = React.useState(view.company?.name ?? "");
   const [email, setEmail] = React.useState("");
   const [state, setState] = React.useState<"idle" | "sending" | "sent" | "failed" | "invalid">("idle");
   const ids = React.useId();
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !company.trim() || !looksLikeEmail(email)) return setState("invalid");
+    if (!firstName.trim() || !lastName.trim() || !company.trim() || !looksLikeEmail(email)) return setState("invalid");
     const ctx = leadContext(view, lang, shipments, { laneKey, laneText, assumptions });
     if (!ctx) return;
     setState("sending");
-    const { ok } = await sendLead({ ...ctx, kind: "brief", email: email.trim(), name: name.trim(), company: company.trim() });
+    const { ok } = await sendLead({ ...ctx, kind: "brief", email: email.trim(), name: `${firstName.trim()} ${lastName.trim()}`, firstName: firstName.trim(), lastName: lastName.trim(), company: company.trim() });
     if (ok) track("brief_email");
     setState(ok ? "sent" : "failed");
   };
@@ -1002,17 +1003,31 @@ function EmailMe({ view, lang, shipments, assumptions }: { view: PersonalView; l
             </div>
           ) : (
             <form onSubmit={submit} noValidate className="mt-7 flex flex-col gap-4">
-              <div>
-                <label htmlFor={`${ids}-name`} className="field-label">{c.nameLabel}</label>
-                <input
-                  id={`${ids}-name`}
-                  type="text"
-                  autoComplete="name"
-                  value={name}
-                  onChange={(e) => (setName(e.target.value), clear())}
-                  aria-invalid={state === "invalid" && !name.trim()}
-                  className="field-input"
-                />
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
+                <div>
+                  <label htmlFor={`${ids}-first`} className="field-label">{c.firstNameLabel}</label>
+                  <input
+                    id={`${ids}-first`}
+                    type="text"
+                    autoComplete="given-name"
+                    value={firstName}
+                    onChange={(e) => (setFirstName(e.target.value), clear())}
+                    aria-invalid={state === "invalid" && !firstName.trim()}
+                    className="field-input"
+                  />
+                </div>
+                <div>
+                  <label htmlFor={`${ids}-last`} className="field-label">{c.lastNameLabel}</label>
+                  <input
+                    id={`${ids}-last`}
+                    type="text"
+                    autoComplete="family-name"
+                    value={lastName}
+                    onChange={(e) => (setLastName(e.target.value), clear())}
+                    aria-invalid={state === "invalid" && !lastName.trim()}
+                    className="field-input"
+                  />
+                </div>
               </div>
               <div>
                 <label htmlFor={`${ids}-company`} className="field-label">{c.companyLabel}</label>

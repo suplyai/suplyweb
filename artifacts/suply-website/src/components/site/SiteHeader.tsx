@@ -134,7 +134,8 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
             onClick={onNavigate}
             className="group col-span-3 flex flex-col"
           >
-            <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-sage-10">
+            {/* Grows to the links' height, so the caption lines up with the last card. */}
+            <span className="relative block min-h-[12.5rem] flex-1 overflow-hidden rounded-[1.25rem] bg-sage-10">
               <MenuArt
                 kind={group.feature.art}
                 className="absolute inset-0 h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
@@ -279,7 +280,6 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
   const [location] = useLocation();
   const [open, setOpen] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const closeTimer = useRef<number | undefined>(undefined);
   const hoverOpenedAt = useRef(0);
@@ -290,11 +290,10 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
     setMobileOpen(false);
   }, [location]);
 
-  // Shadow once scrolled; slide away when scrolling down, back when scrolling up.
+  // Slide away when scrolling down, back when scrolling up.
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 4);
       const delta = y - lastY.current;
       if (y < 400) setHidden(false);
       else if (delta > 6) setHidden(true);
@@ -353,12 +352,7 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
         onMouseLeave={scheduleClose}
         onMouseEnter={cancelClose}
       >
-        <div
-          className={cn(
-            "relative z-10 bg-white transition-[border-color,box-shadow] duration-300",
-            scrolled || open ? "border-b border-gray-10" : "border-b border-transparent",
-          )}
-        >
+        <div className="relative z-10 bg-white">
           {/* On phones the logo lines up with the page and menu text, a step in from the edge. */}
           <div className="container-wide flex h-[var(--header-h)] items-center gap-4 px-4 lg:px-6">
             <Logo href={homeHref} onNavigate={closeAll} />

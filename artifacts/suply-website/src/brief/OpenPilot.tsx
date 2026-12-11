@@ -8,11 +8,11 @@ import { track } from "../personalisation/activity";
 import type { CommodityId } from "../personalisation/types";
 import { onBooking, openCal } from "../lib/booking";
 import { Arrow, buttonClass, CheckIcon } from "@/components/site/primitives";
-import { Reveal, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { Reveal, SplitReveal } from "@/components/site/motion";
 import { BRIEF_COPY } from "./copy";
 import { domainOf, looksLikeEmail, openLeadContext, prepareCompany, reportBooking, sendLead, tidyLane, websiteFromEmail } from "./lead";
 import { timingLine } from "./seasons";
-import { callWhen, Confirmed, Row } from "./pilotParts";
+import { Confirmed, PilotSteps, Row, callWhen } from "./pilotParts";
 // The select's drawn chevron.
 import "@/components/tools/tools.css";
 
@@ -42,7 +42,8 @@ export function OpenPilot() {
   const o = c.open;
   const ids = React.useId();
 
-  const [name, setName] = React.useState("");
+  const [firstName, setFirstName] = React.useState("");
+  const [lastName, setLastName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [role, setRole] = React.useState("");
   // Until they type their own, the website follows their work email, and the product and lane follow what they chose above.
@@ -62,7 +63,8 @@ export function OpenPilot() {
   const mode = view && commodity === view.commodity ? view.mode : (preset?.defaultMode ?? "ocean");
   const originCountry = view && commodity === view.commodity ? view.originCountry : null;
   const timing = (commodity && timingLine(commodity, originCountry, lang)) || c.timingAny;
-  const first = name.trim().split(/\s+/)[0];
+  const first = firstName.trim();
+  const fullName = `${first} ${lastName.trim()}`.trim();
   const busy = status === "preparing" || status === "sending";
 
   const notes = () =>
@@ -85,13 +87,13 @@ export function OpenPilot() {
 
   const bookCall = () => {
     track("call");
-    openCal({ notes: notes(), name: name.trim(), email: email.trim() });
+    openCal({ notes: notes(), name: fullName, email: email.trim() });
   };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (busy) return;
-    if (!name.trim() || !looksLikeEmail(email) || !domain || !commodity) return setStatus("invalid");
+    if (!first || !lastName.trim() || !looksLikeEmail(email) || !domain || !commodity) return setStatus("invalid");
     setStatus("preparing");
     let sent = false;
     if (await prepareCompany(site)) {
@@ -100,7 +102,9 @@ export function OpenPilot() {
         ...openLeadContext({ domain, lang, commodity, mode, lane: laneText.trim() || null, originCountry }),
         kind: "pilot",
         email: email.trim(),
-        name: name.trim(),
+        name: fullName,
+        firstName: first,
+        lastName: lastName.trim(),
         role: role || undefined,
       });
       if (res.ok) {
@@ -143,18 +147,7 @@ export function OpenPilot() {
                 <Row label={c.rows.timing} value={timing} />
                 <Row label={c.rows.devices} value={c.devices} />
               </dl>
-              <h3 className="type-h4 relative mt-10 sm:mt-12">{c.stepsTitle}</h3>
-              <Stagger as="ol" className="relative mt-6" stagger={0.09}>
-                {c.steps.map((step, i) => (
-                  <StaggerItem as="li" key={step} className="relative flex gap-4 pb-6 last:pb-0">
-                    {i < c.steps.length - 1 && <span className="absolute bottom-0 left-4 top-9 w-px bg-white/15" aria-hidden="true" />}
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 text-[0.9375rem] tabular-nums text-white">
-                      {i + 1}
-                    </span>
-                    <span className="pt-1 text-[1rem] leading-[1.6] text-white/75">{step}</span>
-                  </StaggerItem>
-                ))}
-              </Stagger>
+              <PilotSteps title={c.stepsTitle} steps={c.steps} focus={c.focus} />
             </div>
           </Reveal>
 
@@ -195,14 +188,25 @@ export function OpenPilot() {
                     <h3 className="type-h3 mb-6">{o.formTitle}</h3>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
                       <div>
-                        <label htmlFor={`${ids}-name`} className="field-label">{c.nameLabel}</label>
+                        <label htmlFor={`${ids}-first`} className="field-label">{c.firstNameLabel}</label>
                         <input
-                          id={`${ids}-name`}
+                          id={`${ids}-first`}
                           className="field-input"
-                          value={name}
-                          autoComplete="name"
-                          aria-invalid={status === "invalid" && !name.trim()}
-                          onChange={(e) => setName(e.target.value)}
+                          value={firstName}
+                          autoComplete="given-name"
+                          aria-invalid={status === "invalid" && !firstName.trim()}
+                          onChange={(e) => setFirstName(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor={`${ids}-last`} className="field-label">{c.lastNameLabel}</label>
+                        <input
+                          id={`${ids}-last`}
+                          className="field-input"
+                          value={lastName}
+                          autoComplete="family-name"
+                          aria-invalid={status === "invalid" && !lastName.trim()}
+                          onChange={(e) => setLastName(e.target.value)}
                         />
                       </div>
                       <div>
@@ -261,7 +265,7 @@ export function OpenPilot() {
                           onChange={(e) => setLane(e.target.value)}
                         />
                       </div>
-                      <div>
+                      <div className="sm:col-span-2">
                         <label htmlFor={`${ids}-role`} className="field-label">{c.roleLabel}</label>
                         <select
                           id={`${ids}-role`}

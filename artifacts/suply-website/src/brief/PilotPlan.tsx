@@ -7,13 +7,13 @@ import { commodityLabel, enquiryLine } from "../personalisation/labels";
 import { track } from "../personalisation/activity";
 import { onBooking, openCal } from "../lib/booking";
 import { Arrow, buttonClass, CheckIcon } from "@/components/site/primitives";
-import { Reveal, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { Reveal, SplitReveal } from "@/components/site/motion";
 import { BRIEF_COPY } from "./copy";
 import { LaneChooser } from "./LaneChooser";
 import { leadContext, looksLikeEmail, reportBooking, sendLead, shipmentsFor } from "./lead";
 import { timingLine } from "./seasons";
 import { FramedMark } from "./ui";
-import { callWhen, Confirmed, Row } from "./pilotParts";
+import { callWhen, Confirmed, PilotSteps, Row } from "./pilotParts";
 import { OpenPilot } from "./OpenPilot";
 // The role select's drawn chevron.
 import "@/components/tools/tools.css";
@@ -25,7 +25,8 @@ export function PilotPlan() {
   const { lang: l } = useLang();
   const lang = l as Lang;
   const { view, state } = usePersonalisation();
-  const [name, setName] = React.useState("");
+  const [firstName, setFirstName] = React.useState("");
+  const [lastName, setLastName] = React.useState("");
   const [email, setEmail] = React.useState("");
   const [role, setRole] = React.useState("");
   const [status, setStatus] = React.useState<"idle" | "sending" | "sent" | "booked" | "failed" | "invalid">("idle");
@@ -34,6 +35,7 @@ export function PilotPlan() {
   const token = React.useRef<string | null>(null);
   const listening = React.useRef(false);
   const ids = React.useId();
+  const fullName = `${firstName.trim()} ${lastName.trim()}`.trim();
   // Without a looked-up company, the visitor fills the plan in themselves.
   if (!view?.company) return <OpenPilot />;
   const c = BRIEF_COPY[lang].pilot;
@@ -44,11 +46,11 @@ export function PilotPlan() {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !looksLikeEmail(email)) return setStatus("invalid");
+    if (!firstName.trim() || !lastName.trim() || !looksLikeEmail(email)) return setStatus("invalid");
     const ctx = leadContext(view, lang, shipments, state.overrides);
     if (!ctx) return;
     setStatus("sending");
-    const res = await sendLead({ ...ctx, kind: "pilot", email: email.trim(), name: name.trim(), role: role || undefined });
+    const res = await sendLead({ ...ctx, kind: "pilot", email: email.trim(), name: fullName, firstName: firstName.trim(), lastName: lastName.trim(), role: role || undefined });
     setStatus(res.ok ? "sent" : "failed");
     if (res.ok) {
       token.current = res.token;
@@ -77,7 +79,7 @@ export function PilotPlan() {
   // The request goes with a 30-minute call: the calendar opens with their details filled in.
   const bookCall = () => {
     track("call");
-    openCal({ notes: c.notes(enquiryLine(view, lang, state.overrides.laneText)), name: name.trim(), email: email.trim() });
+    openCal({ notes: c.notes(enquiryLine(view, lang, state.overrides.laneText)), name: fullName, email: email.trim() });
   };
 
   return (
@@ -112,19 +114,7 @@ export function PilotPlan() {
                 <Row label={c.rows.timing} value={timing} />
                 <Row label={c.rows.devices} value={c.devices} />
               </dl>
-              <h3 className="type-h4 relative mt-10 sm:mt-12">{c.stepsTitle}</h3>
-              <Stagger as="ol" className="relative mt-6" stagger={0.09}>
-                {c.steps.map((step, i) => (
-                  <StaggerItem as="li" key={step} className="relative flex gap-4 pb-6 last:pb-0">
-                    {/* The thread between steps. */}
-                    {i < c.steps.length - 1 && <span className="absolute bottom-0 left-4 top-9 w-px bg-white/15" aria-hidden="true" />}
-                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 text-[0.9375rem] tabular-nums text-white">
-                      {i + 1}
-                    </span>
-                    <span className="pt-1 text-[1rem] leading-[1.6] text-white/75">{step}</span>
-                  </StaggerItem>
-                ))}
-              </Stagger>
+              <PilotSteps title={c.stepsTitle} steps={c.steps} focus={c.focus} />
             </div>
           </Reveal>
 
@@ -147,12 +137,12 @@ export function PilotPlan() {
               <div className="flex-1 rounded-[1.25rem] bg-white p-6 sm:p-10 md:rounded-[2rem]">
                 {status === "booked" ? (
                   <div className="space-y-4" role="status">
-                    <Confirmed>{c.booked(name.trim().split(/\s+/)[0], bookedAt)}</Confirmed>
+                    <Confirmed>{c.booked(firstName.trim(), bookedAt)}</Confirmed>
                     <p className="text-body text-gray-60">{c.bookedNext(email.trim())}</p>
                   </div>
                 ) : status === "sent" ? (
                   <div className="space-y-4" role="status">
-                    <Confirmed>{c.sent(name.trim().split(/\s+/)[0])}</Confirmed>
+                    <Confirmed>{c.sent(firstName.trim())}</Confirmed>
                     <p className="text-body text-gray-60">{c.sentNext}</p>
                     <button type="button" onClick={bookCall} className={buttonClass("primary", "w-full")}>
                       <CalendarClock className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" />
@@ -165,14 +155,25 @@ export function PilotPlan() {
                     <h3 className="type-h3 mb-6">{c.formTitle}</h3>
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-3">
                       <div>
-                        <label htmlFor={`${ids}-name`} className="field-label">{c.nameLabel}</label>
+                        <label htmlFor={`${ids}-first`} className="field-label">{c.firstNameLabel}</label>
                         <input
-                          id={`${ids}-name`}
+                          id={`${ids}-first`}
                           className="field-input"
-                          value={name}
-                          autoComplete="name"
-                          aria-invalid={status === "invalid" && !name.trim()}
-                          onChange={(e) => setName(e.target.value)}
+                          value={firstName}
+                          autoComplete="given-name"
+                          aria-invalid={status === "invalid" && !firstName.trim()}
+                          onChange={(e) => setFirstName(e.target.value)}
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor={`${ids}-last`} className="field-label">{c.lastNameLabel}</label>
+                        <input
+                          id={`${ids}-last`}
+                          className="field-input"
+                          value={lastName}
+                          autoComplete="family-name"
+                          aria-invalid={status === "invalid" && !lastName.trim()}
+                          onChange={(e) => setLastName(e.target.value)}
                         />
                       </div>
                       <div>
@@ -187,23 +188,23 @@ export function PilotPlan() {
                           onChange={(e) => setEmail(e.target.value)}
                         />
                       </div>
-                    </div>
-                    <div>
-                      <label htmlFor={`${ids}-role`} className="field-label">{c.roleLabel}</label>
-                      <select
-                        id={`${ids}-role`}
-                        className="field-input tool-select"
-                        data-empty={role === "" ? "true" : undefined}
-                        value={role}
-                        onChange={(e) => setRole(e.target.value)}
-                      >
-                        <option value="">—</option>
-                        {c.roles.map((r) => (
-                          <option key={r} value={r}>
-                            {r}
-                          </option>
-                        ))}
-                      </select>
+                      <div>
+                        <label htmlFor={`${ids}-role`} className="field-label">{c.roleLabel}</label>
+                        <select
+                          id={`${ids}-role`}
+                          className="field-input tool-select"
+                          data-empty={role === "" ? "true" : undefined}
+                          value={role}
+                          onChange={(e) => setRole(e.target.value)}
+                        >
+                          <option value="">—</option>
+                          {c.roles.map((r) => (
+                            <option key={r} value={r}>
+                              {r}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
                     <button type="submit" disabled={status === "sending"} className={buttonClass("primary", "mt-6 w-full")}>
                       {status === "sending" && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
