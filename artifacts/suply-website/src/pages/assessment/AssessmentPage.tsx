@@ -40,9 +40,16 @@ const MODE_ICONS: Record<ModeKey, LucideIcon> = { ocean: Ship, air: Plane, road:
 // ─── Score badge ──────────────────────────────────────────────────────────────
 
 const SCORE_LABELS: Record<Score, Record<Lang, string>> = {
-  pass: { en: 'Meets good', es: 'Cumple' },
-  partial: { en: 'Partially', es: 'Parcialmente' },
+  pass: { en: 'In place', es: 'Cumple' },
+  partial: { en: 'Partly', es: 'En parte' },
   fail: { en: 'Gap', es: 'Brecha' },
+};
+
+/** Status pills on the dark scorecard: in place in signal green, gaps in amber, partly in between. */
+const STATUS_ON_DARK: Record<Score, string> = {
+  pass: 'bg-signal/15 text-signal',
+  partial: 'bg-white/10 text-white/80',
+  fail: 'bg-warning/15 text-warning',
 };
 
 function ScoreGlyph({ score, className }: { score: Score; className?: string }) {
@@ -661,11 +668,6 @@ function ReportCover({ lang, sel }: { lang: Lang; sel: Selections }) {
   const unitLabel = getModeUnit(mode, lang);
   const counts = { pass: 0, partial: 0, fail: 0 } as Record<Score, number>;
   scorecard.forEach(d => { counts[d.score] += 1; });
-  const segment: Record<Score, string> = {
-    pass: 'bg-signal',
-    partial: 'bg-white/45',
-    fail: 'bg-white/[0.08] ring-1 ring-inset ring-white/12',
-  };
   const facts: { label: string; value: string }[] = [
     { label: labels[0], value: cat.label[lang] },
     { label: labels[1], value: mode.label[lang] },
@@ -705,28 +707,36 @@ function ReportCover({ lang, sel }: { lang: Lang; sel: Selections }) {
         </dl>
 
         <div className="mt-10 border-t border-white/10 pt-8">
-          <p className="type-h5 text-white">{lang === 'en' ? 'Your cold chain intelligence scorecard' : 'Su evaluación de inteligencia de la cadena de frío'}</p>
-          <Stagger className="mt-5 flex gap-1.5" stagger={0.06} delay={0.2}>
-            {scorecard.map(dim => (
-              <StaggerItem key={dim.key} className="flex-1" y={18}>
-                <div title={`${dim.label[lang]}: ${SCORE_LABELS[dim.score][lang]}`} className={cn("h-12 rounded-[0.5rem] md:h-14", segment[dim.score])} />
-              </StaggerItem>
-            ))}
-          </Stagger>
-          <ul className="sr-only">
-            {scorecard.map(dim => (
-              <li key={dim.key}>{dim.label[lang]}: {SCORE_LABELS[dim.score][lang]}</li>
-            ))}
-          </ul>
-          <ul className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70" aria-hidden>
-            {(['pass', 'partial', 'fail'] as Score[]).map(s => (
-              <li key={s} className="flex items-center gap-2">
-                <span className={cn("h-2.5 w-2.5 rounded-[3px]", segment[s])} />
-                <span>{SCORE_LABELS[s][lang]}</span>
-                <CountUp value={String(counts[s])} className="text-white" />
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <p className="type-h5 text-white">{lang === 'en' ? 'Your cold chain intelligence scorecard' : 'Su evaluación de inteligencia de la cadena de frío'}</p>
+            <p className="text-[1.0625rem] text-white/70">
+              <CountUp value={String(counts.pass)} className="text-[1.75rem] leading-none tracking-[-0.02em] text-white" />{' '}
+              {lang === 'en' ? `of ${scorecard.length} in place` : `de ${scorecard.length} implementados`}
+            </p>
+          </div>
+          <ul className="mt-5 flex flex-wrap gap-2 text-sm" aria-hidden>
+            {(['pass', 'partial', 'fail'] as Score[]).map(sc => (
+              <li key={sc} className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1", STATUS_ON_DARK[sc])}>
+                <ScoreGlyph score={sc} />
+                {SCORE_LABELS[sc][lang]}
+                <span className="tabular-nums opacity-80">{counts[sc]}</span>
               </li>
             ))}
           </ul>
+          <Stagger as="ul" className="mt-6 grid gap-x-10 md:grid-cols-2" stagger={0.04} delay={0.15}>
+            {scorecard.map(dim => (
+              <StaggerItem as="li" key={dim.key} className="flex items-start justify-between gap-4 border-t border-white/10 py-4" y={12}>
+                <div className="min-w-0">
+                  <p className="text-[1rem] leading-snug text-white">{dim.label[lang]}</p>
+                  <p className="mt-1 text-sm leading-snug text-white/55">{dim.failExplain[sel.maturity!][lang]}</p>
+                </div>
+                <span className={cn("mt-0.5 inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.8125rem]", STATUS_ON_DARK[dim.score])}>
+                  <ScoreGlyph score={dim.score} />
+                  {SCORE_LABELS[dim.score][lang]}
+                </span>
+              </StaggerItem>
+            ))}
+          </Stagger>
           <p className="text-l-body mt-8 max-w-[44rem] text-white/80">{gapText}</p>
         </div>
       </div>

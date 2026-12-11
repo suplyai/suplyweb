@@ -392,7 +392,7 @@ export const COPY = {
     },
     stage6: {
       sectionLabel: 'Your assessment',
-      scoreLabels: { pass: 'Meets good', partial: 'Partially', fail: 'Gap' } as Record<Score,string>,
+      scoreLabels: { pass: 'In place', partial: 'Partly', fail: 'Gap' } as Record<Score,string>,
       gapTransition: 'The next section is what closes that gap.',
       cta: 'See what closes the gap',
     },
@@ -498,7 +498,7 @@ export const COPY = {
     },
     stage6: {
       sectionLabel: 'Su evaluación',
-      scoreLabels: { pass: 'Cumple', partial: 'Parcialmente', fail: 'Brecha' } as Record<Score,string>,
+      scoreLabels: { pass: 'Cumple', partial: 'En parte', fail: 'Brecha' } as Record<Score,string>,
       gapTransition: 'La siguiente sección es lo que cierra esa brecha.',
       cta: 'Ver qué cierra la brecha',
     },
