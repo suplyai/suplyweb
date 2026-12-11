@@ -88,7 +88,7 @@ const en: SavingsCopy = {
             : "Charges for trucks kept waiting, avoided or disputed with arrival and departure records.",
       how: (m) =>
         m === "ocean"
-          ? "Timestamped port and terminal events show how long your container really sat at each port and when the clock started, so you can avoid the charges, and dispute the ones you were never meant to notice with evidence."
+          ? "Suply counts down each container's free time from timestamped port and terminal events, and warns your team before charges start. Anything billed anyway is checked against how long the container really sat at each port, so you can dispute the charges you were never meant to notice with evidence."
           : m === "air"
             ? "Timestamped handling events show where cargo waited, for how long and why, so you can avoid the charges, and dispute the ones you were never meant to notice with evidence."
             : "Timestamped arrival and departure events show how long the truck waited and who kept it waiting, so you can avoid the charges, and dispute the ones you were never meant to notice with evidence.",
@@ -197,7 +197,7 @@ const es: SavingsCopy = {
             : "Cargos por camiones que esperan, evitados o disputados con registros de llegada y salida.",
       how: (m) =>
         m === "ocean"
-          ? "Los eventos de puerto y terminal con fecha y hora muestran cuánto tiempo estuvo realmente su contenedor en cada puerto y cuándo empezó a correr el reloj, para evitar cargos o disputar con evidencia los que nunca debió notar."
+          ? "Suply lleva la cuenta regresiva de los días libres de cada contenedor a partir de los eventos de puerto y terminal con fecha y hora, y avisa a su equipo antes de que empiecen los cargos. Lo que se cobre de todos modos se compara con el tiempo que su contenedor estuvo realmente en cada puerto, para disputar con evidencia los cargos que nunca debió notar."
           : m === "air"
             ? "Los eventos de manipulación con fecha y hora muestran dónde esperó la carga, cuánto tiempo y por qué, para evitar cargos o disputar con evidencia los que nunca debió notar."
             : "Los eventos de llegada y salida con fecha y hora muestran cuánto esperó el camión y quién lo hizo esperar, para evitar cargos o disputar con evidencia los que nunca debió notar.",
