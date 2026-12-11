@@ -99,7 +99,9 @@ export function LocationJourney({ personal }: { personal?: PersonalJourney | nul
             })}
           </div>
         )}
-        {trace && <JourneyTrace trace={trace} />}
+        {/* A new journey (the visitor's own company, or the other mode) plays from the start:
+            otherwise stops it adds after the first play would never be revealed. */}
+        {trace && <JourneyTrace key={`${trace.lang}:${trace.legs.map((l) => `${l.event}·${l.short}`).join("|")}`} trace={trace} />}
         {/* Then the same shipment as the buyer sees it, from the point they take responsibility. */}
         {trace && (
           <BuyerView
