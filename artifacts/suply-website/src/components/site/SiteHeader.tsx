@@ -59,7 +59,7 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
         <div className="col-span-3 flex flex-col justify-between overflow-hidden rounded-[1.25rem] bg-gray-5 p-5">
           <div>
             <p className="type-h4">{group.label[lang]}</p>
-            <p className="mt-3 text-sm leading-relaxed text-gray-60">{group.intro[lang]}</p>
+            {group.intro && <p className="mt-3 text-sm leading-relaxed text-gray-60">{group.intro[lang]}</p>}
           </div>
           {group.overview && (
             <SmartLink
@@ -73,7 +73,7 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
           )}
           {group.address && (
             <>
-              <address className="mt-4 text-sm not-italic leading-relaxed text-gray-60">
+              <address className={cn("text-sm not-italic leading-relaxed text-gray-60", group.intro ? "mt-4" : "mt-3")}>
                 {group.address.join(", ")}
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}

@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AnimatePresence,
+  animate,
   motion,
   useMotionValue,
   useMotionValueEvent,
   useReducedMotion,
   useScroll,
   useTransform,
+  type AnimationPlaybackControls,
   type MotionValue,
 } from "framer-motion";
 import { Check, Plane, Ship } from "lucide-react";
@@ -161,6 +163,70 @@ function viewBoxFor(route: Route, size: { w: number; h: number }) {
   return { x: (x0 + x1) / 2 - w / 2, y: (y0 + y1) / 2 - h / 2, w, h };
 }
 
+type ViewBox = { x: number; y: number; w: number; h: number };
+
+/** How much closer the port view is than the whole route. */
+const PORT_ZOOM = 2.6;
+
+/**
+ * Close in on the arrival port, where the bill, the buyer and the claim all
+ * play out. The port sits back from the middle, on the side the route comes
+ * in from, so the findings beside it have room on the other side.
+ */
+function portViewBoxFor(route: Route, size: { w: number; h: number }, whole: ViewBox): ViewBox {
+  const end = route.stops[route.stops.length - 1];
+  const ahead = tangentAt(route, 1);
+  const w = Math.max(whole.w / PORT_ZOOM, size.w / 30);
+  const h = w / (size.w / size.h);
+  const phone = size.w < 560;
+  const ax = ahead.x >= 0 ? (phone ? 0.2 : 0.38) : phone ? 0.8 : 0.62;
+  // Findings stack below the port, or above it when the route arrives heading north.
+  const ay = ahead.y < -0.6 ? 0.66 : ahead.y > 0.6 ? 0.3 : 0.4;
+  return { x: end.x - w * ax, y: end.y - h * ay, w, h };
+}
+
+/** Partway between two views: the centre moves evenly and the zoom changes at a steady rate. */
+function between(a: ViewBox, b: ViewBox, t: number): ViewBox {
+  const w = a.w * Math.pow(b.w / a.w, t);
+  const h = a.h * Math.pow(b.h / a.h, t);
+  const cx = a.x + a.w / 2 + (b.x + b.w / 2 - a.x - a.w / 2) * t;
+  const cy = a.y + a.h / 2 + (b.y + b.h / 2 - a.y - a.h / 2) * t;
+  return { x: cx - w / 2, y: cy - h / 2, w, h };
+}
+
+/** The land at twice the detail, one bit array per half-row, decoded once for every map on the page. */
+let fineBits: Uint8Array[] | null = null;
+let fineLoad: Promise<Uint8Array[]> | null = null;
+function loadFineLand() {
+  return (fineLoad ??= import("@/lib/voyageMapFine").then(({ FINE_DOT_ROWS }) => {
+    fineBits = FINE_DOT_ROWS.map((row) => Uint8Array.from(atob(row), (ch) => ch.charCodeAt(0)));
+    return fineBits;
+  }));
+}
+
+/**
+ * The dots between the coarse ones inside part of the map: the detail that
+ * appears as the map closes in. Coarse dots are left out, since the world map
+ * already draws them. Columns wrap round the globe, so any stretch of map works.
+ */
+function fineDots(bits: Uint8Array[], box: ViewBox): string {
+  let d = "";
+  const r0 = Math.max(0, Math.floor(box.y * 2));
+  const r1 = Math.min(bits.length - 1, Math.ceil((box.y + box.h) * 2));
+  for (let r = r0; r <= r1; r++) {
+    const off = r % 2 ? 0.25 : 0;
+    const row = bits[r];
+    const c1 = Math.ceil((box.x + box.w - off) * 2);
+    for (let c = Math.floor((box.x - off) * 2); c <= c1; c++) {
+      // On the coarse grid: even half-rows, on every other column, alternating row by row.
+      if (r % 2 === 0 && (((c - r / 2) % 2) + 2) % 2 === 0) continue;
+      const k = (((c - 56) % 360) + 360) % 360;
+      if ((row[k >> 3] >> (7 - (k & 7))) & 1) d += `M${c / 2 + off} ${r / 2}h0`;
+    }
+  }
+  return d;
+}
+
 /* ------------------------------------------------------------------ */
 /* The journey and its four outcomes.                                   */
 /* ------------------------------------------------------------------ */
@@ -174,7 +240,7 @@ const OUTCOME_HREF: Record<OutcomeLink, string> = {
   "air-fees": "/outcomes#audit",
   quality: "/outcomes#deductions",
   claim: "/outcomes#claims",
-  learn: "/how-it-works#hiw-report",
+  learn: "/outcomes#learn",
   rates: "/outcomes#carriers",
 };
 
@@ -626,9 +692,65 @@ function JourneyMap({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const vb = viewBoxFor(route, size);
+  // The whole route while the shipment travels; the arrival port while its outcomes play out there.
+  const last = route.stops.length - 1;
+  const atPort = !reduced && reached > 0 && events[active]?.stop === last;
+  const whole = viewBoxFor(route, size);
+  const target = atPort ? portViewBoxFor(route, size, whole) : whole;
+  const [vb, setVb] = useState<ViewBox>(target);
+  const onScreen = useRef<ViewBox>(target);
+  const focus = useRef(atPort);
+  const move = useRef<AnimationPlaybackControls | null>(null);
+  useEffect(() => {
+    const changed = focus.current !== atPort;
+    focus.current = atPort;
+    if (!changed) {
+      // The frame grew or the lane changed: follow at once, unless the camera is mid-move.
+      if (!move.current) {
+        onScreen.current = target;
+        setVb(target);
+      }
+      return;
+    }
+    move.current?.stop();
+    const from = onScreen.current;
+    move.current = animate(0, 1, {
+      duration: 1.3,
+      ease: [0.65, 0, 0.35, 1],
+      onUpdate: (t) => {
+        onScreen.current = between(from, target, t);
+        setVb(onScreen.current);
+      },
+      onComplete: () => {
+        move.current = null;
+      },
+    });
+    // The target's numbers say everything about it, whatever object holds them.
+  }, [atPort, target.x, target.y, target.w, target.h]);
+  useEffect(() => () => move.current?.stop(), []);
   /** Map units per screen pixel, so lines keep the same weight however far the map is zoomed. */
   const px = vb.w / size.w;
+  // Closing in, the dots keep their size on screen and the land between them fills in, so the
+  // port reads as clearly as the whole route did.
+  const dotPx = Math.min(0.5 / (whole.w / size.w), 6.5);
+  const port = portViewBoxFor(route, size, whole);
+  const zoom = Math.min(1, Math.max(0, Math.log(whole.w / vb.w) / Math.log(whole.w / port.w)));
+  const [fine, setFine] = useState(fineBits);
+  useEffect(() => {
+    if (!fine && !reduced) loadFineLand().then(setFine, () => {});
+  }, [fine, reduced]);
+  // Everything the camera can see on its way between the two views, in whole map units.
+  const reach = {
+    x: Math.floor(Math.min(whole.x, port.x)) - 1,
+    y: Math.floor(Math.min(whole.y, port.y)) - 1,
+    x1: Math.ceil(Math.max(whole.x + whole.w, port.x + port.w)) + 1,
+    y1: Math.ceil(Math.max(whole.y + whole.h, port.y + port.h)) + 1,
+  };
+  const wanted = atPort || zoom > 0;
+  const detail = useMemo(
+    () => (fine && wanted ? fineDots(fine, { x: reach.x, y: reach.y, w: reach.x1 - reach.x, h: reach.y1 - reach.y }) : ""),
+    [fine, wanted, reach.x, reach.y, reach.x1, reach.y1],
+  );
   const pctX = (x: number) => ((x - vb.x) / vb.w) * 100;
   const pctY = (y: number) => ((y - vb.y) / vb.h) * 100;
   const left = useTransform(travel, (v) => `${pctX(pointAt(route, v).x)}%`);
@@ -637,7 +759,6 @@ function JourneyMap({
 
   // Each place on the map, with the outcomes found there. Open-sea or in-flight outcomes get a pin of their own.
   const pins = useMemo(() => {
-    const last = route.stops.length - 1;
     const list: { key: string; at: Pt; name: string | null; idx: number[]; free: Pt }[] = route.stops.map((p, i) => ({
       key: `stop-${i}`,
       at: p,
@@ -656,7 +777,7 @@ function JourneyMap({
       else list.push({ key: `ev-${i}`, at: pointAt(route, ev.f), name: null, idx: [i], free: bulgeAt(route, ev.f) });
     });
     return list;
-  }, [route, names, events]);
+  }, [route, names, events, last]);
 
   const wraps = vb.x < 0 || vb.x + vb.w > WORLD_DOT_COLS;
   const rows = WORLD_DOT_ROWS.length;
@@ -676,7 +797,7 @@ function JourneyMap({
             </clipPath>
           </defs>
         )}
-        <g className="transition-opacity duration-1000" style={{ opacity: dots ? 1 : 0 }} fill="none" stroke="#070707" strokeOpacity={0.17} strokeWidth={0.5} strokeLinecap="round">
+        <g className="transition-opacity duration-1000" style={{ opacity: dots ? 1 : 0 }} fill="none" stroke="#070707" strokeOpacity={0.17} strokeWidth={dotPx * px} strokeLinecap="round">
           <path d={dots} />
           {/* Past either edge of the map, the world carries on. */}
           {wraps && (
@@ -690,6 +811,17 @@ function JourneyMap({
             </>
           )}
         </g>
+        {detail && zoom > 0 && (
+          <path
+            d={detail}
+            fill="none"
+            stroke="#070707"
+            strokeOpacity={0.17}
+            strokeWidth={dotPx * px}
+            strokeLinecap="round"
+            style={{ opacity: Math.pow(zoom, 1.5) }}
+          />
+        )}
         <path d={route.d} fill="none" stroke="#070707" strokeOpacity={0.3} strokeWidth={1.5 * px} strokeDasharray={`${3 * px} ${5 * px}`} strokeLinecap="round" />
         <motion.path
           d={route.d}
@@ -759,7 +891,8 @@ function JourneyMap({
                 side === "r" ? "left-0 items-start" : "right-0 items-end",
                 vert === "u" ? "flex-col-reverse" : "flex-col",
               )}
-              style={{ transform: `translate(${along}, ${across})` }}
+              // Closed in on the port, findings elsewhere step aside: they may sit at the edge of the frame.
+              style={{ transform: `translate(${along}, ${across})`, opacity: pin.key === `stop-${last}` ? 1 : 1 - zoom }}
             >
               {pin.name && (
                 <span className="text-[0.75rem] leading-none text-gray-60 md:text-[0.8125rem]" style={{ textShadow: NAME_HALO }}>

@@ -846,27 +846,32 @@ export default function HowItWorksPage() {
               </article>
             </Reveal>
             <Reveal delay={0.08} className="lg:col-span-5 lg:row-span-2 lg:grid lg:grid-rows-subgrid">
-              <article className="group flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-ink text-white lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+              <article className="group relative isolate flex h-full flex-col overflow-hidden rounded-[1.5rem] bg-ink text-white lg:row-span-2 lg:grid lg:grid-rows-subgrid">
+                {/* The photo fills the card, set low so the truck clears the words; its sky fades into the ink behind them. */}
+                <img
+                  src={PHOTO.transit}
+                  alt=""
+                  loading="lazy"
+                  className="absolute inset-x-0 top-[26%] -z-10 h-full w-full object-cover object-[35%_center] transition-transform duration-[1.4s] ease-brand [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_30%)] [mask-image:linear-gradient(to_bottom,transparent,#000_30%)] group-hover:scale-[1.04] lg:top-[14%]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 -z-10 bg-[linear-gradient(to_bottom,rgba(7,7,7,0.35)_0%,rgba(7,7,7,0.45)_30%,rgba(7,7,7,0)_55%)]"
+                />
                 <div className="p-6 md:p-9">
-                  <IconBadge className="bg-white/10 text-signal">
+                  <IconBadge className="bg-white/10 text-signal backdrop-blur-sm">
                     <Thermometer strokeWidth={1.6} />
                   </IconBadge>
                   <h3 className="type-h3 mt-8">{L("The bigger questions", "Las grandes preguntas")}</h3>
-                  <p className="text-body mt-4 max-w-[30rem] text-white/70">
+                  <p className="text-body mt-4 max-w-[30rem] text-white/80">
                     {L(
                       "Temperature and humidity from inside the shipment, origin to arrival. That's what lets Suply answer the bigger questions: what happened, where it happened, who's responsible and what to do next.",
                       "Temperatura y humedad desde dentro del envío, del origen a la llegada. Eso es lo que permite a Suply responder las grandes preguntas: qué pasó, dónde pasó, quién es responsable y qué hacer después."
                     )}
                   </p>
                 </div>
-                <div className="relative mt-auto min-h-[16rem] flex-1 overflow-hidden md:min-h-[20rem]">
-                  <img
-                    src={PHOTO.transit}
-                    alt=""
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-[1.4s] ease-brand group-hover:scale-[1.04]"
-                  />
-                </div>
+                {/* Room for the truck below the words, matching the photo row of the card beside it. */}
+                <div aria-hidden="true" className="mt-auto min-h-[16rem] flex-1 md:min-h-[20rem]" />
               </article>
             </Reveal>
           </div>

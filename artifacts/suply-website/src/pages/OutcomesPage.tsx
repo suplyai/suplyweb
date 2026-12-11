@@ -1,7 +1,8 @@
 /*
- * Outcomes: what Suply sells. The six outcomes are the calculator's own
- * lines and keep its titles, so the page, the calculator and the header menu
- * name them alike. The text and the cards beside each one describe what the
+ * Outcomes: what Suply sells. Six outcomes are the calculator's own lines
+ * and keep its titles, so the page, the calculator and the header menu name
+ * them alike. "Learn from every shipment" is the seventh: it has no line in
+ * the calculator, so it carries its own title and links to the report. The text and the cards beside each one describe what the
  * product does for that outcome (Claims, Audit and carrier Review), with no
  * invented figures; staff time keeps the calculator's own explanation.
  */
@@ -16,6 +17,7 @@ import {
   Handshake,
   Hourglass,
   Leaf,
+  Lightbulb,
   Plane,
   Receipt,
   Scale,
@@ -71,15 +73,19 @@ const SOURCE_ICONS: Record<string, LucideIcon> = {
 
 const CAL_URL = "https://cal.com/suply/30min";
 
-/** The order of the calculator's lines, which is also the order of the header menu. */
-const ORDER: LeverId[] = ["claims", "deductions", "time", "demurrage", "audit", "carriers"];
+/** The calculator's lines, plus what every shipment teaches, which comes before the rate talks it informs. */
+type SectionId = LeverId | "learn";
 
-const ICONS: Record<LeverId, LucideIcon> = {
+/** The order of the calculator's lines, which is also the order of the header menu, with learning before carriers. */
+const ORDER: SectionId[] = ["claims", "deductions", "time", "demurrage", "audit", "learn", "carriers"];
+
+const ICONS: Record<SectionId, LucideIcon> = {
   claims: Scale,
   deductions: FileMinus,
   time: UsersRound,
   demurrage: Hourglass,
   audit: Receipt,
+  learn: Lightbulb,
   carriers: Handshake,
 };
 
@@ -150,6 +156,10 @@ const COPY = {
     ctaSub: "See what they could be giving back. Start from conservative assumptions, then put in your own numbers.",
     ctaCalc: "Open the calculator",
     sections: {
+      learn: {
+        what: "Every journey shows where and why your cargo lost quality and money, so the next one doesn't.",
+        how: "After each shipment, Suply sets out what happened stage by stage: packing and loading, the voyage or flight, each transshipment and stay in port, and delivery. It shows where conditions left the range your cargo needs, for how long and in whose hands, and what that did to it, alongside the delays and charges the shipment ran into. Over a season, the patterns show: the lanes, ports, carriers and handovers that keep costing you, and the ones that don't. So you know what to change, whether that's pre-cooling, packing, routing, transit time or who you book with, and the next season shows whether it worked.",
+      },
       claims: {
         what: "When perishable cargo arrives damaged, get the loss back from the carrier or insurer, on time and with evidence that holds up.",
         how: "Readings from inside the container, tied to where it was in its journey, show when your cargo went out of range, for how long, and whether the carrier had it. Suply works out the notice periods and time limits that apply by country and convention, researched across 99 countries and reviewed by lawyers, and reminds you before they pass. It gathers the documents and drafts the letters from lawyer-reviewed templates, in one evidence pack for the carrier, insurer or surveyor. If the evidence points elsewhere, you'll know before you claim, and nothing is sent without you.",
@@ -173,6 +183,25 @@ const COPY = {
       },
       carriers: {
         how: "Suply turns your own shipment history into a meeting pack for sitting down with a carrier, or with your forwarder about several carriers. For each carrier it shows how often they arrived on time against the date promised at loading, their transit times, and how often your cargo had a sustained temperature problem, measured only while they had it. It breaks this down lane by lane and sets carriers side by side on the routes they share. A carrier is only called better where there's enough data to say so fairly. It picks out the shipments worth raising, the worst temperature problems and the latest arrivals, grouped so one bad port call doesn't count forty times. The pack comes as a PDF, with a spreadsheet of every shipment so the carrier can check the numbers. After the meeting, record what was agreed, such as a better rate, extra free days or a service commitment, and over time you see the value each conversation has won.",
+      },
+    },
+    learn: {
+      title: "Learn from every shipment",
+      link: "See what's in every report",
+      card: {
+        title: "Shipment review",
+        sub: "Callao → Rotterdam",
+        stages: [
+          { label: "Packing and loading", status: "In range", flag: false },
+          { label: "At sea", status: "In range", flag: false },
+          { label: "Transshipment", status: "Out of range", flag: true },
+          { label: "Stay in port", status: "Longer than planned", flag: true },
+          { label: "Delivery", status: "In range", flag: false },
+        ],
+        foot: "Each stage: what happened, where, and in whose hands.",
+        changeTitle: "To change next season",
+        changes: ["Longer pre-cooling", "A different transshipment port", "A faster service"],
+        changeFoot: "Recorded, so next season shows whether it worked.",
       },
     },
     claims: {
@@ -312,6 +341,10 @@ const COPY = {
     ctaSub: "Vea lo que podrían devolverle. Parta de supuestos conservadores y luego ponga sus propias cifras.",
     ctaCalc: "Abrir la calculadora",
     sections: {
+      learn: {
+        what: "Cada trayecto muestra dónde y por qué su carga perdió calidad y dinero, para que el próximo no lo repita.",
+        how: "Después de cada envío, Suply expone lo que pasó etapa por etapa: el embalaje y la carga, la travesía o el vuelo, cada transbordo y estadía en puerto, y la entrega. Muestra dónde las condiciones salieron del rango que necesita su carga, por cuánto tiempo y en manos de quién, y qué le hizo eso, junto con las demoras y los cargos que encontró el envío. A lo largo de una temporada aparecen los patrones: las rutas, los puertos, los transportistas y los traspasos que siguen costándole dinero, y los que no. Así sabe qué cambiar, ya sea el preenfriamiento, el embalaje, la ruta, el tiempo de tránsito o con quién reserva, y la próxima temporada muestra si funcionó.",
+      },
       claims: {
         what: "Cuando la carga perecedera llega dañada, recupere la pérdida del transportista o la aseguradora, a tiempo y con evidencia que se sostiene.",
         how: "Las lecturas desde dentro del contenedor, ligadas a dónde estaba en su viaje, muestran cuándo la carga salió de rango, por cuánto tiempo y si la tenía el transportista. Suply calcula los plazos de aviso y de prescripción que aplican según el país y el convenio, investigados en 99 países y revisados por abogados, y le avisa antes de que venzan. Reúne los documentos y prepara las cartas con plantillas revisadas por abogados, en un solo paquete de evidencia para el transportista, la aseguradora o el inspector. Si la evidencia apunta a otro lado, lo sabrá antes de reclamar, y nada se envía sin usted.",
@@ -335,6 +368,25 @@ const COPY = {
       },
       carriers: {
         how: "Suply convierte su propio historial de envíos en un paquete para sentarse con un transportista, o con su agente de carga para hablar de varios transportistas. Para cada transportista muestra con qué frecuencia llegó a tiempo frente a la fecha prometida al cargar, sus tiempos de tránsito y con qué frecuencia su carga tuvo un problema de temperatura sostenido, medido solo mientras él la tenía. Lo desglosa ruta por ruta y compara a los transportistas lado a lado en las rutas que comparten. Solo se declara mejor a un transportista cuando hay datos suficientes para decirlo con justicia. Señala los envíos que vale la pena plantear, los peores problemas de temperatura y las llegadas más tardías, agrupados para que una mala escala no cuente cuarenta veces. El paquete llega en PDF, con una hoja de cálculo de cada envío para que el transportista pueda revisar las cifras. Después de la reunión, registre lo acordado, como una mejor tarifa, días libres adicionales o un compromiso de servicio, y con el tiempo verá el valor que ha ganado en cada conversación.",
+      },
+    },
+    learn: {
+      title: "Aprenda de cada envío",
+      link: "Vea qué incluye cada informe",
+      card: {
+        title: "Revisión del envío",
+        sub: "Callao → Róterdam",
+        stages: [
+          { label: "Embalaje y carga", status: "En rango", flag: false },
+          { label: "En el mar", status: "En rango", flag: false },
+          { label: "Transbordo", status: "Fuera de rango", flag: true },
+          { label: "Estadía en puerto", status: "Más larga de lo previsto", flag: true },
+          { label: "Entrega", status: "En rango", flag: false },
+        ],
+        foot: "Cada etapa: qué pasó, dónde y en manos de quién.",
+        changeTitle: "Para cambiar la próxima temporada",
+        changes: ["Más preenfriamiento", "Otro puerto de transbordo", "Un servicio más rápido"],
+        changeFoot: "Queda registrado, para ver la próxima temporada si funcionó.",
       },
     },
     claims: {
@@ -644,18 +696,78 @@ function CarriersCard({ c }: { c: Copy }) {
   );
 }
 
-const VISUALS: Record<LeverId, (props: { c: Copy }) => ReactNode> = {
+/** One shipment, stage by stage, and what it changes next season. */
+function LearnCard({ c }: { c: Copy }) {
+  const r = c.learn.card;
+  return (
+    <div className="grid gap-3">
+      <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+          <span className="type-h5">{r.title}</span>
+          <span className="text-[0.9375rem] text-gray-50">
+            <Arrowed text={r.sub} className="h-[0.85em] w-[0.85em]" />
+          </span>
+        </div>
+        <Stagger
+          as="ol"
+          className="relative mt-5 before:absolute before:bottom-6 before:left-[0.6875rem] before:top-6 before:w-px before:bg-gray-20"
+          stagger={0.12}
+          delay={0.2}
+        >
+          {r.stages.map((st) => (
+            <StaggerItem as="li" key={st.label} y={8} className="relative flex items-center justify-between gap-4 py-2.5">
+              <span className="flex items-center gap-4">
+                <span
+                  aria-hidden
+                  className={cn(
+                    "relative z-10 grid h-6 w-6 place-items-center rounded-full border-2 bg-white",
+                    st.flag ? "border-ink" : "border-gray-30",
+                  )}
+                >
+                  <span className={cn("h-2 w-2 rounded-full", st.flag ? "bg-ink" : "bg-gray-30")} />
+                </span>
+                <span className="text-[0.9375rem] text-ink">{st.label}</span>
+              </span>
+              <StatusChip flag={st.flag}>{st.status}</StatusChip>
+            </StaggerItem>
+          ))}
+        </Stagger>
+        <p className="mt-4 text-[0.9375rem] text-gray-60">{r.foot}</p>
+      </div>
+      {/* What the journey changes, kept so the next season can be held up against it. */}
+      <Reveal y={12} delay={0.3} className="rounded-[1.5rem] bg-ink p-6 text-white sm:px-7">
+        <span className="text-[0.9375rem] text-white/60">{r.changeTitle}</span>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {r.changes.map((a) => (
+            <span key={a} className="inline-flex items-center gap-2 rounded-full border border-white/15 py-1.5 pl-2 pr-3 text-[0.9375rem]">
+              <Mark kind="yes" onDark className="h-5 w-5" />
+              {a}
+            </span>
+          ))}
+        </div>
+        <p className="mt-4 text-[0.9375rem] text-white/60">{r.changeFoot}</p>
+      </Reveal>
+    </div>
+  );
+}
+
+const VISUALS: Record<SectionId, (props: { c: Copy }) => ReactNode> = {
   claims: ClaimsCard,
   deductions: DeductionsCard,
   time: TimeCard,
   demurrage: DemurrageCard,
   audit: AuditCard,
+  learn: LearnCard,
   carriers: CarriersCard,
 };
 
-function Outcome({ id, index, lang, c }: { id: LeverId; index: number; lang: Lang; c: Copy }) {
-  const lever = SAVINGS_COPY[lang].levers[id];
-  const own = (c.sections as Partial<Record<LeverId, { what?: string; how?: string; proof?: { stat: string; text: string } }>>)[id];
+function Outcome({ id, index, lang, c }: { id: SectionId; index: number; lang: Lang; c: Copy }) {
+  // Learning has no line in the calculator: its title is its own, and it links to the report instead.
+  const lever = id === "learn" ? null : SAVINGS_COPY[lang].levers[id];
+  const own = (c.sections as Partial<Record<SectionId, { what?: string; how?: string; proof?: { stat: string; text: string } }>>)[id];
+  const link = lever
+    ? { href: "/calculator", label: c.calcLink }
+    : { href: lang === "es" ? "/es/how-it-works#hiw-report" : "/how-it-works#hiw-report", label: c.learn.link };
   const Icon = ICONS[id];
   const Visual = VISUALS[id];
   const flip = index % 2 === 1;
@@ -668,10 +780,10 @@ function Outcome({ id, index, lang, c }: { id: LeverId; index: number; lang: Lan
               <Icon className="h-5 w-5" strokeWidth={1.75} />
             </span>
           </Reveal>
-          <SplitReveal as="h2" id={`${id}-title`} text={lever.title("ocean")} className="type-h2 mt-7" />
+          <SplitReveal as="h2" id={`${id}-title`} text={lever ? lever.title("ocean") : c.learn.title} className="type-h2 mt-7" />
           <Reveal delay={0.1}>
-            <p className="text-xl-body mt-6 text-ink">{own?.what ?? lever.what("ocean")}</p>
-            <p className="text-l-body mt-5 text-gray-60">{own?.how ?? lever.how("ocean")}</p>
+            <p className="text-xl-body mt-6 text-ink">{own?.what ?? lever?.what("ocean")}</p>
+            <p className="text-l-body mt-5 text-gray-60">{own?.how ?? lever?.how("ocean")}</p>
             {/* The proof: the figure on its own line, what it measures beneath, both on the text's left edge. */}
             {own?.proof && (
               <div className="mt-8 border-t border-gray-20 pt-6">
@@ -683,8 +795,8 @@ function Outcome({ id, index, lang, c }: { id: LeverId; index: number; lang: Lan
                 </p>
               </div>
             )}
-            <SmartLink href="/calculator" className="group mt-7 inline-flex min-h-11 items-center gap-2 text-[1rem] font-medium text-ink">
-              <span className="link-draw">{c.calcLink}</span>
+            <SmartLink href={link.href} className="group mt-7 inline-flex min-h-11 items-center gap-2 text-[1rem] font-medium text-ink">
+              <span className="link-draw">{link.label}</span>
               <Arrow className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-[3px]" />
             </SmartLink>
           </Reveal>
