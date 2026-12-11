@@ -1,5 +1,6 @@
 // The world as a hex-offset dot grid in a Mercator projection, and two voyages drawn on it.
-// Generated from Natural Earth land polygons (world-atlas land-110m, public domain); do not edit by hand.
+// Generated from Natural Earth land polygons (world-atlas land-110m, public domain) with a spherical
+// point-in-polygon test (d3-geo geoContains), so land crossing 180° (Fiji, Chukotka) leaves no streaks; do not edit by hand.
 // One map unit is one dot step: 2.0 degrees of longitude. Rows run from 80.0N to 58.0S,
 // columns from -236.0 to 160.0 degrees of longitude (wrapping), odd rows shifted half a step east.
 export const WORLD_DOT_COLS = 199;
@@ -20,17 +21,17 @@ export const WORLD_DOT_ROWS: string[] = [
   "00000000000000c00000003ffff00000000020007ff8000000",
   "00400000000000f00990003ffff0000000006001fffe000400",
   "c0000000000000f85b7b003fffc0000000004003ffff8c0000",
-  "e0c00000000000ffdd3d001fffe0000000004061fffffe0c00",
+  "e0e00000000000ffdd3d001fffe0000000004061fffffe0e00",
   "c0f80000000001dfcc7f803fffc000000000c0ddfffffc0f80",
-  "effc00080000005ff8c05fcfffe00000000060d7fffffeffc0",
+  "effc00000000005fc73fa00fffe00000000060d7fffffeffc0",
   "ffffc00003c0001fc37fe01fffa00000380061dffffffffffc",
   "ffffc00007fe060ff78ff81fffe000007c0000fffffffffffc",
-  "ffc002000fffbfcfed98f01fffc00001fe000cdffffffffc00",
-  "00000007e00000053e338ff8007ffffe007fa8900000000000",
-  "00000003e000000f182787e003fffff8003600000000000000",
-  "00000001f80000000003c1f003fffff8001400100000000000",
-  "0000000068000000000f89e00ffdfff0012000000000000000",
-  "0000000060000000001f85f01fe1fff060c000000000000000",
+  "fffffde00fffbfcfed98f01fffc00001fe000cdffffffffffe",
+  "fffffff81ffffffac1cc7007ff800001ff80576ffffffffffe",
+  "fffffffc1ffffff0e7d9781ffc000007ffc9fffffffffffffe",
+  "fffffffe07fffffffffc3e0ffc000007ffe3ffeffffffffffe",
+  "ffffffff97fffffffff0761ff002000ffedffffffffffffffe",
+  "ffffffff9fffffffffe07a0fe01e000f9f3ffffffffffffffe",
   "fffffff11bffffffffd9f80fc03e001fbebffffffffffffffe",
   "fffffff003ffffffff9c3c07c00c001fbffffffffffffffffe",
   "fffffff00fffffffff0034078000007e7ffffffffffffffffe",
@@ -41,7 +42,7 @@ export const WORLD_DOT_ROWS: string[] = [
   "ff80300000801fffff00fe000000080e1ffffffffffffff802",
   "fe00f00001001fffff80fe000000182c7fffffffffffffe00e",
   "fe00e00002000fffffe0ff000000081c7fffffffffffffe00e",
-  "fc00e000000007fffffbff8000002820ffffffffffffffc00e",
+  "fc00e000000007fffffbff8000002822ffffffffffffffc00e",
   "ff80e00000000bfffff9ffc00000263ffffffffffffffff80e",
   "ffc08000000003fffff9ffc000006efffffffffffffffffc08",
   "ff800000000001ffffffffa000000efffffffffffffffff800",
@@ -82,7 +83,7 @@ export const WORLD_DOT_ROWS: string[] = [
   "00000000000000000001fffff0000007ffc000000000000000",
   "0e400000000000000000fffff0000007ffe00000000000e400",
   "5c400000000000000000ffffe000000fffc20000000005c400",
-  "7e600007ffffffffffffc0001c00000fffc60000000007e600",
+  "7e6000080000000000003fffe000000fffc60000000007e600",
   "ffe000000000000000001fffc000000fff0e000000001ffe00",
   "fff800000000000000001fffc0000007ff06000000003fff80",
   "fff800000000000000001fffc0000007ff0c00000001ffff80",
