@@ -230,7 +230,7 @@ export const SITE_EXTRACTION_SCHEMA = {
     modes: {
       ...list({ value: modeEnum, evidence: siteEvidence }),
       description:
-        "Only modes the pages actually mention. air: air freight, air cargo, flights, airlines, airports or air waybills. ocean: sea freight, containers, reefers, vessels or seaports. road: trucks or road freight.",
+        "Only modes the pages actually mention for getting the goods to another country. air: air freight, air cargo, flights, airlines, airports or air waybills. ocean: sea freight, containers, reefers, vessels or seaports. road: only goods trucked from one country to another (e.g. Spain to the UK, Mexico to the US); never deliveries within a country, from the port to a warehouse, or to shops.",
     },
     airlines: {
       ...list({ value: { ...str, description: "The airline's usual name, e.g. 'LATAM Cargo'." }, evidence: siteEvidence }),
@@ -294,7 +294,11 @@ export const TRADE_RESEARCH_SCHEMA = {
         originCountry: { ...nullableStr, description: "Country of the port of loading, in English." },
         destinationPort: { ...nullableStr, description: "Port of discharge, without the country." },
         destinationCountry: { ...nullableStr, description: "Country of the port of discharge, in English." },
-        mode: { type: ["string", "null"], enum: [...MODES, null] },
+        mode: {
+          type: ["string", "null"],
+          enum: [...MODES, null],
+          description: "How the record says the goods travelled, or null if it doesn't say. road only for goods trucked across a border.",
+        },
         commodity: { type: ["string", "null"], enum: [...COMMODITY_IDS, null], description: "Goods the record covers, or null if not shown." },
         evidence: webEvidence,
       }),
@@ -303,7 +307,7 @@ export const TRADE_RESEARCH_SCHEMA = {
     modes: {
       ...list({ value: modeEnum, evidence: webEvidence }),
       description:
-        "How this company's goods travel. Bills of lading and most customs data only cover sea freight, so they show ocean; report air only when a source shows air freight, air waybills, flights or airlines for this company.",
+        "How this company's goods travel between countries. Bills of lading and most customs data only cover sea freight, so they show ocean; report air only when a source shows air freight, air waybills, flights or airlines for this company; report road only when a source shows its goods trucked across a border.",
     },
     usesTemperatureLoggers: obj({ value: { type: "boolean" }, evidence: webEvidence }),
     shippingLines: { ...list({ value: str, evidence: webEvidence }), description: "Ocean shipping lines that carry this company's containers." },
