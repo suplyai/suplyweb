@@ -288,7 +288,7 @@ function HomeContent() {
           </div>
         </div>
         <SectionBoundary name="story">
-          <JourneyOutcomes view={journeyView} mark={ownJourney ? companyMark(28) : undefined} className="mt-10 lg:mt-14" />
+          <JourneyOutcomes view={journeyView} mark={ownJourney ? companyMark(40) : undefined} className="mt-10 lg:mt-14" />
         </SectionBoundary>
         <div className="container-x mt-14 lg:mt-20">
           <Reveal>
