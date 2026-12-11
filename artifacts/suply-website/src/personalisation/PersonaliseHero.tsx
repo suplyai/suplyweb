@@ -1,5 +1,5 @@
 import React from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from "framer-motion";
 import { ArrowDown, ArrowRight, ChevronDown, Loader2 } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
 import { COMMODITIES, COMMON_COMMODITIES, MODE_LABEL } from "./commodities";
@@ -362,6 +362,20 @@ function Summary({ view, onAddWebsite }: { view: PersonalView; onAddWebsite?: ()
 }
 
 /** The hero entry: one field, a quiet line while we work, then one line of summary. */
+/**
+ * An address that looks finished: a website whose ending is two letters or more, so the
+ * button doesn't turn green on "exportval.c" while the visitor is still typing.
+ */
+function looksReady(input: string): boolean {
+  if (!looksLikeWebsite(input)) return false;
+  const s = input.trim();
+  try {
+    return /\.[a-z]{2,}$/i.test(new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(s) ? s : `https://${s}`).hostname);
+  } catch {
+    return false;
+  }
+}
+
 export function PersonaliseEntry() {
   const { lang } = useLang();
   const c = PERSONALISE_COPY[lang];
@@ -371,6 +385,13 @@ export function PersonaliseEntry() {
   // A visitor who chose what they ship can still add their website.
   const [adding, setAdding] = React.useState(false);
   const running = state.status === "running";
+  // Once the address looks right, the button turns green with a small spring: you're ready to go.
+  const ready = !running && looksReady(value);
+  const reduced = useReducedMotion();
+  const pop = useAnimationControls();
+  React.useEffect(() => {
+    if (ready && !reduced) pop.start({ scale: [1, 1.08, 0.98, 1], transition: { duration: 0.5, ease: "easeOut" } });
+  }, [ready, reduced, pop]);
   const location = useVisitorLocation(!active);
   const top = (location?.iso ? COUNTRY_HINTS[location.iso]?.top : null) ?? DEFAULT_TOP;
 
@@ -434,16 +455,34 @@ export function PersonaliseEntry() {
               className="w-full rounded-full bg-white text-ink text-[17px] sm:text-[19px] pl-6 sm:pl-7 pr-16 sm:pr-[210px] py-[18px] sm:py-[22px] placeholder:text-gray-50 focus:outline-none"
             />
           </label>
-          <button
+          <motion.button
             type="submit"
             disabled={running}
-            aria-label={running ? c.entry.working : c.entry.button}
+            animate={pop}
+            aria-label={running ? c.entry.working : ready ? c.entry.ready : c.entry.button}
             title={c.entry.button}
-            className="group absolute right-2 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center gap-2 rounded-full bg-ink text-[15px] font-medium text-white transition-[background-color,transform] duration-300 hover:bg-gray-90 active:scale-[0.97] disabled:opacity-80 sm:h-[54px] sm:w-auto sm:px-6 cursor-pointer"
+            className={`group absolute right-2 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center overflow-hidden rounded-full text-[15px] font-medium transition-[background-color,color,box-shadow] duration-300 active:scale-[0.97] disabled:opacity-80 sm:h-[54px] sm:w-auto sm:px-6 cursor-pointer ${
+              ready
+                ? "bg-signal text-ink shadow-[0_0_0_4px_rgb(69_237_125/0.25)] hover:brightness-105"
+                : "bg-ink text-white hover:bg-gray-90"
+            }`}
           >
-            <span className="hidden sm:inline">{running ? c.entry.working : c.entry.button}</span>
-            {running ? <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" /> : <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-0.5" aria-hidden="true" />}
-          </button>
+            {/* On a phone the button is round, with the arrow alone. */}
+            <span className="sm:hidden">
+              {running ? <Loader2 className="h-[18px] w-[18px] animate-spin" aria-hidden="true" /> : <ArrowRight className="h-[18px] w-[18px]" aria-hidden="true" />}
+            </span>
+            {/* Both labels share one cell, so the button keeps its width as one gives way to the other. */}
+            <span className="hidden justify-items-center *:col-start-1 *:row-start-1 sm:grid" aria-hidden="true">
+              <span className={`flex items-center gap-2 transition-[opacity,translate] duration-300 ${ready ? "-translate-y-3 opacity-0" : ""}`}>
+                {running ? c.entry.working : c.entry.button}
+                {running ? <Loader2 className="h-[18px] w-[18px] animate-spin" /> : <ArrowRight className="h-[18px] w-[18px]" />}
+              </span>
+              <span className={`flex items-center gap-2 transition-[opacity,translate] duration-300 ${ready ? "" : "translate-y-3 opacity-0"}`}>
+                {c.entry.ready}
+                <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-0.5" />
+              </span>
+            </span>
+          </motion.button>
         </div>
         <p id="personalise-hint" className="mt-5 max-w-[600px] text-[15px] leading-[1.6] text-white/75 sm:text-[16px]" aria-live="polite">
           {invalid ? (

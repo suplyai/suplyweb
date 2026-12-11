@@ -12,8 +12,10 @@ import "@/components/tools/tools.css";
 
 /** Typical hardware prices per shipment. Suply's own device costs about the same as a real-time tracker. */
 const PRICE = { usb: 10, tracker: 40, suply: 40 } as const;
-const STOPS = [50, 100, 250, 500, 1000, 2500];
+const STOPS = [50, 100, 250, 500, 1000, 2500, 5000, 10000, 20000, 30000];
 const DEFAULT_STOP = 2;
+/** The share of Suply's estimate a real-time tracker is given: something, but negligible. */
+const TRACKER_SHARE = 0.05;
 const CARGO: CommodityId[] = ["berries", "avocados", "cherries", "shrimp", "fish", "meat"];
 
 const COPY = {
@@ -22,22 +24,21 @@ const COPY = {
     intro:
       "For years, loggers have gone into shipments as a cost: an expensive consumable, bought, packed and thrown away, with little thought for what it gives back. Suply costs about the same in hardware, but it goes to work in your shipments, looking for margin to recover. That's what comes back to you.",
     cargo: "Cargo",
-    volume: "Containers a year",
+    volume: "Shipments a year",
     spend: "Spent on hardware",
     back: "Back to you",
     perYear: "a year",
     rows: {
       usb: { name: "USB data logger", price: "About US$10 a shipment", note: "A graph after arrival, if anyone downloads it." },
-      tracker: { name: "Real-time tracker", price: "About US$40 a shipment", note: "Live readings, but nothing that pays you back." },
+      tracker: { name: "Real-time tracker", price: "About US$40 a shipment", note: "Spots problems sooner, but gives little back." },
       suply: {
         name: "Suply",
         price: "About the same as a real-time tracker",
         note: "Found in claims, buyer deductions, team time, port charges, freight bills and carrier rates.",
       },
     },
-    nothing: "Little or nothing",
     times: (x: string) => `${x}× what you spend`,
-    basis: "Back to you uses the same conservative estimates as our savings calculator, by sea.",
+    basis: "Back to you uses the same conservative estimates as our savings calculator, for sea freight. A real-time tracker gets a small share, for spotting problems sooner.",
     calc: "Use your own numbers",
   },
   es: {
@@ -45,22 +46,21 @@ const COPY = {
     intro:
       "Durante años, los registradores han viajado en los envíos como un costo: un consumible caro que se compra, se empaca y se tira, sin pensar mucho en lo que devuelve. Suply cuesta más o menos lo mismo en hardware, pero se pone a trabajar en sus envíos, buscando margen que recuperar. Eso es lo que vuelve a usted.",
     cargo: "Carga",
-    volume: "Contenedores al año",
+    volume: "Envíos al año",
     spend: "Gasto en hardware",
     back: "Lo que vuelve a usted",
     perYear: "al año",
     rows: {
       usb: { name: "Registrador USB", price: "Unos US$10 por envío", note: "Un gráfico después de la llegada, si alguien lo descarga." },
-      tracker: { name: "Rastreador en tiempo real", price: "Unos US$40 por envío", note: "Lecturas en vivo, pero nada que le devuelva dinero." },
+      tracker: { name: "Rastreador en tiempo real", price: "Unos US$40 por envío", note: "Detecta los problemas antes, pero le devuelve muy poco." },
       suply: {
         name: "Suply",
         price: "Más o menos lo mismo que un rastreador en tiempo real",
         note: "En reclamos, descuentos de compradores, tiempo del equipo, cargos portuarios, facturas de flete y tarifas de transporte.",
       },
     },
-    nothing: "Poco o nada",
     times: (x: string) => `${x}× lo que gasta`,
-    basis: "Lo que vuelve a usted usa las mismas estimaciones conservadoras que nuestra calculadora de ahorro, por mar.",
+    basis: "Lo que vuelve a usted usa las mismas estimaciones conservadoras que nuestra calculadora de ahorro, para carga marítima. Un rastreador en tiempo real recibe una pequeña parte, por detectar los problemas antes.",
     calc: "Use sus propias cifras",
   },
 } as const;
@@ -104,13 +104,15 @@ export function SpendVsReturn({ lang }: { lang: Lang }) {
   const [cargo, setCargo] = useState<CommodityId>("berries");
   const shipments = STOPS[stop];
   const back = useMemo(() => Math.round(computeSavings(defaultInputs(cargo, "ocean", shipments)).total / 10) * 10, [cargo, shipments]);
+  // A tracker raises the alarm sooner, so it gets a small share of what Suply finds: well below what it costs.
+  const trackerBack = Math.round((back * TRACKER_SHARE) / 10) * 10;
   const spend = { usb: PRICE.usb * shipments, tracker: PRICE.tracker * shipments, suply: PRICE.suply * shipments };
   const scale = Math.max(back, spend.tracker) * 1.04;
   const fill = (stop / (STOPS.length - 1)) * 100;
 
   const rows = [
     { id: "usb", spend: spend.usb, back: 0 },
-    { id: "tracker", spend: spend.tracker, back: null },
+    { id: "tracker", spend: spend.tracker, back: trackerBack },
     { id: "suply", spend: spend.suply, back },
   ] as const;
 
@@ -190,18 +192,19 @@ export function SpendVsReturn({ lang }: { lang: Lang }) {
                           </span>
                         )}
                       </p>
-                      {r.back === null ? (
-                        <p className="mt-1 text-[1.25rem] leading-tight tracking-[-0.01em] text-gray-50">{c.nothing}</p>
-                      ) : isSuply ? (
+                      {isSuply ? (
                         <p className="mt-1 text-[1.75rem] leading-tight tracking-[-0.025em] tabular-nums text-ink sm:text-[2rem]">
                           <TweenFigure value={r.back} format={(n) => usd(n, lang)} />
                           <span className="ml-1.5 text-sm text-gray-50">{c.perYear}</span>
                         </p>
                       ) : (
-                        <p className="mt-1 text-[1.25rem] leading-tight tracking-[-0.01em] tabular-nums text-gray-50">{usd(0, lang)}</p>
+                        <p className="mt-1 text-[1.25rem] leading-tight tracking-[-0.01em] tabular-nums text-gray-50">
+                          <TweenFigure value={r.back} format={(n) => usd(n, lang)} />
+                          {r.back > 0 && <span className="ml-1.5 text-sm">{c.perYear}</span>}
+                        </p>
                       )}
                       <div className="mt-auto pt-3">
-                        <Bar share={(r.back ?? 0) / scale} tone={isSuply ? "back" : "none"} label={r.back === null ? c.nothing : usd(r.back, lang)} />
+                        <Bar share={r.back / scale} tone={isSuply ? "back" : "none"} label={usd(r.back, lang)} />
                       </div>
                     </div>
                   </div>

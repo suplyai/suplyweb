@@ -76,8 +76,16 @@ function placeAt(p: Place, lang: Lang): string {
   return lang === "es" ? `en el Puerto de ${name}` : `at the Port of ${name}`;
 }
 
-/** The company's first words, for the chart. */
-const shortName = (s: string) => s.split(/[\s,·(]+/).filter(Boolean).slice(0, 2).join(" ");
+/** Words that join a name to what follows: "Exportadora de Banano", "Port of Spain". */
+const JOINER = /^(de|del|la|las|los|el|y|e|da|do|das|dos|of|the|and|&)$/i;
+
+/** The company's first words, for the chart; never ending on a joining word ("Exportadora De"). */
+function shortName(s: string): string {
+  const words = s.split(/[\s,·(]+/).filter(Boolean);
+  let n = Math.min(2, words.length);
+  while (n < words.length && n < 4 && JOINER.test(words[n - 1])) n++;
+  return words.slice(0, n).join(" ");
+}
 
 function laneTrace(view: PersonalView, lang: Lang, name: string | null, carrier: string | null): JourneyTrace | null {
   const lane = view.lane;
