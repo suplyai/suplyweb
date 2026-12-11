@@ -1,6 +1,8 @@
 /*
  * Illustrations for the header menus' feature cards, drawn in the site's own
  * palette instead of photography. Decorative: the card's text carries the meaning.
+ * Each is drawn in a 320×200 box and kept whole at any panel size: its
+ * background runs past the box, so a taller panel just shows more of it.
  */
 import { useId } from "react";
 import { useReducedMotion } from "framer-motion";
@@ -21,7 +23,7 @@ function DotGrid({ id }: { id: string }) {
           <circle cx="1" cy="1" r="0.8" fill={INK} opacity="0.09" />
         </pattern>
       </defs>
-      <rect width="320" height="200" fill={`url(#${id})`} />
+      <rect x="-320" y="-200" width="960" height="600" fill={`url(#${id})`} />
     </>
   );
 }
@@ -31,7 +33,7 @@ function Calculator({ uid, still }: { uid: string; still: boolean }) {
   const bars = [112, 84, 62, 46, 32];
   return (
     <>
-      <rect width="320" height="200" fill={SAGE_10} />
+      <rect x="-320" y="-200" width="960" height="600" fill={SAGE_10} />
       <DotGrid id={`${uid}-dots`} />
       <g style={{ filter: "drop-shadow(0 14px 18px rgb(7 7 7 / 0.14))" }}>
         <rect x="64" y="28" width="192" height="148" rx="16" fill="#fff" />
@@ -70,7 +72,7 @@ function Calculator({ uid, still }: { uid: string; still: boolean }) {
 function Report({ still }: { still: boolean }) {
   return (
     <>
-      <rect width="320" height="200" fill={SAGE_20} />
+      <rect x="-320" y="-200" width="960" height="600" fill={SAGE_20} />
       <g transform="rotate(-9 160 100)">
         <rect x="104" y="26" width="112" height="152" rx="10" fill={SAGE_30} />
       </g>
@@ -113,7 +115,7 @@ function Partners({ uid, still }: { uid: string; still: boolean }) {
   ];
   return (
     <>
-      <rect width="320" height="200" fill={SAGE_10} />
+      <rect x="-320" y="-200" width="960" height="600" fill={SAGE_10} />
       <DotGrid id={`${uid}-dots`} />
       {nodes.map(([x, y], i) => (
         <g key={i}>
@@ -144,7 +146,7 @@ export function MenuArt({ kind, className }: { kind: MenuArtKind; className?: st
   const uid = useId().replace(/:/g, "");
   const still = Boolean(useReducedMotion());
   return (
-    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" className={className} aria-hidden focusable="false">
+    <svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid meet" overflow="visible" className={className} aria-hidden focusable="false">
       {kind === "calculator" && <Calculator uid={uid} still={still} />}
       {kind === "report" && <Report still={still} />}
       {kind === "partners" && <Partners uid={uid} still={still} />}

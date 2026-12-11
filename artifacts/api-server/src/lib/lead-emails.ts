@@ -20,7 +20,10 @@ export interface Lead {
   domain: string;
   lang: Locale;
   email: string;
+  /** First name and surname together. */
   name: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
   role: string | null;
   /** The company as they typed it in the "Email me this" form, if they did. */
   company?: string | null;
@@ -35,6 +38,11 @@ export interface Lead {
   laneChosen?: boolean;
   timing: string | null;
   activity: Activity | null;
+}
+
+/** The name to greet them by: the first name they gave, or the first word of an older single name field. */
+function firstNameOf(lead: Lead): string | null {
+  return lead.firstName || (lead.name ? lead.name.split(/\s+/)[0] : null);
 }
 
 // ─── Country names in the visitor's language ────────────────────────────────
@@ -108,10 +116,11 @@ const COPY = {
     timingAny: "Whenever suits your shipping schedule.",
     devices: "Real-time connected devices, one in each pilot shipment",
     steps: [
-      "A 30-minute call to understand the challenges you're facing, then agree the lane, the shipments and the timing.",
+      "A 30-minute call to understand the challenges you're facing and agree the outcomes that matter most to you: early warning before problems reach your customers, better information to share with them, faster answers to customer deductions, or a clearer view of how your carriers perform.",
+      "We plan the lane, the shipments and the timing around those outcomes, so their value shows within the pilot.",
       "We send the devices within about a week.",
       "Put one in each pilot shipment and ship as normal.",
-      "When they arrive, we go through the results together.",
+      "When they arrive, we go through the results together, measured against the outcomes you chose.",
     ],
     endTitle: "What you'll have at the end",
     end: (m: Mode) => [
@@ -181,10 +190,11 @@ const COPY = {
     timingAny: "Cuando mejor encaje con sus envíos.",
     devices: "Dispositivos conectados en tiempo real, uno en cada envío piloto",
     steps: [
-      "Una llamada de 30 minutos para entender los desafíos que enfrenta y luego acordar la ruta, los envíos y las fechas.",
+      "Una llamada de 30 minutos para entender los desafíos que enfrenta y acordar los resultados que más le importan: aviso temprano antes de que un problema llegue a sus clientes, mejor información para compartir con ellos, respuestas más rápidas a sus descuentos o una visión más clara del desempeño de sus transportistas.",
+      "Planificamos la ruta, los envíos y las fechas en torno a esos resultados, para que su valor se vea dentro del piloto.",
       "Le enviamos los dispositivos en una semana, más o menos.",
       "Ponga uno en cada envío piloto y envíe como siempre.",
-      "Cuando lleguen, revisamos juntos los resultados.",
+      "Cuando lleguen, revisamos juntos lo que el piloto logró en los resultados que usted eligió.",
     ],
     endTitle: "Lo que tendrá al final",
     end: (m: Mode) => [
@@ -289,7 +299,7 @@ export function buildVisitorEmail(
   const own = ownClaims(lead.inputs);
   const load = LOAD[lead.mode][l];
   const total = money(r.total, l);
-  const first = lead.name ? lead.name.split(/\s+/)[0] : null;
+  const first = firstNameOf(lead);
   const carriers = carriersOf(profile, lead.mode).slice(0, 4);
   const goes = destinations(profile, l);
   const from = profile?.originCountries[0]?.value ?? null;
@@ -441,7 +451,7 @@ ${tr("Location", location ? `${e(locationLabel(location) ?? "")}<span style="col
 ${tr("When", e(londonTime(new Date())))}
 ${tr("Partner link", partners.map((x) => `${e(x.name)}, made ${e(londonTime(x.createdAt))}, opened ${x.opens} ${x.opens === 1 ? "time" : "times"}`).join("<br>"))}
 </table>
-${salesBlock(profile, fit, { firstName: lead.name ? lead.name.split(/\s+/)[0] : null })}
+${salesBlock(profile, fit, { firstName: firstNameOf(lead) })}
 <h3 style="font-size:15px;border-top:1px solid #eee;padding-top:16px;margin-top:16px">What they saw</h3>
 <table style="width:100%;border-collapse:collapse;font-size:14px">
 ${tr("Illustrative value", `<strong>${money(r.total, "en")} a year</strong> on ${Math.round(lead.shipments).toLocaleString("en-GB")} ${LOAD[lead.mode].en.many}`)}

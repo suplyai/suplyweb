@@ -1,4 +1,5 @@
 import React from "react";
+import { Stagger, StaggerItem } from "@/components/site/motion";
 import { Tick } from "./ui";
 
 type Lang = "en" | "es";
@@ -11,6 +12,38 @@ export function Row({ label, value, children }: { label: string; value?: string;
       <dt className="text-[0.9375rem] leading-[1.5] text-white/50 sm:pt-px">{label}</dt>
       <dd className="text-[1.0625rem] leading-[1.45] text-white">{children ?? value}</dd>
     </div>
+  );
+}
+
+/** How the pilot runs; the first step carries the outcomes it's most often built around. */
+export function PilotSteps({ title, steps, focus }: { title: string; steps: readonly string[]; focus: readonly string[] }) {
+  return (
+    <>
+      <h3 className="type-h4 relative mt-10 sm:mt-12">{title}</h3>
+      <Stagger as="ol" className="relative mt-6" stagger={0.09}>
+        {steps.map((step, i) => (
+          <StaggerItem as="li" key={step} className="relative flex gap-4 pb-6 last:pb-0">
+            {/* The thread between steps. */}
+            {i < steps.length - 1 && <span className="absolute bottom-0 left-4 top-9 w-px bg-white/15" aria-hidden="true" />}
+            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/25 text-[0.9375rem] tabular-nums text-white">
+              {i + 1}
+            </span>
+            <div className="min-w-0 pt-1">
+              <p className="text-[1rem] leading-[1.6] text-white/75">{step}</p>
+              {i === 0 && focus.length > 0 && (
+                <ul className="mt-3.5 flex flex-wrap gap-2">
+                  {focus.map((f) => (
+                    <li key={f} className="rounded-[0.875rem] bg-white/[0.08] px-3.5 py-1.5 sm:rounded-full text-[0.875rem] leading-[1.4] text-white ring-1 ring-inset ring-white/15">
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </StaggerItem>
+        ))}
+      </Stagger>
+    </>
   );
 }
 

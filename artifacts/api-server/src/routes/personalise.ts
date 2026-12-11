@@ -416,7 +416,9 @@ function parseLead(raw: unknown): Lead | null {
   const b = raw as Record<string, unknown>;
   const kind = b.kind === "brief" || b.kind === "pilot" ? b.kind : null;
   const email = typeof b.email === "string" ? b.email.trim().slice(0, 254) : "";
-  const name = plain(b.name, 80);
+  const firstName = plain(b.firstName, 40);
+  const lastName = plain(b.lastName, 40);
+  const name = plain(b.name, 80) ?? ([firstName, lastName].filter(Boolean).join(" ") || null);
   const role = plain(b.role, 40);
   const company = plain(b.company, 80);
   const mode = b.mode === "ocean" || b.mode === "air" || b.mode === "road" ? b.mode : null;
@@ -441,6 +443,8 @@ function parseLead(raw: unknown): Lead | null {
     lang: b.lang === "es" ? "es" : "en",
     email,
     name,
+    firstName,
+    lastName,
     role,
     company,
     commodity,
@@ -561,6 +565,8 @@ router.post("/personalise/lead", async (req: Request, res: Response): Promise<vo
       role: lead.role,
       language: lead.lang,
       details: {
+        ...(lead.firstName ? { firstName: lead.firstName } : {}),
+        ...(lead.lastName ? { lastName: lead.lastName } : {}),
         ...(lead.company ? { companyGiven: lead.company } : {}),
         commodity: lead.commodity,
         commodityLabel: lead.commodityLabel,

@@ -155,7 +155,7 @@ export async function prepareCompany(website: string, timeoutMs = 45_000): Promi
 }
 
 export async function sendLead(
-  body: LeadContext & { kind: "brief" | "pilot"; email: string; name?: string; role?: string; company?: string },
+  body: LeadContext & { kind: "brief" | "pilot"; email: string; name?: string; firstName?: string; lastName?: string; role?: string; company?: string },
 ): Promise<{ ok: boolean; token: string | null }> {
   try {
     const res = await fetch("/api/personalise/lead", {

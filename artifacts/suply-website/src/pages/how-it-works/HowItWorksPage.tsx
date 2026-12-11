@@ -736,7 +736,10 @@ export default function HowItWorksPage() {
             <SplitReveal as="h2" text={L("Choose your cargo", "Elija su carga")} className="type-h1" />
             <Reveal delay={0.1}>
               <p className="text-xl-body mx-auto mt-6 max-w-[40rem] text-gray-60">
-                {L("Temperature means nothing without biology. What are we shipping?", "La temperatura no significa nada sin biología. ¿Qué vamos a enviar?")}
+                {L(
+                  "Temperature means nothing without biology. Suply works with every type of commodity: pick one of these examples to see how.",
+                  "La temperatura no significa nada sin biología. Suply trabaja con todo tipo de producto: elija uno de estos ejemplos para ver cómo.",
+                )}
               </p>
             </Reveal>
           </div>
@@ -792,10 +795,13 @@ export default function HowItWorksPage() {
               );
             })}
           </Stagger>
-          <div className="mt-8 flex h-5 justify-center" aria-live="polite">
+          <div className="mt-8 flex min-h-5 justify-center" aria-live="polite">
             {!cargo && (
-              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-[0.875rem] text-gray-50">
-                {L("Select one to continue", "Seleccione una para continuar")}
+              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-balance text-center text-[0.875rem] text-gray-50">
+                {L(
+                  "Three examples from the 120+ commodity profiles Suply works with. Select one to continue.",
+                  "Tres ejemplos de los más de 120 perfiles de producto con los que trabaja Suply. Seleccione uno para continuar.",
+                )}
               </motion.p>
             )}
           </div>

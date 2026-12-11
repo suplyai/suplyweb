@@ -134,7 +134,8 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
             onClick={onNavigate}
             className="group col-span-3 flex flex-col"
           >
-            <span className="relative block aspect-[16/10] overflow-hidden rounded-[1.25rem] bg-sage-10">
+            {/* Grows to the links' height, so the caption lines up with the last card. */}
+            <span className="relative block min-h-[12.5rem] flex-1 overflow-hidden rounded-[1.25rem] bg-sage-10">
               <MenuArt
                 kind={group.feature.art}
                 className="absolute inset-0 h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
