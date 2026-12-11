@@ -8,6 +8,7 @@ import { CountrySelect } from "@/components/CountrySelect";
 import { Layout } from "@/components/site/Layout";
 import { Button, CheckIcon, MediaFrame, PlusIcon, SmartLink } from "@/components/site/primitives";
 import { CountUp, EASE_EXPO, Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { Compass, Globe2, MessagesSquare, Network } from "lucide-react";
 import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { GrowFrame } from "@/components/company/parts";
 import { LOGIN_URL, ui } from "@/content/nav";
@@ -18,6 +19,8 @@ const HERO_IMAGES = ["/pexels-kelly-6572479.jpg", "/cargopl1.webp", "/truckhero.
 /** One scene per story paragraph: the readings, the port records, the introduction. */
 const STORY_IMAGES = ["/Avianca_flowers.webp", "/pexels-njeromin-12378286 (1).jpg", "/pedro.jpg"];
 const PERSPECTIVE_IMAGES = ["/roses.jpg", "/banana.jpg", "/cherry.png"];
+/** One per quality we look for in a partner: the vision, the ambassador, the network, the communicator. */
+const QUALITY_ICONS = [Compass, Globe2, Network, MessagesSquare];
 const makeId = () => window.crypto.randomUUID();
 
 function getCampaignSource() {
@@ -553,6 +556,56 @@ export default function PartnersPage() {
           <div className="mt-14 md:mt-20">
             <StorySteps paragraphs={c.storyParagraphs} />
           </div>
+        </div>
+      </section>
+
+      {/* Who we're looking for: where partners come from, what we look for in them, and how we work together. */}
+      <section className="section" aria-labelledby="partners-fit-title">
+        <div className="container-x">
+          <div className="max-w-[52rem]">
+            <SplitReveal id="partners-fit-title" key={language} text={c.fitTitle} className="type-h1 max-w-[40rem]" />
+            <Reveal delay={0.1}>
+              <p className="text-l-body mt-6 max-w-[44rem] text-gray-60 lg:mt-8">{c.fitIntro}</p>
+            </Reveal>
+          </div>
+
+          <div className="mt-14 grid gap-12 md:mt-20 lg:grid-cols-12 lg:gap-6">
+            <Reveal className="lg:col-span-4">
+              <h3 className="type-h4">{c.backgroundsTitle}</h3>
+              <ul className="mt-6 border-t border-gray-20">
+                {c.backgrounds.map((b) => (
+                  <li key={b} className="border-b border-gray-20 py-3.5 text-[1rem] leading-snug">
+                    {b}
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-5 max-w-[24rem] text-[0.9375rem] leading-relaxed text-gray-60">{c.backgroundsNote}</p>
+            </Reveal>
+            <div className="lg:col-span-8">
+              <Reveal>
+                <h3 className="type-h4">{c.qualitiesTitle}</h3>
+              </Reveal>
+              <Stagger as="ul" className="mt-6 grid gap-4 sm:grid-cols-2" stagger={0.08}>
+                {c.qualities.map((q, i) => {
+                  const Icon = QUALITY_ICONS[i];
+                  return (
+                    <StaggerItem as="li" key={q.title} className="flex flex-col rounded-[1.5rem] bg-gray-5 p-6 md:p-7">
+                      <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink">
+                        <Icon className="h-5 w-5" strokeWidth={1.6} />
+                      </span>
+                      <h4 className="mt-8 text-[1.1875rem] font-medium leading-snug tracking-[-0.01em] md:mt-10">{q.title}</h4>
+                      <p className="mt-3 text-[0.9375rem] leading-relaxed text-gray-60 md:text-[1rem]">{q.body}</p>
+                    </StaggerItem>
+                  );
+                })}
+              </Stagger>
+            </div>
+          </div>
+
+          <Reveal className="mt-14 grid gap-5 border-t border-gray-20 pt-10 md:mt-20 md:pt-12 lg:grid-cols-12 lg:gap-6">
+            <h3 className="type-h3 lg:col-span-4">{c.alongsideTitle}</h3>
+            <p className="text-l-body max-w-[44rem] text-gray-60 lg:col-span-8">{c.alongside}</p>
+          </Reveal>
         </div>
       </section>
 
