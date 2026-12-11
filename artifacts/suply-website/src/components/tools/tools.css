@@ -259,6 +259,22 @@
     box-shadow: 0 0 0 1px rgb(7 7 7 / 0.35), 0 8px 18px -6px rgb(0 0 0 / 0.6);
     transition: transform 0.3s var(--ease-brand), box-shadow 0.3s ease;
   }
+  /* On a light surface: an ink fill on a grey track. */
+  .volume-range-light::-webkit-slider-runnable-track {
+    background: linear-gradient(
+      to right,
+      var(--color-ink) 0,
+      var(--color-ink) var(--fill),
+      var(--color-gray-20) var(--fill),
+      var(--color-gray-20) 100%
+    );
+  }
+  .volume-range-light::-moz-range-track {
+    background: var(--color-gray-20);
+  }
+  .volume-range-light::-moz-range-progress {
+    background: var(--color-ink);
+  }
   .volume-range:hover::-webkit-slider-thumb {
     transform: scale(1.08);
   }

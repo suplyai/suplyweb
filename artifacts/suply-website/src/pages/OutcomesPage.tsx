@@ -141,7 +141,7 @@ const COPY = {
     ],
     calcLink: "Calculate it for your shipments",
     statement:
-      "Yes, we give you the condition of your cargo. Yes, what happened, where, how and who's responsible. And we find where you're leaking cash, and help you get it back.",
+      "Yes, we give you the condition of your cargo. Yes, what happened, where, how and who's responsible. But most importantly, we find where you're leaking cash, and help you get it back.",
     ctaTitle: "What could your shipments be giving back?",
     ctaSub: "Start from conservative assumptions, then put in your own numbers.",
     ctaCalc: "Open the calculator",
@@ -281,7 +281,7 @@ const COPY = {
     ],
     calcLink: "Calcúlelo para sus envíos",
     statement:
-      "Sí, le damos la condición de su carga. Sí, qué pasó, dónde, cómo y quién es responsable. Y encontramos dónde está perdiendo dinero, y le ayudamos a recuperarlo.",
+      "Sí, le damos la condición de su carga. Sí, qué pasó, dónde, cómo y quién es responsable. Pero, sobre todo, encontramos dónde está perdiendo dinero, y le ayudamos a recuperarlo.",
     ctaTitle: "¿Cuánto podrían devolverle sus envíos?",
     ctaSub: "Parta de supuestos conservadores y luego ponga sus propias cifras.",
     ctaCalc: "Abrir la calculadora",

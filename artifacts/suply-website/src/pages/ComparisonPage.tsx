@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/site/primitives";
 import { Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { Accordion } from "@/components/explainers/Accordion";
 import { Mark, type MarkKind } from "@/components/explainers/Marks";
+import { SpendVsReturn } from "@/components/compare/SpendVsReturn";
 import { stickyTop, useHeaderVisible } from "@/hooks/useHeaderVisible";
 import { cn } from "@/lib/utils";
 
@@ -450,6 +451,13 @@ export default function ComparisonPage({ lang = "en" }: { lang?: Lang }) {
           {stripArrow(c.bookCta)}
         </ButtonLink>
       </PageHero>
+
+      {/* What the hardware costs, and what comes back */}
+      <section className="pb-24 md:pb-36">
+        <div className="container-x">
+          <SpendVsReturn lang={lang} />
+        </div>
+      </section>
 
       {/* Comparison */}
       <section className="pb-24 md:pb-36">
