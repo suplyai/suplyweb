@@ -229,15 +229,16 @@ const COPY = {
     },
     carriers: {
       title: "Meeting pack",
-      sub: "Carrier A · Callao → Rotterdam",
+      carrier: { name: "Maersk", icon: "/maersk-favicon.png" },
+      sub: "Maersk · Callao → Rotterdam",
       rows: [
-        { label: "On time vs promised", status: "Behind Carrier B", flag: true },
-        { label: "Transit time", status: "Level with Carrier B", flag: false },
-        { label: "Temperature problems on their watch", status: "More than Carrier B", flag: true },
+        { label: "On time vs promised", status: "Lane by lane", flag: false },
+        { label: "Transit time", status: "Against other carriers", flag: false },
+        { label: "Temperature problems on their watch", status: "Only while Maersk had it", flag: false },
         { label: "Humidity outside range", status: "Not enough data", flag: false },
       ],
       raiseTitle: "Shipments to raise",
-      raise: ["Too warm during transshipment", "Latest arrival against the date promised"],
+      raise: ["The worst temperature problems", "The latest arrivals against the date promised"],
       files: ["PDF report", "Every shipment, in a spreadsheet"],
       foot: "A carrier is only called better where there's enough data to say so fairly.",
       agreedTitle: "Agreed at the meeting",
@@ -390,15 +391,16 @@ const COPY = {
     },
     carriers: {
       title: "Paquete para la reunión",
-      sub: "Transportista A · Callao → Róterdam",
+      carrier: { name: "Maersk", icon: "/maersk-favicon.png" },
+      sub: "Maersk · Callao → Róterdam",
       rows: [
-        { label: "Puntualidad frente a lo prometido", status: "Por detrás del transportista B", flag: true },
-        { label: "Tiempo de tránsito", status: "Igual que el transportista B", flag: false },
-        { label: "Problemas de temperatura bajo su custodia", status: "Más que el transportista B", flag: true },
+        { label: "Puntualidad frente a lo prometido", status: "Ruta por ruta", flag: false },
+        { label: "Tiempo de tránsito", status: "Frente a otros transportistas", flag: false },
+        { label: "Problemas de temperatura bajo su custodia", status: "Solo mientras Maersk la tenía", flag: false },
         { label: "Humedad fuera de rango", status: "Datos insuficientes", flag: false },
       ],
       raiseTitle: "Envíos para plantear",
-      raise: ["Demasiado calor durante el transbordo", "La llegada más tardía frente a la fecha prometida"],
+      raise: ["Los peores problemas de temperatura", "Las llegadas más tardías frente a la fecha prometida"],
       files: ["Informe en PDF", "Cada envío, en una hoja de cálculo"],
       foot: "Solo se declara mejor a un transportista cuando hay datos suficientes para decirlo con justicia.",
       agreedTitle: "Acordado en la reunión",
@@ -578,11 +580,20 @@ function CarriersCard({ c }: { c: Copy }) {
   return (
     <div className="grid gap-3">
       <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-          <span className="type-h5">{r.title}</span>
-          <span className="text-[0.9375rem] text-gray-50">
-            <Arrowed text={r.sub} className="h-[0.85em] w-[0.85em]" />
-          </span>
+        <div className="flex items-center gap-3.5">
+          <img
+            src={r.carrier.icon}
+            alt={r.carrier.name}
+            width={40}
+            height={40}
+            className="h-10 w-10 shrink-0 rounded-[0.625rem] object-contain"
+          />
+          <div className="min-w-0">
+            <span className="type-h5 block">{r.title}</span>
+            <span className="mt-0.5 block text-[0.9375rem] text-gray-50">
+              <Arrowed text={r.sub} className="h-[0.85em] w-[0.85em]" />
+            </span>
+          </div>
         </div>
         <Stagger as="ul" className="mt-5 divide-y divide-gray-20 border-y border-gray-20" stagger={0.1} delay={0.2}>
           {r.rows.map((row) => (
