@@ -174,7 +174,7 @@ const OUTCOME_HREF: Record<OutcomeLink, string> = {
   "air-fees": "/outcomes#audit",
   quality: "/outcomes#deductions",
   claim: "/outcomes#claims",
-  learn: "/how-it-works#hiw-report",
+  learn: "/outcomes#learn",
   rates: "/outcomes#carriers",
 };
 
