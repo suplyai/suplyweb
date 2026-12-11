@@ -128,11 +128,15 @@ const COPY = {
     faqs: [
       {
         q: "Is a data logger enough for insurance claims?",
-        a: "Usually not on its own. Logger files only show temperature, not location or custody, so insurers frequently challenge them. A signed record that ties each excursion to a leg and a custodian is far harder to dispute.",
+        a: "Usually not on its own. A logger file shows temperature, but not where the cargo was or whose custody it was in, so insurers often challenge it. Suply automatically identifies where each claim or dispute lies, and is completely honest about who is responsible, even when that's you. When there's a claim to make, we guide you through it step by step, starting from the evidence we've already gathered. You'll still add photographs and the other documents a claims file needs, but we keep that work to a minimum and combine it all into one claim pack, far stronger than any part of it on its own.",
       },
       {
         q: "I already use real-time trackers. What would Suply add?",
         a: "The layer above the readings. Live data tells you something moved; Suply tells you what it means for the cargo, where in the journey it happened and whose custody it was in, and gives you signed evidence to act on with a carrier, buyer or insurer. And because we choose the lowest-cost real-time monitoring for each use case, monitoring can go on every shipment, not just the ones you chose to track.",
+      },
+      {
+        q: "Can we use our existing hardware?",
+        a: "No. To answer these questions with confidence, we need a source of truth we can guarantee, both its calibration and its connectivity anywhere in the world. So we recommend our own device, running our own firmware, and it costs no more than comparable devices on the market. We're not a device company. We make our money from the outcomes: the money that lands back in your bank once we've found the margin that keeps eroding in the darkest parts of your supply chain. Others make their money selling devices, so with us you'll often pay less for the hardware.",
       },
       {
         q: "What does cold chain intelligence cost compared to a tracker?",
@@ -257,11 +261,15 @@ const COPY = {
     faqs: [
       {
         q: "¿Es suficiente un registrador de datos para un reclamo de seguro?",
-        a: "Normalmente no por sí solo. Los archivos de los registradores solo muestran temperatura, no ubicación ni custodia, por lo que las aseguradoras los cuestionan con frecuencia. Un registro firmado que vincula cada excursión a un tramo y un custodio es mucho más difícil de disputar.",
+        a: "Normalmente no por sí solo. Un archivo de registrador muestra la temperatura, pero no dónde estaba la carga ni bajo la custodia de quién, por lo que las aseguradoras lo cuestionan a menudo. Suply identifica automáticamente dónde está cada reclamo o disputa, y le dice con total honestidad quién es responsable, incluso cuando es usted. Cuando hay un reclamo que presentar, le guiamos paso a paso, partiendo de la evidencia que ya hemos reunido. Aún tendrá que aportar fotografías y los demás documentos que componen el expediente de reclamo, pero reducimos ese trabajo al mínimo y lo combinamos todo en un solo paquete de reclamo, mucho más sólido que cualquiera de sus partes por separado.",
       },
       {
         q: "Ya uso rastreadores en tiempo real. ¿Qué añadiría Suply?",
         a: "La capa por encima de las lecturas. Los datos en vivo le dicen que algo cambió; Suply le dice qué significa para la carga, dónde ocurrió en el trayecto y bajo la custodia de quién, y le da evidencia firmada para actuar ante un transportista, un comprador o una aseguradora. Y como elegimos el monitoreo en tiempo real de menor costo para cada caso de uso, el monitoreo puede ir en todos los envíos, no solo en los que eligió rastrear.",
+      },
+      {
+        q: "¿Podemos usar nuestro hardware actual?",
+        a: "No. Para responder a estas preguntas con certeza necesitamos una fuente de verdad que podamos garantizar, tanto en su calibración como en su conectividad en cualquier parte del mundo. Por eso recomendamos nuestro propio dispositivo, con nuestro propio firmware, y no cuesta más que los dispositivos comparables del mercado. No somos una empresa de dispositivos. Ganamos dinero con los resultados: el dinero que vuelve a su cuenta bancaria una vez que encontramos el margen que se sigue erosionando en los puntos más oscuros de su cadena de suministro. Otras empresas ganan dinero vendiendo dispositivos, así que con nosotros a menudo pagará menos por el hardware.",
       },
       {
         q: "¿Cuánto cuesta la inteligencia de cadena de frío frente a un rastreador?",
@@ -331,7 +339,6 @@ function ComparisonTable({ c }: { c: Copy }) {
           ))}
           <th scope="col" className={cn(stickyTh, "bg-white p-0 align-bottom font-normal")} style={{ top }}>
             <span className="flex min-h-[5.5rem] flex-col justify-end rounded-t-[1.5rem] bg-ink px-7 pb-5 pt-6 text-white">
-              <span aria-hidden className="mb-3 block h-2 w-2 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.2)]" />
               <span className="type-h5 block font-normal">{c.colSuply}</span>
             </span>
           </th>
