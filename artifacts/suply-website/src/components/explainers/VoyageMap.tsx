@@ -34,7 +34,7 @@ const pctY = (y: number) => `${((y - VB.y) / VB.h) * 100}%`;
 
 /** Every land dot as one path of zero-length strokes, drawn round by the line caps. Built once, in the browser. */
 let worldPath: string | null = null;
-function worldDots() {
+export function worldDots() {
   if (worldPath) return worldPath;
   let d = "";
   WORLD_DOT_ROWS.forEach((hex, row) => {

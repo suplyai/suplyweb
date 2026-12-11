@@ -258,7 +258,7 @@ export function ShipmentStory({
         ))}
       </ol>
 
-      <Outcomes
+      <StoryOutcomes
         label={s.outcomesLabel}
         outcomes={s.outcomes}
         backdrop={backdrop ?? null}
@@ -298,7 +298,8 @@ function ProductBackdrop({ src }: { src: string }) {
   );
 }
 
-function Outcomes({
+/** The outcomes, one at a time, over the closing image; also used under the journey on the home page. */
+export function StoryOutcomes({
   label,
   outcomes,
   backdrop,
