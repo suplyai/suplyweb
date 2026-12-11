@@ -226,12 +226,12 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/outcomes": {
     title: "Outcomes: recover claims, deductions, fees and overcharges | Suply",
     description:
-      "Others sell you a thermograph and a graph. Suply finds where your margin leaks in real time, on cargo claims, buyer deductions, demurrage and detention, freight bills and staff time, and helps you get it back.",
+      "Others sell you a thermograph and a graph. Suply finds where your margin leaks in real time, on cargo claims, buyer deductions, demurrage and detention, freight bills, carrier rates and staff time, and helps you get it back.",
     canonical: `${BASE}/outcomes`,
     lang: "en",
     ogTitle: "Others give you a graph. We get your margin back. | Suply",
     ogDescription:
-      "Cargo claims, buyer deductions, demurrage and detention, freight overcharges and staff time: Suply finds where your margin leaks and helps you get it back.",
+      "Cargo claims, buyer deductions, demurrage and detention, freight overcharges, carrier rates and staff time: Suply finds where your margin leaks and helps you get it back.",
     ogUrl: `${BASE}/outcomes`,
     ogLocale: "en_GB",
     ogImage: `${BASE}/og-calculator.jpg`,
@@ -244,12 +244,12 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/es/outcomes": {
     title: "Resultados: recupere reclamos, descuentos, cargos y sobrecargos | Suply",
     description:
-      "Otros le venden un termógrafo y un gráfico. Suply encuentra en tiempo real dónde se escapa su margen, en reclamos de carga, descuentos del comprador, demoras y detenciones, facturas de flete y tiempo de su equipo, y le ayuda a recuperarlo.",
+      "Otros le venden un termógrafo y un gráfico. Suply encuentra en tiempo real dónde se escapa su margen, en reclamos de carga, descuentos del comprador, demoras y detenciones, facturas de flete, tarifas de transporte y tiempo de su equipo, y le ayuda a recuperarlo.",
     canonical: `${BASE}/es/outcomes`,
     lang: "es",
     ogTitle: "Otros le dan un gráfico. Nosotros recuperamos su margen. | Suply",
     ogDescription:
-      "Reclamos de carga, descuentos del comprador, demoras y detenciones, sobrecargos de flete y tiempo de su equipo: Suply encuentra dónde se escapa su margen y le ayuda a recuperarlo.",
+      "Reclamos de carga, descuentos del comprador, demoras y detenciones, sobrecargos de flete, tarifas de transporte y tiempo de su equipo: Suply encuentra dónde se escapa su margen y le ayuda a recuperarlo.",
     ogUrl: `${BASE}/es/outcomes`,
     ogLocale: "es_ES",
     ogImage: `${BASE}/og-calculator.jpg`,
@@ -355,12 +355,12 @@ export const routeMeta: Record<string, RouteMeta> = {
   "/calculator": {
     title: "Savings Calculator — Where the Savings Are in Your Shipments | Suply",
     description:
-      "See where Suply protects margin in your shipments: recover more on cargo claims, reduce buyer deductions, save staff time, cut demurrage and detention fees, and recover carrier overcharges. Start from conservative assumptions and put in your own numbers.",
+      "See where Suply protects margin in your shipments: recover more on cargo claims, reduce buyer deductions, save staff time, cut demurrage and detention fees, recover freight overcharges and negotiate better rates. Start from conservative assumptions and put in your own numbers.",
     canonical: `${BASE}/calculator`,
     lang: "en",
     ogTitle: "Where the savings are in your shipments \u2014 Suply",
     ogDescription:
-      "Cargo claims, buyer deductions, staff time, demurrage and carrier overcharges: see the value Suply could find in your shipments.",
+      "Cargo claims, buyer deductions, staff time, demurrage, freight overcharges and carrier rates: see the value Suply could find in your shipments.",
     ogUrl: `${BASE}/calculator`,
     ogLocale: "en_GB",
     ogImage: `${BASE}/og-calculator.jpg`,

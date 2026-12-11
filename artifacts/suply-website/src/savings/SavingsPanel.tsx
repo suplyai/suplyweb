@@ -1,5 +1,5 @@
 import React from "react";
-import { FileMinus, Hourglass, Receipt, Scale, UsersRound, ExternalLink, Mail, RotateCcw, type LucideIcon } from "lucide-react";
+import { FileMinus, Handshake, Hourglass, Receipt, Scale, UsersRound, ExternalLink, Mail, RotateCcw, type LucideIcon } from "lucide-react";
 import { useLang } from "../i18n/LangContext";
 import { COMMODITIES, COMMON_COMMODITIES, LOAD_NOUN, MODE_LABEL } from "../personalisation/commodities";
 import type { CommodityId, Mode, Source } from "../personalisation/types";
@@ -33,6 +33,7 @@ const ICONS: Record<LeverId, LucideIcon> = {
   demurrage: Hourglass,
   time: UsersRound,
   audit: Receipt,
+  carriers: Handshake,
 };
 
 type FieldKind = "percent" | "money" | "hours";
@@ -58,10 +59,8 @@ const LEVER_FIELDS: Record<LeverId, Array<{ key: FieldKey; kind: FieldKind }>> =
     { key: "incidentHours", kind: "hours" },
     { key: "hourlyCost", kind: "money" },
   ],
-  audit: [
-    { key: "auditShare", kind: "percent" },
-    { key: "carrierShare", kind: "percent" },
-  ],
+  audit: [{ key: "auditShare", kind: "percent" }],
+  carriers: [{ key: "carrierShare", kind: "percent" }],
 };
 
 /** Slider travel for each figure. The entry box beside it still takes any value. */

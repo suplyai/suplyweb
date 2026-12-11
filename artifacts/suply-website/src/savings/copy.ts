@@ -100,10 +100,18 @@ const en: SavingsCopy = {
         "Compiling a claim pack by hand takes days: logger PDFs, carrier portals, emails and survey reports. With Suply it takes minutes. Add the tracking, chasing and reporting nobody has to do any more, and your team handles the exceptions instead of hunting for them.",
     },
     audit: {
-      title: () => "Recover overcharges, negotiate better rates",
-      what: () => "Money back on freight bills that don't match what happened, plus better rates from each carrier's real performance.",
+      title: () => "Recover freight overcharges",
+      what: () => "Money back on freight invoices that charge more than you agreed, or for things that never happened.",
+      how: (m) =>
+        `Every charge on your freight invoices is checked against your carrier agreements, the published tariffs and what actually happened on each shipment: rates above what was agreed, duplicate charges, ${
+          m === "ocean" ? "fees charged per container that belong once per bill of lading, " : ""
+        }and charges with no request on record. Each finding shows its working and the evidence behind it, so you can raise it with confidence.`,
+    },
+    carriers: {
+      title: () => "Negotiate better rates",
+      what: () => "Better rates, extra free days and service commitments, negotiated from each carrier's real performance on your shipments.",
       how: () =>
-        "We check what you're billed against what actually happened on each shipment: waiting time, storage, surcharges and re-handling. Anything that doesn't match the facts is flagged, so you can dispute it. The same record shows on-time, dwell and condition performance by carrier and lane: insight your carriers never expected you to have, ready for your next rate negotiation.",
+        "Your own shipment history becomes a meeting pack for each carrier, or for your forwarder: arrival against the date promised, transit times and temperature problems on their watch, lane by lane, set against the other carriers on the same routes. Insight your carriers never expected you to have, ready for your next negotiation.",
     },
   },
   fields: {
@@ -201,10 +209,18 @@ const es: SavingsCopy = {
         "Armar un paquete de reclamo a mano lleva días: PDF de registradores, portales de transportistas, correos e informes de inspección. Con Suply lleva minutos. Sume el rastreo, las llamadas y los informes que ya nadie tiene que hacer, y su equipo atiende las excepciones en lugar de buscarlas.",
     },
     audit: {
-      title: () => "Recupere sobrecargos y negocie mejores tarifas",
-      what: () => "Dinero de vuelta en facturas de flete que no cuadran con lo que pasó, y mejores tarifas con el desempeño real de cada transportista.",
+      title: () => "Recupere sobrecargos de flete",
+      what: () => "Dinero de vuelta en facturas de flete que cobran más de lo acordado, o por cosas que nunca pasaron.",
+      how: (m) =>
+        `Cada cargo de sus facturas de flete se compara con sus acuerdos con transportistas, las tarifas publicadas y lo que realmente pasó en cada envío: tarifas por encima de lo acordado, cargos duplicados, ${
+          m === "ocean" ? "cargos por contenedor que corresponden una sola vez por conocimiento de embarque, " : ""
+        }y cargos sin solicitud registrada. Cada hallazgo muestra su cálculo y la evidencia que lo respalda, para que pueda plantearlo con confianza.`,
+    },
+    carriers: {
+      title: () => "Negocie mejores tarifas",
+      what: () => "Mejores tarifas, días libres adicionales y compromisos de servicio, negociados con el desempeño real de cada transportista en sus envíos.",
       how: () =>
-        "Comparamos lo que le facturan con lo que realmente pasó en cada envío: tiempos de espera, almacenaje, recargos y remanipulación. Lo que no cuadra con los hechos se marca, para que pueda disputarlo. El mismo registro muestra el desempeño en puntualidad, tiempos de espera y condición por transportista y por ruta: información que sus transportistas nunca esperaron que tuviera, lista para su próxima negociación de tarifas.",
+        "Su propio historial de envíos se convierte en un paquete para reunirse con cada transportista, o con su agente de carga: llegadas frente a la fecha prometida, tiempos de tránsito y problemas de temperatura bajo su custodia, ruta por ruta, frente a los demás transportistas en las mismas rutas. Información que sus transportistas nunca esperaron que tuviera, lista para su próxima negociación.",
     },
   },
   fields: {

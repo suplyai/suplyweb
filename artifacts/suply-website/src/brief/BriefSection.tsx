@@ -144,6 +144,9 @@ const LEVER_FIELDS: Record<LeverId, Array<{ key: Exclude<AssumptionKey, ClaimRec
   audit: [
     { key: "freightCost", kind: "money" },
     { key: "auditShare", kind: "percent" },
+  ],
+  carriers: [
+    { key: "freightCost", kind: "money" },
     { key: "carrierShare", kind: "percent" },
   ],
 };
@@ -154,10 +157,6 @@ const pctOf = (v: number) => Math.round(v * 1000) / 10;
 function parts(id: LeverId, x: SavingsInputs, total: number): number[] {
   if (id === "time") {
     const a = x.shipments * x.hourlyCost * x.adminHours;
-    return [a, Math.max(0, total - a)];
-  }
-  if (id === "audit") {
-    const a = x.shipments * x.freightCost * Math.min(1, Math.max(0, x.auditShare));
     return [a, Math.max(0, total - a)];
   }
   return [total];

@@ -1,5 +1,5 @@
 /*
- * Outcomes: what Suply sells. The five outcomes are the calculator's own
+ * Outcomes: what Suply sells. The six outcomes are the calculator's own
  * lines and keep its titles, so the page, the calculator and the header menu
  * name them alike. The text and the cards beside each one describe what the
  * product does for that outcome (Claims, Audit and carrier Review), with no
@@ -10,7 +10,10 @@ import {
   ArrowRight,
   ArrowRightLeft,
   FileMinus,
+  FileSpreadsheet,
+  FileText,
   Flag,
+  Handshake,
   Hourglass,
   Leaf,
   Plane,
@@ -69,7 +72,7 @@ const SOURCE_ICONS: Record<string, LucideIcon> = {
 const CAL_URL = "https://cal.com/suply/30min";
 
 /** The order of the calculator's lines, which is also the order of the header menu. */
-const ORDER: LeverId[] = ["claims", "deductions", "time", "demurrage", "audit"];
+const ORDER: LeverId[] = ["claims", "deductions", "time", "demurrage", "audit", "carriers"];
 
 const ICONS: Record<LeverId, LucideIcon> = {
   claims: Scale,
@@ -77,6 +80,7 @@ const ICONS: Record<LeverId, LucideIcon> = {
   time: UsersRound,
   demurrage: Hourglass,
   audit: Receipt,
+  carriers: Handshake,
 };
 
 const COPY = {
@@ -161,12 +165,14 @@ const COPY = {
       },
       demurrage: {
         what: "Charges for containers kept past their free days, avoided or disputed with the real dates.",
-        how: "Carriers bill on days at the terminal. Suply knows where each container is, and the conditions inside it, at all times and in real time, and relates that automatically to your contracts and to the carrier's own milestones. Those milestones often don't match where the container really was, and the granular record shows it. So you know the days each container actually spent at port before the invoice arrives. When it does, every day of demurrage, detention, storage and reefer power is checked automatically against that real time at port, and anything billed beyond it is flagged with the evidence. It also shows who normally pays each charge under your sale terms, so costs that belong to your buyer or supplier don't stay with you.",
+        how: "Carriers bill on days at the terminal. Suply knows where each container is, and the conditions inside it, at all times and in real time, and relates that automatically to your contracts and to the carrier's own milestones. Those milestones often don't match where the container really was, and the granular record shows it. So you know the days each container actually spent at port before the invoice arrives. When it does, every day of demurrage, detention, storage and reefer power is checked automatically against that real time at port, and anything billed beyond it is flagged with the evidence.",
         proof: { stat: "$67k", text: "In demurrage, detention and freight overpayments found in nine months, for a grape exporter, Chile → Europe." },
       },
       audit: {
-        what: "Money back on freight bills that don't match what you agreed or what happened, and better rates from each carrier's real performance.",
-        how: "Share your invoices and carrier agreements once, and the rest is automatic. Every charge is checked against what you agreed, the published tariffs and the granular record of what actually happened: where the container or ULD really was at every point, not just where the carrier's milestones put it. Each finding shows its working. We cover the ports our customers operate from. The same history becomes a meeting pack for each carrier: on-time arrival against the date promised, transit times and temperature problems on their watch, lane by lane, with every shipment in a spreadsheet so they can check the numbers.",
+        how: "Share your invoices and carrier agreements once, and the rest is automatic. Every charge is checked against what you agreed, the carrier's and terminal's published tariffs and the granular record of what actually happened: where the container or ULD really was at every point, not just where the carrier's milestones put it. Day-based charges, from demurrage to reefer power, are checked against the real time at port. Beyond those, it catches rates above what was agreed, duplicate charges, fees charged per container that belong once per bill of lading, and charges like inspection seals that need proof they were ever requested. Each finding shows its working and the evidence behind it, so you can raise it with the carrier with confidence. It also notes who normally pays each charge under your sale terms, so costs that belong to your buyer or supplier don't stay with you. We cover the ports our customers operate from.",
+      },
+      carriers: {
+        how: "Suply turns your own shipment history into a meeting pack for sitting down with a carrier, or with your forwarder about several carriers. For each carrier it shows how often they arrived on time against the date promised at loading, their transit times, and how often your cargo had a sustained temperature problem, measured only while they had it. It breaks this down lane by lane and sets carriers side by side on the routes they share. A carrier is only called better where there's enough data to say so fairly. It picks out the shipments worth raising, the worst temperature problems and the latest arrivals, grouped so one bad port call doesn't count forty times. The pack comes as a PDF, with a spreadsheet of every shipment so the carrier can check the numbers. After the meeting, record what was agreed, such as a better rate, extra free days or a service commitment, and over time you see the value each conversation has won.",
       },
     },
     claims: {
@@ -214,12 +220,29 @@ const COPY = {
         { label: "Ocean freight rate", status: "Above agreed", ok: false },
         { label: "Terminal storage", status: "Matches", ok: true },
         { label: "Documentation fee", status: "Duplicate", ok: false },
+        { label: "Bill of lading fee", status: "Charged per container", ok: false },
         { label: "Reefer power", status: "Matches", ok: true },
         { label: "Seal inspection", status: "No request on record", ok: false },
       ],
-      perfTitle: "Meeting pack, carrier by carrier and lane by lane",
-      perf: ["On time vs promised", "Transit time", "Temperature on their watch"],
-      perfFoot: "A carrier is only called better where there's enough data to say so fairly.",
+      terms: { label: "Destination handling", status: "Your buyer's, under FOB" },
+      foot: "Each finding shows its working and the evidence behind it.",
+    },
+    carriers: {
+      title: "Meeting pack",
+      sub: "Carrier A · Callao → Rotterdam",
+      rows: [
+        { label: "On time vs promised", status: "Behind Carrier B", flag: true },
+        { label: "Transit time", status: "Level with Carrier B", flag: false },
+        { label: "Temperature problems on their watch", status: "More than Carrier B", flag: true },
+        { label: "Humidity outside range", status: "Not enough data", flag: false },
+      ],
+      raiseTitle: "Shipments to raise",
+      raise: ["Too warm during transshipment", "Latest arrival against the date promised"],
+      files: ["PDF report", "Every shipment, in a spreadsheet"],
+      foot: "A carrier is only called better where there's enough data to say so fairly.",
+      agreedTitle: "Agreed at the meeting",
+      agreed: ["Better rate", "Extra free days", "Service commitment"],
+      agreedFoot: "Recorded, so you can see the value won over time.",
     },
   },
   es: {
@@ -303,12 +326,14 @@ const COPY = {
       },
       demurrage: {
         what: "Cargos por contenedores retenidos más allá de sus días libres, evitados o disputados con las fechas reales.",
-        how: "Los transportistas cobran por días en la terminal. Suply sabe dónde está cada contenedor, y en qué condiciones viaja, en todo momento y en tiempo real, y lo relaciona automáticamente con sus contratos y con los propios hitos del transportista. Esos hitos a menudo no coinciden con dónde estuvo realmente el contenedor, y el registro detallado lo demuestra. Así, antes de que llegue la factura, sabe los días que cada contenedor pasó realmente en el puerto. Cuando llega, cada día de demora, detención, almacenaje y energía para el reefer se compara automáticamente con ese tiempo real en el puerto, y lo cobrado de más queda marcado con la evidencia. También muestra quién paga normalmente cada cargo según sus términos de venta, para que los costos que le corresponden a su comprador o proveedor no se queden con usted.",
+        how: "Los transportistas cobran por días en la terminal. Suply sabe dónde está cada contenedor, y en qué condiciones viaja, en todo momento y en tiempo real, y lo relaciona automáticamente con sus contratos y con los propios hitos del transportista. Esos hitos a menudo no coinciden con dónde estuvo realmente el contenedor, y el registro detallado lo demuestra. Así, antes de que llegue la factura, sabe los días que cada contenedor pasó realmente en el puerto. Cuando llega, cada día de demora, detención, almacenaje y energía para el reefer se compara automáticamente con ese tiempo real en el puerto, y lo cobrado de más queda marcado con la evidencia.",
         proof: { stat: "US$67k", text: "En sobrepagos de demoras, detenciones y fletes detectados en nueve meses, para un exportador de uvas, Chile → Europa." },
       },
       audit: {
-        what: "Dinero de vuelta en facturas de flete que no cuadran con lo acordado o con lo que pasó, y mejores tarifas según el desempeño real de cada transportista.",
-        how: "Comparta sus facturas y sus acuerdos con transportistas una vez, y el resto es automático. Cada cargo se compara con lo acordado, las tarifas publicadas y el registro detallado de lo que realmente pasó: dónde estuvo de verdad el contenedor o el ULD en cada momento, no solo donde lo sitúan los hitos del transportista. Cada hallazgo muestra su cálculo. Cubrimos los puertos desde los que operan nuestros clientes. El mismo historial se convierte en un paquete para su reunión con cada transportista: llegadas a tiempo frente a la fecha prometida, tiempos de tránsito y problemas de temperatura bajo su custodia, ruta por ruta, con cada envío en una hoja de cálculo para que puedan revisar las cifras.",
+        how: "Comparta sus facturas y sus acuerdos con transportistas una vez, y el resto es automático. Cada cargo se compara con lo acordado, las tarifas publicadas del transportista y de la terminal, y el registro detallado de lo que realmente pasó: dónde estuvo de verdad el contenedor o el ULD en cada momento, no solo donde lo sitúan los hitos del transportista. Los cargos por días, desde la demora hasta la energía para el reefer, se comparan con el tiempo real en el puerto. Además, detecta tarifas por encima de lo acordado, cargos duplicados, cargos por contenedor que corresponden una sola vez por conocimiento de embarque, y cargos como los sellos de inspección, que requieren prueba de que alguien los solicitó. Cada hallazgo muestra su cálculo y la evidencia que lo respalda, para que pueda plantearlo al transportista con confianza. También indica quién paga normalmente cada cargo según sus términos de venta, para que los costos que le corresponden a su comprador o proveedor no se queden con usted. Cubrimos los puertos desde los que operan nuestros clientes.",
+      },
+      carriers: {
+        how: "Suply convierte su propio historial de envíos en un paquete para sentarse con un transportista, o con su agente de carga para hablar de varios transportistas. Para cada transportista muestra con qué frecuencia llegó a tiempo frente a la fecha prometida al cargar, sus tiempos de tránsito y con qué frecuencia su carga tuvo un problema de temperatura sostenido, medido solo mientras él la tenía. Lo desglosa ruta por ruta y compara a los transportistas lado a lado en las rutas que comparten. Solo se declara mejor a un transportista cuando hay datos suficientes para decirlo con justicia. Señala los envíos que vale la pena plantear, los peores problemas de temperatura y las llegadas más tardías, agrupados para que una mala escala no cuente cuarenta veces. El paquete llega en PDF, con una hoja de cálculo de cada envío para que el transportista pueda revisar las cifras. Después de la reunión, registre lo acordado, como una mejor tarifa, días libres adicionales o un compromiso de servicio, y con el tiempo verá el valor que ha ganado en cada conversación.",
       },
     },
     claims: {
@@ -356,12 +381,29 @@ const COPY = {
         { label: "Flete marítimo", status: "Sobre lo acordado", ok: false },
         { label: "Almacenaje en terminal", status: "Cuadra", ok: true },
         { label: "Cargo de documentación", status: "Duplicado", ok: false },
+        { label: "Cargo por conocimiento de embarque", status: "Cobrado por contenedor", ok: false },
         { label: "Energía para reefer", status: "Cuadra", ok: true },
         { label: "Inspección de sellos", status: "Sin solicitud registrada", ok: false },
       ],
-      perfTitle: "Paquete para la reunión, por transportista y por ruta",
-      perf: ["Puntualidad frente a lo prometido", "Tiempo de tránsito", "Temperatura bajo su custodia"],
-      perfFoot: "Solo se declara mejor a un transportista cuando hay datos suficientes para decirlo con justicia.",
+      terms: { label: "Manejo en destino", status: "Del comprador, según FOB" },
+      foot: "Cada hallazgo muestra su cálculo y la evidencia que lo respalda.",
+    },
+    carriers: {
+      title: "Paquete para la reunión",
+      sub: "Transportista A · Callao → Róterdam",
+      rows: [
+        { label: "Puntualidad frente a lo prometido", status: "Por detrás del transportista B", flag: true },
+        { label: "Tiempo de tránsito", status: "Igual que el transportista B", flag: false },
+        { label: "Problemas de temperatura bajo su custodia", status: "Más que el transportista B", flag: true },
+        { label: "Humedad fuera de rango", status: "Datos insuficientes", flag: false },
+      ],
+      raiseTitle: "Envíos para plantear",
+      raise: ["Demasiado calor durante el transbordo", "La llegada más tardía frente a la fecha prometida"],
+      files: ["Informe en PDF", "Cada envío, en una hoja de cálculo"],
+      foot: "Solo se declara mejor a un transportista cuando hay datos suficientes para decirlo con justicia.",
+      agreedTitle: "Acordado en la reunión",
+      agreed: ["Mejor tarifa", "Días libres adicionales", "Compromiso de servicio"],
+      agreedFoot: "Queda registrado, para ver el valor ganado con el tiempo.",
     },
   },
 } as const;
@@ -496,36 +538,96 @@ function DemurrageCard({ c }: { c: Copy }) {
 function AuditCard({ c }: { c: Copy }) {
   const a = c.audit;
   return (
+    <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
+      <span className="type-h5">{a.title}</span>
+      <Stagger as="ul" className="mt-5 divide-y divide-gray-20 border-y border-gray-20" stagger={0.1} delay={0.2}>
+        {a.lines.map((l) => (
+          <StaggerItem as="li" key={l.label} y={8} className="flex items-center justify-between gap-4 py-3.5">
+            <span className="text-[0.9375rem] text-ink">{l.label}</span>
+            <StatusChip flag={!l.ok}>{l.status}</StatusChip>
+          </StaggerItem>
+        ))}
+      </Stagger>
+      {/* Who normally pays, under the sale terms: a cost that belongs to the other side of the sale. */}
+      <Reveal y={8} delay={0.8} className="mt-4 flex items-center justify-between gap-4 rounded-[1rem] bg-gray-5 px-4 py-3">
+        <span className="text-[0.9375rem] text-ink">{a.terms.label}</span>
+        <span className="shrink-0 rounded-full bg-sage-20 px-2.5 py-1 text-[0.8125rem] text-ink">{a.terms.status}</span>
+      </Reveal>
+      <p className="mt-5 text-[0.9375rem] text-gray-60">{a.foot}</p>
+    </div>
+  );
+}
+
+/** A finding to raise in ink, with the signal dot; anything in order stays quiet grey. */
+function StatusChip({ flag, children }: { flag: boolean; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-2 rounded-full px-2.5 py-1 text-[0.8125rem]",
+        flag ? "bg-ink text-white" : "bg-gray-5 text-gray-60",
+      )}
+    >
+      {flag && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />}
+      {children}
+    </span>
+  );
+}
+
+function CarriersCard({ c }: { c: Copy }) {
+  const r = c.carriers;
+  return (
     <div className="grid gap-3">
       <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
-        <span className="type-h5">{a.title}</span>
-        <Stagger as="ul" className="mt-5 divide-y divide-gray-20 border-y border-gray-20" stagger={0.12} delay={0.2}>
-          {a.lines.map((l) => (
-            <StaggerItem as="li" key={l.label} y={8} className="flex items-center justify-between gap-4 py-3.5">
-              <span className="text-[0.9375rem] text-ink">{l.label}</span>
-              <span
-                className={cn(
-                  "inline-flex shrink-0 items-center gap-2 rounded-full px-2.5 py-1 text-[0.8125rem]",
-                  l.ok ? "bg-gray-5 text-gray-60" : "bg-ink text-white",
-                )}
-              >
-                {!l.ok && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />}
-                {l.status}
-              </span>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <span className="type-h5">{r.title}</span>
+          <span className="text-[0.9375rem] text-gray-50">
+            <Arrowed text={r.sub} className="h-[0.85em] w-[0.85em]" />
+          </span>
+        </div>
+        <Stagger as="ul" className="mt-5 divide-y divide-gray-20 border-y border-gray-20" stagger={0.1} delay={0.2}>
+          {r.rows.map((row) => (
+            <StaggerItem as="li" key={row.label} y={8} className="flex items-center justify-between gap-4 py-3.5">
+              <span className="text-[0.9375rem] text-ink">{row.label}</span>
+              <StatusChip flag={row.flag}>{row.status}</StatusChip>
             </StaggerItem>
           ))}
         </Stagger>
+        <Reveal y={8} delay={0.7} className="mt-4 rounded-[1rem] bg-gray-5 px-4 py-3.5">
+          <span className="text-[0.8125rem] text-gray-60">{r.raiseTitle}</span>
+          <ul className="mt-2 grid gap-1.5">
+            {r.raise.map((x) => (
+              <li key={x} className="flex items-center gap-2.5 text-[0.9375rem] text-ink">
+                <Flag aria-hidden className="h-3.5 w-3.5 shrink-0 text-gray-60" strokeWidth={1.75} />
+                {x}
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {r.files.map((f, i) => {
+            const Icon = i === 0 ? FileText : FileSpreadsheet;
+            return (
+              <span key={f} className="inline-flex items-center gap-2 rounded-full border border-gray-20 px-3 py-1.5 text-[0.8125rem] text-gray-60">
+                <Icon aria-hidden className="h-3.5 w-3.5" strokeWidth={1.75} />
+                {f}
+              </span>
+            );
+          })}
+        </div>
+        <p className="mt-4 text-[0.9375rem] text-gray-60">{r.foot}</p>
       </div>
+      {/* What the conversation won, recorded after the meeting. */}
       <Reveal y={12} delay={0.3} className="rounded-[1.5rem] bg-ink p-6 text-white sm:px-7">
-        <span className="text-[0.9375rem] text-white/60">{a.perfTitle}</span>
+        <span className="text-[0.9375rem] text-white/60">{r.agreedTitle}</span>
         <div className="mt-3 flex flex-wrap gap-2">
-          {a.perf.map((p) => (
-            <span key={p} className="rounded-full border border-white/15 px-3 py-1.5 text-[0.9375rem]">
-              {p}
+          {r.agreed.map((a) => (
+            <span key={a} className="inline-flex items-center gap-2 rounded-full border border-white/15 py-1.5 pl-2 pr-3 text-[0.9375rem]">
+              <Mark kind="yes" onDark className="h-5 w-5" />
+              {a}
             </span>
           ))}
         </div>
-        <p className="mt-4 text-[0.9375rem] text-white/60">{a.perfFoot}</p>
+        <p className="mt-4 text-[0.9375rem] text-white/60">{r.agreedFoot}</p>
       </Reveal>
     </div>
   );
@@ -537,6 +639,7 @@ const VISUALS: Record<LeverId, (props: { c: Copy }) => ReactNode> = {
   time: TimeCard,
   demurrage: DemurrageCard,
   audit: AuditCard,
+  carriers: CarriersCard,
 };
 
 function Outcome({ id, index, lang, c }: { id: LeverId; index: number; lang: Lang; c: Copy }) {
