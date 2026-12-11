@@ -34,7 +34,8 @@ export type NavFeature = {
 export type NavGroup = {
   id: string;
   label: L;
-  intro: L;
+  /** A line under the group's name in the menu card; the Company card has none. */
+  intro?: L;
   /** A link to the group's overview page, shown under the intro. */
   overview?: { label: L; href: string; hrefEs?: string };
   /** A postal address shown at the foot of the intro card, with the contact email. */
@@ -209,10 +210,6 @@ export const resourcesGroup: NavGroup = {
 export const companyGroup: NavGroup = {
   id: "company",
   label: { en: "Company", es: "Empresa" },
-  intro: {
-    en: "Cold chain, understood.",
-    es: "Cadena de frío, comprendida.",
-  },
   address: ["20 Wenlock Road", "London N1 7GU"],
   links: [
     {
