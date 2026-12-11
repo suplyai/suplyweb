@@ -49,7 +49,7 @@ const en: SavingsCopy = {
   label: "Savings calculator",
   headline: (s) => (s ? `Where the savings are in your ${s}.` : "Where the savings are in your shipments."),
   intro:
-    "Suply in each shipment gives your team the visibility to answer questions about the condition of your cargo, from origin to arrival. The same data then goes to work on your margin. Because we know what happened to every shipment, where and on whose watch, your claims go to carriers and insurers with the strongest evidence, ready in minutes instead of days. Then come dwell and demurrage charges, freight bills and carrier performance: smaller, but they add up. That financial return never came with buying a thermograph. Start from conservative assumptions, then put in your own numbers.",
+    "Put Suply to work in your shipments. It gives your team the visibility to answer questions about the condition of your cargo, from origin to arrival, then goes looking for margin to recover. Because we know what happened to every shipment, where and on whose watch, your claims go to carriers and insurers with the strongest evidence, ready in minutes instead of days. Then come dwell and demurrage charges, freight bills and carrier performance: smaller, but they add up. That financial return never came with buying a thermograph. Start from conservative assumptions, then put in your own numbers.",
   basics: "Your shipments",
   whatYouShip: "Your product",
   howItMoves: "How it moves",
@@ -100,10 +100,18 @@ const en: SavingsCopy = {
         "Compiling a claim pack by hand takes days: logger PDFs, carrier portals, emails and survey reports. With Suply it takes minutes. Add the tracking, chasing and reporting nobody has to do any more, and your team handles the exceptions instead of hunting for them.",
     },
     audit: {
-      title: () => "Recover overcharges, negotiate better rates",
-      what: () => "Money back on freight bills that don't match what happened, plus better rates from each carrier's real performance.",
+      title: () => "Recover freight overcharges",
+      what: () => "Money back on freight invoices that charge more than you agreed, or for things that never happened.",
+      how: (m) =>
+        `Every charge on your freight invoices is checked against your carrier agreements, the published tariffs and what actually happened on each shipment: rates above what was agreed, duplicate charges, ${
+          m === "ocean" ? "fees charged per container that belong once per bill of lading, " : ""
+        }and charges with no request on record. Each finding shows its working and the evidence behind it, so you can raise it with confidence.`,
+    },
+    carriers: {
+      title: () => "Negotiate better rates",
+      what: () => "Better rates, extra free days and service commitments, negotiated from each carrier's real performance on your shipments.",
       how: () =>
-        "We check what you're billed against what actually happened on each shipment: waiting time, storage, surcharges and re-handling. Anything that doesn't match the facts is flagged, so you can dispute it. The same record shows on-time, dwell and condition performance by carrier and lane: insight your carriers never expected you to have, ready for your next rate negotiation.",
+        "Your own shipment history becomes a meeting pack for each carrier, or for your forwarder: arrival against the date promised, transit times and temperature problems on their watch, lane by lane, set against the other carriers on the same routes. Insight your carriers never expected you to have, ready for your next negotiation.",
     },
   },
   fields: {
@@ -149,7 +157,7 @@ const es: SavingsCopy = {
   label: "Calculadora de ahorro",
   headline: (s) => (s ? `Dónde está el ahorro en sus ${s}.` : "Dónde está el ahorro en sus envíos."),
   intro:
-    "Suply en cada envío le da a su equipo la visibilidad para responder preguntas sobre la condición de su carga, desde el origen hasta la llegada. Esos mismos datos trabajan después para su margen. Como sabemos qué le pasó a cada envío, dónde y bajo la custodia de quién, sus reclamos llegan a transportistas y aseguradoras con la evidencia más sólida, lista en minutos en lugar de días. Después vienen los cargos por tiempos de espera y demoras, las facturas de flete y el desempeño de los transportistas: menores, pero suman. Ese retorno financiero nunca vino con la compra de un termógrafo. Parta de supuestos conservadores y luego ponga sus propias cifras.",
+    "Ponga a Suply a trabajar en sus envíos. Le da a su equipo la visibilidad para responder preguntas sobre la condición de su carga, desde el origen hasta la llegada, y después busca margen que recuperar. Como sabemos qué le pasó a cada envío, dónde y bajo la custodia de quién, sus reclamos llegan a transportistas y aseguradoras con la evidencia más sólida, lista en minutos en lugar de días. Después vienen los cargos por tiempos de espera y demoras, las facturas de flete y el desempeño de los transportistas: menores, pero suman. Ese retorno financiero nunca vino con la compra de un termógrafo. Parta de supuestos conservadores y luego ponga sus propias cifras.",
   basics: "Sus envíos",
   whatYouShip: "Su producto",
   howItMoves: "Cómo se mueve",
@@ -201,10 +209,18 @@ const es: SavingsCopy = {
         "Armar un paquete de reclamo a mano lleva días: PDF de registradores, portales de transportistas, correos e informes de inspección. Con Suply lleva minutos. Sume el rastreo, las llamadas y los informes que ya nadie tiene que hacer, y su equipo atiende las excepciones en lugar de buscarlas.",
     },
     audit: {
-      title: () => "Recupere sobrecargos y negocie mejores tarifas",
-      what: () => "Dinero de vuelta en facturas de flete que no cuadran con lo que pasó, y mejores tarifas con el desempeño real de cada transportista.",
+      title: () => "Recupere sobrecargos de flete",
+      what: () => "Dinero de vuelta en facturas de flete que cobran más de lo acordado, o por cosas que nunca pasaron.",
+      how: (m) =>
+        `Cada cargo de sus facturas de flete se compara con sus acuerdos con transportistas, las tarifas publicadas y lo que realmente pasó en cada envío: tarifas por encima de lo acordado, cargos duplicados, ${
+          m === "ocean" ? "cargos por contenedor que corresponden una sola vez por conocimiento de embarque, " : ""
+        }y cargos sin solicitud registrada. Cada hallazgo muestra su cálculo y la evidencia que lo respalda, para que pueda plantearlo con confianza.`,
+    },
+    carriers: {
+      title: () => "Negocie mejores tarifas",
+      what: () => "Mejores tarifas, días libres adicionales y compromisos de servicio, negociados con el desempeño real de cada transportista en sus envíos.",
       how: () =>
-        "Comparamos lo que le facturan con lo que realmente pasó en cada envío: tiempos de espera, almacenaje, recargos y remanipulación. Lo que no cuadra con los hechos se marca, para que pueda disputarlo. El mismo registro muestra el desempeño en puntualidad, tiempos de espera y condición por transportista y por ruta: información que sus transportistas nunca esperaron que tuviera, lista para su próxima negociación de tarifas.",
+        "Su propio historial de envíos se convierte en un paquete para reunirse con cada transportista, o con su agente de carga: llegadas frente a la fecha prometida, tiempos de tránsito y problemas de temperatura bajo su custodia, ruta por ruta, frente a los demás transportistas en las mismas rutas. Información que sus transportistas nunca esperaron que tuviera, lista para su próxima negociación.",
     },
   },
   fields: {

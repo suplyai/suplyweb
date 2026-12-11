@@ -52,11 +52,11 @@ export const productGroup: NavGroup = {
   id: "product",
   label: { en: "Product", es: "Producto" },
   intro: {
-    en: "Others sell you a thermograph and a graph. Suply finds where your margin leaks, and helps you get it back.",
-    es: "Otros le venden un termógrafo y un gráfico. Suply encuentra dónde se escapa su margen y le ayuda a recuperarlo.",
+    en: "Others sell you a thermograph and a graph. Put Suply to work in your shipments, and it finds where your margin leaks and helps you get it back.",
+    es: "Otros le venden un termógrafo y un gráfico. Ponga a Suply a trabajar en sus envíos, y encontrará dónde se escapa su margen y le ayudará a recuperarlo.",
   },
   overview: { label: { en: "All outcomes", es: "Todos los resultados" }, href: "/outcomes", hrefEs: "/es/outcomes" },
-  // The five outcomes are the calculator's lines, in the same order.
+  // The six outcomes are the calculator's lines, in the same order.
   links: [
     {
       label: { en: "Recover more on cargo claims", es: "Recupere más en reclamos de carga" },
@@ -95,13 +95,22 @@ export const productGroup: NavGroup = {
       hrefEs: "/es/outcomes#demurrage",
     },
     {
-      label: { en: "Recover overcharges, negotiate better rates", es: "Recupere sobrecargos y negocie mejores tarifas" },
+      label: { en: "Recover freight overcharges", es: "Recupere sobrecargos de flete" },
       description: {
-        en: "Freight bills checked against what actually happened.",
-        es: "Facturas de flete comparadas con lo que realmente pasó.",
+        en: "Freight invoices checked against what you agreed and what happened.",
+        es: "Facturas de flete comparadas con lo acordado y con lo que pasó.",
       },
       href: "/outcomes#audit",
       hrefEs: "/es/outcomes#audit",
+    },
+    {
+      label: { en: "Negotiate better rates", es: "Negocie mejores tarifas" },
+      description: {
+        en: "A meeting pack for each carrier, built from your own shipments.",
+        es: "Un paquete para reunirse con cada transportista, con sus propios envíos.",
+      },
+      href: "/outcomes#carriers",
+      hrefEs: "/es/outcomes#carriers",
     },
     {
       label: { en: "Beyond the thermograph", es: "Más allá del termógrafo" },

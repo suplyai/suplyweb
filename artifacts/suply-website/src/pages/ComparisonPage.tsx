@@ -133,7 +133,7 @@ const COPY = {
       },
       {
         q: "I already use real-time trackers. What would Suply add?",
-        a: "The layer above the readings. Live data tells you something moved; Suply tells you what it means for the cargo, where in the journey it happened and whose custody it was in, and gives you signed evidence to act on with a carrier, buyer or insurer. And because we choose the lowest-cost real-time monitoring for each use case, monitoring can go on every shipment, not just the ones you chose to track.",
+        a: "The layer above the readings. Live data tells you something moved; Suply tells you what it means for the cargo, where in the journey it happened and whose custody it was in, and gives you signed evidence to act on with a carrier, buyer or insurer. And because our own device costs no more than a comparable tracker, it can go on every shipment, not just the ones you chose to track.",
       },
       {
         q: "Can we use our existing hardware?",
@@ -141,11 +141,11 @@ const COPY = {
       },
       {
         q: "What does cold chain intelligence cost compared to a tracker?",
-        a: "Suply is designed to go on every shipment: we choose the lowest-cost monitoring that does the job for each use case, and the intelligence comes with it. Pricing is agreed with you, based on your shipments.",
+        a: "Suply is designed to go on every shipment. Our own device, running our own firmware, costs no more than comparable trackers on the market, and the intelligence comes with it. We make our money from the outcomes, not the hardware. Pricing is agreed with you, based on your shipments.",
       },
     ],
     ctaHeadline: "See it on your own lanes.",
-    ctaSub: "Run Suply alongside whatever you use today and compare the reports.",
+    ctaSub: "Put Suply to work alongside whatever you use today, and compare what each one gives back.",
     bookLabel: "Book a 30-min call →",
     backLabel: "Back to site",
     bookCta: "Book a call →",
@@ -266,7 +266,7 @@ const COPY = {
       },
       {
         q: "Ya uso rastreadores en tiempo real. ¿Qué añadiría Suply?",
-        a: "La capa por encima de las lecturas. Los datos en vivo le dicen que algo cambió; Suply le dice qué significa para la carga, dónde ocurrió en el trayecto y bajo la custodia de quién, y le da evidencia firmada para actuar ante un transportista, un comprador o una aseguradora. Y como elegimos el monitoreo en tiempo real de menor costo para cada caso de uso, el monitoreo puede ir en todos los envíos, no solo en los que eligió rastrear.",
+        a: "La capa por encima de las lecturas. Los datos en vivo le dicen que algo cambió; Suply le dice qué significa para la carga, dónde ocurrió en el trayecto y bajo la custodia de quién, y le da evidencia firmada para actuar ante un transportista, un comprador o una aseguradora. Y como nuestro propio dispositivo no cuesta más que un rastreador comparable, puede ir en todos los envíos, no solo en los que eligió rastrear.",
       },
       {
         q: "¿Podemos usar nuestro hardware actual?",
@@ -274,11 +274,11 @@ const COPY = {
       },
       {
         q: "¿Cuánto cuesta la inteligencia de cadena de frío frente a un rastreador?",
-        a: "Suply está diseñado para ir en todos los envíos: elegimos el monitoreo de menor costo que hace el trabajo para cada caso de uso, y la inteligencia viene incluida. El precio se acuerda con usted, según sus envíos.",
+        a: "Suply está diseñado para ir en todos los envíos. Nuestro propio dispositivo, con nuestro propio firmware, no cuesta más que los rastreadores comparables del mercado, y la inteligencia viene incluida. Ganamos dinero con los resultados, no con el hardware. El precio se acuerda con usted, según sus envíos.",
       },
     ],
     ctaHeadline: "Compruébelo en sus propias rutas.",
-    ctaSub: "Use Suply junto a lo que use hoy y compare los informes.",
+    ctaSub: "Ponga a Suply a trabajar junto a lo que use hoy y compare lo que cada uno le devuelve.",
     bookLabel: "Reservar una llamada de 30 min →",
     backLabel: "Volver al sitio",
     bookCta: "Reservar llamada →",

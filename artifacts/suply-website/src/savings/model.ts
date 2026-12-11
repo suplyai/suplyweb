@@ -12,9 +12,9 @@
 import { COMMODITIES } from "../personalisation/commodities";
 import type { CommodityId, Mode } from "../personalisation/types";
 
-export type LeverId = "claims" | "deductions" | "demurrage" | "time" | "audit";
+export type LeverId = "claims" | "deductions" | "demurrage" | "time" | "audit" | "carriers";
 /** Claims assist and buyer deductions first, then the team time they save: that is where full shipment evidence is worth most. */
-export const LEVERS: LeverId[] = ["claims", "deductions", "time", "demurrage", "audit"];
+export const LEVERS: LeverId[] = ["claims", "deductions", "time", "demurrage", "audit", "carriers"];
 
 export interface SavingsInputs {
   /** Loads per year: containers, air shipments or truckloads. */
@@ -265,8 +265,10 @@ export function computeSavings(raw: SavingsInputs): SavingsResult {
     deductions: n * clamp01(raw.deductionShare) * value * clamp01(raw.deductionLossShare) * clamp01(raw.deductionAvoidShare),
     time: n * pos(raw.hourlyCost) * pos(raw.adminHours) + claims * pos(raw.incidentHours) * pos(raw.hourlyCost),
     demurrage: n * clamp01(raw.chargeShare) * pos(raw.chargeAmount) * clamp01(raw.chargeAvoidShare),
-    // Carrier audit: bills checked against the facts, plus carrier performance taken into rate talks.
-    audit: n * freight * (clamp01(raw.auditShare) + clamp01(raw.carrierShare)),
+    // Freight audit: invoices checked against the agreement, the tariffs and the facts.
+    audit: n * freight * clamp01(raw.auditShare),
+    // Carrier review: each carrier's real performance taken into rate talks.
+    carriers: n * freight * clamp01(raw.carrierShare),
   };
   const total = LEVERS.reduce((sum, id) => sum + levers[id], 0);
   return { levers, total, perShipment: n > 0 ? total / n : 0 };
