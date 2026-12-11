@@ -8,6 +8,8 @@ const en = {
     hint: "Enter your company website. Within 10 seconds you'll see what we know about your shipments, and what they could give back.",
     hintStrong: "You're not signing up to anything.",
     button: "Tailor this page",
+    /** On the button once the address looks complete. */
+    ready: "Let's go",
     working: "Personalising…",
     invalid: "Enter a website address, like yourcompany.com.",
     chooseInstead: "Or choose your product",
@@ -81,6 +83,7 @@ const es: PersonaliseCopy = {
     hint: "Escriba la web de su empresa. En menos de 10 segundos verá lo que sabemos de sus envíos y lo que podrían devolverle.",
     hintStrong: "No se registra en nada.",
     button: "Adaptar esta página",
+    ready: "Adelante",
     working: "Personalizando…",
     invalid: "Escriba una dirección web, como suempresa.com.",
     chooseInstead: "O elija su producto",
