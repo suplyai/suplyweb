@@ -15,6 +15,8 @@ export type NavLink = {
   hrefEs?: string;
   /** Shown as the menu's standout item. */
   highlight?: boolean;
+  /** Spans both of the menu's columns, on a light sage tint. */
+  wide?: boolean;
 };
 
 /** Which illustration a menu's feature card shows (components/site/MenuArt). */
@@ -120,6 +122,7 @@ export const productGroup: NavGroup = {
       },
       href: "/data-loggers-vs-cold-chain-intelligence",
       hrefEs: "/es/data-loggers-vs-cold-chain-intelligence",
+      wide: true,
     },
   ],
   feature: {

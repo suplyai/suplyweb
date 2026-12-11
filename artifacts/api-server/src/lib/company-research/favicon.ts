@@ -2,7 +2,7 @@ import { safeFetch } from "../safe-fetch";
 import type { PageExtract } from "./html-extract";
 
 /** Raised when the picker improves, so stored profiles get their icon chosen again. */
-export const ICON_VERSION = 2;
+export const ICON_VERSION = 3;
 
 const MAX_ICON_BYTES = 120_000;
 /** The mark is shown at up to about 40px on screens with two or three pixels per point: 96px and up stays sharp. */
@@ -138,22 +138,39 @@ async function fetchIcon(href: string, signal?: AbortSignal): Promise<Fetched | 
 const best = (list: Array<Fetched | null>) =>
   list.reduce<Fetched | null>((a, b) => (b && (!a || quality(b) > quality(a)) ? b : a), null);
 
+/** The same site on the other of its bare and www. hosts. */
+function otherOrigin(siteUrl: string): string {
+  const url = new URL(siteUrl);
+  url.hostname = url.hostname.startsWith("www.") ? url.hostname.slice(4) : `www.${url.hostname}`;
+  return url.origin;
+}
+
 /**
  * The company's icon, as a data URL (rendered only via <img>, so SVG scripts
- * can't run), or null. The page's own icons come first, fetched together and
- * measured, so the sharpest square one wins rather than the first that loads.
- * When none is sharp, or the site turns automated visitors away (a captcha
- * page in place of the site), Google's public favicon service is asked for the
- * domain's icon; only the domain is sent.
+ * can't run), or null. The page's own icons come first, with the usual
+ * /favicon.ico and /apple-touch-icon.png, fetched together and measured, so the
+ * sharpest square one wins rather than the first that loads. When the page
+ * couldn't be read, both the bare and www. hosts are tried. When none is sharp,
+ * or the site turns automated visitors away (a captcha page in place of the
+ * site), Google's and DuckDuckGo's public favicon services are asked for the
+ * domain's icon; only the domain is sent. Both answer an unknown domain with an
+ * error and a generic globe, which is refused.
  */
 export async function fetchFavicon(page: PageExtract | null, siteUrl: string, signal?: AbortSignal): Promise<string | null> {
   const icons = (page?.icons ?? []).filter((i) => !/dark/i.test(i.media ?? "")).sort((a, b) => rank(b) - rank(a));
-  const hrefs = [...new Set([...icons.slice(0, 4).map((i) => i.href), new URL("/favicon.ico", siteUrl).toString()])];
+  const origins = page ? [new URL(siteUrl).origin] : [new URL(siteUrl).origin, otherOrigin(siteUrl)];
+  const hrefs = [
+    ...new Set([...icons.slice(0, 4).map((i) => i.href), ...origins.flatMap((o) => [`${o}/favicon.ico`, `${o}/apple-touch-icon.png`])]),
+  ];
+  const domain = encodeURIComponent(new URL(siteUrl).hostname.replace(/^www\./, ""));
+  const services = () =>
+    Promise.all([
+      fetchIcon(`https://www.google.com/s2/favicons?domain=${domain}&sz=128`, signal),
+      fetchIcon(`https://icons.duckduckgo.com/ip3/${domain}.ico`, signal),
+    ]);
+  // A site that couldn't be read will most likely need the services: ask them at the same time.
+  const early = page ? null : services();
   let found = best(await Promise.all(hrefs.map((h) => fetchIcon(h, signal))));
-  if (!found || quality(found) < SHARP) {
-    const domain = new URL(siteUrl).hostname.replace(/^www\./, "");
-    const google = await fetchIcon(`https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`, signal);
-    found = best([found, google]);
-  }
+  if (!found || quality(found) < SHARP) found = best([found, ...(await (early ?? services()))]);
   return found?.dataUrl ?? null;
 }

@@ -288,6 +288,22 @@ function scrollToHashWhenReady(): void {
   }, 250);
 }
 
+/** A company's icon, found since this browser stored its profile without one; null while there's still none. */
+async function fetchCompanyIcon(domain: string): Promise<string | null> {
+  try {
+    const res = await fetch("/api/personalise/icon", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ domain }),
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { favicon?: unknown };
+    return typeof body.favicon === "string" && body.favicon.startsWith("data:image/") ? body.favicon : null;
+  } catch {
+    return null;
+  }
+}
+
 async function streamResearch(input: string, signal: AbortSignal, onEvent: (e: ResearchEvent) => void, restore = false): Promise<void> {
   const res = await fetch("/api/personalise", {
     method: "POST",
@@ -361,6 +377,8 @@ export function PersonalisationProvider({ children }: { children: React.ReactNod
   React.useEffect(() => {
     const visit = newVisit();
     let company: Remembered | null = null;
+    let stored: CompanyProfile | null = null;
+    let looking = false;
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
@@ -375,6 +393,7 @@ export function PersonalisationProvider({ children }: { children: React.ReactNod
             overrides: saved.overrides ?? {},
           }));
           company = { d: saved.profile?.domain ?? null, o: rememberedOverrides(saved.overrides ?? {}) };
+          stored = saved.profile ?? null;
         }
       }
     } catch {
@@ -385,11 +404,13 @@ export function PersonalisationProvider({ children }: { children: React.ReactNod
     if (shared?.via === "team") {
       previewRef.current = true;
       muteActivity();
+      looking = true;
       startRef.current(shared.domain, { restore: true, overrides: {} });
       company = { d: shared.domain, o: {} };
     } else if (shared && shared.domain !== company?.d) {
       // A colleague's link, or the brief opened on another device: show that
       // company, whatever this browser remembered.
+      looking = true;
       startRef.current(shared.domain, { restore: true, overrides: {} });
       company = { d: shared.domain, o: {} };
       remember({ domain: shared.domain, overrides: {}, visit: true, via: shared.via, p: shared.partner });
@@ -411,6 +432,13 @@ export function PersonalisationProvider({ children }: { children: React.ReactNod
         const again = shared && (shared.via === "out" || shared.via === "partner") && shared.domain === company.d ? shared : null;
         remember({ domain: company.d, overrides: company.o, visit: true, via: again ? (again.via as "out" | "partner") : undefined, p: again?.partner });
       }
+    }
+    // Stored before its icon was found: ask whether it has been since.
+    const bare = !looking && stored?.domain && !stored.favicon ? stored.domain : null;
+    if (bare) {
+      void fetchCompanyIcon(bare).then((favicon) => {
+        if (favicon) setState((s) => (s.profile?.domain === bare && !s.profile.favicon ? { ...s, profile: { ...s.profile, favicon } } : s));
+      });
     }
     restored.current = true;
     setHydrated(true);

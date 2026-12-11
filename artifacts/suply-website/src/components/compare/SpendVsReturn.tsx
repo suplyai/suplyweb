@@ -16,6 +16,8 @@ const STOPS = [50, 100, 250, 500, 1000, 2500, 5000, 10000, 20000, 30000];
 const DEFAULT_STOP = 2;
 /** The share of Suply's estimate a real-time tracker is given: something, but negligible. */
 const TRACKER_SHARE = 0.05;
+/** A USB logger shows the same problems only after arrival, if it's downloaded: half the tracker's share. */
+const LOGGER_SHARE = TRACKER_SHARE / 2;
 const CARGO: CommodityId[] = ["berries", "avocados", "cherries", "shrimp", "fish", "meat"];
 
 const COPY = {
@@ -29,7 +31,7 @@ const COPY = {
     back: "Back to you",
     perYear: "a year",
     rows: {
-      usb: { name: "USB data logger", price: "About US$10 a shipment", note: "A graph after arrival, if anyone downloads it." },
+      usb: { name: "USB data logger", price: "About US$10 a shipment", note: "A graph after arrival, if anyone downloads it. It can show what went wrong, once it's too late to act." },
       tracker: { name: "Real-time tracker", price: "About US$40 a shipment", note: "Spots problems sooner, but gives little back." },
       suply: {
         name: "Suply",
@@ -38,7 +40,7 @@ const COPY = {
       },
     },
     times: (x: string) => `${x}× what you spend`,
-    basis: "Back to you uses the same conservative estimates as our savings calculator, for sea freight. A real-time tracker gets a small share, for spotting problems sooner.",
+    basis: "Back to you uses the same conservative estimates as our savings calculator, for sea freight. A real-time tracker gets a small share, for spotting problems sooner, and a USB logger half of that, as it shows them only after arrival.",
     calc: "Use your own numbers",
   },
   es: {
@@ -51,7 +53,7 @@ const COPY = {
     back: "Lo que vuelve a usted",
     perYear: "al año",
     rows: {
-      usb: { name: "Registrador USB", price: "Unos US$10 por envío", note: "Un gráfico después de la llegada, si alguien lo descarga." },
+      usb: { name: "Registrador USB", price: "Unos US$10 por envío", note: "Un gráfico después de la llegada, si alguien lo descarga. Puede mostrar qué salió mal, cuando ya es tarde para actuar." },
       tracker: { name: "Rastreador en tiempo real", price: "Unos US$40 por envío", note: "Detecta los problemas antes, pero le devuelve muy poco." },
       suply: {
         name: "Suply",
@@ -60,7 +62,7 @@ const COPY = {
       },
     },
     times: (x: string) => `${x}× lo que gasta`,
-    basis: "Lo que vuelve a usted usa las mismas estimaciones conservadoras que nuestra calculadora de ahorro, para carga marítima. Un rastreador en tiempo real recibe una pequeña parte, por detectar los problemas antes.",
+    basis: "Lo que vuelve a usted usa las mismas estimaciones conservadoras que nuestra calculadora de ahorro, para carga marítima. Un rastreador en tiempo real recibe una pequeña parte, por detectar los problemas antes, y un registrador USB la mitad de eso, porque solo los muestra después de la llegada.",
     calc: "Use sus propias cifras",
   },
 } as const;
@@ -106,12 +108,13 @@ export function SpendVsReturn({ lang }: { lang: Lang }) {
   const back = useMemo(() => Math.round(computeSavings(defaultInputs(cargo, "ocean", shipments)).total / 10) * 10, [cargo, shipments]);
   // A tracker raises the alarm sooner, so it gets a small share of what Suply finds: well below what it costs.
   const trackerBack = Math.round((back * TRACKER_SHARE) / 10) * 10;
+  const loggerBack = Math.round((back * LOGGER_SHARE) / 10) * 10;
   const spend = { usb: PRICE.usb * shipments, tracker: PRICE.tracker * shipments, suply: PRICE.suply * shipments };
   const scale = Math.max(back, spend.tracker) * 1.04;
   const fill = (stop / (STOPS.length - 1)) * 100;
 
   const rows = [
-    { id: "usb", spend: spend.usb, back: 0 },
+    { id: "usb", spend: spend.usb, back: loggerBack },
     { id: "tracker", spend: spend.tracker, back: trackerBack },
     { id: "suply", spend: spend.suply, back },
   ] as const;
