@@ -784,6 +784,13 @@
 }
 
 @layer utilities {
+  /* A receipt's torn edge: small teeth along the bottom. */
+  .edge-zigzag {
+    --zz: 14px;
+    -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--zz) 100%;
+  }
+
   /* Page entry: works from prerendered HTML before scripts load. */
   .page-in {
     animation: page-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;

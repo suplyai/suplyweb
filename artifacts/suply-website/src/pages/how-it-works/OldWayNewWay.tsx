@@ -182,8 +182,7 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
     return (
       <div ref={ref} className="container-wide relative mt-14 md:mt-20">
         <p className="sr-only">{c.summary}</p>
-        <WaySwitch c={c} p={manual} onPick={show} />
-        <Frame className="h-[44rem] max-h-[calc(100svh-var(--header-h)-6rem)] min-h-[38rem]">
+        <Frame className="h-[44rem] max-h-[calc(100svh-var(--header-h)-6rem)] min-h-[38rem]" bar={<WaySwitch c={c} p={manual} onPick={show} />}>
           <Stage c={c} lang={lang} p={manual} />
         </Frame>
       </div>
@@ -197,8 +196,7 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
         style={{ scale: grow }}
         className="sticky top-[calc(var(--header-h)+1rem)] flex h-[calc(100svh-var(--header-h)-2rem)] max-h-[58rem] origin-top flex-col will-change-transform"
       >
-        <WaySwitch c={c} p={p} onPick={show} />
-        <Frame className="min-h-0 flex-1">
+        <Frame className="min-h-0 flex-1" bar={<WaySwitch c={c} p={p} onPick={show} />}>
           <Stage c={c} lang={lang} p={p} />
         </Frame>
       </motion.div>
@@ -216,26 +214,30 @@ function WaySwitch({ c, p, onPick }: { c: Copy; p: MotionValue<number>; onPick: 
   const x = useTransform(side, (v) => `${v * 100}%`);
   const [now, setNow] = useState<0 | 1>(side.get() > 0.5 ? 1 : 0);
   useMotionValueEvent(side, "change", (v) => setNow(v > 0.5 ? 1 : 0));
-  const ink = [useTransform(side, [0, 1], ["#ffffff", "#777574"]), useTransform(side, [0, 1], ["#777574", "#ffffff"])];
+  const ink = [useTransform(side, [0, 1], ["#ffffff", "#4f4d4c"]), useTransform(side, [0, 1], ["#4f4d4c", "#ffffff"])];
   const sub = [
-    useTransform(side, [0, 1], ["rgba(255,255,255,0.7)", "rgba(119,117,116,0.85)"]),
-    useTransform(side, [0, 1], ["rgba(119,117,116,0.85)", "rgba(255,255,255,0.7)"]),
+    useTransform(side, [0, 1], ["rgba(255,255,255,0.75)", "rgba(79,77,76,0.8)"]),
+    useTransform(side, [0, 1], ["rgba(79,77,76,0.8)", "rgba(255,255,255,0.75)"]),
   ];
   return (
-    <div className="relative mx-auto mb-3 grid w-full max-w-[32rem] shrink-0 grid-cols-2 rounded-[1.25rem] bg-white p-1 ring-1 ring-gray-20 md:mb-4">
-      <motion.span aria-hidden="true" style={{ x }} className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[1rem] bg-ink" />
+    <div className="relative grid w-full max-w-[34rem] grid-cols-2 rounded-[1.25rem] bg-gray-5 p-1">
+      <motion.span
+        aria-hidden="true"
+        style={{ x }}
+        className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[1rem] bg-ink shadow-[0_8px_20px_-10px_rgb(7_7_7/0.6)]"
+      />
       {c.ways.map((way, i) => (
         <button
           key={way.title}
           type="button"
           aria-pressed={now === i}
           onClick={() => onPick(i as 0 | 1)}
-          className="relative rounded-[1rem] px-3 py-2 text-center sm:py-2.5"
+          className="relative rounded-[1rem] px-3 py-2.5 text-center sm:py-3"
         >
-          <motion.span style={{ color: ink[i] }} className="block text-[0.9375rem] font-medium leading-tight sm:text-[1rem]">
+          <motion.span style={{ color: ink[i] }} className="block text-[1rem] font-semibold leading-tight tracking-[-0.01em] sm:text-[1.125rem]">
             {way.title}
           </motion.span>
-          <motion.span style={{ color: sub[i] }} className="mt-0.5 block text-[0.75rem] leading-tight sm:text-[0.8125rem]">
+          <motion.span style={{ color: sub[i] }} className="mt-1 block text-[0.75rem] font-medium leading-tight sm:text-[0.8125rem]">
             {way.sub}
           </motion.span>
         </button>
@@ -244,11 +246,17 @@ function WaySwitch({ c, p, onPick }: { c: Copy; p: MotionValue<number>; onPick: 
   );
 }
 
-function Frame({ className, children }: { className?: string; children: React.ReactNode }) {
+/** The illustration's frame: the switch along its top, the story beneath it. */
+function Frame({ className, bar, children }: { className?: string; bar: React.ReactNode; children: React.ReactNode }) {
   return (
-    <div className={cn("media-frame", className)} aria-hidden="true">
+    <div className={cn("media-frame", className)}>
       <div className="media-frame-ring h-full">
-        <div className="media-frame-inner h-full bg-white">{children}</div>
+        <div className="media-frame-inner flex h-full flex-col bg-white">
+          <div className="flex shrink-0 justify-center p-2.5 sm:p-3.5">{bar}</div>
+          <div className="relative min-h-0 flex-1" aria-hidden="true">
+            {children}
+          </div>
+        </div>
       </div>
     </div>
   );
