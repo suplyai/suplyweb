@@ -1,8 +1,11 @@
 /*
  * The How it works hero: a logger's spreadsheet, the old way, becomes what
- * Suply makes of the same readings as the visitor scrolls: the shipment's route
- * draws in behind, and the four readings that matter become what they're worth
- * and what to do next. A switch above the stage says which way is
+ * Suply makes of the same readings as the visitor scrolls. First the old way
+ * weighs in: the sheet greys over while a selection hunts down it, a caption
+ * says what the hours go on, and carrier websites pile up on top. Then the
+ * clutter clears, a scan line sweeps the grey away, the readings that matter
+ * light up, and the new way opens: the shipment's route draws in behind, and
+ * the four readings that matter become what they're worth and what to do next. A switch above the stage says which way is
  * on screen, and moves across as the change happens. The stage is pinned while
  * it plays; with reduced motion it shows the end state, and the switch flips
  * between the two.
@@ -52,6 +55,9 @@ const COPY = {
     file: "logger_export_20418.csv",
     question: "2,880 readings. Which ones matter?",
     cols: ["Date", "Time", "Temp (°C)", "RH (%)"],
+    hours: "Your team spends hours trawling through endless spreadsheets, trying to work out what went wrong and where.",
+    then: "Then it's over to carrier websites for the details.",
+    sites: ["Track & trace", "Terminal portal", "Vessel schedule"],
     shipment: "Shipment 20418",
     lane: "Blueberries · Callao → Rotterdam",
     toRecover: "to recover on this shipment",
@@ -98,6 +104,9 @@ const COPY = {
     file: "exportacion_registrador_20418.csv",
     question: "2.880 lecturas. ¿Cuáles importan?",
     cols: ["Fecha", "Hora", "Temp. (°C)", "HR (%)"],
+    hours: "Su equipo pasa horas revisando hojas de cálculo interminables para averiguar qué salió mal y dónde.",
+    then: "Después, a los sitios web de las navieras para conseguir los detalles.",
+    sites: ["Rastreo", "Portal de la terminal", "Itinerario del buque"],
     shipment: "Envío 20418",
     lane: "Arándanos · Callao → Rotterdam",
     toRecover: "por recuperar en este envío",
@@ -145,22 +154,34 @@ const money = (v: number, lang: Lang) => {
 };
 
 /**
- * Where each part of the story plays, as a share of the pinned scroll: a short
- * look at the old way, the switch to Suply, Suply picking out the readings that
- * matter, then what they're worth.
+ * Where each part of the story plays, as a share of the pinned scroll. The old
+ * way builds (the sheet greys, the hours caption, carrier sites piling up),
+ * then clears; the switch turns, a scan line sweeps the sheet, the readings
+ * that matter light up and the rest fall away, and the new way opens in a
+ * flash of light with what they're worth.
  */
 const T = {
-  drift: [0, 0.32],
-  flip: [0.17, 0.25],
-  spot: [0.25, 0.35],
-  fade: [0.37, 0.51],
-  route: [0.42, 0.72],
-  head: [0.45, 0.57],
-  card: (i: number) => [0.47 + i * 0.06, 0.61 + i * 0.06] as const,
-  count: [0.53, 0.79],
+  drift: [0, 0.3],
+  hunt: [0.02, 0.27],
+  dim: [0, 0.26],
+  hours: [0.03, 0.08],
+  site: (i: number) => [0.09 + i * 0.035, 0.13 + i * 0.035] as const,
+  then: [0.13, 0.17],
+  clear: [0.27, 0.31],
+  flip: [0.29, 0.34],
+  sweep: [0.31, 0.39],
+  spot: [0.35, 0.4],
+  isolate: [0.4, 0.45],
+  fade: [0.45, 0.5],
+  bloom: [0.46, 0.56],
+  wash: [0.47, 0.54],
+  route: [0.5, 0.76],
+  head: [0.52, 0.62],
+  card: (i: number) => [0.55 + i * 0.05, 0.67 + i * 0.05] as const,
+  count: [0.58, 0.84],
 } as const;
 /** Where each side of the switch takes the story. */
-const REST = [0.06, 0.86] as const;
+const REST = [0.21, 0.92] as const;
 
 export function OldWayNewWay({ lang }: { lang: Lang }) {
   const reduced = useReducedMotion();
@@ -176,7 +197,7 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
   /** Scroll to where the story shows one way or the other. */
   const show = (way: 0 | 1) => {
     if (reduced) {
-      manual.set(way);
+      manual.set(way ? 1 : REST[0]);
       return;
     }
     const el = ref.current;
@@ -197,7 +218,7 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div ref={ref} className="container-wide relative mt-14 h-[240vh] md:mt-20">
+    <div ref={ref} className="container-wide relative mt-14 h-[320vh] md:mt-20">
       <p className="sr-only">{c.summary}</p>
       <motion.div
         style={{ scale: grow }}
@@ -274,22 +295,39 @@ type Copy = (typeof COPY)[Lang];
 /** Both states, layered: p drives the change from one to the other. */
 function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<number> }) {
   const drift = useTransform(progress, [...T.drift], ["0%", "-20%"]);
-  const others = useTransform(progress, [...T.spot], [1, 0.28]);
+  // The old way weighs in: the sheet greys over, and a selection hunts down it, never reaching the readings that matter.
+  const dim = useTransform(progress, [...T.dim], [0.45, 1]);
+  const huntRow = useTransform(progress, [...T.hunt], [0, 17]);
+  const huntTop = useTransform(huntRow, (v) => `${(Math.round(v) + 2) * 1.75}rem`);
+  const huntOpacity = useTransform(progress, [T.hunt[0], T.hunt[0] + 0.02, ...T.clear], [0, 1, 1, 0]);
+  const oldOpacity = useTransform(progress, [...T.clear], [1, 0]);
+  const oldScale = useTransform(progress, [...T.clear], [1, 0.94]);
+  // The turn: a scan line sweeps down and wipes the grey away behind it.
+  const sweep = useTransform(progress, [...T.sweep], [0, 100]);
+  const dimClip = useTransform(sweep, (v) => `inset(${v}% 0 0 0)`);
+  const lineTop = useTransform(sweep, (v) => `${v}%`);
+  const lineOpacity = useTransform(progress, [T.sweep[0], T.sweep[0] + 0.01, T.sweep[1] - 0.01, T.sweep[1]], [0, 1, 1, 0]);
+  // The readings that matter light up; the rest dim, then fall away.
+  const others = useTransform(progress, [T.spot[0], T.spot[1], ...T.isolate], [1, 0.28, 0.28, 0]);
+  const chrome = useTransform(progress, [...T.isolate], [1, 0]);
   const spikeBg = useTransform(progress, [...T.spot], ["rgba(7,7,7,0)", "rgba(7,7,7,1)"]);
-  const spikeInk = useTransform(progress, [...T.spot], ["#070707", "#ffffff"]);
+  const spikeInk = useTransform(progress, [...T.spot], ["#070707", "#45ed7d"]);
   const sheetOpacity = useTransform(progress, [...T.fade], [1, 0]);
-  const sheetScale = useTransform(progress, [...T.fade], [1, 0.95]);
-  const wash = useTransform(progress, [...T.fade], [0, 1]);
+  const sheetScale = useTransform(progress, [...T.fade], [1, 0.88]);
+  const wash = useTransform(progress, [...T.wash], [0, 1]);
+  // Light floods in as the new way opens.
+  const bloomScale = useTransform(progress, [...T.bloom], [0.3, 3]);
+  const bloomOpacity = useTransform(progress, [T.bloom[0], T.bloom[0] + 0.035, T.bloom[1]], [0, 1, 0]);
   const headOpacity = useTransform(progress, [...T.head], [0, 1]);
   const headY = useTransform(progress, [...T.head], [24, 0]);
   const total = useTransform(progress, [...T.count], [0, TOTAL]);
   const totalText = useTransform(total, (v) => money(v, lang));
 
   return (
-    <div className="relative h-full overflow-hidden">
+    <div className="relative h-full overflow-hidden bg-white">
       {/* The old way: a logger export, every reading in a cell. */}
       <motion.div style={{ opacity: sheetOpacity, scale: sheetScale }} className="absolute inset-0 flex origin-center flex-col font-mono">
-        <div className="flex h-11 shrink-0 items-center gap-3 border-b border-gray-20 bg-gray-5 px-4">
+        <motion.div style={{ opacity: chrome }} className="flex h-11 shrink-0 items-center gap-3 border-b border-gray-20 bg-gray-5 px-4">
           <span className="flex gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-gray-30" />
             <span className="h-2.5 w-2.5 rounded-full bg-gray-30" />
@@ -297,11 +335,11 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
           </span>
           <span className="truncate text-[0.8125rem] text-gray-60">{c.file}</span>
           <span className="ml-auto hidden font-sans text-[0.875rem] text-gray-50 sm:inline">{c.question}</span>
-        </div>
+        </motion.div>
         <div className="relative min-h-0 flex-1 overflow-hidden">
-          <motion.div style={{ y: drift }} className="text-[0.75rem] tabular-nums sm:text-[0.8125rem]">
-            <Row cells={["", "A", "B", "C", "D", "E", "F", "G"]} head />
-            <Row cells={["1", ...c.cols, "", "", ""]} bold />
+          <motion.div style={{ y: drift }} className="relative text-[0.75rem] tabular-nums sm:text-[0.8125rem]">
+            <Row cells={["", "A", "B", "C", "D", "E", "F", "G"]} head style={{ opacity: others }} />
+            <Row cells={["1", ...c.cols, "", "", ""]} bold style={{ opacity: others }} />
             {READINGS.map(([t, h], i) => {
               const spike = i >= SPIKE[0] && i <= SPIKE[1];
               return (
@@ -312,13 +350,41 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
                 />
               );
             })}
+            <motion.span
+              style={{ top: huntTop, opacity: huntOpacity }}
+              className="absolute inset-x-0 h-7 border-2 border-gray-60 bg-ink/[0.06] transition-[top] duration-200 ease-out"
+            />
           </motion.div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white to-transparent" />
         </div>
+        {/* The grey of the old way: heavier as the hours go by, wiped away by the scan line. */}
+        <motion.div
+          style={{ opacity: dim, clipPath: dimClip }}
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_40%,rgba(38,38,38,0.52),rgba(7,7,7,0.74))]"
+        />
+      </motion.div>
+
+      {/* What the hours go on: the caption, and carrier websites piling up over the sheet. */}
+      <motion.div style={{ opacity: oldOpacity, scale: oldScale }} className="pointer-events-none absolute inset-0 origin-center">
+        {c.sites.map((site, i) => (
+          <SiteWindow key={site} title={site} index={i} p={progress} />
+        ))}
+        <HoursCaption c={c} p={progress} />
+      </motion.div>
+
+      <motion.div style={{ top: lineTop, opacity: lineOpacity }} className="pointer-events-none absolute inset-x-0 z-10">
+        <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-signal/25 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[2px] bg-signal shadow-[0_0_24px_6px_rgba(69,237,125,0.55)]" />
       </motion.div>
 
       {/* The new way: the route behind, and the readings that matter turned into money and next steps. */}
       <motion.div style={{ opacity: wash }} className="absolute inset-0 bg-gray-5" />
+      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <motion.div
+          style={{ scale: bloomScale, opacity: bloomOpacity }}
+          className="aspect-square w-[min(48rem,120%)] shrink-0 rounded-full bg-[radial-gradient(circle,#ffffff_0%,#ffffff_36%,rgba(236,250,241,0.7)_52%,rgba(255,255,255,0)_70%)]"
+        />
+      </div>
       <div className="absolute inset-0 flex flex-col gap-3 p-4 sm:gap-5 sm:p-8 lg:gap-6 lg:px-12 lg:py-10">
         <div className="relative flex min-h-0 flex-1 flex-col">
           <motion.div style={{ opacity: headOpacity, y: headY }} className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -348,6 +414,86 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
         </div>
       </div>
     </div>
+  );
+}
+
+/**
+ * The caption over the old way: where the hours go, with a clock running as
+ * the page scrolls, then the second line as the carrier sites pile up.
+ */
+function HoursCaption({ c, p }: { c: Copy; p: MotionValue<number> }) {
+  const first = useTransform(p, [...T.hours], [0, 1]);
+  const firstY = useTransform(p, [...T.hours], [18, 0]);
+  const second = useTransform(p, [...T.then], [0, 1]);
+  const minute = useTransform(p, [0, T.clear[1]], [0, 360 * 9]);
+  const hour = useTransform(p, [0, T.clear[1]], [0, 360 * 0.75]);
+  return (
+    <motion.div
+      style={{ opacity: first, y: firstY }}
+      className="absolute inset-x-3 bottom-3 z-10 flex gap-4 rounded-[1.25rem] bg-ink/95 p-4 text-white shadow-[0_30px_70px_-30px_rgba(7,7,7,0.9)] sm:inset-x-auto sm:bottom-8 sm:left-8 sm:max-w-[30rem] sm:p-6 lg:bottom-10 lg:left-10 lg:max-w-[33rem]"
+    >
+      <span aria-hidden="true" className="relative mt-0.5 block h-9 w-9 shrink-0 rounded-full border-2 border-white/80 sm:h-11 sm:w-11">
+        <motion.span style={{ rotate: hour }} className="absolute bottom-1/2 left-[calc(50%-1px)] block h-[28%] w-[2px] origin-bottom rounded-full bg-white" />
+        <motion.span style={{ rotate: minute }} className="absolute bottom-1/2 left-[calc(50%-1px)] block h-[38%] w-[2px] origin-bottom rounded-full bg-white/70" />
+        <span className="absolute left-1/2 top-1/2 -ml-[3px] -mt-[3px] block h-1.5 w-1.5 rounded-full bg-white" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-[1rem] leading-snug tracking-[-0.01em] sm:text-[1.1875rem] lg:text-[1.3125rem]">{c.hours}</span>
+        <motion.span style={{ opacity: second }} className="mt-2 block text-[0.9375rem] leading-snug text-white/65 sm:text-[1.0625rem] lg:text-[1.125rem]">
+          {c.then}
+        </motion.span>
+      </span>
+    </motion.div>
+  );
+}
+
+/** Where each carrier site lands over the sheet: cascading down from the top right. */
+const SITE_POS = [
+  "right-3 top-3 sm:right-[7%] sm:top-[7%]",
+  "right-6 top-12 sm:right-[4%] sm:top-[19%]",
+  "right-9 top-[5.25rem] sm:right-[10%] sm:top-[31%]",
+];
+
+/** One carrier website, greyed like the rest of the old way, popping up over the sheet. */
+function SiteWindow({ title, index, p }: { title: string; index: number; p: MotionValue<number> }) {
+  const [a, b] = T.site(index);
+  const opacity = useTransform(p, [a, b], [0, 1]);
+  const y = useTransform(p, [a, b], [22, 0]);
+  const scale = useTransform(p, [a, b], [0.94, 1]);
+  return (
+    <motion.div
+      style={{ opacity, y, scale }}
+      className={cn(
+        "absolute w-[72%] max-w-[22rem] overflow-hidden rounded-xl bg-gray-10 font-sans shadow-[0_28px_60px_-28px_rgba(7,7,7,0.75)] ring-1 ring-gray-30 sm:w-[38%]",
+        SITE_POS[index],
+      )}
+    >
+      <div className="flex items-center gap-2 border-b border-gray-30 bg-gray-20 px-3 py-2">
+        <span className="flex gap-1" aria-hidden="true">
+          <span className="h-2 w-2 rounded-full bg-gray-30" />
+          <span className="h-2 w-2 rounded-full bg-gray-30" />
+          <span className="h-2 w-2 rounded-full bg-gray-30" />
+        </span>
+        <span className="truncate rounded-full bg-white/70 px-2.5 py-0.5 text-[0.6875rem] text-gray-60 sm:text-[0.75rem]">{title}</span>
+      </div>
+      <div className="space-y-2 p-3 sm:space-y-2.5 sm:p-4">
+        <div className="flex items-center gap-2">
+          <span className="h-6 flex-1 rounded-md bg-white ring-1 ring-gray-20" />
+          <span className="h-6 w-12 rounded-md bg-gray-30" />
+        </div>
+        {index === 1 ? (
+          <div className="flex h-12 items-center justify-center">
+            <span className="h-5 w-5 animate-spin rounded-full border-2 border-gray-30 border-t-gray-50 motion-reduce:animate-none" />
+          </div>
+        ) : (
+          <>
+            <span className="block h-2 w-[86%] rounded-full bg-gray-20" />
+            <span className="block h-2 w-[64%] rounded-full bg-gray-20" />
+            <span className="block h-2 w-[74%] rounded-full bg-gray-20" />
+          </>
+        )}
+      </div>
+    </motion.div>
   );
 }
 
