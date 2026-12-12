@@ -1,19 +1,25 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import {
   AlertOctagon,
   AlertTriangle,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  FileMinus,
   FileText,
   Globe2,
+  Handshake,
+  Hourglass,
   MapPin,
   Plane,
+  Receipt,
+  Scale,
   ShieldCheck,
   Ship,
   Thermometer,
+  type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLang } from "@/i18n/LangContext";
@@ -28,7 +34,7 @@ import {
   PlusIcon,
   openCal,
 } from "@/components/site/primitives";
-import { EASE, EASE_EXPO, Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { CountUp, EASE, EASE_EXPO, Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { PinnedSteps } from "@/components/explainers/PinnedSteps";
 import { OldWayNewWay } from "./OldWayNewWay";
@@ -116,12 +122,12 @@ const CARGO_SPECS_ES: Record<NonNullable<CargoType>, CargoSpec> = {
 
 
 /** The ten scenes of the original walkthrough, now sections of one long page. */
-const SCENES = ["intro", "picker", "paths", "onboarding", "profile", "alert", "phase", "verdict", "report", "cta"] as const;
+const SCENES = ["intro", "picker", "paths", "onboarding", "profile", "alert", "phase", "verdict", "report", "beyond", "tally", "cta"] as const;
 type Scene = (typeof SCENES)[number];
 const sceneId = (s: Scene) => `hiw-${s}`;
-/** Scenes 2–8 are the seven chapters. */
+/** Scenes 2–10 are the nine chapters. */
 const FIRST_CHAPTER = 2;
-const LAST_CHAPTER = 8;
+const LAST_CHAPTER = 10;
 
 const PHOTO = {
   air: "/cargopl1.webp",
@@ -394,6 +400,123 @@ function Trace({ kind }: { kind: "defrost" | "spike" | "sustained" }) {
 }
 
 /** Floating chapter control: previous and next, progress, and the cargo in play. */
+interface TallyRow {
+  icon: LucideIcon;
+  title: string;
+  detail: string;
+  /** A sum counted towards the total, a sum that isn't, or a plain result. */
+  value: string;
+  kind: "counted" | "context" | "result";
+  note?: string;
+}
+
+/** One stretch of the ledger's thread, from this stop's centre to the next, drawn over its share of the scroll. */
+function Thread({ progress, range }: { progress: MotionValue<number>; range: [number, number] }) {
+  const scaleY = useTransform(progress, range, [0, 1]);
+  return (
+    <span
+      aria-hidden
+      className="absolute -bottom-9 left-5 top-9 w-px -translate-x-1/2 bg-gray-20 sm:-bottom-10 sm:top-10"
+    >
+      <motion.span style={{ scaleY }} className="absolute inset-0 origin-top bg-ink" />
+    </span>
+  );
+}
+
+/** Shipment 20418 from the hero, every outcome in the order it happens, then the sum. */
+function TallyLedger({
+  head,
+  lane,
+  rows,
+  totalLabel,
+  totalNote,
+  total,
+}: {
+  head: string;
+  lane: string;
+  rows: TallyRow[];
+  totalLabel: string;
+  totalNote: string;
+  total: string;
+}) {
+  const reduced = useReducedMotion();
+  const list = useRef<HTMLDivElement>(null);
+  // The thread between the stages draws in as the ledger scrolls up.
+  const { scrollYProgress } = useScroll({ target: list, offset: ["start 0.8", "end 0.65"] });
+  const fill = useTransform(scrollYProgress, [0, 1], [reduced ? 1 : 0, 1]);
+  return (
+    <div className="rounded-[2rem] bg-gray-5 p-2 sm:p-3">
+      <div className="rounded-[1.5rem] bg-white px-5 pb-6 pt-5 sm:px-8 sm:pb-8 sm:pt-7">
+        <div className="flex items-center gap-3 border-b border-gray-10 pb-5 sm:pb-6">
+          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-ink text-white">
+            <Ship className="h-[1.125rem] w-[1.125rem]" strokeWidth={1.6} />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[1rem] font-medium leading-tight text-ink">{head}</p>
+            <p className="mt-0.5 truncate text-[0.875rem] text-gray-60">{lane}</p>
+          </div>
+        </div>
+        <div ref={list}>
+          <Stagger as="ol" className="py-2" stagger={0.08}>
+            {rows.map((r, i) => (
+              <StaggerItem
+                as="li"
+                key={r.title}
+                y={14}
+                className="relative grid grid-cols-[2.5rem_minmax(0,1fr)] gap-x-4 py-4 sm:grid-cols-[2.5rem_minmax(0,1fr)_auto] sm:gap-x-6 sm:py-5"
+              >
+                {i < rows.length - 1 && <Thread progress={fill} range={[i / (rows.length - 1), (i + 1) / (rows.length - 1)]} />}
+                <span
+                  aria-hidden
+                  className={cn(
+                    "relative flex h-10 w-10 items-center justify-center rounded-full ring-4 ring-white",
+                    r.kind === "counted" ? "bg-signal-soft text-signal-deep" : "bg-gray-5 text-ink",
+                  )}
+                >
+                  <r.icon className="h-[1.125rem] w-[1.125rem]" strokeWidth={1.6} />
+                </span>
+                <div className="min-w-0 pt-0.5">
+                  <p className="text-[1.0625rem] font-medium leading-snug text-ink">{r.title}</p>
+                  <p className="mt-1 text-[0.9375rem] leading-relaxed text-gray-60">{r.detail}</p>
+                </div>
+                <div className="col-start-2 mt-3 sm:col-start-3 sm:mt-0 sm:pt-0.5 sm:text-right">
+                  {r.kind === "result" ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-gray-5 px-3 py-1.5 text-[0.875rem] leading-tight text-ink">
+                      <CheckIcon className="h-3 w-3 text-signal-deep" />
+                      {r.value}
+                    </span>
+                  ) : (
+                    <>
+                      <p
+                        className={cn(
+                          "text-[1.3125rem] leading-tight tracking-[-0.02em] tabular-nums",
+                          r.kind === "counted" ? "font-medium text-ink" : "text-gray-60",
+                        )}
+                      >
+                        {r.value}
+                      </p>
+                      {r.note && <p className="mt-0.5 text-[0.8125rem] text-gray-60">{r.note}</p>}
+                    </>
+                  )}
+                </div>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+        <div className="flex flex-col gap-2 border-t-2 border-ink pt-5 sm:flex-row sm:items-end sm:justify-between sm:gap-6 sm:pt-6">
+          <div>
+            <p className="type-h5">{totalLabel}</p>
+            <p className="mt-1 text-[0.875rem] text-gray-60">{totalNote}</p>
+          </div>
+          <p className="type-h2 tabular-nums">
+            <CountUp value={total} />
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function ChapterDock({
   visible,
   chapter,
@@ -585,6 +708,8 @@ export default function HowItWorksPage() {
     es ? "Dónde ocurrió lo cambia todo." : "Where it happened changes everything.",
     L("The verdict", "El veredicto"),
     es ? "La evidencia que su asegurador necesita." : "The evidence your insurer needs.",
+    es ? "Más allá del reclamo." : "Beyond the claim.",
+    es ? "Un envío, de principio a fin." : "One shipment, end to end.",
   ];
 
   const questions = es
@@ -673,6 +798,153 @@ export default function HowItWorksPage() {
           ["Post-Arrival", "Automatically excluded from the verdict, so what happens after delivery is never counted against the journey. Baked in, not a setting.", false],
         ]) as [string, string, boolean][];
 
+  const beyond: { icon: LucideIcon; title: string; body: string; from: string[] }[] = es
+    ? [
+        {
+          icon: Hourglass,
+          title: "Cargos portuarios",
+          body: "Los días libres de cada contenedor se cuentan desde sus hitos reales, según su acuerdo con el transportista. Se le avisa antes de que empiecen los cargos, y cada día facturado se verifica contra cuándo salió de verdad.",
+          from: ["Descarga", "Retiro del puerto", "Devolución del vacío", "Su acuerdo con el transportista"],
+        },
+        {
+          icon: Receipt,
+          title: "Facturas de flete",
+          body: "Cada línea se verifica contra lo acordado, las tarifas publicadas y lo que realmente pasó. Las tarifas sobre lo acordado, los duplicados y los cargos que nadie pidió se presentan con la evidencia.",
+          from: ["Sus tarifas acordadas", "Tarifas publicadas", "Tiempo real en puerto", "Términos de venta"],
+        },
+        {
+          icon: FileMinus,
+          title: "Descuentos del comprador",
+          body: "Su comprador ve las mismas lecturas, frente a los términos de la venta. Si la carga llegó bien, puede demostrarlo. Si no, sabe quién la tenía en ese momento.",
+          from: ["Lecturas por etapa", "Términos de venta", "Lo que encontró el receptor"],
+        },
+        {
+          icon: Handshake,
+          title: "Revisión de transportistas",
+          body: "Cada llegada se mide contra la fecha prometida al cargar, y cada problema de temperatura contra quién tenía la carga. Ruta por ruta, se convierte en el paquete para su próxima negociación.",
+          from: ["Llegada prometida y real", "Tiempos de tránsito", "Quién tenía la carga"],
+        },
+      ]
+    : [
+        {
+          icon: Hourglass,
+          title: "Port charges",
+          body: "Every container's free time is counted from its real milestones, under your own agreement with the carrier. You're warned before charges start, and every day billed is checked against when it actually left.",
+          from: ["Discharge", "Gate-out", "Empty return", "Your carrier agreement"],
+        },
+        {
+          icon: Receipt,
+          title: "Freight invoices",
+          body: "Every line is checked against what you agreed, the published tariffs and what actually happened. Rates above agreed, duplicates and charges nobody asked for are raised with the evidence.",
+          from: ["Your agreed rates", "Published tariffs", "Real time at port", "Sale terms"],
+        },
+        {
+          icon: FileMinus,
+          title: "Buyer deductions",
+          body: "Your buyer sees the same readings, set against the terms of the sale. If the cargo arrived fine, you can show it. If it didn't, you know who had it at the time.",
+          from: ["Readings at every stage", "Sale terms", "What the receiver found"],
+        },
+        {
+          icon: Handshake,
+          title: "Carrier review",
+          body: "Every arrival is measured against the date promised at loading, and every temperature problem against who had the cargo. Lane by lane, it becomes the pack for your next rate conversation.",
+          from: ["Promised and actual arrival", "Transit times", "Who had the cargo"],
+        },
+      ];
+
+  // The hero's shipment, in the order things happen to it. Only the claim and the port charges count to the total.
+  const tally: TallyRow[] = es
+    ? [
+        {
+          icon: Thermometer,
+          title: "Aviso temprano",
+          detail: "Subió de 1 °C a 7,8 °C en el puerto de trasbordo. Se avisó a tiempo para pedir a la terminal que revisara el equipo.",
+          value: "US$46.000",
+          kind: "context",
+          note: "de carga en juego",
+        },
+        {
+          icon: Scale,
+          title: "Reclamo de carga",
+          detail: "Ocurrió bajo la custodia de la terminal. Paquete de reclamo enviado dentro del plazo de aviso.",
+          value: "US$18.400",
+          kind: "counted",
+        },
+        {
+          icon: FileMinus,
+          title: "Descuento del comprador",
+          detail: "Su comprador vio el mismo registro, así que la pérdida va al reclamo y no a una disputa.",
+          value: "Sin disputa",
+          kind: "result",
+        },
+        {
+          icon: Hourglass,
+          title: "Cargos portuarios",
+          detail: "Le facturaron 9 días en la terminal. El contenedor salió el día 6.",
+          value: "US$2.150",
+          kind: "counted",
+        },
+        {
+          icon: Receipt,
+          title: "Factura de flete",
+          detail: "Cada línea verificada contra su acuerdo. Nada que reclamar esta vez.",
+          value: "Verificada",
+          kind: "result",
+        },
+        {
+          icon: Handshake,
+          title: "Revisión de navieras",
+          detail: "4 días tarde frente a la fecha prometida al cargar, la tercera vez en esta ruta.",
+          value: "En el paquete",
+          kind: "result",
+        },
+      ]
+    : [
+        {
+          icon: Thermometer,
+          title: "Early warning",
+          detail: "Up from 1°C to 7.8°C at the transshipment port. Flagged in time to ask the terminal to check the unit.",
+          value: "US$46,000",
+          kind: "context",
+          note: "of cargo at stake",
+        },
+        {
+          icon: Scale,
+          title: "Cargo claim",
+          detail: "It happened on the terminal's watch. Claim pack sent inside the notice window.",
+          value: "US$18,400",
+          kind: "counted",
+        },
+        {
+          icon: FileMinus,
+          title: "Buyer deduction",
+          detail: "Your buyer saw the same record, so the loss goes to the claim, not to a dispute.",
+          value: "No dispute",
+          kind: "result",
+        },
+        {
+          icon: Hourglass,
+          title: "Port charges",
+          detail: "Billed for 9 days at the terminal. The container left on day 6.",
+          value: "US$2,150",
+          kind: "counted",
+        },
+        {
+          icon: Receipt,
+          title: "Freight invoice",
+          detail: "Every line checked against your agreement. Nothing to raise this time.",
+          value: "Checked",
+          kind: "result",
+        },
+        {
+          icon: Handshake,
+          title: "Carrier review",
+          detail: "4 days late against the date promised at loading, the third time on this lane.",
+          value: "In the meeting pack",
+          kind: "result",
+        },
+      ];
+
   const ModeIcon = isAir ? Plane : Ship;
   const chapterIndex = activeScene - FIRST_CHAPTER;
 
@@ -712,11 +984,6 @@ export default function HowItWorksPage() {
               </StaggerItem>
             ))}
           </Stagger>
-          <Reveal delay={0.55} y={12}>
-            <div className="mt-10 flex justify-center">
-              <Button onClick={() => goTo(SCENES.indexOf("picker"))}>{L("See how it works", "Ver cómo funciona")}</Button>
-            </div>
-          </Reveal>
         </div>
         <OldWayNewWay lang={es ? "es" : "en"} />
         <div className="container-x section">
@@ -1382,10 +1649,10 @@ export default function HowItWorksPage() {
               <StaggerItem
                 as="article"
                 key={v.key}
-                className={cn("flex min-h-[14rem] flex-col rounded-[1.5rem] p-6 md:row-span-3 md:grid md:min-h-0 md:grid-rows-subgrid md:p-8", v.card)}
+                className={cn("flex min-h-[14rem] flex-col rounded-[1.5rem] p-6 md:row-span-3 md:grid md:min-h-0 md:grid-rows-subgrid lg:p-8", v.card)}
               >
                 <IconBadge className={v.badge}>{v.icon}</IconBadge>
-                <h3 className="type-h2 mt-auto pt-12 md:mt-0 md:pt-40">{v.title}</h3>
+                <h3 className="type-h2 mt-auto pt-12 md:mt-0 md:pt-40 md:max-lg:text-[1.625rem]">{v.title}</h3>
                 <p className={cn("text-body mt-3", v.key === "compromised" ? "text-white/75" : "text-gray-60")}>{v.body}</p>
               </StaggerItem>
             ))}
@@ -1503,6 +1770,72 @@ export default function HowItWorksPage() {
               )}
             </Outcome>
           </div>
+        </div>
+      </section>
+
+      {/* Chapter 08: the evidence behind the other outcomes */}
+      <section id={sceneId("beyond")} ref={sceneRef("beyond")} className="section bg-gray-5">
+        <div className="container-x">
+          <ChapterHeader
+            title={es ? "Más allá\ndel reclamo." : "Beyond\nthe claim."}
+            intro={L(
+              "The record that wins a claim does the rest of the work too. Here's how Suply gathers the evidence behind every other outcome.",
+              "El registro que gana un reclamo también hace el resto del trabajo. Así reúne Suply la evidencia detrás de cada uno de los demás resultados."
+            )}
+          />
+          <Stagger className="mt-14 grid gap-3 md:mt-20 md:grid-cols-2 md:gap-4" stagger={0.08}>
+            {beyond.map((b) => (
+              <StaggerItem as="article" key={b.title} className="flex flex-col rounded-[1.5rem] bg-white p-6 md:p-8">
+                <div className="flex items-center gap-4">
+                  <IconBadge className="bg-gray-5 text-ink">
+                    <b.icon strokeWidth={1.6} />
+                  </IconBadge>
+                  <h3 className="type-h4">{b.title}</h3>
+                </div>
+                <p className="text-body mt-5 text-gray-60">{b.body}</p>
+                <ul className="mt-auto flex flex-wrap gap-2 pt-6">
+                  {b.from.map((f) => (
+                    <li
+                      key={f}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-gray-20 px-3 py-1.5 text-[0.8125rem] leading-tight text-ink"
+                    >
+                      <CheckIcon className="h-3 w-3 text-signal-deep" />
+                      {f}
+                    </li>
+                  ))}
+                </ul>
+              </StaggerItem>
+            ))}
+          </Stagger>
+        </div>
+      </section>
+
+      {/* Chapter 09: the whole shipment, added up */}
+      <section id={sceneId("tally")} ref={sceneRef("tally")}>
+        <div className="container-x section">
+          <ChapterHeader
+            align="center"
+            title={es ? "Un envío,\nde principio a fin." : "One shipment,\nend to end."}
+            intro={L(
+              "Back to the shipment at the top of the page. From the first reading to the next carrier meeting, here's everything Suply did with it, added up.",
+              "Volvamos al envío del inicio de la página. De la primera lectura a la próxima reunión con la naviera, esto es todo lo que Suply hizo con él, sumado."
+            )}
+          />
+          <Reveal className="mx-auto mt-14 max-w-[54rem] md:mt-20">
+            <TallyLedger
+              head={L("Shipment 20418", "Envío 20418")}
+              lane={L("Blueberries · Callao → Rotterdam", "Arándanos · Callao → Rotterdam")}
+              rows={tally}
+              totalLabel={L("To recover on this shipment", "Por recuperar en este envío")}
+              totalNote={L("Cargo claim and port charges", "Reclamo de carga y cargos portuarios")}
+              total={es ? "US$20.550" : "US$20,550"}
+            />
+          </Reveal>
+          <Reveal delay={0.1} className="mt-10 flex justify-center">
+            <ButtonLink href="/calculator" variant="outline-lg">
+              {L("Calculate it for your shipments", "Calcúlelo para sus envíos")}
+            </ButtonLink>
+          </Reveal>
         </div>
       </section>
 
