@@ -258,7 +258,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
   if (reduced) {
     return (
       <div className="container-x mt-8 flex justify-center">
-        <div className="w-full max-w-[28rem] drop-shadow-[0_16px_18px_rgb(7_7_7/0.12)] sm:max-w-[32rem] lg:max-w-[38rem] 2xl:max-w-[40rem]">{paper}</div>
+        <div className="w-full max-w-[28rem] [filter:drop-shadow(0_2px_3px_rgb(7_7_7/0.08))_drop-shadow(0_28px_36px_rgb(7_7_7/0.2))] sm:max-w-[32rem] lg:max-w-[38rem] 2xl:max-w-[40rem]">{paper}</div>
       </div>
     );
   }
@@ -274,9 +274,9 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
           <div aria-hidden className="relative z-10 -mx-3 h-4 rounded-b-[1rem] bg-ink shadow-[0_10px_20px_-12px_rgb(7_7_7/0.6)]">
             <span className="absolute inset-x-4 bottom-1 h-1 rounded-full bg-black" />
           </div>
-          {/* Wider than the paper, so its shadow fades out before the edge */}
-          <div className="relative -mx-3 overflow-hidden px-3 pb-10 sm:-mx-6 sm:px-6">
-            <motion.div style={{ y }} className="drop-shadow-[0_16px_18px_rgb(7_7_7/0.14)]">
+          {/* Hides the paper above the slot, and only there: its shadow is free to fade out at the sides and below. */}
+          <div className="relative pb-14 [clip-path:inset(0_-50vw_-50vw_-50vw)]">
+            <motion.div style={{ y }} className="[filter:drop-shadow(0_2px_3px_rgb(7_7_7/0.08))_drop-shadow(0_28px_36px_rgb(7_7_7/0.2))]">
               {paper}
             </motion.div>
           </div>
