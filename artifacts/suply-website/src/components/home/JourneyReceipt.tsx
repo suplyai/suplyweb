@@ -176,7 +176,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
   }, [total, reduced, shown]);
 
   const paper = (
-    <div className="edge-zigzag bg-white px-5 pb-10 pt-6 sm:px-7 sm:pt-7">
+    <div className="edge-zigzag bg-white px-5 pb-10 pt-6 sm:px-8 sm:pt-8">
       <div className="flex flex-col items-center text-center">
         <span
           className={cn(
@@ -206,40 +206,42 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
           const amount = amounts[l.kind];
           const over = f.tone === "over";
           return (
-            <li
-              key={l.kind}
-              className={cn("-mx-2.5 flex items-start justify-between gap-3 rounded-[0.75rem] px-2.5 py-3", over && "bg-error-light")}
-            >
-              <span className="min-w-0">
-                <span className={cn("block text-[0.9375rem] leading-snug", over ? "font-medium text-error-deep" : "text-ink")}>{l.tag}</span>
-                <span className={cn("mt-1 block text-[0.8125rem] leading-snug", over ? "text-error-deep/80" : "text-gray-60")}>{f.how}</span>
-                {/* On a phone the status sits under the line, so the words keep the width. */}
-                <Chip tone={f.tone} className="mt-2 sm:hidden">
-                  {f.status}
-                </Chip>
-              </span>
-              <span className="flex shrink-0 flex-col items-end gap-1.5">
-                {amount !== undefined && (
-                  <span className={cn("text-[0.9375rem] leading-snug tabular-nums", over ? "font-medium text-error-deep" : "text-ink")}>
-                    {money(amount, lang)}
+            <li key={l.kind} className={cn("-mx-2.5 rounded-[0.75rem] px-2.5 py-3 sm:-mx-3 sm:px-3", over && "bg-error-light")}>
+              <div className="flex items-start justify-between gap-3 sm:gap-5">
+                <span className="min-w-0">
+                  <span className={cn("block text-[0.9375rem] leading-snug", over ? "font-medium text-error-deep" : "text-ink")}>{l.tag}</span>
+                  {/* How Suply saw it: on a phone the status says enough. */}
+                  <span className={cn("mt-1 hidden text-[0.8125rem] leading-snug sm:block", over ? "text-error-deep/80" : "text-gray-60")}>
+                    {f.how}
                   </span>
-                )}
-                <Chip tone={f.tone} className="hidden sm:inline-flex">
-                  {f.status}
-                </Chip>
-              </span>
+                </span>
+                <span className="flex shrink-0 flex-col items-end gap-1.5">
+                  {amount !== undefined && (
+                    <span className={cn("text-[0.9375rem] leading-snug tabular-nums", over ? "font-medium text-error-deep" : "text-ink")}>
+                      {money(amount, lang)}
+                    </span>
+                  )}
+                  <Chip tone={f.tone} className="hidden sm:inline-flex">
+                    {f.status}
+                  </Chip>
+                </span>
+              </div>
+              {/* On a phone the status sits under the line, so the words keep the width. */}
+              <Chip tone={f.tone} className="mt-2 sm:hidden">
+                {f.status}
+              </Chip>
             </li>
           );
         })}
       </ul>
-      <div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-5 pt-6">
-        <span className="pb-1">
+      <div className="flex flex-col gap-3 border-b-2 border-ink pb-5 pt-6 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+        <span className="sm:pb-1">
           <span className="block text-[0.9375rem] text-ink">{c.total}</span>
           <span className="mt-0.5 block text-[0.8125rem] text-gray-60">{c.totalSub(mode)}</span>
         </span>
         <motion.span
           style={{ opacity: totalOpacity }}
-          className="shrink-0 text-[2.25rem] leading-none tracking-[-0.03em] tabular-nums transition-opacity duration-500 sm:text-[2.5rem]"
+          className="shrink-0 self-end text-[2.25rem] leading-none tracking-[-0.03em] tabular-nums transition-opacity duration-500 sm:self-auto sm:text-[2.75rem]"
         >
           {totalText}
         </motion.span>
@@ -256,7 +258,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
   if (reduced) {
     return (
       <div className="container-x mt-8 flex justify-center">
-        <div className="w-full max-w-[28rem] drop-shadow-[0_16px_18px_rgb(7_7_7/0.12)]">{paper}</div>
+        <div className="w-full max-w-[28rem] drop-shadow-[0_16px_18px_rgb(7_7_7/0.12)] sm:max-w-[32rem] lg:max-w-[38rem] 2xl:max-w-[40rem]">{paper}</div>
       </div>
     );
   }
@@ -267,7 +269,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
       <div aria-hidden className="hidden shrink-0 lg:block lg:w-[27rem] xl:w-[31rem] 2xl:w-[33rem]" />
       <div className="flex min-w-0 flex-1 justify-center">
         {/* On a phone the paper sits a little inside the slot, which spans the panel's width. */}
-        <motion.div style={{ opacity: attached }} className="w-full max-w-[28rem] px-3 sm:px-0">
+        <motion.div style={{ opacity: attached }} className="w-full max-w-[28rem] px-3 sm:max-w-[32rem] sm:px-0 lg:max-w-[38rem] 2xl:max-w-[40rem]">
           {/* The printer's mouth, right under the map */}
           <div aria-hidden className="relative z-10 -mx-3 h-4 rounded-b-[1rem] bg-ink shadow-[0_10px_20px_-12px_rgb(7_7_7/0.6)]">
             <span className="absolute inset-x-4 bottom-1 h-1 rounded-full bg-black" />
