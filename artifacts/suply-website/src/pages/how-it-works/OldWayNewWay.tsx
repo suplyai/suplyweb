@@ -1,7 +1,8 @@
 /*
  * The How it works hero: a logger's spreadsheet, the old way, becomes what
- * Suply makes of the same readings as the visitor scrolls: what happened, the
- * money in it and what to do next. A switch above the stage says which way is
+ * Suply makes of the same readings as the visitor scrolls: the shipment's route
+ * draws in behind, and the four readings that matter become what they're worth
+ * and what to do next. A switch above the stage says which way is
  * on screen, and moves across as the change happens. The stage is pinned while
  * it plays; with reduced motion it shows the end state, and the switch flips
  * between the two.
@@ -17,6 +18,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useProgressFromLoad } from "@/components/site/motion";
+import { VOYAGES, WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
 import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { cn } from "@/lib/utils";
 
@@ -53,6 +55,8 @@ const COPY = {
     shipment: "Shipment 20418",
     lane: "Blueberries · Callao → Rotterdam",
     toRecover: "to recover on this shipment",
+    answer: "2,880 readings. These four matter.",
+    ports: ["Callao", "Balboa", "Rotterdam"],
     cards: [
       {
         label: "Early warning",
@@ -97,6 +101,8 @@ const COPY = {
     shipment: "Envío 20418",
     lane: "Arándanos · Callao → Rotterdam",
     toRecover: "por recuperar en este envío",
+    answer: "2.880 lecturas. Estas cuatro importan.",
+    ports: ["Callao", "Balboa", "Rotterdam"],
     cards: [
       {
         label: "Aviso temprano",
@@ -148,6 +154,7 @@ const T = {
   flip: [0.17, 0.25],
   spot: [0.25, 0.35],
   fade: [0.37, 0.51],
+  route: [0.42, 0.72],
   head: [0.45, 0.57],
   card: (i: number) => [0.47 + i * 0.06, 0.61 + i * 0.06] as const,
   count: [0.53, 0.79],
@@ -270,9 +277,9 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
   const others = useTransform(progress, [...T.spot], [1, 0.28]);
   const spikeBg = useTransform(progress, [...T.spot], ["rgba(7,7,7,0)", "rgba(7,7,7,1)"]);
   const spikeInk = useTransform(progress, [...T.spot], ["#070707", "#ffffff"]);
-  const sheetOpacity = useTransform(progress, [...T.fade], [1, 0.16]);
+  const sheetOpacity = useTransform(progress, [...T.fade], [1, 0]);
   const sheetScale = useTransform(progress, [...T.fade], [1, 0.95]);
-  const wash = useTransform(progress, [...T.fade], [0, 0.88]);
+  const wash = useTransform(progress, [...T.fade], [0, 1]);
   const headOpacity = useTransform(progress, [...T.head], [0, 1]);
   const headY = useTransform(progress, [...T.head], [24, 0]);
   const total = useTransform(progress, [...T.count], [0, TOTAL]);
@@ -310,25 +317,132 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
         </div>
       </motion.div>
 
-      {/* The new way: the same readings, turned into money and next steps. */}
+      {/* The new way: the route behind, and the readings that matter turned into money and next steps. */}
       <motion.div style={{ opacity: wash }} className="absolute inset-0 bg-gray-5" />
-      <div className="absolute inset-0 flex flex-col justify-center gap-4 p-4 sm:p-8 md:gap-6 lg:gap-9 lg:p-14">
-        <motion.div style={{ opacity: headOpacity, y: headY }} className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-          <div>
-            <p className="text-[0.875rem] text-gray-60 lg:text-[0.9375rem]">{c.lane}</p>
-            <p className="mt-0.5 text-[1.125rem] font-medium sm:text-[1.25rem] lg:text-[1.5rem]">{c.shipment}</p>
-          </div>
-          <p className="sm:text-right">
-            <motion.span className="block text-[1.75rem] leading-none tracking-[-0.03em] tabular-nums sm:text-[2.5rem] lg:text-[3.25rem]">{totalText}</motion.span>
-            <span className="mt-1.5 block text-[0.875rem] text-gray-60 lg:mt-2 lg:text-[0.9375rem]">{c.toRecover}</span>
-          </p>
-        </motion.div>
-        <div className="grid gap-2.5 md:grid-cols-2 md:gap-4 lg:gap-5">
+      <div className="absolute inset-0 flex flex-col gap-3 p-4 sm:gap-5 sm:p-8 lg:gap-6 lg:px-12 lg:py-10">
+        <div className="relative flex min-h-0 flex-1 flex-col">
+          <motion.div style={{ opacity: headOpacity, y: headY }} className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
+            <div>
+              <p className="text-[0.8125rem] text-gray-60 sm:text-[0.875rem] lg:text-[0.9375rem]">
+                {c.shipment} · {c.lane}
+              </p>
+              <p className="mt-1 text-[1.25rem] font-medium leading-tight tracking-[-0.02em] sm:text-[1.5rem] lg:text-[1.75rem]">{c.answer}</p>
+            </div>
+            <p className="sm:text-right">
+              <motion.span className="block text-[1.75rem] leading-none tracking-[-0.03em] tabular-nums sm:text-[2.5rem] lg:text-[3.25rem]">{totalText}</motion.span>
+              <span className="mt-1.5 block text-[0.8125rem] text-gray-60 lg:mt-2 lg:text-[0.9375rem]">{c.toRecover}</span>
+            </p>
+          </motion.div>
+          {/* Under the heading on narrow stages; behind it, between the heading and the total, on wide ones. */}
+          <motion.div
+            style={{ opacity: wash }}
+            className="relative flex min-h-0 flex-1 items-center justify-center [container-type:size] lg:absolute lg:inset-0"
+          >
+            <RouteMap p={progress} ports={c.ports} />
+          </motion.div>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-y-0">
           {c.cards.map((card, i) => (
             <OutcomeCard key={card.label} card={card} index={i} p={progress} />
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Land dots with at least one neighbour, so lone islands don't sit as stray dots in the sea. Built once, in the browser. */
+let landPath: string | null = null;
+function landDots() {
+  if (landPath) return landPath;
+  const on = (row: number, col: number) => {
+    const hex = WORLD_DOT_ROWS[row];
+    if (!hex || col < 0 || col >= WORLD_DOT_COLS) return false;
+    return ((parseInt(hex[col >> 2], 16) >> (3 - (col & 3))) & 1) === 1;
+  };
+  let d = "";
+  WORLD_DOT_ROWS.forEach((_, row) => {
+    const off = row % 2 ? 0.5 : 0;
+    for (let col = 0; col < WORLD_DOT_COLS; col++) {
+      if (!on(row, col)) continue;
+      const near = [-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => (dr || dc) && on(row + dr, col + dc)));
+      if (near) d += `M${col + off} ${row}h0`;
+    }
+  });
+  return (landPath = d);
+}
+
+/** The part of the map the route sits in, with room for the port names. */
+const MAP = { x: 64, y: 33, w: 72, h: 47 };
+const mapX = (x: number) => `${((x - MAP.x) / MAP.w) * 100}%`;
+const mapY = (y: number) => `${((y - MAP.y) / MAP.h) * 100}%`;
+
+function pointAt(t: number) {
+  const s = VOYAGES.ocean.samples;
+  const n = s.length / 2 - 1;
+  const f = Math.max(0, Math.min(1, t)) * n;
+  const i = Math.min(n - 1, Math.floor(f));
+  const k = f - i;
+  return { x: s[i * 2] + (s[i * 2 + 2] - s[i * 2]) * k, y: s[i * 2 + 1] + (s[i * 2 + 3] - s[i * 2 + 1]) * k };
+}
+
+/** Where each port's name sits beside its dot: Callao to the right, Balboa to the left, Rotterdam above. */
+const PORT_LABEL = ["translate(0.7rem, -50%)", "translate(calc(-100% - 0.7rem), -50%)", "translate(-50%, calc(-100% - 0.65rem))"];
+
+/**
+ * Shipment 20418's route on a muted dotted map: Callao, the transshipment at
+ * Balboa where the early warning came from, and Rotterdam. The line draws in
+ * and the shipment travels it as the story turns. The dots run on past the
+ * route's box to fill the stage.
+ */
+function RouteMap({ p, ports }: { p: MotionValue<number>; ports: readonly string[] }) {
+  const [dots, setDots] = useState("");
+  useEffect(() => setDots(landDots()), []);
+  const route = VOYAGES.ocean;
+  const drawn = useTransform(p, [...T.route], [0, 1]);
+  const left = useTransform(drawn, (v) => mapX(pointAt(v).x));
+  const top = useTransform(drawn, (v) => mapY(pointAt(v).y));
+  return (
+    <div
+      className="relative"
+      style={{ aspectRatio: `${MAP.w} / ${MAP.h}`, width: `min(100cqw, calc(100cqh * ${(MAP.w / MAP.h).toFixed(4)}))` }}
+    >
+      <svg viewBox={`${MAP.x} ${MAP.y} ${MAP.w} ${MAP.h}`} className="absolute inset-0 h-full w-full overflow-visible">
+        <path
+          d={dots}
+          fill="none"
+          stroke="#070707"
+          strokeOpacity={0.12}
+          strokeWidth={0.5}
+          strokeLinecap="round"
+          className="transition-opacity duration-1000"
+          style={{ opacity: dots ? 1 : 0 }}
+        />
+        <path d={route.d} fill="none" stroke="#070707" strokeOpacity={0.25} strokeWidth={0.22} strokeDasharray="0.55 0.8" strokeLinecap="round" />
+        <motion.path d={route.d} fill="none" stroke="#070707" strokeWidth={0.34} strokeLinecap="round" strokeLinejoin="round" style={{ pathLength: drawn }} />
+      </svg>
+      {route.stops.map((stop, i) => (
+        <span key={i} className="absolute" style={{ left: mapX(stop.x), top: mapY(stop.y) }}>
+          {i === 1 ? (
+            <>
+              <span className="absolute -left-3 -top-3 h-6 w-6 animate-ping-slow rounded-full bg-signal/50" />
+              <span className="absolute -left-[0.3125rem] -top-[0.3125rem] block h-2.5 w-2.5 rounded-full border-2 border-ink bg-signal" />
+            </>
+          ) : (
+            <span className="absolute -left-1 -top-1 block h-2 w-2 rounded-full border-2 border-ink bg-white" />
+          )}
+          <span
+            className="absolute left-0 top-0 whitespace-nowrap text-[0.75rem] leading-none text-gray-60 md:text-[0.8125rem]"
+            style={{ transform: PORT_LABEL[i] }}
+          >
+            {ports[i]}
+          </span>
+        </span>
+      ))}
+      <motion.span
+        className="absolute -ml-[0.4375rem] -mt-[0.4375rem] block h-3.5 w-3.5 rounded-full border-[3px] border-ink bg-white shadow-[0_0_0_5px_rgba(7,7,7,0.08)]"
+        style={{ left, top }}
+      />
     </div>
   );
 }
@@ -365,54 +479,42 @@ function Row({
   );
 }
 
-/** Two columns of cards, from the md breakpoint up. */
-function useWide(): boolean {
-  const [wide, setWide] = useState(false);
-  useEffect(() => {
-    const q = window.matchMedia("(min-width: 768px)");
-    const on = () => setWide(q.matches);
-    on();
-    q.addEventListener("change", on);
-    return () => q.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
-
+/**
+ * One outcome, led by what it's worth: in a row of four on wide stages (where
+ * the cards share rows, so amounts, text and buttons line up), two by two
+ * below that, and on phones just the label and the sum.
+ */
 function OutcomeCard({ card, index, p }: { card: Copy["cards"][number]; index: number; p: MotionValue<number> }) {
   const [a, b] = T.card(index);
-  // Each card rises into place; side by side, the two columns then drift at their own pace.
-  const wide = useWide();
-  const drift = wide ? (index % 2 ? -18 : -8) : 0;
   const opacity = useTransform(p, [a, b], [0, 1]);
-  const y = useTransform(p, [a, b, 1], [56, 0, drift]);
+  const y = useTransform(p, [a, b], [56, 0]);
   const urgent = index === 0;
   return (
     <motion.div
       style={{ opacity, y }}
       className={cn(
-        "flex flex-col rounded-[1.25rem] p-4 sm:p-5 lg:p-7",
+        "flex flex-col rounded-[1.25rem] p-3.5 sm:p-5 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:p-6",
         urgent ? "bg-ink text-white" : "bg-white shadow-[0_20px_50px_-30px_rgba(7,7,7,0.35)] ring-1 ring-gray-10",
-        index === 3 && "hidden md:flex",
       )}
     >
-      <p className={cn("flex items-center gap-2 text-[0.875rem]", urgent ? "text-white/70" : "text-gray-60")}>
+      <p className={cn("flex items-center gap-2 text-[0.8125rem] sm:text-[0.875rem]", urgent ? "text-white/70" : "text-gray-60")}>
         {urgent && (
-          <span className="relative flex h-2 w-2">
+          <span className="relative flex h-2 w-2 shrink-0">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-signal opacity-60" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-signal" />
           </span>
         )}
         {card.label}
       </p>
-      <p className={cn("mt-1.5 text-[0.875rem] leading-[1.45] sm:text-[0.9375rem] lg:mt-2 lg:text-[1rem]", urgent ? "text-white/80" : "text-gray-60")}>{card.body}</p>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:mt-4 lg:mt-6">
-        <p className="leading-none">
-          <span className="text-[1.375rem] tracking-[-0.025em] tabular-nums sm:text-[1.75rem] lg:text-[2.25rem]">{card.amount}</span>
-          {card.unit && <span className={cn("ml-1.5 text-[0.8125rem]", urgent ? "text-white/60" : "text-gray-50")}>{card.unit}</span>}
-        </p>
+      <p className="mt-2 sm:mt-3">
+        <span className="block text-[1.375rem] leading-none tracking-[-0.025em] tabular-nums sm:text-[1.875rem] xl:text-[2.25rem]">{card.amount}</span>
+        {card.unit && <span className={cn("mt-1.5 block text-[0.75rem] sm:text-[0.8125rem]", urgent ? "text-white/60" : "text-gray-50")}>{card.unit}</span>}
+      </p>
+      <p className={cn("mt-3 hidden text-[0.875rem] leading-[1.45] sm:block lg:text-[0.9375rem]", urgent ? "text-white/80" : "text-gray-60")}>{card.body}</p>
+      <div className="mt-auto hidden pt-4 sm:block lg:mt-0 lg:pt-5">
         <span
           className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-[0.8125rem] font-medium leading-none",
+            "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[0.8125rem] font-medium leading-none",
             urgent ? "bg-signal text-ink" : "border border-gray-20 text-ink",
           )}
         >
