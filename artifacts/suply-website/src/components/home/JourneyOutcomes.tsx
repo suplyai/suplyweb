@@ -25,6 +25,8 @@ import { WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
 import { countryName, type Place } from "@/personalisation/geo";
 import type { PersonalView } from "@/personalisation/resolve";
 import { capitalise, commodityNoun } from "@/personalisation/labels";
+import type { Assumptions } from "@/savings/model";
+import { JourneyReceipt } from "./JourneyReceipt";
 
 type Lang = "en" | "es";
 type Kind = "warning" | "fees" | "quality" | "claim" | "learn" | "rates";
@@ -477,6 +479,10 @@ export interface JourneyOutcomesProps {
   view: PersonalView;
   /** The company's logo, on a tailored page: shown with its name above the lane. */
   mark?: ReactNode;
+  /** A smaller logo for the receipt at the end. */
+  receiptMark?: ReactNode;
+  /** Loads a year and the visitor's own figures, for the receipt of savings at the end: the calculator's numbers. */
+  savings: { shipments: number; assumptions?: Assumptions };
   className?: string;
 }
 
@@ -486,9 +492,10 @@ export interface JourneyOutcomesProps {
  * port, the buyer's view of the cargo and the claim, then what the journey
  * teaches and what it's worth at the next rate talks. The panel grows as it
  * scrolls in and stays pinned while the shipment travels the map; each
- * outcome opens beside it as it's reached.
+ * outcome opens beside it as it's reached. Then, as the page moves on, a
+ * receipt of the savings found prints out from under the map.
  */
-export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps) {
+export function JourneyOutcomes({ view, mark, receiptMark, savings, className }: JourneyOutcomesProps) {
   const { lang } = useLang();
   const l: Lang = lang === "es" ? "es" : "en";
   const reduced = Boolean(useReducedMotion());
@@ -572,6 +579,29 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
 
   useMotionValueEvent(scrollY, "change", update);
   useEffect(() => () => holdHeader(false), []);
+
+  // The gap under the pinned panel, so the receipt's slot sits right against it when the panel moves on.
+  const [tuck, setTuck] = useState(0);
+  useEffect(() => {
+    if (reduced) return;
+    const place = () => {
+      const pin = pinRef.current;
+      if (!pin) return;
+      const vw = document.documentElement.clientWidth;
+      const wide = vw >= 1024;
+      const pinH = pin.offsetHeight;
+      const final = panelSize(vw, wide ? window.innerHeight : pinH, 1);
+      // The pinned frame's padding: 1.25rem top and bottom on wide screens; 0.5rem and 4.25rem below that.
+      const css = getComputedStyle(pin);
+      const top = parseFloat(css.paddingTop) || 0;
+      const bottom = parseFloat(css.paddingBottom) || 0;
+      const gap = Math.max(0, Math.round(bottom + (pinH - top - bottom - final.h) / 2));
+      setTuck((prev) => (prev === gap ? prev : gap));
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [reduced]);
   useEffect(() => {
     update();
     window.addEventListener("resize", update);
@@ -654,6 +684,18 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
           </motion.div>
         </div>
       </div>
+      <JourneyReceipt
+        view={view}
+        mode={mode}
+        from={names[0]}
+        to={names[names.length - 1]}
+        carrier={CARRIERS[mode][0]}
+        savings={savings}
+        mark={receiptMark}
+        lang={l}
+        reduced={reduced}
+        tuck={tuck}
+      />
     </div>
   );
 }
