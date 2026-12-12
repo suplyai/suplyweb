@@ -518,6 +518,12 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
   const names = useMemo(() => (places ?? []).map((p) => bare(p, l)), [places, l]);
   const hasHub = (places?.length ?? 0) === 3;
   const events = useMemo(() => (route ? eventsFor(mode, route, names, hasHub, l) : []), [route, mode, names, hasHub, l]);
+  // The receipt tells the journey in the order it happened: what went on along the way, then the arrival and after.
+  const receiptLines = useMemo(() => {
+    const onTheWay = events.filter((e) => e.kind === "warning" || e.kind === "rates").sort((a, b) => a.f - b.f);
+    const after = (["fees", "quality", "claim", "learn"] as const).flatMap((k) => events.filter((e) => e.kind === k));
+    return [...onTheWay, ...after].map((e) => ({ kind: e.kind, tag: e.tag }));
+  }, [events]);
   // Phones and tablets show one outcome at a time: they're paced evenly, and the header is kept clear.
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
@@ -534,6 +540,8 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
   const pinRef = useRef<HTMLDivElement>(null);
   const [reached, setReached] = useState(0);
   const travel = useMotionValue(0);
+  /** How far the panel has moved on since it unpinned (px): negative while it's still pinned. The receipt prints from this. */
+  const released = useMotionValue(0);
   // Before the page measures itself: the content width, as the page lays it out.
   const width = useMotionValue<string>("min(100% - 2rem, 80rem)");
   const height = useMotionValue<string>("min(46rem, 100svh - 7rem)");
@@ -575,7 +583,8 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
     setReached((prev) => (prev === n ? prev : n));
     // While it's pinned on a phone, scrolling back a little doesn't bring the header down over it.
     holdHeader(narrow && m.w.top <= m.top + 1 && m.w.bottom >= m.p.bottom - 1);
-  }, [reduced, measure, width, height, travel, times, keys, narrow]);
+    released.set(m.top + m.p.height - m.w.bottom);
+  }, [reduced, measure, width, height, travel, times, keys, narrow, released]);
 
   useMotionValueEvent(scrollY, "change", update);
   useEffect(() => () => holdHeader(false), []);
@@ -690,11 +699,13 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
         from={names[0]}
         to={names[names.length - 1]}
         carrier={CARRIERS[mode][0]}
+        lines={receiptLines}
         savings={savings}
         mark={receiptMark}
         lang={l}
         reduced={reduced}
         tuck={tuck}
+        released={released}
       />
     </div>
   );
