@@ -17,6 +17,9 @@ import { cn } from "@/lib/utils";
 import { EASE, EASE_EXPO } from "@/components/site/motion";
 import { Arrow, SmartLink } from "@/components/site/primitives";
 import { scrollToTarget } from "@/components/site/SmoothScroll";
+import { holdHeader } from "@/components/site/SiteHeader";
+import aviancaIcon from "@/assets/compat/avianca.png";
+import unitedIcon from "@/assets/compat/united-airlines.png";
 import { worldDots } from "@/components/explainers/VoyageMap";
 import { WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
 import { countryName, type Place } from "@/personalisation/geo";
@@ -258,7 +261,28 @@ interface JourneyEvent {
   /** What Suply does about it. */
   detail: string;
   href: string;
+  /** Carriers whose service it weighs up, each shown by its icon. */
+  carriers?: Carrier[];
 }
+
+/** A carrier by its icon: `fill` for an icon that is its own coloured tile, drawn to the edge of the circle. */
+interface Carrier {
+  name: string;
+  icon: string;
+  fill?: boolean;
+}
+
+/** The carriers the rates outcome weighs up: lines and airlines a visitor will know. */
+const CARRIERS: Record<"ocean" | "air", Carrier[]> = {
+  ocean: [
+    { name: "Maersk", icon: "/maersk-favicon.png", fill: true },
+    { name: "MSC", icon: "/msc-com-brandmark.svg" },
+  ],
+  air: [
+    { name: "Avianca", icon: aviancaIcon },
+    { name: "United", icon: unitedIcon, fill: true },
+  ],
+};
 
 /** Halfway along the longest leg: out at sea, well away from any port. */
 function longestLegMiddle(route: Route): number {
@@ -351,6 +375,7 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
     {
       kind: "rates",
       after: true,
+      carriers: CARRIERS[ocean ? "ocean" : "air"],
       ...(hub ? { f: route.at[1], stop: 1 } : ocean ? { f: 0, stop: 0 } : { f: 0.5, stop: -1 }),
       tag: ocean
         ? hub
@@ -368,7 +393,7 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
   ];
 }
 
-/** The visitor's progress through the pinned stretch: the shipment sets off after LEAD and arrives at LEAD + TRAVEL. */
+/** The visitor's progress through the pinned stretch, on a wide screen: the shipment sets off after LEAD and arrives at LEAD + TRAVEL. */
 const LEAD = 0.05;
 const TRAVEL = 0.5;
 
@@ -384,6 +409,46 @@ function eventTimes(events: JourneyEvent[]): number[] {
     out.push(Math.min(0.97, Math.max(base, i ? out[i - 1] + 0.06 : 0)));
   });
   return out;
+}
+
+/**
+ * On phones and tablets one outcome shows at a time, so each gets an even
+ * share of the stretch: none waits through the whole voyage, and the ones at
+ * port no longer race past.
+ */
+function evenTimes(events: JourneyEvent[]): number[] {
+  const first = 0.16;
+  const last = 0.9;
+  const n = events.length;
+  return events.map((_, i) => (n > 1 ? first + (i * (last - first)) / (n - 1) : first));
+}
+
+/**
+ * How far the shipment has travelled at each point of the stretch, with even
+ * pacing: it reaches each outcome on the way just as that outcome opens, and
+ * has arrived before the first one after arrival.
+ */
+function travelKeys(events: JourneyEvent[], times: number[]): [number, number][] {
+  const keys: [number, number][] = [[0.03, 0]];
+  events.forEach((e, i) => {
+    if (!e.after) keys.push([times[i], Math.max(e.f, keys[keys.length - 1][1])]);
+  });
+  if (keys[keys.length - 1][1] < 1) {
+    const after = events.findIndex((e) => e.after);
+    keys.push([after >= 0 ? times[after] : 0.97, 1]);
+  }
+  return keys;
+}
+
+/** Reads the shipment's progress off those keys, in a straight line between them. */
+function along(keys: [number, number][], j: number): number {
+  if (j <= keys[0][0]) return keys[0][1];
+  for (let k = 1; k < keys.length; k++) {
+    const [t0, v0] = keys[k - 1];
+    const [t1, v1] = keys[k];
+    if (j <= t1) return t1 > t0 ? v0 + ((v1 - v0) * (j - t0)) / (t1 - t0) : v1;
+  }
+  return keys[keys.length - 1][1];
 }
 
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
@@ -446,7 +511,17 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
   const names = useMemo(() => (places ?? []).map((p) => bare(p, l)), [places, l]);
   const hasHub = (places?.length ?? 0) === 3;
   const events = useMemo(() => (route ? eventsFor(mode, route, names, hasHub, l) : []), [route, mode, names, hasHub, l]);
-  const times = useMemo(() => eventTimes(events), [events]);
+  // Phones and tablets show one outcome at a time: they're paced evenly, and the header is kept clear.
+  const [narrow, setNarrow] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023.98px)");
+    const on = () => setNarrow(mq.matches);
+    on();
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  const times = useMemo(() => (narrow ? evenTimes(events) : eventTimes(events)), [events, narrow]);
+  const keys = useMemo(() => travelKeys(events, times), [events, times]);
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -477,7 +552,9 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
     if (reduced) return;
     const m = measure();
     if (!m) return;
-    const vh = window.innerHeight;
+    // A phone's address bar comes and goes as the page scrolls. The pinned frame is the small
+    // viewport, which doesn't, so the panel is sized to that and never jumps.
+    const vh = narrow ? m.p.height : window.innerHeight;
     const vw = document.documentElement.clientWidth;
     // Grows as it rises into place, and is full size by the time it's pinned.
     const e = smooth(clamp01((0.8 * vh - (m.w.top - m.top)) / (0.8 * vh)));
@@ -486,12 +563,15 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
     height.set(`${Math.round(s.h)}px`);
     // Then, once pinned, the scroll drives the journey.
     const j = m.span > 0 ? clamp01((m.p.top - m.w.top) / m.span) : 1;
-    travel.set(clamp01((j - LEAD) / TRAVEL));
+    travel.set(narrow ? along(keys, j) : clamp01((j - LEAD) / TRAVEL));
     const n = times.filter((t) => j >= t).length;
     setReached((prev) => (prev === n ? prev : n));
-  }, [reduced, measure, width, height, travel, times]);
+    // While it's pinned on a phone, scrolling back a little doesn't bring the header down over it.
+    holdHeader(narrow && m.w.top <= m.top + 1 && m.w.bottom >= m.p.bottom - 1);
+  }, [reduced, measure, width, height, travel, times, keys, narrow]);
 
   useMotionValueEvent(scrollY, "change", update);
+  useEffect(() => () => holdHeader(false), []);
   useEffect(() => {
     update();
     window.addEventListener("resize", update);
@@ -503,10 +583,12 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
     (i: number) => {
       const m = measure();
       if (!m || reduced) return;
-      const j = Math.min(1, times[i] + 0.02);
+      // On a phone, land a quarter of the way into it, so a small nudge of the page doesn't step back out.
+      const into = narrow ? ((times[i + 1] ?? 1) - times[i]) * 0.25 : 0.02;
+      const j = Math.min(1, times[i] + into);
       scrollToTarget(Math.ceil(window.scrollY + m.w.top - m.top + j * m.span));
     },
-    [measure, reduced, times],
+    [measure, reduced, times, narrow],
   );
 
   if (!route || !places) return null;
@@ -527,6 +609,7 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
           {events.map((ev) => (
             <li key={ev.kind}>
               {ev.title}. {ev.tag}. {ev.detail}
+              {ev.carriers && ` ${analysed(l)} ${ev.carriers.map((c) => c.name).join(", ")}.`}
             </li>
           ))}
         </ul>
@@ -567,7 +650,7 @@ export function JourneyOutcomes({ view, mark, className }: JourneyOutcomesProps)
               <JourneyMap route={route} names={names} events={events} reached={reached} active={active} travel={travel} mode={mode} reduced={reduced} />
             </div>
 
-            {!reduced && <OutcomeCard events={events} reached={reached} active={active} lang={l} />}
+            {!reduced && <OutcomeCard events={events} reached={reached} active={active} lang={l} onPick={goTo} />}
           </motion.div>
         </div>
       </div>
@@ -1014,6 +1097,7 @@ function OutcomeList({
                     <p className="mt-3 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem] [@media(max-height:700px)]:mt-0">
                       {ev.detail}
                     </p>
+                    {ev.carriers && <Carriers list={ev.carriers} lang={lang} className="[@media(max-height:760px)]:hidden" />}
                     <SmartLink href={ev.href} className="group/more mt-3 inline-flex items-center gap-2 text-[0.875rem] font-medium text-ink">
                       {learnMore(lang)}
                       <Arrow className="h-3 w-3 transition-transform duration-300 group-hover/more:translate-x-0.5" />
@@ -1034,39 +1118,150 @@ function OutcomeList({
   );
 }
 
-/** Below the map on phones and tablets: the latest outcome, with the rest as dots. */
-function OutcomeCard({ events, reached, active, lang }: { events: JourneyEvent[]; reached: number; active: number; lang: Lang }) {
+/** Shown with the carriers an outcome weighs up. */
+const analysed = (lang: Lang) => (lang === "es" ? "Servicio analizado:" : "Service analysed:");
+
+/** The carriers an outcome weighs up, each by its icon and name, arriving one after the other. */
+function Carriers({ list, lang, onGrey = false, className }: { list: Carrier[]; lang: Lang; onGrey?: boolean; className?: string }) {
+  return (
+    <div className={cn("mt-3 flex flex-wrap items-center gap-x-2 gap-y-1.5", className)}>
+      <span className="text-[0.8125rem] text-gray-50">{analysed(lang)}</span>
+      {list.map((c, k) => (
+        <motion.span
+          key={c.name}
+          initial={{ opacity: 0, scale: 0.85 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.3 + k * 0.14, duration: 0.5, ease: EASE_EXPO }}
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full py-1 pl-1 pr-2.5 text-[0.8125rem] leading-none text-ink",
+            onGrey ? "bg-white" : "bg-gray-5",
+          )}
+        >
+          <span
+            className={cn(
+              "flex h-5 w-5 shrink-0 items-center justify-center overflow-hidden rounded-full bg-white",
+              !c.fill && "ring-1 ring-inset ring-gray-20",
+            )}
+          >
+            <img src={c.icon} alt="" width={20} height={20} className={c.fill ? "h-full w-full object-cover" : "h-3.5 w-3.5 object-contain"} />
+          </span>
+          {c.name}
+        </motion.span>
+      ))}
+    </div>
+  );
+}
+
+/** The phone card slides the way the journey went: forward from the right, back from the left. */
+const SLIDE = {
+  enter: (d: number) => ({ opacity: 0, x: 36 * d }),
+  center: { opacity: 1, x: 0 },
+  exit: (d: number) => ({ opacity: 0, x: -28 * d }),
+};
+
+/** One outcome on a phone: its step and title, what Suply does, and any carriers it weighs up. */
+function CardBody({ ev, n, lit, lang, link = false }: { ev: JourneyEvent; n: number; lit: boolean; lang: Lang; link?: boolean }) {
+  return (
+    <>
+      <div className="flex items-center gap-3">
+        <Step n={n} lit={lit} />
+        <span className="min-w-0 flex-1 text-[1rem] font-medium leading-snug tracking-[-0.01em] text-ink">{ev.title}</span>
+        {link ? (
+          <SmartLink
+            href={ev.href}
+            tabIndex={-1}
+            aria-label={`${learnMore(lang)}: ${ev.title}`}
+            className="icon-btn relative h-8 w-8 shrink-0 border border-gray-20 bg-white text-ink before:absolute before:-inset-2"
+          >
+            <Arrow className="h-3 w-3" />
+          </SmartLink>
+        ) : (
+          <span className="h-8 w-8 shrink-0" />
+        )}
+      </div>
+      <p className="mt-2.5 text-[0.875rem] leading-relaxed text-gray-60">{ev.detail}</p>
+      {ev.carriers && <Carriers list={ev.carriers} lang={lang} onGrey />}
+    </>
+  );
+}
+
+/**
+ * Below the map on phones and tablets: the latest outcome, with the rest as
+ * dots. Swiping the card, or tapping a dot, moves the journey to the next or
+ * chosen outcome, by scrolling the page there, so the page and the panel
+ * never disagree.
+ */
+function OutcomeCard({
+  events,
+  reached,
+  active,
+  lang,
+  onPick,
+}: {
+  events: JourneyEvent[];
+  reached: number;
+  active: number;
+  lang: Lang;
+  onPick: (i: number) => void;
+}) {
   const ev = events[active];
+  // Which way the journey last moved, so the card slides with it.
+  const [last, setLast] = useState({ active, dir: 1 });
+  if (last.active !== active) setLast({ active, dir: active > last.active ? 1 : -1 });
+  const dir = last.active !== active ? (active > last.active ? 1 : -1) : last.dir;
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  // Before the first outcome is reached, the next one along is the first.
+  const at = reached === 0 ? -1 : active;
+  const step = (by: number) => {
+    const i = Math.max(0, Math.min(events.length - 1, at + by));
+    if (i !== at) onPick(i);
+  };
   return (
     <div className="lg:hidden" aria-hidden>
-      <div className="mb-2 mt-1 flex justify-center gap-1.5">
+      <div className="-my-1 flex justify-center">
         {events.map((e, i) => (
-          <span key={e.kind} className={cn("h-1.5 rounded-full transition-all duration-500", i < reached ? "w-5 bg-ink" : "w-1.5 bg-gray-30")} />
+          <button key={e.kind} type="button" tabIndex={-1} onClick={() => onPick(i)} className="flex h-7 items-center px-[3px]">
+            <span className={cn("block h-1.5 rounded-full transition-all duration-500", i < reached ? "w-5 bg-ink" : "w-1.5 bg-gray-30")} />
+          </button>
         ))}
       </div>
-      <div className="grid">
-        <AnimatePresence initial={false} mode="popLayout">
+      <div
+        className="grid touch-pan-y select-none overflow-hidden rounded-[1.5rem]"
+        // A drag with a mouse would otherwise pick up the text, and the next swipe would drag it away.
+        onDragStart={(e) => e.preventDefault()}
+        onPointerDown={(e) => {
+          swipe.current = { x: e.clientX, y: e.clientY };
+        }}
+        onPointerUp={(e) => {
+          const s = swipe.current;
+          swipe.current = null;
+          if (!s) return;
+          const dx = e.clientX - s.x;
+          const dy = e.clientY - s.y;
+          if (Math.abs(dx) > 40 && Math.abs(dx) > 1.5 * Math.abs(dy)) step(dx < 0 ? 1 : -1);
+        }}
+        onPointerCancel={() => {
+          swipe.current = null;
+        }}
+      >
+        {/* Every card, unseen, so the space is the tallest one's and the map never resizes as they change. */}
+        {events.map((e, i) => (
+          <div key={e.kind} className="invisible p-4 [grid-area:1/1] md:p-5">
+            <CardBody ev={e} n={i + 1} lit={false} lang={lang} />
+          </div>
+        ))}
+        <AnimatePresence initial={false} custom={dir}>
           <motion.div
             key={ev.kind}
+            custom={dir}
+            variants={SLIDE}
+            initial="enter"
+            animate="center"
+            exit="exit"
+            transition={{ duration: 0.45, ease: EASE }}
             className="rounded-[1.5rem] bg-gray-5 p-4 [grid-area:1/1] md:p-5"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.4, ease: EASE }}
           >
-            <div className="flex items-center gap-3">
-              <Step n={active + 1} lit={reached > 0} />
-              <span className="min-w-0 flex-1 text-[1rem] font-medium leading-snug tracking-[-0.01em] text-ink">{ev.title}</span>
-              <SmartLink
-                href={ev.href}
-                tabIndex={-1}
-                aria-label={`${learnMore(lang)}: ${ev.title}`}
-                className="icon-btn h-8 w-8 shrink-0 border border-gray-20 bg-white text-ink"
-              >
-                <Arrow className="h-3 w-3" />
-              </SmartLink>
-            </div>
-            <p className="mt-2.5 text-[0.875rem] leading-relaxed text-gray-60">{ev.detail}</p>
+            <CardBody ev={ev} n={active + 1} lit={reached > 0} lang={lang} link />
           </motion.div>
         </AnimatePresence>
       </div>

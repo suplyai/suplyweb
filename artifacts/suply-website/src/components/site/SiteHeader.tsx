@@ -276,6 +276,19 @@ function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
   );
 }
 
+/**
+ * A section that needs the whole screen (the home journey, pinned on a phone)
+ * keeps the header away while it's there, so scrolling back a little doesn't
+ * bring the header down over it.
+ */
+let held = false;
+const onHold = new Set<() => void>();
+export function holdHeader(on: boolean) {
+  if (held === on) return;
+  held = on;
+  onHold.forEach((f) => f());
+}
+
 export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
   const [location] = useLocation();
   const [open, setOpen] = useState<string | null>(null);
@@ -295,14 +308,22 @@ export function SiteHeader({ lang = "en" }: { lang?: Lang }) {
     const onScroll = () => {
       const y = window.scrollY;
       const delta = y - lastY.current;
-      if (y < 400) setHidden(false);
+      if (held) setHidden(true);
+      else if (y < 400) setHidden(false);
       else if (delta > 6) setHidden(true);
       else if (delta < -6) setHidden(false);
       lastY.current = y;
     };
+    const onHeld = () => {
+      if (held) setHidden(true);
+    };
     onScroll();
+    onHold.add(onHeld);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      onHold.delete(onHeld);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   useEffect(() => {
