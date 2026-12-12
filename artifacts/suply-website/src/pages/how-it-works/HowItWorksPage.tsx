@@ -38,7 +38,7 @@ import { CountUp, EASE, EASE_EXPO, Reveal, ScrollFill, SplitReveal, Stagger, Sta
 import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { PinnedSteps } from "@/components/explainers/PinnedSteps";
 import { OldWayNewWay } from "./OldWayNewWay";
-import { IdentifierArt } from "./IdentifierArt";
+import { COMMODITY_PHOTO, IdentifierArt } from "./IdentifierArt";
 import { VoyageMap } from "@/components/explainers/VoyageMap";
 import { WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
 
@@ -1296,8 +1296,32 @@ export default function HowItWorksPage() {
                 <div className="lg:col-span-7">
                   {pinned ? (
                     // Wide screens: one frame, the drawing for the step in view, the three steps along its top.
-                    <MediaFrame innerClassName="flex h-[min(40rem,78vh)] flex-col bg-white">
-                      <ul className="flex flex-wrap gap-2 p-5 md:p-6">
+                    <MediaFrame innerClassName="relative flex h-[min(40rem,78vh)] flex-col overflow-hidden bg-white">
+                      {/* On the commodity step, a photo of the cargo fills the frame behind its card. */}
+                      <AnimatePresence initial={false}>
+                        {active === 2 && (
+                          <motion.div
+                            key={artCommodity}
+                            aria-hidden
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: reduced ? 0 : 0.8, ease: EASE }}
+                            className="pointer-events-none absolute inset-0"
+                          >
+                            <motion.img
+                              src={COMMODITY_PHOTO[artCommodity]}
+                              alt=""
+                              initial={reduced ? false : { scale: 1.08 }}
+                              animate={{ scale: 1 }}
+                              transition={{ duration: 1.8, ease: EASE_EXPO }}
+                              className="h-full w-full object-cover"
+                            />
+                            <div className="absolute inset-0 bg-gradient-to-b from-ink/25 via-ink/5 to-ink/30" />
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                      <ul className="relative flex flex-wrap gap-2 p-5 md:p-6">
                         {identifiers.map((idf, i) => {
                           const state = i < active ? "done" : i === active ? "active" : "todo";
                           return (
@@ -1336,7 +1360,7 @@ export default function HowItWorksPage() {
                           </motion.div>
                         </AnimatePresence>
                       </div>
-                      <div className="m-3 rounded-[1.25rem] bg-ink p-5 text-white md:m-4 md:p-6">
+                      <div className="relative m-3 rounded-[1.25rem] bg-ink p-5 text-white md:m-4 md:p-6">
                         <p className="text-[0.9375rem] text-white/75">
                           {L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}
                         </p>
@@ -1346,11 +1370,25 @@ export default function HowItWorksPage() {
                   ) : (
                     // Elsewhere: each identifier drawn on its own card, then what Suply rebuilds from them.
                     <div className="grid gap-3">
-                      {identifiers.map((idf, i) => (
-                        <Reveal key={i} delay={i * 0.06} className="rounded-[1.5rem] bg-white px-4 py-5 sm:h-[20rem] sm:px-8">
-                          <IdentifierArt step={i} air={isAir} commodity={artCommodity} spec={artSpec} lang={lang} />
-                        </Reveal>
-                      ))}
+                      {identifiers.map((idf, i) =>
+                        i === 2 ? (
+                          <Reveal key={i} delay={i * 0.06} className="relative overflow-hidden rounded-[1.5rem] bg-gray-10 px-4 pb-4 pt-44 sm:h-[20rem] sm:p-8">
+                            <img
+                              src={COMMODITY_PHOTO[artCommodity]}
+                              alt=""
+                              aria-hidden
+                              loading="lazy"
+                              className="absolute inset-0 h-full w-full object-cover"
+                            />
+                            <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-ink/30" />
+                            <IdentifierArt step={i} air={isAir} commodity={artCommodity} spec={artSpec} lang={lang} className="relative" />
+                          </Reveal>
+                        ) : (
+                          <Reveal key={i} delay={i * 0.06} className="rounded-[1.5rem] bg-white px-4 py-5 sm:h-[20rem] sm:px-8">
+                            <IdentifierArt step={i} air={isAir} commodity={artCommodity} spec={artSpec} lang={lang} />
+                          </Reveal>
+                        ),
+                      )}
                       <Reveal className="rounded-[1.5rem] bg-ink p-5 text-white md:p-6">
                         <p className="text-[0.9375rem] text-white/75">
                           {L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}
