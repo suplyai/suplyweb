@@ -6,7 +6,8 @@
  * product does for that outcome (Claims, Audit and carrier Review), with no
  * invented figures; staff time keeps the calculator's own explanation.
  */
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
   ArrowRightLeft,
@@ -37,6 +38,7 @@ import { Arrow, ButtonLink, SmartLink } from "@/components/site/primitives";
 import { Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { Mark } from "@/components/explainers/Marks";
 import { cn } from "@/lib/utils";
+import aviancaIcon from "@/assets/compat/avianca.png";
 
 /**
  * Text with each "→" drawn as an arrow centred on the line, where the font's own sits low and
@@ -256,16 +258,39 @@ const COPY = {
       foot: "Free time counted down from the real milestones, and every day billed checked against where the box really was.",
     },
     audit: {
-      title: "Freight bill",
-      lines: [
-        { label: "Ocean freight rate", status: "Above agreed", ok: false },
-        { label: "Terminal storage", status: "Matches", ok: true },
-        { label: "Documentation fee", status: "Duplicate", ok: false },
-        { label: "Bill of lading fee", status: "Charged per container", ok: false },
-        { label: "Reefer power", status: "Matches", ok: true },
-        { label: "Seal inspection", status: "No request on record", ok: false },
-      ],
-      terms: { label: "Destination handling", status: "Your buyer's, under FOB" },
+      switchLabel: "Invoice",
+      bills: {
+        sea: {
+          way: "Sea",
+          title: "Sea freight invoice",
+          carrier: "Maersk",
+          route: "Callao → Rotterdam",
+          lines: [
+            { label: "Ocean freight rate", status: "Above agreed", tone: "over" },
+            { label: "Terminal storage", status: "Matches", tone: "ok" },
+            { label: "Documentation fee", status: "Duplicate", tone: "over" },
+            { label: "Bill of lading fee", status: "Charged per container", tone: "flag" },
+            { label: "Reefer power", status: "Matches", tone: "ok" },
+            { label: "Seal inspection", status: "No request on record", tone: "flag" },
+          ],
+          terms: { label: "Destination handling", status: "Your buyer's, under FOB" },
+        },
+        air: {
+          way: "Air",
+          title: "Air freight invoice",
+          carrier: "Avianca Cargo",
+          route: "Bogotá → Miami",
+          lines: [
+            { label: "Air freight rate", status: "Above agreed", tone: "over" },
+            { label: "Airport cold storage", status: "Matches", tone: "ok" },
+            { label: "Documentation fee", status: "Duplicate", tone: "over" },
+            { label: "Air waybill fee", status: "Charged per ULD", tone: "flag" },
+            { label: "Security screening", status: "Matches", tone: "ok" },
+            { label: "Special handling", status: "No request on record", tone: "flag" },
+          ],
+          terms: { label: "Destination handling", status: "Your buyer's, under FCA" },
+        },
+      },
       foot: "Each finding shows its working and the evidence behind it.",
     },
     carriers: {
@@ -452,16 +477,39 @@ const COPY = {
       foot: "Días libres contados desde los hitos reales, y cada día cobrado comparado con dónde estuvo de verdad el contenedor.",
     },
     audit: {
-      title: "Factura de flete",
-      lines: [
-        { label: "Flete marítimo", status: "Sobre lo acordado", ok: false },
-        { label: "Almacenaje en terminal", status: "Cuadra", ok: true },
-        { label: "Cargo de documentación", status: "Duplicado", ok: false },
-        { label: "Cargo por conocimiento de embarque", status: "Cobrado por contenedor", ok: false },
-        { label: "Energía para reefer", status: "Cuadra", ok: true },
-        { label: "Inspección de sellos", status: "Sin solicitud registrada", ok: false },
-      ],
-      terms: { label: "Manejo en destino", status: "Del comprador, según FOB" },
+      switchLabel: "Factura",
+      bills: {
+        sea: {
+          way: "Marítima",
+          title: "Factura de flete marítimo",
+          carrier: "Maersk",
+          route: "Callao → Róterdam",
+          lines: [
+            { label: "Flete marítimo", status: "Sobre lo acordado", tone: "over" },
+            { label: "Almacenaje en terminal", status: "Cuadra", tone: "ok" },
+            { label: "Cargo de documentación", status: "Duplicado", tone: "over" },
+            { label: "Cargo por conocimiento de embarque", status: "Cobrado por contenedor", tone: "flag" },
+            { label: "Energía para reefer", status: "Cuadra", tone: "ok" },
+            { label: "Inspección de sellos", status: "Sin solicitud registrada", tone: "flag" },
+          ],
+          terms: { label: "Manejo en destino", status: "Del comprador, según FOB" },
+        },
+        air: {
+          way: "Aérea",
+          title: "Factura de flete aéreo",
+          carrier: "Avianca Cargo",
+          route: "Bogotá → Miami",
+          lines: [
+            { label: "Flete aéreo", status: "Sobre lo acordado", tone: "over" },
+            { label: "Almacenaje en frío en el aeropuerto", status: "Cuadra", tone: "ok" },
+            { label: "Cargo de documentación", status: "Duplicado", tone: "over" },
+            { label: "Cargo por guía aérea", status: "Cobrado por ULD", tone: "flag" },
+            { label: "Inspección de seguridad", status: "Cuadra", tone: "ok" },
+            { label: "Manipulación especial", status: "Sin solicitud registrada", tone: "flag" },
+          ],
+          terms: { label: "Manejo en destino", status: "Del comprador, según FCA" },
+        },
+      },
       foot: "Cada hallazgo muestra su cálculo y la evidencia que lo respalda.",
     },
     carriers: {
@@ -628,26 +676,139 @@ function DemurrageCard({ c }: { c: Copy }) {
   );
 }
 
+type Way = "sea" | "air";
+type Tone = "over" | "flag" | "ok";
+
+/** Each carrier's mark on its invoice: Maersk's is its own coloured tile, Avianca's sits on white. */
+const BILL_MARK: Record<Way, { icon: string; tile: boolean }> = {
+  sea: { icon: "/maersk-favicon.png", tile: true },
+  air: { icon: aviancaIcon, tile: false },
+};
+
+/**
+ * The freight bill as a receipt from the carrier, printing out of the
+ * printer as it scrolls into view. The switch on the printer reprints it as a
+ * sea or an air invoice. Overcharges are called out in red; charges that need
+ * proof, in ink; anything in order stays quiet grey.
+ */
 function AuditCard({ c }: { c: Copy }) {
   const a = c.audit;
+  const reduced = Boolean(useReducedMotion());
+  const [way, setWay] = useState<Way>("sea");
+  // Only a switch reprints: on the way in, the scroll does the printing.
+  const [switched, setSwitched] = useState(false);
+  const slot = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: slot, offset: ["start 0.95", "start 0.3"] });
+  const feed = useTransform(scrollYProgress, [0, 1], ["-76%", "0%"]);
+  const pick = (w: Way) => {
+    if (w === way) return;
+    setWay(w);
+    setSwitched(true);
+  };
   return (
-    <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
-      <span className="type-h5">{a.title}</span>
-      <Stagger as="ul" className="mt-5 divide-y divide-gray-20 border-y border-gray-20" stagger={0.1} delay={0.2}>
-        {a.lines.map((l) => (
-          <StaggerItem as="li" key={l.label} y={8} className="flex items-center justify-between gap-4 py-3.5">
-            <span className="text-[0.9375rem] text-ink">{l.label}</span>
-            <StatusChip flag={!l.ok}>{l.status}</StatusChip>
-          </StaggerItem>
-        ))}
-      </Stagger>
-      {/* Who normally pays, under the sale terms: a cost that belongs to the other side of the sale. */}
-      <Reveal y={8} delay={0.8} className="mt-4 flex items-center justify-between gap-4 rounded-[1rem] bg-gray-5 px-4 py-3">
-        <span className="text-[0.9375rem] text-ink">{a.terms.label}</span>
-        <span className="shrink-0 rounded-full bg-sage-20 px-2.5 py-1 text-[0.8125rem] text-ink">{a.terms.status}</span>
-      </Reveal>
-      <p className="mt-5 text-[0.9375rem] text-gray-60">{a.foot}</p>
+    <div>
+      {/* The printer, with the switch between a sea and an air invoice */}
+      <div className="relative z-10 flex items-center justify-between gap-3 rounded-[1.25rem] bg-ink py-2 pl-4 pr-2 shadow-[0_24px_40px_-28px_rgb(7_7_7/0.7)]">
+        <span aria-hidden className="h-2 w-2 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.18)]" />
+        <div role="group" aria-label={a.switchLabel} className="flex gap-0.5 rounded-full bg-white/10 p-1">
+          {(["sea", "air"] as const).map((w) => (
+            <button
+              key={w}
+              type="button"
+              aria-pressed={way === w}
+              onClick={() => pick(w)}
+              className={cn(
+                "min-h-9 rounded-full px-4 text-[0.875rem] transition-colors duration-300",
+                way === w ? "bg-white text-ink" : "text-white/70 hover:text-white",
+              )}
+            >
+              {a.bills[w].way}
+            </button>
+          ))}
+        </div>
+        {/* The slot the paper comes out of */}
+        <span aria-hidden className="absolute inset-x-4 -bottom-px h-1.5 rounded-full bg-black" />
+      </div>
+
+      {/* Under the printer: the receipt feeds out as the page scrolls */}
+      {/* Wider than the printer, so the paper's shadow fades out before the edge. */}
+      <div ref={slot} className="relative -mx-5 -mb-8 overflow-hidden px-8 pb-8">
+        <motion.div style={reduced ? undefined : { y: feed }} className="grid">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={way}
+              initial={switched && !reduced ? { y: "-100%" } : false}
+              animate={{ y: "0%", opacity: 1 }}
+              exit={reduced ? { opacity: 0, transition: { duration: 0.2 } } : { y: 48, opacity: 0, rotate: 1.5, transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } }}
+              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+              className="drop-shadow-[0_16px_18px_rgb(7_7_7/0.14)] [grid-area:1/1]"
+            >
+              <PrintedBill way={way} c={c} />
+            </motion.div>
+          </AnimatePresence>
+        </motion.div>
+      </div>
     </div>
+  );
+}
+
+/** The receipt itself: the carrier's mark, what was billed and what Suply found, and a torn edge. */
+function PrintedBill({ way, c }: { way: Way; c: Copy }) {
+  const a = c.audit;
+  const bill = a.bills[way];
+  const mark = BILL_MARK[way];
+  return (
+    <div className="edge-zigzag bg-white px-5 pb-9 pt-6 sm:px-6">
+      <div className="flex flex-col items-center text-center">
+        <span
+          className={cn(
+            "flex h-11 w-11 items-center justify-center overflow-hidden rounded-[0.75rem]",
+            !mark.tile && "bg-white ring-1 ring-inset ring-gray-20",
+          )}
+        >
+          <img src={mark.icon} alt="" width={44} height={44} className={mark.tile ? "h-full w-full object-cover" : "h-7 w-7 object-contain"} />
+        </span>
+        <span className="type-h5 mt-3">{bill.title}</span>
+        <span className="mt-1 text-[0.875rem] text-gray-50">
+          {bill.carrier} · <Arrowed text={bill.route} className="h-[0.85em] w-[0.85em]" />
+        </span>
+      </div>
+      <ul className="mt-5 border-y border-dashed border-gray-30 py-2">
+        {bill.lines.map((l) => (
+          <li
+            key={l.label}
+            className={cn(
+              "-mx-2.5 flex items-center justify-between gap-4 rounded-[0.75rem] px-2.5 py-2.5",
+              l.tone === "over" && "bg-error-light",
+            )}
+          >
+            <span className={cn("text-[0.9375rem]", l.tone === "over" ? "font-medium text-error-deep" : "text-ink")}>{l.label}</span>
+            <ReceiptChip tone={l.tone as Tone}>{l.status}</ReceiptChip>
+          </li>
+        ))}
+      </ul>
+      {/* Who normally pays, under the sale terms: a cost that belongs to the other side of the sale. */}
+      <div className="flex items-center justify-between gap-4 border-b border-dashed border-gray-30 py-4">
+        <span className="text-[0.9375rem] text-ink">{bill.terms.label}</span>
+        <span className="shrink-0 rounded-full bg-sage-20 px-2.5 py-1 text-[0.8125rem] text-ink">{bill.terms.status}</span>
+      </div>
+      <p className="mt-4 text-center text-[0.875rem] text-gray-60">{a.foot}</p>
+    </div>
+  );
+}
+
+/** An overcharge in red, a charge to prove in ink, anything in order in quiet grey. */
+function ReceiptChip({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-2 rounded-full px-2.5 py-1 text-[0.8125rem]",
+        tone === "over" ? "bg-error-deep text-white" : tone === "flag" ? "bg-ink text-white" : "bg-gray-5 text-gray-60",
+      )}
+    >
+      {tone !== "ok" && <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", tone === "over" ? "bg-white" : "bg-signal")} />}
+      {children}
+    </span>
   );
 }
 
