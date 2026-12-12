@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, type ReactNode } from "react";
-import { animate, motion, useMotionValue, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { animate, motion, useMotionValue, useMotionValueEvent, useTransform, type MotionValue } from "framer-motion";
 import { SmartLink } from "@/components/site/primitives";
 import { EASE_EXPO } from "@/components/site/motion";
 import { cn } from "@/lib/utils";
-import { computeSavings, inputsFor, type Assumptions, type LeverId } from "@/savings/model";
-import { LOAD_NOUN } from "@/personalisation/commodities";
+import { inputsFor, type Assumptions } from "@/savings/model";
 import { capitalise, commodityLabel, commodityNoun } from "@/personalisation/labels";
 import type { PersonalView } from "@/personalisation/resolve";
 
 type Lang = "en" | "es";
+type Mode = "ocean" | "air";
 
 /** The carrier at the top of the receipt, as on the freight bill: an icon that is its own coloured tile, or one on white. */
 export interface ReceiptCarrier {
@@ -17,59 +17,94 @@ export interface ReceiptCarrier {
   fill?: boolean;
 }
 
-/** Where the savings were found, in the order the journey meets them. */
-const ORDER: LeverId[] = ["demurrage", "deductions", "claims", "audit", "carriers", "time"];
+export type ReceiptKind = "warning" | "fees" | "quality" | "claim" | "learn" | "rates";
+
+/** Something that happened on the journey, worded as the map pins it. */
+export interface ReceiptLine {
+  kind: ReceiptKind;
+  tag: string;
+}
+
+/** An overcharge in red, something Suply caught or acted on in ink, settled in sage, anything filed away in quiet grey. */
+type Tone = "over" | "flag" | "settled" | "ok";
+
+interface Finding {
+  /** How Suply saw it. */
+  how: string;
+  status: string;
+  tone: Tone;
+}
 
 const COPY = {
   en: {
-    title: "Savings found",
-    lines: (mode: "ocean" | "air"): Record<LeverId, string> => ({
-      demurrage: mode === "ocean" ? "Demurrage & detention" : "Storage & handling",
-      deductions: "Buyer deductions",
-      claims: "Cargo claims",
-      audit: "Freight overcharges",
-      carriers: "Rate negotiations",
-      time: "Team time",
+    title: "Journey report",
+    cargo: "Cargo value",
+    found: (mode: Mode, days: { billed: number; left: number }): Record<ReceiptKind, Finding> => ({
+      warning:
+        mode === "ocean"
+          ? { how: "Your team alerted with days still to act", status: "Caught at sea", tone: "flag" }
+          : { how: "Your team alerted before take-off", status: "Caught on the ground", tone: "flag" },
+      rates: { how: "Timed and put down to the carrier", status: "In the meeting pack", tone: "ok" },
+      fees: {
+        how: `Collected on day ${days.left}, so ${days.billed - days.left} ${days.billed - days.left === 1 ? "day" : "days"} too many`,
+        status: "Dispute ready",
+        tone: "over",
+      },
+      quality: { how: "Your buyer saw the same record, so the loss goes to the claim", status: "Settled on the record", tone: "settled" },
+      claim: { how: "Damage traced to the carrier's care", status: "Sent in time", tone: "flag" },
+      learn: { how: "Where, when and in whose hands it went wrong", status: "In the lane report", tone: "ok" },
     }),
-    volume: (n: string, loads: string) => `${n} ${loads} a year`,
-    total: "Total a year",
-    foot: (noun: string, mode: "ocean" | "air") => `A conservative estimate from typical values for ${noun} by ${mode === "ocean" ? "sea" : "air"}.`,
+    total: "To recover on this shipment",
+    totalSub: (mode: Mode) => (mode === "ocean" ? "Cargo claim and demurrage" : "Cargo claim and storage"),
+    foot: (noun: string, mode: Mode) => `Worked out with typical values for ${noun} by ${mode === "ocean" ? "sea" : "air"}.`,
     own: "Use your own numbers",
   },
   es: {
-    title: "Ahorros encontrados",
-    lines: (mode: "ocean" | "air"): Record<LeverId, string> => ({
-      demurrage: mode === "ocean" ? "Demoras y detenciones" : "Almacenaje y manipulación",
-      deductions: "Descuentos del comprador",
-      claims: "Reclamos de carga",
-      audit: "Sobrecargos de flete",
-      carriers: "Negociación de tarifas",
-      time: "Tiempo del equipo",
+    title: "Informe del trayecto",
+    cargo: "Valor de la carga",
+    found: (mode: Mode, days: { billed: number; left: number }): Record<ReceiptKind, Finding> => ({
+      warning:
+        mode === "ocean"
+          ? { how: "Su equipo recibió la alerta con días para actuar", status: "Detectado en el mar", tone: "flag" }
+          : { how: "Su equipo recibió la alerta antes del despegue", status: "Detectado en tierra", tone: "flag" },
+      rates: { how: "Medido y atribuido al transportista", status: "En el paquete para la reunión", tone: "ok" },
+      fees: {
+        how: `Retirado el día ${days.left}: ${days.billed - days.left} ${days.billed - days.left === 1 ? "día" : "días"} de más`,
+        status: "Disputa lista",
+        tone: "over",
+      },
+      quality: { how: "Su comprador vio el mismo registro, así que la pérdida va al reclamo", status: "Resuelto con el registro", tone: "settled" },
+      claim: { how: "Daño atribuido a la custodia del transportista", status: "Enviado a tiempo", tone: "flag" },
+      learn: { how: "Dónde, cuándo y en manos de quién falló", status: "En el informe de la ruta", tone: "ok" },
     }),
-    volume: (n: string, loads: string) => `${n} ${loads} al año`,
-    total: "Total al año",
-    foot: (noun: string, mode: "ocean" | "air") => `Una estimación conservadora con valores típicos de ${noun} por ${mode === "ocean" ? "mar" : "aire"}.`,
+    total: "Por recuperar en este envío",
+    totalSub: (mode: Mode) => (mode === "ocean" ? "Reclamo de carga y demoras" : "Reclamo de carga y almacenaje"),
+    foot: (noun: string, mode: Mode) => `Calculado con valores típicos de ${noun} por ${mode === "ocean" ? "mar" : "aire"}.`,
     own: "Use sus propias cifras",
   },
 } as const;
+
+/** The days the journey's own tag bills, and the day the cargo actually left. */
+const DAYS: Record<Mode, { billed: number; left: number }> = {
+  ocean: { billed: 6, left: 4 },
+  air: { billed: 3, left: 2 },
+};
 
 const money = (v: number, lang: Lang) => {
   const s = Math.round(v).toLocaleString("en-US");
   return `US$${lang === "es" ? s.replace(/,/g, ".") : s}`;
 };
-const count = (v: number, lang: Lang) => {
-  const s = Math.round(v).toLocaleString("en-US");
-  return lang === "es" ? s.replace(/,/g, ".") : s;
-};
 
 export interface JourneyReceiptProps {
   view: PersonalView;
-  mode: "ocean" | "air";
+  mode: Mode;
   /** The lane's two ends, as the journey names them. */
   from: string;
   to: string;
   carrier: ReceiptCarrier;
-  /** Loads a year and any figures the visitor changed: the same numbers as the calculator. */
+  /** What happened on the way, in the order it happened. */
+  lines: ReceiptLine[];
+  /** Any figures the visitor changed: the same numbers as the calculator. */
   savings: { shipments: number; assumptions?: Assumptions };
   /** The company's logo, on a tailored page. */
   mark?: ReactNode;
@@ -77,33 +112,43 @@ export interface JourneyReceiptProps {
   reduced: boolean;
   /** How far to tuck up under the journey panel, so the paper feeds out from right beneath the map (px). */
   tuck: number;
+  /** How far the journey panel has moved on since it unpinned (px), negative while it's pinned. */
+  released: MotionValue<number>;
 }
 
 /**
- * The end of the journey: a receipt of where Suply finds savings on this
- * kind of shipment, printing out from under the map as the page scrolls on.
- * It's worked out with the calculator's own conservative model, from the
- * visitor's cargo and mode (their own loads a year and figures, where they
- * gave them), with the carrier at the top as on the freight bill. The total
- * counts up once the receipt has printed.
+ * The end of the journey: a report of this one shipment, printing out from
+ * under the map as the page scrolls on. Each line is something that happened
+ * on the way, worded as the map pins it, with how Suply saw it and what came
+ * of it. Two of them carry money, the cargo claim and the overbilled port
+ * days, worked out from the calculator's own typical values for the
+ * visitor's cargo and mode (or their own figures, where they gave them); the
+ * rest are settled or filed for later. The total to recover counts up once
+ * the receipt has printed.
  */
-export function JourneyReceipt({ view, mode, from, to, carrier, savings, mark, lang, reduced, tuck }: JourneyReceiptProps) {
+export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, mark, lang, reduced, tuck, released }: JourneyReceiptProps) {
   const c = COPY[lang];
-  const result = useMemo(
-    () => computeSavings(inputsFor(view.commodity, view.mode, savings.shipments, savings.assumptions)),
+  const inputs = useMemo(
+    () => inputsFor(view.commodity, view.mode, savings.shipments, savings.assumptions),
     [view.commodity, view.mode, savings.shipments, savings.assumptions],
   );
-  const labels = c.lines(mode);
+  // The claim: the share of the cargo a claim is typically for. The port days: the typical charge when one is billed.
+  const amounts: Partial<Record<ReceiptKind, number>> = {
+    claim: Math.round(inputs.cargoValue * inputs.claimLossShare),
+    fees: Math.round(inputs.chargeAmount),
+  };
+  const total = (amounts.claim ?? 0) + (amounts.fees ?? 0);
+  const found = c.found(mode, DAYS[mode]);
   const who = view.company?.name ?? capitalise(commodityLabel(view, lang));
-  const volume = c.volume(count(savings.shipments, lang), LOAD_NOUN[mode].many[lang]);
 
-  // The paper feeds out of the slot as the slot rises up the screen.
-  const clipRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: fed } = useScroll({ target: clipRef, offset: ["start end", "start 0.25"] });
+  // The paper feeds out as the panel moves on, and is all back in the slot by the time the panel pins
+  // again on the way up. The slot shows only while it's against the panel.
+  const fed = useTransform(released, (v) => Math.max(0, Math.min(1, v / (0.62 * (typeof window === "undefined" ? 900 : window.innerHeight)))));
   const y = useTransform(fed, [0, 1], ["-100%", "0%"]);
+  const attached = useTransform(released, [-8, 0], [0, 1]);
 
   // Once it has printed, the total counts up; scrolling back up resets it for next time.
-  const shown = useMotionValue(reduced ? result.total : 0);
+  const shown = useMotionValue(reduced ? total : 0);
   const totalText = useTransform(shown, (v) => money(v, lang));
   const totalOpacity = useMotionValue(reduced ? 1 : 0);
   const counted = useRef(reduced);
@@ -114,7 +159,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, savings, mark, l
       counted.current = true;
       totalOpacity.set(1);
       run.current?.stop();
-      run.current = animate(shown, result.total, { duration: 1.4, ease: EASE_EXPO });
+      run.current = animate(shown, total, { duration: 1.4, ease: EASE_EXPO });
     } else if (v < 0.2 && counted.current) {
       counted.current = false;
       run.current?.stop();
@@ -122,13 +167,13 @@ export function JourneyReceipt({ view, mode, from, to, carrier, savings, mark, l
       totalOpacity.set(0);
     }
   });
-  // A different cargo, mode or volume reprints the figure.
+  // A different cargo or different figures reprint the total.
   useEffect(() => {
     if (reduced || counted.current) {
       run.current?.stop();
-      shown.set(result.total);
+      shown.set(total);
     }
-  }, [result.total, reduced, shown]);
+  }, [total, reduced, shown]);
 
   const paper = (
     <div className="edge-zigzag bg-white px-5 pb-10 pt-6 sm:px-7 sm:pt-7">
@@ -151,21 +196,50 @@ export function JourneyReceipt({ view, mode, from, to, carrier, savings, mark, l
           {mark}
           <span className="truncate text-ink">{who}</span>
         </span>
-        <span className="shrink-0">{volume}</span>
+        <span className="shrink-0">
+          {c.cargo} <span className="tabular-nums text-ink">{money(inputs.cargoValue, lang)}</span>
+        </span>
       </div>
       <ul className="mt-4 border-y border-dashed border-gray-30 py-2">
-        {ORDER.map((id) => (
-          <li key={id} className="flex items-baseline justify-between gap-4 py-2.5">
-            <span className="text-[0.9375rem] text-ink">{labels[id]}</span>
-            <span className="shrink-0 text-[0.9375rem] tabular-nums text-ink">{money(result.levers[id], lang)}</span>
-          </li>
-        ))}
+        {lines.map((l) => {
+          const f = found[l.kind];
+          const amount = amounts[l.kind];
+          const over = f.tone === "over";
+          return (
+            <li
+              key={l.kind}
+              className={cn("-mx-2.5 flex items-start justify-between gap-3 rounded-[0.75rem] px-2.5 py-3", over && "bg-error-light")}
+            >
+              <span className="min-w-0">
+                <span className={cn("block text-[0.9375rem] leading-snug", over ? "font-medium text-error-deep" : "text-ink")}>{l.tag}</span>
+                <span className={cn("mt-1 block text-[0.8125rem] leading-snug", over ? "text-error-deep/80" : "text-gray-60")}>{f.how}</span>
+                {/* On a phone the status sits under the line, so the words keep the width. */}
+                <Chip tone={f.tone} className="mt-2 sm:hidden">
+                  {f.status}
+                </Chip>
+              </span>
+              <span className="flex shrink-0 flex-col items-end gap-1.5">
+                {amount !== undefined && (
+                  <span className={cn("text-[0.9375rem] leading-snug tabular-nums", over ? "font-medium text-error-deep" : "text-ink")}>
+                    {money(amount, lang)}
+                  </span>
+                )}
+                <Chip tone={f.tone} className="hidden sm:inline-flex">
+                  {f.status}
+                </Chip>
+              </span>
+            </li>
+          );
+        })}
       </ul>
       <div className="flex items-end justify-between gap-4 border-b-2 border-ink pb-5 pt-6">
-        <span className="pb-1 text-[0.9375rem] text-ink">{c.total}</span>
+        <span className="pb-1">
+          <span className="block text-[0.9375rem] text-ink">{c.total}</span>
+          <span className="mt-0.5 block text-[0.8125rem] text-gray-60">{c.totalSub(mode)}</span>
+        </span>
         <motion.span
           style={{ opacity: totalOpacity }}
-          className="text-[2.25rem] leading-none tracking-[-0.03em] tabular-nums transition-opacity duration-500 sm:text-[2.75rem]"
+          className="shrink-0 text-[2.25rem] leading-none tracking-[-0.03em] tabular-nums transition-opacity duration-500 sm:text-[2.5rem]"
         >
           {totalText}
         </motion.span>
@@ -182,7 +256,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, savings, mark, l
   if (reduced) {
     return (
       <div className="container-x mt-8 flex justify-center">
-        <div className="w-full max-w-[27rem] drop-shadow-[0_16px_18px_rgb(7_7_7/0.12)]">{paper}</div>
+        <div className="w-full max-w-[28rem] drop-shadow-[0_16px_18px_rgb(7_7_7/0.12)]">{paper}</div>
       </div>
     );
   }
@@ -193,19 +267,40 @@ export function JourneyReceipt({ view, mode, from, to, carrier, savings, mark, l
       <div aria-hidden className="hidden shrink-0 lg:block lg:w-[27rem] xl:w-[31rem] 2xl:w-[33rem]" />
       <div className="flex min-w-0 flex-1 justify-center">
         {/* On a phone the paper sits a little inside the slot, which spans the panel's width. */}
-        <div className="w-full max-w-[27rem] px-3 sm:px-0">
+        <motion.div style={{ opacity: attached }} className="w-full max-w-[28rem] px-3 sm:px-0">
           {/* The printer's mouth, right under the map */}
           <div aria-hidden className="relative z-10 -mx-3 h-4 rounded-b-[1rem] bg-ink shadow-[0_10px_20px_-12px_rgb(7_7_7/0.6)]">
             <span className="absolute inset-x-4 bottom-1 h-1 rounded-full bg-black" />
           </div>
           {/* Wider than the paper, so its shadow fades out before the edge */}
-          <div ref={clipRef} className="relative -mx-3 overflow-hidden px-3 pb-10 sm:-mx-6 sm:px-6">
+          <div className="relative -mx-3 overflow-hidden px-3 pb-10 sm:-mx-6 sm:px-6">
             <motion.div style={{ y }} className="drop-shadow-[0_16px_18px_rgb(7_7_7/0.14)]">
               {paper}
             </motion.div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
+  );
+}
+
+/** As on the freight bill: a status with a dot where it needs action, quiet where it doesn't. */
+function Chip({ tone, className, children }: { tone: Tone; className?: string; children: ReactNode }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.8125rem]",
+        className,
+        tone === "over" && "bg-error-deep text-white",
+        tone === "flag" && "bg-ink text-white",
+        tone === "settled" && "bg-sage-20 text-ink",
+        tone === "ok" && "bg-gray-5 text-gray-60",
+      )}
+    >
+      {(tone === "over" || tone === "flag") && (
+        <span aria-hidden className={cn("h-1.5 w-1.5 rounded-full", tone === "over" ? "bg-white" : "bg-signal")} />
+      )}
+      {children}
+    </span>
   );
 }
