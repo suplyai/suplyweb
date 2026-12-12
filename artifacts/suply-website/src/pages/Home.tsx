@@ -237,12 +237,13 @@ function HomeContent() {
       <HomeHelmet />
 
       {/* Hero: the website field is the one action. The frame fits the first screen with a gap below,
-          so it reads as a container with all four corners showing. */}
-      <section className="p-2 sm:p-3 md:px-4 md:pb-6 md:pt-4">
+          so it reads as a container with all four corners showing. It starts right at the header's
+          bottom edge, so the white band above it is the header itself, with the logo and menu centred in it. */}
+      <section className="px-2 pb-2 sm:px-3 sm:pb-3 md:px-4 md:pb-6">
         <HeroMedia
           images={heroImages}
           alt=""
-          className="min-h-[calc(100svh-var(--header-h)-1rem)] sm:min-h-[calc(100svh-var(--header-h)-1.5rem)] md:min-h-[calc(100svh-var(--header-h)-2.5rem)]"
+          className="min-h-[calc(100svh-var(--header-h)-0.5rem)] sm:min-h-[calc(100svh-var(--header-h)-0.75rem)] md:min-h-[calc(100svh-var(--header-h)-1.5rem)]"
           contentClassName="lg:col-span-9"
         >
           <SplitReveal

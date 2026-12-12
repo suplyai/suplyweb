@@ -172,8 +172,15 @@
   --suply-peach: 25 100% 91%;
   --suply-cream: 47 100% 92%;
 
-  /* Height of the sticky header, for scroll offsets and sticky panels. */
-  --header-h: 4.5rem;
+  /* Height of the sticky header, for scroll offsets and sticky panels: a touch
+     shorter on phones and tablets, where the bar holds only the logo and menu. */
+  --header-h: 4rem;
+}
+
+@media (min-width: 992px) {
+  :root {
+    --header-h: 4.5rem;
+  }
 }
 
 @layer base {
