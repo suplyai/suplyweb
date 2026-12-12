@@ -38,6 +38,7 @@ import { CountUp, EASE, EASE_EXPO, Reveal, ScrollFill, SplitReveal, Stagger, Sta
 import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { PinnedSteps } from "@/components/explainers/PinnedSteps";
 import { OldWayNewWay } from "./OldWayNewWay";
+import { IdentifierArt } from "./IdentifierArt";
 import { VoyageMap } from "@/components/explainers/VoyageMap";
 import { WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
 
@@ -49,6 +50,8 @@ interface CargoSpec {
   mode: "air" | "ocean";
   modeLabel: string;
   temp: string;
+  /** Relative humidity the cargo keeps best at. */
+  rh: string;
   spike: string;
   sustained: string;
   risk: string;
@@ -61,6 +64,7 @@ const CARGO_SPECS_EN: Record<NonNullable<CargoType>, CargoSpec> = {
     mode: "air",
     modeLabel: "By air",
     temp: "1°C - 3°C",
+    rh: "90–95% RH",
     spike: "45-min spike tolerance",
     sustained: "2-hour material deviation",
     risk: "Heat shortens vase life",
@@ -71,6 +75,7 @@ const CARGO_SPECS_EN: Record<NonNullable<CargoType>, CargoSpec> = {
     mode: "air",
     modeLabel: "By air",
     temp: "0°C - 2°C",
+    rh: "90–95% RH",
     spike: "30-min spike tolerance",
     sustained: "2-hour material deviation",
     risk: "Respiration heat risk",
@@ -81,6 +86,7 @@ const CARGO_SPECS_EN: Record<NonNullable<CargoType>, CargoSpec> = {
     mode: "ocean",
     modeLabel: "By ocean",
     temp: "4°C - 6°C",
+    rh: "85–90% RH",
     spike: "1-hour spike tolerance",
     sustained: "4-hour material deviation",
     risk: "Chilling injury risk",
@@ -94,6 +100,7 @@ const CARGO_SPECS_ES: Record<NonNullable<CargoType>, CargoSpec> = {
     mode: "air",
     modeLabel: "Por aire",
     temp: "1°C - 3°C",
+    rh: "90–95 % HR",
     spike: "Tolerancia a picos de 45 min",
     sustained: "Desviación material de 2 horas",
     risk: "El calor acorta su vida en florero",
@@ -104,6 +111,7 @@ const CARGO_SPECS_ES: Record<NonNullable<CargoType>, CargoSpec> = {
     mode: "air",
     modeLabel: "Por aire",
     temp: "0°C - 2°C",
+    rh: "90–95 % HR",
     spike: "Tolerancia a picos de 30 min",
     sustained: "Desviación material de 2 horas",
     risk: "Riesgo de calor por respiración",
@@ -114,6 +122,7 @@ const CARGO_SPECS_ES: Record<NonNullable<CargoType>, CargoSpec> = {
     mode: "ocean",
     modeLabel: "Por mar",
     temp: "4°C - 6°C",
+    rh: "85–90 % HR",
     spike: "Tolerancia a picos de 1 hora",
     sustained: "Desviación material de 4 horas",
     risk: "Riesgo de daño por frío",
@@ -849,7 +858,7 @@ export default function HowItWorksPage() {
 
   const identifiers = [
     {
-      title: isAir ? L("Airway bill", "Guía aérea") : L("Container number", "Número de contenedor"),
+      title: isAir ? L("Air waybill", "Guía aérea") : L("Container number", "Número de contenedor"),
       body: isAir
         ? L("Resolves to flight numbers and airport-to-airport tracking.", "Se resuelve en números de vuelo y tracking de aeropuerto a aeropuerto.")
         : L("Resolves to carrier milestones and deep-sea AIS tracking.", "Se resuelve en hitos del transportista y tracking AIS de alta mar."),
@@ -1076,6 +1085,9 @@ export default function HowItWorksPage() {
         },
       ];
 
+  const artCommodity: NonNullable<CargoType> = cargo ?? "avocados";
+  const artSpec = CARGO_SPECS[artCommodity];
+
   const ModeIcon = isAir ? Plane : Ship;
   const chapterIndex = activeScene - FIRST_CHAPTER;
 
@@ -1264,7 +1276,7 @@ export default function HowItWorksPage() {
             intro={
               isAir
                 ? L(
-                    "Airway bill, Suply ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
+                    "Air waybill, Suply ID, commodity type. That is everything we need from you. No integration, no data feed, no IT project.",
                     "Guía aérea, ID de Suply, tipo de producto. Eso es todo lo que necesitamos de usted. Sin integraciones, sin feeds de datos, sin proyectos de IT."
                   )
                 : L(
@@ -1282,58 +1294,71 @@ export default function HowItWorksPage() {
                   <StepList steps={identifiers} active={active} pinned={pinned} goTo={goToStep} />
                 </div>
                 <div className="lg:col-span-7">
-                  <MediaFrame innerClassName="h-[34rem] md:h-[36rem] lg:h-[min(38rem,72vh)]">
-                    <AnimatePresence initial={false}>
-                      <motion.img
-                        key={isAir ? "air" : "ocean"}
-                        src={isAir ? PHOTO.air : PHOTO.ocean}
-                        alt=""
-                        loading="lazy"
-                        className="absolute inset-0 h-full w-full object-cover"
-                        initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 1.06 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: reduced ? 0 : 1.1, ease: EASE_EXPO }}
-                      />
-                    </AnimatePresence>
-                    <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-ink/35 via-ink/0 to-ink/85" />
-                    <ul className="absolute left-3 top-3 flex flex-col items-start gap-2 md:left-6 md:top-6">
-                      {identifiers.map((idf, i) => {
-                        const state = i < active ? "done" : i === active ? "active" : "todo";
-                        return (
-                          <li
-                            key={i}
-                            className={cn(
-                              "flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-[0.875rem] transition-[background-color,color,box-shadow] duration-500",
-                              state === "todo" ? "glass text-white/80" : "bg-white text-ink shadow-[0_12px_30px_-16px_rgba(7,7,7,0.6)]",
-                            )}
-                          >
-                            <span
-                              aria-hidden
+                  {pinned ? (
+                    // Wide screens: one frame, the drawing for the step in view, the three steps along its top.
+                    <MediaFrame innerClassName="flex h-[min(40rem,78vh)] flex-col bg-white">
+                      <ul className="flex flex-wrap gap-2 p-5 md:p-6">
+                        {identifiers.map((idf, i) => {
+                          const state = i < active ? "done" : i === active ? "active" : "todo";
+                          return (
+                            <li
+                              key={i}
                               className={cn(
-                                "mono flex h-7 w-7 items-center justify-center rounded-full text-[0.6875rem] transition-colors duration-500",
-                                state === "done" ? "bg-ink text-signal" : state === "active" ? "bg-signal text-ink" : "bg-white/15 text-white",
+                                "flex items-center gap-2.5 rounded-full py-1.5 pl-1.5 pr-4 text-[0.875rem] transition-[background-color,color,box-shadow] duration-500",
+                                state === "todo" ? "bg-gray-5 text-gray-60" : "bg-white text-ink shadow-[0_12px_30px_-16px_rgba(7,7,7,0.45)] ring-1 ring-gray-10",
                               )}
                             >
-                              {state === "done" ? <CheckIcon className="h-3 w-3" /> : i + 1}
-                            </span>
-                            {idf.title}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                    <div
-                      className={cn(
-                        "absolute inset-x-3 bottom-3 rounded-[1.25rem] border border-white/10 bg-ink/70 p-5 text-white backdrop-blur-xl transition-opacity duration-700 md:inset-x-6 md:bottom-6 md:p-6",
-                        active >= 2 ? "opacity-100" : "opacity-60",
-                      )}
-                    >
-                      <p className="text-[0.9375rem] text-white/75">
-                        {L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}
-                      </p>
-                      <Chips key={isAir ? "air" : "ocean"} items={reconstructed} dark className="mt-4" />
+                              <span
+                                aria-hidden
+                                className={cn(
+                                  "mono flex h-7 w-7 items-center justify-center rounded-full text-[0.6875rem] transition-colors duration-500",
+                                  state === "done" ? "bg-ink text-signal" : state === "active" ? "bg-signal text-ink" : "bg-white text-gray-60",
+                                )}
+                              >
+                                {state === "done" ? <CheckIcon className="h-3 w-3" /> : i + 1}
+                              </span>
+                              {idf.title}
+                            </li>
+                          );
+                        })}
+                      </ul>
+                      <div className="relative min-h-0 flex-1">
+                        <AnimatePresence initial={false}>
+                          <motion.div
+                            key={`${active}-${artCommodity}-${isAir ? "air" : "ocean"}`}
+                            initial={reduced ? { opacity: 0 } : { opacity: 0, y: 24 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={reduced ? { opacity: 0 } : { opacity: 0, y: -16 }}
+                            transition={{ duration: reduced ? 0 : 0.7, ease: EASE_EXPO }}
+                            className="absolute inset-0 px-6 py-2 md:px-10"
+                          >
+                            <IdentifierArt step={active} air={isAir} commodity={artCommodity} spec={artSpec} lang={lang} />
+                          </motion.div>
+                        </AnimatePresence>
+                      </div>
+                      <div className="m-3 rounded-[1.25rem] bg-ink p-5 text-white md:m-4 md:p-6">
+                        <p className="text-[0.9375rem] text-white/75">
+                          {L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}
+                        </p>
+                        <Chips key={isAir ? "air" : "ocean"} items={reconstructed} dark className="mt-4" />
+                      </div>
+                    </MediaFrame>
+                  ) : (
+                    // Elsewhere: each identifier drawn on its own card, then what Suply rebuilds from them.
+                    <div className="grid gap-3">
+                      {identifiers.map((idf, i) => (
+                        <Reveal key={i} delay={i * 0.06} className="rounded-[1.5rem] bg-white px-4 py-5 sm:h-[20rem] sm:px-8">
+                          <IdentifierArt step={i} air={isAir} commodity={artCommodity} spec={artSpec} lang={lang} />
+                        </Reveal>
+                      ))}
+                      <Reveal className="rounded-[1.5rem] bg-ink p-5 text-white md:p-6">
+                        <p className="text-[0.9375rem] text-white/75">
+                          {L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}
+                        </p>
+                        <Chips key={isAir ? "air" : "ocean"} items={reconstructed} dark className="mt-4" />
+                      </Reveal>
                     </div>
-                  </MediaFrame>
+                  )}
                 </div>
               </div>
             </div>
