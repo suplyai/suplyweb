@@ -43,9 +43,18 @@ export function PinnedSteps({
     if (!el || !host) return;
     const measure = () => host.style.setProperty("--stage-h", `${el.offsetHeight}px`);
     measure();
-    const ro = new ResizeObserver(measure);
+    // Write on the next frame, not inside the observer: a resize that changes layout within the
+    // callback makes the browser report "ResizeObserver loop completed with undelivered notifications".
+    let frame = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    });
     ro.observe(el);
-    return () => ro.disconnect();
+    return () => {
+      cancelAnimationFrame(frame);
+      ro.disconnect();
+    };
   }, []);
   const [scrolled, setScrolled] = useState(0);
   const { scrollYProgress } = useScroll({ target: track, offset: ["start start", "end end"] });
