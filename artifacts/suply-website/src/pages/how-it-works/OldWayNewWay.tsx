@@ -3,15 +3,20 @@
  * Suply makes of the same readings as the visitor scrolls. First the old way
  * weighs in: the sheet greys over while a selection hunts down it, a caption
  * says what the hours go on, and carrier websites pile up on top. Then the
- * clutter clears, a scan line sweeps the grey away, the readings that matter
- * light up, and the new way opens: the shipment's route draws in behind, and
- * the four readings that matter become what they're worth and what to do next. A switch above the stage says which way is
- * on screen, and moves across as the change happens. The stage is pinned while
- * it plays; with reduced motion it shows the end state, and the switch flips
- * between the two.
+ * clutter clears, a scan line sweeps the grey away and the readings that
+ * matter light up. They pull together into one bright line, which shoots to
+ * Balboa on the shipment's route, where it happened, and the new way bursts
+ * open from there: the four outcomes those readings became, each lit in turn
+ * as the visitor scrolls, the total to recover building as the money ones
+ * come up. A switch above the stage says which way is on screen, and moves
+ * across as the change happens. The stage is pinned while it plays; with
+ * reduced motion it shows the end state, and the switch flips between the two.
  */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
+  easeIn,
+  easeInOut,
+  easeOut,
   motion,
   useMotionValue,
   useMotionValueEvent,
@@ -37,6 +42,7 @@ const READINGS: Array<[number, number]> = [
   [0.8, 91.1], [0.9, 90.0], [1.2, 88.5], [1.2, 88.9], [1.4, 89.9], [1.2, 90.2], [0.9, 91.3], [1.0, 92.5],
 ];
 const SPIKE: [number, number] = [20, 26];
+const CLAIM = 18400;
 const TOTAL = 20550;
 
 function stamp(i: number): [string, string] {
@@ -157,31 +163,44 @@ const money = (v: number, lang: Lang) => {
  * Where each part of the story plays, as a share of the pinned scroll. The old
  * way builds (the sheet greys, the hours caption, carrier sites piling up),
  * then clears; the switch turns, a scan line sweeps the sheet, the readings
- * that matter light up and the rest fall away, and the new way opens in a
- * flash of light with what they're worth.
+ * that matter light up and the rest fall away. Those readings become a bar,
+ * then a line, then a point of light that flies to Balboa on the map; the new
+ * way bursts open from there, and each outcome takes the spotlight in turn.
  */
 const T = {
-  drift: [0, 0.3],
-  hunt: [0.02, 0.27],
-  dim: [0, 0.26],
-  hours: [0.03, 0.08],
-  site: (i: number) => [0.09 + i * 0.035, 0.13 + i * 0.035] as const,
-  then: [0.13, 0.17],
-  clear: [0.27, 0.31],
-  flip: [0.29, 0.34],
-  sweep: [0.31, 0.39],
-  spot: [0.35, 0.4],
-  isolate: [0.4, 0.45],
-  fade: [0.45, 0.5],
-  bloom: [0.46, 0.56],
-  wash: [0.47, 0.54],
-  route: [0.5, 0.76],
-  head: [0.52, 0.62],
-  card: (i: number) => [0.55 + i * 0.05, 0.67 + i * 0.05] as const,
-  count: [0.58, 0.84],
+  drift: [0, 0.23],
+  hunt: [0.015, 0.205],
+  dim: [0, 0.2],
+  hours: [0.023, 0.06],
+  site: (i: number) => [0.068 + i * 0.027, 0.099 + i * 0.027] as const,
+  then: [0.099, 0.13],
+  clear: [0.205, 0.236],
+  flip: [0.22, 0.258],
+  sweep: [0.236, 0.296],
+  spot: [0.266, 0.304],
+  isolate: [0.304, 0.342],
+  take: [0.345, 0.355],
+  squash: [0.355, 0.38],
+  wash: [0.355, 0.405],
+  shrink: [0.38, 0.4],
+  travel: [0.383, 0.42],
+  land: [0.418, 0.428],
+  ring: [0.418, 0.47],
+  bloom: [0.418, 0.49],
+  route: [0.43, 0.6],
+  head: [0.44, 0.51],
+  card: (i: number) => [0.48 + i * 0.025, 0.54 + i * 0.025] as const,
+  focus: (i: number) => [0.63 + i * 0.072, 0.702 + i * 0.072] as const,
 } as const;
+/** How long one outcome's spotlight takes to hand over to the next. */
+const EDGE = 0.012;
+const FOCUS_ON = T.focus(0)[0];
+const FOCUS_OFF = T.focus(3)[1];
 /** Where each side of the switch takes the story. */
-const REST = [0.21, 0.92] as const;
+const REST = [0.16, 0.97] as const;
+/** The bar the readings that matter become: as a line, then as the point that lands on Balboa (px). */
+const LINE = 6;
+const DOT = 14;
 
 export function OldWayNewWay({ lang }: { lang: Lang }) {
   const reduced = useReducedMotion();
@@ -218,7 +237,7 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div ref={ref} className="container-wide relative mt-14 h-[320vh] md:mt-20">
+    <div ref={ref} className="container-wide relative mt-14 h-[420vh] md:mt-20">
       <p className="sr-only">{c.summary}</p>
       <motion.div
         style={{ scale: grow }}
@@ -312,21 +331,110 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
   const chrome = useTransform(progress, [...T.isolate], [1, 0]);
   const spikeBg = useTransform(progress, [...T.spot], ["rgba(7,7,7,0)", "rgba(7,7,7,1)"]);
   const spikeInk = useTransform(progress, [...T.spot], ["#070707", "#45ed7d"]);
-  const sheetOpacity = useTransform(progress, [...T.fade], [1, 0]);
-  const sheetScale = useTransform(progress, [...T.fade], [1, 0.88]);
+  const sheetOpacity = useTransform(progress, [...T.take], [1, 0]);
   const wash = useTransform(progress, [...T.wash], [0, 1]);
-  // Light floods in as the new way opens.
-  const bloomScale = useTransform(progress, [...T.bloom], [0.3, 3]);
-  const bloomOpacity = useTransform(progress, [T.bloom[0], T.bloom[0] + 0.035, T.bloom[1]], [0, 1, 0]);
+
+  // Where the lit readings sit once the sheet has drifted, and where Balboa sits on the map, in the stage's own pixels.
+  const stageRef = useRef<HTMLDivElement>(null);
+  const viewRef = useRef<HTMLDivElement>(null);
+  const driftRef = useRef<HTMLDivElement>(null);
+  const spikeRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<HTMLDivElement>(null);
+  const balboaRef = useRef<HTMLSpanElement>(null);
+  const fromX = useMotionValue(0);
+  const fromY = useMotionValue(0);
+  const fromW = useMotionValue(0);
+  const fromH = useMotionValue(0);
+  const toX = useMotionValue(0);
+  const toY = useMotionValue(0);
+  const measure = useCallback(() => {
+    const stage = stageRef.current;
+    const view = viewRef.current;
+    const sheet = driftRef.current;
+    const spike = spikeRef.current;
+    const balboa = balboaRef.current;
+    if (!stage || !view || !sheet || !spike || !balboa) return;
+    // Offsets ignore transforms; the sheet ends its drift 20% of its height up.
+    fromX.set(view.offsetLeft + sheet.offsetLeft + spike.offsetLeft);
+    fromY.set(view.offsetTop + sheet.offsetTop + spike.offsetTop - 0.2 * sheet.offsetHeight);
+    fromW.set(spike.offsetWidth);
+    fromH.set(spike.offsetHeight);
+    // The stage may be scaled as it arrives, so measure the map in screen pixels and scale back.
+    const box = stage.getBoundingClientRect();
+    const k = box.width / stage.offsetWidth || 1;
+    const at = balboa.getBoundingClientRect();
+    toX.set((at.left - box.left) / k);
+    toY.set((at.top - box.top) / k);
+  }, [fromX, fromY, fromW, fromH, toX, toY]);
+  useEffect(() => {
+    let frame = 0;
+    const later = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(measure);
+    };
+    later();
+    const observer = new ResizeObserver(later);
+    [stageRef.current, mapRef.current, spikeRef.current].forEach((el) => el && observer.observe(el));
+    window.addEventListener("load", later);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("load", later);
+    };
+  }, [measure]);
+  // Early measurements can be off while the page settles, so measure again each time the story comes up to the change.
+  const armed = useRef(true);
+  useMotionValueEvent(progress, "change", (v) => {
+    const near = v >= T.spot[0] && v <= T.land[1];
+    if (near && armed.current) measure();
+    armed.current = !near;
+  });
+
+  // The lit readings become one bar, the bar a bright line, and the line a point of light that arcs over to Balboa.
+  const squash = useTransform(progress, [...T.squash], [0, 1], { ease: easeInOut });
+  const shrink = useTransform(progress, [...T.shrink], [0, 1], { ease: easeIn });
+  const travel = useTransform(progress, [...T.travel], [0, 1], { ease: easeInOut });
+  const pulseW = useTransform([fromW, shrink], ([w, k]: number[]) => w + (DOT - w) * k);
+  const pulseH = useTransform([fromH, squash, shrink], ([h, q, k]: number[]) => {
+    const line = h + (LINE - h) * q;
+    return line + (DOT - line) * k;
+  });
+  const pulseX = useTransform([fromX, fromW, toX, travel, pulseW], ([x, w, tx, t, pw]: number[]) => {
+    const sx = x + w / 2;
+    return sx + (tx - sx) * t - pw / 2;
+  });
+  const pulseY = useTransform([fromX, fromY, fromW, fromH, toX, toY, travel, pulseH], ([x, y, w, h, tx, ty, t, ph]: number[]) => {
+    const sx = x + w / 2;
+    const sy = y + h / 2;
+    const arc = Math.min(140, Math.hypot(tx - sx, ty - sy) * 0.35);
+    return sy + (ty - sy) * t - Math.sin(Math.PI * t) * arc - ph / 2;
+  });
+  const pulseOpacity = useTransform(progress, [T.take[0], T.take[1], T.land[0], T.land[1]], [0, 1, 1, 0]);
+  const pulseBg = useTransform(progress, [T.squash[0], T.squash[0] + 0.012], ["#070707", "#45ed7d"]);
+  const pulseGlow = useTransform(squash, (q) => `0 0 ${28 * q}px ${8 * q}px rgba(69,237,125,${0.6 * q})`);
+  const pulseRadius = useTransform(squash, (q) => q * 999);
+  // Where it lands, a ring of light runs out and the new way floods in from there.
+  const ringR = useTransform(progress, [...T.ring], [DOT / 2, 760], { ease: easeOut });
+  const ringOpacity = useTransform(progress, [T.ring[0], T.ring[0] + 0.006, T.ring[1]], [0, 1, 0]);
+  const ringX = useTransform([toX, ringR], ([x, r]: number[]) => x - r);
+  const ringY = useTransform([toY, ringR], ([y, r]: number[]) => y - r);
+  const ringSize = useTransform(ringR, (r) => r * 2);
+  const bloomScale = useTransform(progress, [...T.bloom], [0.04, 3], { ease: easeOut });
+  const bloomOpacity = useTransform(progress, [T.bloom[0], T.bloom[0] + 0.02, T.bloom[1]], [0, 1, 0]);
+
   const headOpacity = useTransform(progress, [...T.head], [0, 1]);
   const headY = useTransform(progress, [...T.head], [24, 0]);
-  const total = useTransform(progress, [...T.count], [0, TOTAL]);
+  // The total arrives with the cargo claim, and steps up again with the port charges.
+  const claimAt = T.focus(1)[0];
+  const chargesAt = T.focus(2)[0];
+  const totalOpacity = useTransform(progress, [claimAt - EDGE, claimAt + EDGE], [0, 1]);
+  const total = useTransform(progress, [claimAt, claimAt + 0.025, chargesAt, chargesAt + 0.025], [0, CLAIM, CLAIM, TOTAL]);
   const totalText = useTransform(total, (v) => money(v, lang));
 
   return (
-    <div className="relative h-full overflow-hidden bg-white">
+    <div ref={stageRef} className="relative h-full overflow-hidden bg-white">
       {/* The old way: a logger export, every reading in a cell. */}
-      <motion.div style={{ opacity: sheetOpacity, scale: sheetScale }} className="absolute inset-0 flex origin-center flex-col font-mono">
+      <motion.div style={{ opacity: sheetOpacity }} className="absolute inset-0 flex flex-col font-mono">
         <motion.div style={{ opacity: chrome }} className="flex h-11 shrink-0 items-center gap-3 border-b border-gray-20 bg-gray-5 px-4">
           <span className="flex gap-1.5" aria-hidden="true">
             <span className="h-2.5 w-2.5 rounded-full bg-gray-30" />
@@ -336,19 +444,28 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
           <span className="truncate text-[0.8125rem] text-gray-60">{c.file}</span>
           <span className="ml-auto hidden font-sans text-[0.875rem] text-gray-50 sm:inline">{c.question}</span>
         </motion.div>
-        <div className="relative min-h-0 flex-1 overflow-hidden">
-          <motion.div style={{ y: drift }} className="relative text-[0.75rem] tabular-nums sm:text-[0.8125rem]">
+        <div ref={viewRef} className="relative min-h-0 flex-1 overflow-hidden">
+          <motion.div ref={driftRef} style={{ y: drift }} className="relative text-[0.75rem] tabular-nums sm:text-[0.8125rem]">
             <Row cells={["", "A", "B", "C", "D", "E", "F", "G"]} head style={{ opacity: others }} />
             <Row cells={["1", ...c.cols, "", "", ""]} bold style={{ opacity: others }} />
-            {READINGS.map(([t, h], i) => {
-              const spike = i >= SPIKE[0] && i <= SPIKE[1];
-              return (
-                <Row
-                  key={i}
-                  cells={[String(i + 2), ...stamp(i), num(t, lang), num(h, lang), "", "", ""]}
-                  style={spike ? { backgroundColor: spikeBg, color: spikeInk } : { opacity: others }}
-                />
-              );
+            {READINGS.slice(0, SPIKE[0]).map(([t, h], i) => (
+              <Row key={i} cells={[String(i + 2), ...stamp(i), num(t, lang), num(h, lang), "", "", ""]} style={{ opacity: others }} />
+            ))}
+            <div ref={spikeRef}>
+              {READINGS.slice(SPIKE[0], SPIKE[1] + 1).map(([t, h], k) => {
+                const i = SPIKE[0] + k;
+                return (
+                  <Row
+                    key={i}
+                    cells={[String(i + 2), ...stamp(i), num(t, lang), num(h, lang), "", "", ""]}
+                    style={{ backgroundColor: spikeBg, color: spikeInk }}
+                  />
+                );
+              })}
+            </div>
+            {READINGS.slice(SPIKE[1] + 1).map(([t, h], k) => {
+              const i = SPIKE[1] + 1 + k;
+              return <Row key={i} cells={[String(i + 2), ...stamp(i), num(t, lang), num(h, lang), "", "", ""]} style={{ opacity: others }} />;
             })}
             <motion.span
               style={{ top: huntTop, opacity: huntOpacity }}
@@ -379,12 +496,12 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
 
       {/* The new way: the route behind, and the readings that matter turned into money and next steps. */}
       <motion.div style={{ opacity: wash }} className="absolute inset-0 bg-gray-5" />
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+      <motion.div style={{ x: toX, y: toY }} className="pointer-events-none absolute left-0 top-0 h-0 w-0">
         <motion.div
           style={{ scale: bloomScale, opacity: bloomOpacity }}
-          className="aspect-square w-[min(48rem,120%)] shrink-0 rounded-full bg-[radial-gradient(circle,#ffffff_0%,#ffffff_36%,rgba(236,250,241,0.7)_52%,rgba(255,255,255,0)_70%)]"
+          className="absolute -left-[20rem] -top-[20rem] h-[40rem] w-[40rem] rounded-full bg-[radial-gradient(circle,#ffffff_0%,#ffffff_36%,rgba(236,250,241,0.7)_52%,rgba(255,255,255,0)_70%)]"
         />
-      </div>
+      </motion.div>
       <div className="absolute inset-0 flex flex-col gap-3 p-4 sm:gap-5 sm:p-8 lg:gap-6 lg:px-12 lg:py-10">
         <div className="relative flex min-h-0 flex-1 flex-col">
           <motion.div style={{ opacity: headOpacity, y: headY }} className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-2">
@@ -394,17 +511,18 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
               </p>
               <p className="mt-1 text-[1.25rem] font-medium leading-tight tracking-[-0.02em] sm:text-[1.5rem] lg:text-[1.75rem]">{c.answer}</p>
             </div>
-            <p className="sm:text-right">
+            <motion.p style={{ opacity: totalOpacity }} className="sm:text-right">
               <motion.span className="block text-[1.75rem] leading-none tracking-[-0.03em] tabular-nums sm:text-[2.5rem] lg:text-[3.25rem]">{totalText}</motion.span>
               <span className="mt-1.5 block text-[0.8125rem] text-gray-60 lg:mt-2 lg:text-[0.9375rem]">{c.toRecover}</span>
-            </p>
+            </motion.p>
           </motion.div>
           {/* Under the heading on narrow stages; behind it, between the heading and the total, on wide ones. */}
           <motion.div
+            ref={mapRef}
             style={{ opacity: wash }}
             className="relative flex min-h-0 flex-1 items-center justify-center [container-type:size] lg:absolute lg:inset-0"
           >
-            <RouteMap p={progress} ports={c.ports} />
+            <RouteMap p={progress} ports={c.ports} stopRef={balboaRef} />
           </motion.div>
         </div>
         <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4 lg:gap-y-0">
@@ -412,6 +530,18 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
             <OutcomeCard key={card.label} card={card} index={i} p={progress} />
           ))}
         </div>
+      </div>
+
+      {/* The readings that matter, on their way to where it happened. */}
+      <div className="pointer-events-none absolute inset-0 z-10">
+        <motion.span
+          style={{ x: ringX, y: ringY, width: ringSize, height: ringSize, opacity: ringOpacity }}
+          className="absolute left-0 top-0 rounded-full border-2 border-signal shadow-[0_0_30px_rgba(69,237,125,0.45),inset_0_0_30px_rgba(69,237,125,0.3)]"
+        />
+        <motion.span
+          style={{ x: pulseX, y: pulseY, width: pulseW, height: pulseH, opacity: pulseOpacity, backgroundColor: pulseBg, boxShadow: pulseGlow, borderRadius: pulseRadius }}
+          className="absolute left-0 top-0"
+        />
       </div>
     </div>
   );
@@ -541,7 +671,7 @@ const PORT_LABEL = ["translate(0.7rem, -50%)", "translate(calc(-100% - 0.7rem), 
  * and the shipment travels it as the story turns. The dots run on past the
  * route's box to fill the stage.
  */
-function RouteMap({ p, ports }: { p: MotionValue<number>; ports: readonly string[] }) {
+function RouteMap({ p, ports, stopRef }: { p: MotionValue<number>; ports: readonly string[]; stopRef?: React.Ref<HTMLSpanElement> }) {
   const [dots, setDots] = useState("");
   useEffect(() => setDots(landDots()), []);
   const route = VOYAGES.ocean;
@@ -568,7 +698,7 @@ function RouteMap({ p, ports }: { p: MotionValue<number>; ports: readonly string
         <motion.path d={route.d} fill="none" stroke="#070707" strokeWidth={0.34} strokeLinecap="round" strokeLinejoin="round" style={{ pathLength: drawn }} />
       </svg>
       {route.stops.map((stop, i) => (
-        <span key={i} className="absolute" style={{ left: mapX(stop.x), top: mapY(stop.y) }}>
+        <span key={i} ref={i === 1 ? stopRef : undefined} className="absolute" style={{ left: mapX(stop.x), top: mapY(stop.y) }}>
           {i === 1 ? (
             <>
               <span className="absolute -left-3 -top-3 h-6 w-6 animate-ping-slow rounded-full bg-signal/50" />
@@ -625,22 +755,40 @@ function Row({
   );
 }
 
+/** The resting outline of a white card, gray-10, turning signal green in the spotlight. */
+const ringColour = (f: number) => `rgb(${Math.round(241 - 172 * f)},${Math.round(239 - 2 * f)},${Math.round(237 - 112 * f)})`;
+
 /**
  * One outcome, led by what it's worth: in a row of four on wide stages (where
  * the cards share rows, so amounts, text and buttons line up), two by two
- * below that, and on phones just the label and the sum.
+ * below that, and on phones just the label and the sum. Each takes the
+ * spotlight in turn as the page scrolls: it lifts, takes a green outline and
+ * its next step fills in, while the others step back.
  */
 function OutcomeCard({ card, index, p }: { card: Copy["cards"][number]; index: number; p: MotionValue<number> }) {
   const [a, b] = T.card(index);
-  const opacity = useTransform(p, [a, b], [0, 1]);
-  const y = useTransform(p, [a, b], [56, 0]);
+  const [from, to] = T.focus(index);
   const urgent = index === 0;
+  const enter = useTransform(p, [a, b], [0, 1]);
+  const focus = useTransform(p, [from - EDGE, from + EDGE, to - EDGE, to + EDGE], [0, 1, 1, 0]);
+  const anyFocus = useTransform(p, [FOCUS_ON - EDGE, FOCUS_ON + EDGE, FOCUS_OFF - EDGE, FOCUS_OFF + EDGE], [0, 1, 1, 0]);
+  const opacity = useTransform([enter, focus, anyFocus], ([n, f, o]: number[]) => n * (1 - 0.55 * (o - f)));
+  const y = useTransform([enter, focus], ([n, f]: number[]) => (1 - n) * 56 - 14 * f);
+  const scale = useTransform(focus, [0, 1], [1, 1.035]);
+  const boxShadow = useTransform(focus, (f) =>
+    urgent
+      ? `0 0 0 ${2 * f}px rgba(69,237,125,${f}), 0 ${24 + 12 * f}px ${50 + 16 * f}px -28px rgba(7,7,7,${0.55 * f})`
+      : `0 0 0 ${1 + f}px ${ringColour(f)}, 0 ${20 + 14 * f}px ${50 + 16 * f}px -30px rgba(7,7,7,${0.35 + 0.2 * f})`,
+  );
+  const pillBg = useTransform(focus, [0, 1], ["rgba(7,7,7,0)", "rgba(7,7,7,1)"]);
+  const pillInk = useTransform(focus, [0, 1], ["#070707", "#ffffff"]);
+  const pillLine = useTransform(focus, [0, 1], ["#e8e5e3", "#070707"]);
   return (
     <motion.div
-      style={{ opacity, y }}
+      style={{ opacity, y, scale, boxShadow }}
       className={cn(
         "flex flex-col rounded-[1.25rem] p-3.5 sm:p-5 lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:p-6",
-        urgent ? "bg-ink text-white" : "bg-white shadow-[0_20px_50px_-30px_rgba(7,7,7,0.35)] ring-1 ring-gray-10",
+        urgent ? "bg-ink text-white" : "bg-white",
       )}
     >
       <p className={cn("flex items-center gap-2 text-[0.8125rem] sm:text-[0.875rem]", urgent ? "text-white/70" : "text-gray-60")}>
@@ -658,17 +806,18 @@ function OutcomeCard({ card, index, p }: { card: Copy["cards"][number]; index: n
       </p>
       <p className={cn("mt-3 hidden text-[0.875rem] leading-[1.45] sm:block lg:text-[0.9375rem]", urgent ? "text-white/80" : "text-gray-60")}>{card.body}</p>
       <div className="mt-auto hidden pt-4 sm:block lg:mt-0 lg:pt-5">
-        <span
+        <motion.span
+          style={urgent ? undefined : { backgroundColor: pillBg, color: pillInk, borderColor: pillLine }}
           className={cn(
             "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-[0.8125rem] font-medium leading-none",
-            urgent ? "bg-signal text-ink" : "border border-gray-20 text-ink",
+            urgent ? "bg-signal text-ink" : "border",
           )}
         >
           {card.action}
           <svg viewBox="0 0 16 16" className="h-3 w-3" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             <path d="M3 8h10M9 4l4 4-4 4" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-        </span>
+        </motion.span>
       </div>
     </motion.div>
   );

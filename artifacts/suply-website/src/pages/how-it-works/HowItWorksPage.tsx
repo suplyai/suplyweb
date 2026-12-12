@@ -882,34 +882,6 @@ export default function HowItWorksPage() {
     },
   ];
 
-  const reconstructed = isAir
-    ? es
-      ? [
-          "Hitos del transportista",
-          "Tracking de vuelo, del despegue al aterrizaje",
-          "Detección de reprogramación entre vuelos",
-          "Medición de tránsito en aeropuerto y espera en pista",
-        ]
-      : [
-          "Carrier milestones",
-          "Flight tracking, departure to touchdown",
-          "Rebooking detection between flights",
-          "Airport transit and tarmac dwell measurement",
-        ]
-    : es
-      ? [
-          "Hitos del transportista",
-          "Posiciones AIS por satélite: alta mar, no solo cerca de costa",
-          "Detección de transbordos",
-          "Medición de espera en puerto",
-        ]
-      : [
-          "Carrier milestones",
-          "Satellite AIS vessel positions: deep sea, not just near shore",
-          "Transshipment detection",
-          "Port dwell measurement",
-        ];
-
   const phases = (isAir
     ? es
       ? [
@@ -1354,21 +1326,15 @@ export default function HowItWorksPage() {
                             animate={{ opacity: 1, y: 0 }}
                             exit={reduced ? { opacity: 0 } : { opacity: 0, y: -16 }}
                             transition={{ duration: reduced ? 0 : 0.7, ease: EASE_EXPO }}
-                            className="absolute inset-0 px-6 py-2 md:px-10"
+                            className="absolute inset-0 px-6 pb-8 pt-2 md:px-10 md:pb-10"
                           >
-                            <IdentifierArt step={active} air={isAir} commodity={artCommodity} spec={artSpec} lang={lang} />
+                            <IdentifierArt step={active} air={isAir} commodity={artCommodity} spec={artSpec} lang={lang} large />
                           </motion.div>
                         </AnimatePresence>
                       </div>
-                      <div className="relative m-3 rounded-[1.25rem] bg-ink p-5 text-white md:m-4 md:p-6">
-                        <p className="text-[0.9375rem] text-white/75">
-                          {L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}
-                        </p>
-                        <Chips key={isAir ? "air" : "ocean"} items={reconstructed} dark className="mt-4" />
-                      </div>
                     </MediaFrame>
                   ) : (
-                    // Elsewhere: each identifier drawn on its own card, then what Suply rebuilds from them.
+                    // Elsewhere: each identifier drawn on its own card.
                     <div className="grid gap-3">
                       {identifiers.map((idf, i) =>
                         i === 2 ? (
@@ -1389,12 +1355,6 @@ export default function HowItWorksPage() {
                           </Reveal>
                         ),
                       )}
-                      <Reveal className="rounded-[1.5rem] bg-ink p-5 text-white md:p-6">
-                        <p className="text-[0.9375rem] text-white/75">
-                          {L("From those three, we reconstruct automatically:", "A partir de esos tres, reconstruimos automáticamente:")}
-                        </p>
-                        <Chips key={isAir ? "air" : "ocean"} items={reconstructed} dark className="mt-4" />
-                      </Reveal>
                     </div>
                   )}
                 </div>

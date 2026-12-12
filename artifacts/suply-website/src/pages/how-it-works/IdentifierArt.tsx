@@ -289,6 +289,7 @@ export function IdentifierArt({
   commodity,
   spec,
   lang,
+  large = false,
   className,
 }: {
   step: number;
@@ -296,6 +297,8 @@ export function IdentifierArt({
   commodity: Commodity;
   spec: CommoditySpec;
   lang: Lang;
+  /** The single pinned frame on wide screens, which has the room for bigger drawings. */
+  large?: boolean;
   className?: string;
 }) {
   const c = COPY[lang];
@@ -338,15 +341,22 @@ export function IdentifierArt({
     // The photo sits behind (the parent draws it), so only the card is placed here.
     return (
       <div className={cn("flex w-full justify-center sm:h-full sm:items-center sm:justify-end", className)}>
-        <div className="w-full max-w-[20rem] sm:max-w-[18rem]">{card}</div>
+        <div className={cn("w-full max-w-[20rem]", large ? "sm:max-w-[20rem]" : "sm:max-w-[18rem]")}>{card}</div>
       </div>
     );
   }
 
   return (
-    <div className={cn("flex w-full flex-col items-center justify-center gap-4 sm:h-full sm:flex-row sm:gap-8", className)}>
-      <div className="h-[10rem] w-[11rem] shrink-0 sm:h-full sm:max-h-[20rem] sm:min-h-0 sm:w-[40%] sm:max-w-[15rem]">{object}</div>
-      <div className="w-full max-w-[20rem] sm:w-[56%] sm:max-w-[17.5rem]">{card}</div>
+    <div className={cn("flex w-full flex-col items-center justify-center gap-4 sm:h-full sm:flex-row", large ? "sm:gap-6" : "sm:gap-8", className)}>
+      <div
+        className={cn(
+          "h-[10rem] w-[11rem] shrink-0 sm:h-full sm:min-h-0",
+          large ? "sm:max-h-[28rem] sm:w-[46%] sm:max-w-[21rem]" : "sm:max-h-[20rem] sm:w-[40%] sm:max-w-[15rem]",
+        )}
+      >
+        {object}
+      </div>
+      <div className={cn("w-full max-w-[20rem]", large ? "sm:w-[50%] sm:max-w-[19.5rem]" : "sm:w-[56%] sm:max-w-[17.5rem]")}>{card}</div>
     </div>
   );
 }
