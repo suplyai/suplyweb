@@ -21,6 +21,8 @@ import { CustomerStories } from "../components/CustomerStories";
 import { BriefChosen, BriefExample, BriefSection } from "../brief/BriefSection";
 import { PilotPlan } from "../brief/PilotPlan";
 import { storyIndex } from "../brief/stories";
+import { shipmentsFor } from "../brief/lead";
+import { DEFAULT_SHIPMENTS } from "../savings/model";
 import { backdropUrl } from "../personalisation/backdrop";
 import { resolveView } from "../personalisation/resolve";
 import { PersonalisationProvider, usePersonalisation } from "../personalisation/PersonalisationContext";
@@ -217,6 +219,14 @@ function HomeContent() {
   // The journey the outcomes are found on: the visitor's own lane by sea or air, otherwise the worked example's.
   const ownJourney = Boolean(view?.lane && (view.mode === "ocean" || view.mode === "air"));
   const journeyView = ownJourney && view ? view : exampleView;
+  // The receipt at the end of the journey uses the calculator's numbers: the visitor's own loads a year and figures where they gave them.
+  const receiptSavings = React.useMemo(
+    () =>
+      ownJourney && view
+        ? { shipments: shipmentsFor(view, personalState.overrides.shipments), assumptions: personalState.overrides.assumptions }
+        : { shipments: DEFAULT_SHIPMENTS },
+    [ownJourney, view, personalState.overrides.shipments, personalState.overrides.assumptions],
+  );
   const lights = React.useMemo(() => (view ? lightsFor(view, lang) : null), [view, lang]);
   const journey = React.useMemo(
     () =>
@@ -289,7 +299,13 @@ function HomeContent() {
           </div>
         </div>
         <SectionBoundary name="story">
-          <JourneyOutcomes view={journeyView} mark={ownJourney ? companyMark(40) : undefined} className="mt-10 lg:mt-14" />
+          <JourneyOutcomes
+            view={journeyView}
+            mark={ownJourney ? companyMark(40) : undefined}
+            receiptMark={ownJourney ? companyMark(22) : undefined}
+            savings={receiptSavings}
+            className="mt-10 lg:mt-14"
+          />
         </SectionBoundary>
         <div className="container-x mt-14 lg:mt-20">
           <Reveal>
