@@ -24,7 +24,7 @@ const COPY = {
     label: "COMPARISON",
     headline: "Data loggers vs cold chain intelligence.",
     directAnswer:
-      "A data logger gives you a graph after arrival: too late to act, and easy to dispute. A real-time tracker shows you readings as they happen, on a map if you're lucky. That's where Suply starts. We put the readings from inside your shipment together with the vessel, the carrier milestones, the physics of the cold chain and the biology of your cargo, and it all compounds: in real time, Suply finds where carriers, customers, suppliers and insurers are eroding your margin, and gives you the evidence to get it back.",
+      "A data logger or thermograph gives you a graph after arrival: too late to act, and easy to dispute. A real-time tracker shows you readings as they happen, on a map if you're lucky. That's where Suply starts. We put the readings from inside your shipment together with the vessel, the carrier milestones, the physics of the cold chain and the biology of your cargo, and it all compounds: in real time, Suply finds where carriers, customers, suppliers and insurers are eroding your margin, and gives you the evidence to get it back.",
     tableCaption: "Cold chain monitoring options compared",
     colCriterion: "Criterion",
     colLogger: "USB data logger",
@@ -128,6 +128,10 @@ const COPY = {
     faqLabel: "Common questions",
     faqs: [
       {
+        q: "I'm comparing loggers from Sensitech, Tive, DeltaTrak or Xsense. Why look at Suply?",
+        a: "Those providers sell temperature loggers and trackers, which give you a thermograph or live readings for each shipment. Suply gives you the readings too, from inside every shipment, and then works out what they mean for your margin: it warns you while there's still time to act, ties each problem to the leg and to whoever had the cargo, builds the claim pack, checks port charges and freight bills against what really happened, and gives you and your buyer one record to settle disputes on. You can run Suply alongside what you use today, on the same shipments, and compare what each gives back.",
+      },
+      {
         q: "Is a data logger enough for insurance claims?",
         a: "Usually not on its own. A logger file shows temperature, but not where the cargo was or whose custody it was in, so insurers often challenge it. Suply automatically identifies where each claim or dispute lies, and is completely honest about who is responsible, even when that's you. When there's a claim to make, we guide you through it step by step, starting from the evidence we've already gathered. You'll still add photographs and the other documents a claims file needs, but we keep that work to a minimum and combine it all into one claim pack, far stronger than any part of it on its own.",
       },
@@ -157,7 +161,7 @@ const COPY = {
     label: "COMPARACIÓN",
     headline: "Registradores de datos vs inteligencia de cadena de frío.",
     directAnswer:
-      "Un registrador de datos le da una gráfica tras la llegada: demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real le muestra las lecturas a medida que ocurren, en un mapa si tiene suerte. Ahí es donde Suply empieza. Unimos las lecturas desde dentro de su envío con el buque, los hitos del transportista, la física de la cadena de frío y la biología de su carga, y todo suma: en tiempo real, Suply encuentra dónde transportistas, clientes, proveedores y aseguradoras están erosionando su margen, y le da la evidencia para recuperarlo.",
+      "Un registrador de datos o termógrafo le da una gráfica tras la llegada: demasiado tarde para actuar y fácil de disputar. Un rastreador en tiempo real le muestra las lecturas a medida que ocurren, en un mapa si tiene suerte. Ahí es donde Suply empieza. Unimos las lecturas desde dentro de su envío con el buque, los hitos del transportista, la física de la cadena de frío y la biología de su carga, y todo suma: en tiempo real, Suply encuentra dónde transportistas, clientes, proveedores y aseguradoras están erosionando su margen, y le da la evidencia para recuperarlo.",
     tableCaption: "Opciones de monitoreo de cadena de frío comparadas",
     colCriterion: "Criterio",
     colLogger: "Registrador USB",
@@ -260,6 +264,10 @@ const COPY = {
       "Los registradores le dan datos demasiado tarde. Los rastreadores le dan datos a tiempo, pero cada lectura aún hay que explicarla, y ninguno le muestra quién es responsable ni adónde se va su dinero. Suply une los datos desde dentro del envío con el buque, los hitos, la física y la biología, y el resultado suma: respuestas en tiempo real sobre dónde se erosiona su margen, la evidencia para recuperarlo, y cada plazo de reclamo, descuento, cargo portuario y factura de flete revisados para usted.",
     faqLabel: "Preguntas frecuentes",
     faqs: [
+      {
+        q: "Estoy comparando registradores de Sensitech, Tive, DeltaTrak o Xsense. ¿Por qué considerar Suply?",
+        a: "Esos proveedores venden registradores y rastreadores de temperatura, que le dan un termógrafo o lecturas en vivo de cada envío. Suply también le da las lecturas, desde dentro de cada envío, y además calcula lo que significan para su margen: le avisa mientras aún hay tiempo para actuar, vincula cada problema con el tramo y con quien tenía la carga, prepara el expediente de reclamo, coteja los cargos portuarios y las facturas de flete con lo que realmente ocurrió, y les da a usted y a su comprador un único registro para resolver disputas. Puede usar Suply junto a lo que usa hoy, en los mismos envíos, y comparar lo que cada uno le devuelve.",
+      },
       {
         q: "¿Es suficiente un registrador de datos para un reclamo de seguro?",
         a: "Normalmente no por sí solo. Un archivo de registrador muestra la temperatura, pero no dónde estaba la carga ni bajo la custodia de quién, por lo que las aseguradoras lo cuestionan a menudo. Suply identifica automáticamente dónde está cada reclamo o disputa, y le dice con total honestidad quién es responsable, incluso cuando es usted. Cuando hay un reclamo que presentar, le guiamos paso a paso, partiendo de la evidencia que ya hemos reunido. Aún tendrá que aportar fotografías y los demás documentos que componen el expediente de reclamo, pero reducimos ese trabajo al mínimo y lo combinamos todo en un solo paquete de reclamo, mucho más sólido que cualquiera de sus partes por separado.",
@@ -442,8 +450,6 @@ export default function ComparisonPage({ lang = "en" }: { lang?: Lang }) {
 
   return (
     <Layout lang={lang}>
-      <title>{c.title}</title>
-      <meta name="description" content={c.metaDescription} />
       <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
 
       <PageHero title={c.headline} intro={c.directAnswer}>

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Helmet } from "react-helmet-async";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
@@ -447,16 +446,6 @@ export default function HubblePage() {
 
   return (
     <Layout lang="en">
-      <Helmet>
-        <title>Route Connectivity Simulator — Suply</title>
-        <meta name="description" content="Explore Suply Echo tracker connectivity across global sea, air, and road lanes. See live transmission coverage on your specific trade routes." />
-        <link rel="canonical" href="https://suply.co/connectivity" />
-        <meta property="og:title" content="Route Connectivity Simulator — Suply" />
-        <meta property="og:description" content="Check Echo tracker connectivity on your sea, air, or road freight lanes. 100 M+ gateways worldwide." />
-        <meta property="og:url" content="https://suply.co/connectivity" />
-        <meta name="twitter:title" content="Route Connectivity Simulator — Suply" />
-        <meta name="twitter:description" content="Check Echo tracker connectivity on your freight lanes. 100 M+ gateways worldwide." />
-      </Helmet>
 
       {/* Hero */}
       <section className="pb-12 pt-14 md:pb-16 md:pt-24">

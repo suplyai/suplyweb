@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { animate, motion, useInView, useReducedMotion } from "framer-motion";
 import { useSubmitPartnerApplication } from "@workspace/api-client-react";
 import { useLang } from "@/i18n/LangContext";
@@ -480,13 +479,6 @@ export default function PartnersPage() {
 
   return (
     <Layout lang={language}>
-      <Helmet htmlAttributes={{ lang: language }}>
-        <title>Founding Partners — Suply</title>
-        <meta name="description" content="Help exporters and importers reduce shipment losses. Introduce them to Suply’s shipment intelligence, and earn recurring income on eligible paid shipments." />
-        <link rel="canonical" href="https://suply.co/partners" />
-        <meta property="og:title" content="Suply Founding Partners" />
-        <meta property="og:description" content="Help exporters and importers reduce shipment losses. Earn recurring income on their shipments." />
-      </Helmet>
 
       {/* Hero */}
       <section className="pt-8 md:pt-12">

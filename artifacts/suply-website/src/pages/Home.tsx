@@ -1,9 +1,6 @@
 import React, { useRef } from "react";
-import { Helmet } from "react-helmet-async";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "../i18n/LangContext";
-import { routeMeta } from "../routeMeta";
-import { shipmentIntelligenceSchema } from "../lib/shipmentIntelligenceSchema";
 import { Layout, stripArrow } from "@/components/site/Layout";
 import { Button, openCal } from "@/components/site/primitives";
 import { Parallax, Reveal, SplitReveal } from "@/components/site/motion";
@@ -35,40 +32,6 @@ import { exampleJourneyFrom, journeyFor } from "../personalisation/journey";
 import { companyCarriers } from "../personalisation/facts";
 import { COUNTRY_HINTS, DEFAULT_EXAMPLE, IMPORTER_EXAMPLE, importMarket, useVisitorCountry } from "../personalisation/countryHint";
 import { CompanyMark } from "../personalisation/CompanyMark";
-
-const PRODUCT_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "Product",
-  name: "Suply Cold Chain Monitor",
-  brand: { "@type": "Brand", name: "Suply" },
-  description:
-    "Cold chain intelligence that travels with the cargo, recording temperature and humidity from inside the shipment throughout its journey, in any country. The data is presented as a signed digital record, including automatic excursion detection, carrier performance analytics, and a ready-to-file claim pack.",
-  category: "Cold Chain Monitoring",
-};
-
-function HomeHelmet() {
-  const { lang } = useLang();
-  const m = routeMeta[lang === "es" ? "/es" : "/"];
-  return (
-    <Helmet>
-      <html lang={m.lang} />
-      <title>{m.title}</title>
-      {m.description && <meta name="description" content={m.description} />}
-      <link rel="canonical" href={m.canonical} />
-      <link rel="alternate" hrefLang="en" href="https://suply.co/" />
-      <link rel="alternate" hrefLang="es" href="https://suply.co/es" />
-      <link rel="alternate" hrefLang="x-default" href="https://suply.co/" />
-      <meta property="og:title" content={m.ogTitle} />
-      {m.ogDescription && <meta property="og:description" content={m.ogDescription} />}
-      <meta property="og:url" content={m.ogUrl} />
-      <meta property="og:locale" content={m.ogLocale} />
-      <meta name="twitter:title" content={m.ogTitle} />
-      {m.ogDescription && <meta name="twitter:description" content={m.ogDescription} />}
-      <script type="application/ld+json">{JSON.stringify(PRODUCT_SCHEMA)}</script>
-      <script type="application/ld+json">{JSON.stringify(shipmentIntelligenceSchema(lang))}</script>
-    </Helmet>
-  );
-}
 
 /*
  * The homepage follows the live site's order: the website field, the brief it
@@ -244,7 +207,6 @@ function HomeContent() {
 
   return (
     <Layout>
-      <HomeHelmet />
 
       {/* Hero: the website field is the one action. The frame fits the first screen with a gap below,
           so it reads as a container with all four corners showing. It starts right at the header's

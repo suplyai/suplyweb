@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Helmet } from "react-helmet-async";
 import { Layout, PageHero, SectionHeader } from "@/components/site/Layout";
 import { ButtonLink, CheckIcon } from "@/components/site/primitives";
 import { CountUp, Parallax, Reveal, Stagger, StaggerItem } from "@/components/site/motion";
@@ -152,16 +151,6 @@ function Section({ children, className, id }: { children: ReactNode; className?:
 export default function TrustPage() {
   return (
     <Layout>
-      <Helmet>
-        <title>Trust &amp; Security — Suply</title>
-        <meta name="description" content="Suply's security practices, compliance status, and data ownership policy. SOC 2 Type 2 in progress. GDPR compliant. Your data is always yours." />
-        <link rel="canonical" href="https://suply.co/trust" />
-        <meta property="og:title" content="Trust &amp; Security at Suply" />
-        <meta property="og:description" content="SOC 2 Type 2 in progress. GDPR compliant. End-to-end encryption. No third-party AI training on your data. Your shipment data is always yours." />
-        <meta property="og:url" content="https://suply.co/trust" />
-        <meta name="twitter:title" content="Trust &amp; Security at Suply" />
-        <meta name="twitter:description" content="SOC 2 Type 2 in progress. GDPR compliant. Your shipment data is always yours." />
-      </Helmet>
 
       <PageHero
         title="Trust at Suply."

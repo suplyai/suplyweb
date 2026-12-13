@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown } from "lucide-react";
 import { Layout, stripArrow } from "@/components/site/Layout";
@@ -328,16 +327,6 @@ export default function ScanPage() {
 
   return (
     <Layout lang={lang === "es" ? "es" : "en"}>
-      <Helmet>
-        <title>Download Suply Echo — Cold Chain Intelligence App</title>
-        <meta name="description" content="Download the Suply Echo app for Android or iOS. Scan shipment QR codes, collect cold chain data over Bluetooth, and send instant arrival reports." />
-        <link rel="canonical" href="https://suply.co/scan" />
-        <meta property="og:title" content="Suply Echo — Cold Chain Intelligence App" />
-        <meta property="og:description" content="Scan QR codes, collect temperature data over Bluetooth, and send arrival reports. Available on Android and iOS." />
-        <meta property="og:url" content="https://suply.co/scan" />
-        <meta name="twitter:title" content="Suply Echo — Cold Chain Intelligence App" />
-        <meta name="twitter:description" content="Scan QR codes, collect temperature data over Bluetooth, and send arrival reports." />
-      </Helmet>
 
       <section className="relative overflow-hidden">
         <div className="container-x grid items-center gap-14 pb-16 pt-8 md:pb-24 md:pt-14 lg:grid-cols-12 lg:gap-12 lg:pb-28 lg:pt-16">

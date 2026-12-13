@@ -1,5 +1,4 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { LegalPage } from "./LegalPage";
 
 const P = ({ children }: { children: React.ReactNode }) => <p>{children}</p>;
@@ -12,16 +11,6 @@ const UL = ({ items }: { items: string[] }) => (
 export default function TermsPage() {
   return (
     <>
-      <Helmet>
-        <title>Terms &amp; Conditions — Suply</title>
-        <meta name="description" content="Terms and conditions governing use of the Suply platform, device ownership, and limitation of liability. Effective 9 May 2026." />
-        <link rel="canonical" href="https://suply.co/terms" />
-        <meta property="og:title" content="Terms &amp; Conditions — Suply" />
-        <meta property="og:description" content="Terms and conditions for the Suply cold chain monitoring platform." />
-        <meta property="og:url" content="https://suply.co/terms" />
-        <meta name="twitter:title" content="Terms &amp; Conditions — Suply" />
-        <meta name="twitter:description" content="Terms and conditions for the Suply cold chain monitoring platform." />
-      </Helmet>
       <LegalPage
         title="Terms &amp; conditions"
       effectiveDate="9 May 2026"

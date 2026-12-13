@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Helmet } from "react-helmet-async";
 import { LifeBuoy, ShieldCheck } from "lucide-react";
 import { Layout } from "@/components/site/Layout";
 import { Reveal, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
@@ -63,16 +62,6 @@ export default function InstallAndroidPage() {
 
   return (
     <Layout lang="en">
-      <Helmet>
-        <title>Install Suply Echo on Android — Direct APK Download</title>
-        <meta name="description" content="Step-by-step guide to installing the Suply Echo Android app via direct APK download. Official app signed by Suply Ltd." />
-        <link rel="canonical" href="https://suply.co/install/android" />
-        <meta property="og:title" content="Install Suply Echo on Android" />
-        <meta property="og:description" content="Download and install the official Suply Echo APK. Step-by-step instructions for Android devices." />
-        <meta property="og:url" content="https://suply.co/install/android" />
-        <meta name="twitter:title" content="Install Suply Echo on Android" />
-        <meta name="twitter:description" content="Download and install the official Suply Echo APK for Android." />
-      </Helmet>
 
       {/* Hero and download */}
       <section className="pb-14 pt-8 md:pb-20 md:pt-14">

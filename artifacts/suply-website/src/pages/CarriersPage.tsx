@@ -194,15 +194,6 @@ export default function CarriersPage() {
     return JSON.stringify([
       {
         "@context": "https://schema.org",
-        "@type": "WebPage",
-        name: "Carrier Compatibility | Suply",
-        url: "https://suply.co/carriers",
-        description:
-          "Suply is compatible with all global couriers, airlines, and ocean container shipping lines. No carrier approval required. Tracking works today.",
-        publisher: { "@type": "Organization", name: "Suply Ltd", url: "https://suply.co" },
-      },
-      {
-        "@context": "https://schema.org",
         "@type": "FAQPage",
         mainEntity: FAQS.map((f) => ({
           "@type": "Question",
@@ -232,18 +223,6 @@ export default function CarriersPage() {
   return (
     <Layout lang="en">
       <Helmet>
-        <title>Carrier Compatibility: Suply works with 195+ global carriers</title>
-        <meta
-          name="description"
-          content="Suply is compatible with 195+ global carriers today: 40 ocean container shipping lines, 40 cargo airlines, 71 passenger airlines, and 44 couriers. No carrier approval required. Search the full list."
-        />
-        <link rel="canonical" href="https://suply.co/carriers" />
-        <meta property="og:title" content="Carrier Compatibility | Suply" />
-        <meta
-          property="og:description"
-          content="Compatible with all global couriers, airlines, and ocean shipping lines. Connected to carrier systems. Ready to go today. No approval required."
-        />
-        <meta property="og:url" content="https://suply.co/carriers" />
         <script type="application/ld+json">{jsonLd}</script>
       </Helmet>
 

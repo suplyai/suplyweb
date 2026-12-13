@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Plane, Ship, Truck } from "lucide-react";
 import { Layout, stripArrow } from "@/components/site/Layout";
 import { Arrow, ButtonLink, MediaFrame } from "@/components/site/primitives";
+import { ORG_ID, pageUrl } from "@/seo/site";
 import {
   ClipReveal,
   CountUp,
@@ -21,21 +22,12 @@ const REPORT_JSONLD = {
   "@graph": [
     {
       "@type": "Report",
-      "@id": "https://suply.co/cold-chain-2026",
+      "@id": pageUrl("/cold-chain-2026"),
       "name": "The State of Cold Chain 2026",
       "headline": "Why the world still cannot say what happened to its most valuable shipments, and what changes when it can.",
-      "description": "A Suply industry report on risk, loss, technology and the intelligence opportunity in the global cold chain. Covers the $430-500B market, 526 million tonnes of annual food loss, why passive loggers and real-time trackers stop short, and where the category is heading.",
-      "author": {
-        "@type": "Organization",
-        "name": "Suply",
-        "url": "https://suply.co",
-        "description": "Suply builds intelligence for condition-critical trade."
-      },
-      "publisher": {
-        "@type": "Organization",
-        "name": "Suply Ltd",
-        "url": "https://suply.co"
-      },
+      "description": "A Suply industry report on risk, loss, technology and the intelligence opportunity in the global cold chain. Covers why passive loggers and real-time trackers stop short, and where the category is heading.",
+      "author": { "@id": ORG_ID },
+      "publisher": { "@id": ORG_ID },
       "datePublished": "2026-01-01",
       "inLanguage": "en",
       "genre": "Industry Report",
@@ -48,7 +40,7 @@ const REPORT_JSONLD = {
         { "@type": "Thing", "name": "Cold chain technology" }
       ],
       "keywords": "cold chain 2026, cold chain losses, reefer cargo claims, temperature monitoring, cold chain intelligence, perishable logistics, cold chain technology, FSMA 204, cold chain AI, cold chain market size",
-      "url": "https://suply.co/cold-chain-2026"
+      "url": pageUrl("/cold-chain-2026")
     },
     {
       "@type": "FAQPage",
@@ -403,16 +395,6 @@ export default function ColdChainReport2026Page() {
   return (
     <Layout lang="en">
       <Helmet>
-        <title>The State of Cold Chain 2026 | Suply Industry Report</title>
-        <meta name="description" content="Why the world still cannot say what happened to its most valuable shipments. A Suply industry report on the $430-500B cold chain market, 526Mt annual food loss, and why the next decade belongs to intelligence, not hardware." />
-        <link rel="canonical" href="https://suply.co/cold-chain-2026" />
-        <meta property="og:title" content="The State of Cold Chain 2026 | Suply" />
-        <meta property="og:description" content="Industry report: risk, loss, technology and the intelligence opportunity in the global cold chain. Covers market size, reefer claims, FSMA 204, AI in logistics, and what exporters can do now." />
-        <meta property="og:url" content="https://suply.co/cold-chain-2026" />
-        <meta property="og:type" content="article" />
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="The State of Cold Chain 2026 | Suply" />
-        <meta name="twitter:description" content="The cold chain does not have a tracking problem. It has a judgment problem. A Suply industry report." />
         <script type="application/ld+json">{JSON.stringify(REPORT_JSONLD)}</script>
       </Helmet>
 

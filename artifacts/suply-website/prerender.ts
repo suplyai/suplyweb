@@ -1,5 +1,7 @@
 /**
- * Prerender script — generates one HTML file per public route.
+ * Prerender script — generates one HTML file per public route, and the files
+ * crawlers and agents read: sitemap.xml, robots.txt, llms.txt, llms-full.txt and
+ * a Markdown copy of each indexed page.
  *
  * Run after both the client build and the SSR build:
  *   vite build --config vite.config.ts
@@ -10,7 +12,17 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { routeMeta, type RouteMeta } from "./src/routeMeta.js";
+import { indexedRoutes, routeMeta } from "./src/routeMeta.js";
+import { structuredDataFor } from "./src/seo/structuredData.js";
+import {
+  headBlock,
+  llmsFullTxt,
+  llmsTxt,
+  markdownPath,
+  pageMarkdown,
+  robotsTxt,
+  sitemapXml,
+} from "./src/seo/build.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -19,49 +31,15 @@ const distServer = resolve(__dirname, "dist/server");
 
 const template = readFileSync(resolve(distPublic, "index.html"), "utf-8");
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[char]!));
+/** JSON for a <script> element: nothing in it can close the element early. */
+function jsonForScript(data: unknown): string {
+  return JSON.stringify(data).replace(/</g, "\\u003c");
 }
 
-function buildMetaBlock(meta: RouteMeta): string {
-  const hreflangTags = meta.hreflang
-    ? meta.hreflang
-        .map(
-          (h) =>
-            `    <link rel="alternate" hreflang="${h.lang}" href="${h.href}" />`
-        )
-        .join("\n")
-    : "";
-
-  const robots = meta.noIndex ? "noindex, nofollow" : "index, follow";
-  const ogImageUrl = meta.ogImage ?? "https://suply.co/opengraph.jpg";
-
-  return `    <!-- Primary SEO -->
-    <title>${escapeHtml(meta.title)}</title>
-    ${meta.description ? `<meta name="description" content="${escapeHtml(meta.description)}" />` : ""}
-    <meta name="robots" content="${robots}" />
-    <meta name="author" content="Suply Ltd" />
-    <link rel="canonical" href="${meta.canonical}" />${hreflangTags ? "\n\n" + hreflangTags : ""}
-
-    <!-- Open Graph -->
-    <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Suply" />
-    <meta property="og:title" content="${meta.ogTitle}" />
-    ${meta.ogDescription ? `<meta property="og:description" content="${escapeHtml(meta.ogDescription)}" />` : ""}
-    <meta property="og:url" content="${meta.ogUrl}" />
-    <meta property="og:image" content="${ogImageUrl}" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:locale" content="${meta.ogLocale}" />
-
-    <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@suplyco" />
-    <meta name="twitter:title" content="${meta.ogTitle}" />
-    ${meta.ogDescription ? `<meta name="twitter:description" content="${escapeHtml(meta.ogDescription)}" />` : ""}
-    <meta name="twitter:image" content="${ogImageUrl}" />`;
+function write(rel: string, content: string) {
+  const out = resolve(distPublic, rel.replace(/^\//, ""));
+  mkdirSync(dirname(out), { recursive: true });
+  writeFileSync(out, content, "utf-8");
 }
 
 async function run() {
@@ -78,30 +56,29 @@ async function run() {
   }
 
   const routes = Object.keys(routeMeta);
+  const indexed = new Set(indexedRoutes());
+  const markdown: { path: string; markdown: string }[] = [];
 
   for (const route of routes) {
     const meta = routeMeta[route];
-    const metaBlock = buildMetaBlock(meta);
 
     let output = template.replace(
       /<!-- ROUTE-META-START -->[\s\S]*?<!-- ROUTE-META-END -->/,
-      `<!-- ROUTE-META-START -->\n${metaBlock}\n    <!-- ROUTE-META-END -->`
+      `<!-- ROUTE-META-START -->\n${headBlock(meta)}\n    <!-- ROUTE-META-END -->`,
     );
-
-    // Update the html lang attribute
     output = output.replace(/<html lang="[^"]*"/, `<html lang="${meta.lang}"`);
 
     let appHtml = "";
-    // Only extract JSON-LD scripts from SSR render to avoid duplicating
-    // the meta/title/canonical tags already provided by buildMetaBlock
-    let jsonLdScripts = "";
+    const scripts: string[] = [];
+    const graph = structuredDataFor(route);
+    if (graph) scripts.push(`<script type="application/ld+json">${jsonForScript(graph)}</script>`);
 
     if (ssrRender) {
       try {
         const result = ssrRender(route);
-        // React 19 can render hoisted metadata in the HTML fragment even when
-        // Helmet also supplies it. The route registry owns these tags; keep one
-        // set in <head>, not another inside #root. Preserve JSON-LD and content.
+        // React 19 can render hoisted metadata in the HTML fragment. The route
+        // registry owns these tags; keep one set in <head>, not another inside
+        // #root. Preserve JSON-LD and content.
         appHtml = result.html.replace(
           /<title\b[^>]*>[\s\S]*?<\/title>|<meta\b[^>]*(?:name=["'](?:description|robots|author|twitter:[^"']+)["']|property=["']og:[^"']+["'])[^>]*>|<link\b[^>]*rel=["'](?:canonical|alternate)["'][^>]*>/gi,
           "",
@@ -109,41 +86,32 @@ async function run() {
         const h = result.helmet;
         if (h?.script) {
           const scriptStr: string = h.script.toString();
-          // Extract only application/ld+json script tags
-          const ldJsonMatches = scriptStr.match(
-            /<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi
-          );
-          if (ldJsonMatches) {
-            // Strip data-rh attributes added by react-helmet-async
-            jsonLdScripts = ldJsonMatches
-              .map((s) => s.replace(/\s*data-rh="[^"]*"/g, ""))
-              .join("\n    ");
-          }
+          const ld = scriptStr.match(/<script[^>]*type="application\/ld\+json"[^>]*>[\s\S]*?<\/script>/gi);
+          // The page's own structured data (FAQs, the carrier list, the report).
+          if (ld) scripts.push(...ld.map((s) => s.replace(/\s*data-rh="[^"]*"/g, "")));
         }
+        if (indexed.has(route)) markdown.push({ path: route, markdown: pageMarkdown(route, appHtml) });
       } catch (e) {
         console.warn(`SSR render failed for ${route} — metadata-only:`, (e as Error).message);
       }
     }
 
-    output = output.replace("<!--app-head-->", jsonLdScripts || "");
+    output = output.replace("<!--app-head-->", scripts.join("\n    "));
     output = output.replace("<!--app-html-->", appHtml);
 
-    // Determine output path
-    let outPath: string;
-    if (route === "/") {
-      outPath = resolve(distPublic, "index.html");
-    } else {
-      const relPath = route.replace(/^\//, "");
-      const dir = resolve(distPublic, relPath);
-      mkdirSync(dir, { recursive: true });
-      outPath = resolve(dir, "index.html");
-    }
-
-    writeFileSync(outPath, output, "utf-8");
-    console.log(`Prerendered: ${route} → ${outPath.replace(distPublic, "dist/public")}`);
+    write(route === "/" ? "index.html" : `${route}/index.html`, output);
+    console.log(`Prerendered: ${route}`);
   }
 
-  console.log(`\nPrerender complete. ${routes.length} routes written.`);
+  // Crawler and agent files.
+  const today = new Date().toISOString().slice(0, 10);
+  write("sitemap.xml", sitemapXml(today));
+  write("robots.txt", robotsTxt());
+  write("llms.txt", llmsTxt());
+  for (const page of markdown) write(markdownPath(page.path), page.markdown);
+  write("llms-full.txt", llmsFullTxt(markdown));
+
+  console.log(`\nPrerender complete. ${routes.length} routes, ${markdown.length} Markdown pages, sitemap, robots.txt, llms.txt.`);
 }
 
 run().catch((e) => {

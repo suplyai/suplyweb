@@ -1,6 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://suply.co/sitemap.xml
-
-Disallow: /api/
