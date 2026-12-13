@@ -39,20 +39,12 @@ const REPORT_JSONLD = {
         { "@type": "Thing", "name": "Supply chain intelligence" },
         { "@type": "Thing", "name": "Cold chain technology" }
       ],
-      "keywords": "cold chain 2026, cold chain losses, reefer cargo claims, temperature monitoring, cold chain intelligence, perishable logistics, cold chain technology, FSMA 204, cold chain AI, cold chain market size",
+      "keywords": "cold chain 2026, cold chain losses, reefer cargo claims, temperature monitoring, cold chain intelligence, perishable logistics, cold chain technology, FSMA 204, cold chain AI",
       "url": pageUrl("/cold-chain-2026")
     },
     {
       "@type": "FAQPage",
       "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "How large is the global cold chain logistics market in 2026?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Independent market researchers estimate the global cold chain logistics market at approximately US$430-500 billion in 2025-26, growing at CAGRs of 12.9-15.5% toward US$1.3-1.5 trillion by the mid-2030s. Sources include Precedence Research, GM Insights, Straits Research, and The Business Research Company."
-          }
-        },
         {
           "@type": "Question",
           "name": "How much food is lost due to cold chain failures each year?",
@@ -500,7 +492,7 @@ export default function ColdChainReport2026Page() {
 
             <NumberedList
               items={[
-                ["The cold chain is large, growing fast, and increasingly mission-critical.", "Independent estimates put the global cold chain logistics market between roughly US$430-500 billion in 2025-26, growing at double-digit rates toward US$1.3-1.5 trillion by the mid-2030s. More of the world's most valuable, most fragile goods are moving further than ever before."],
+                ["The cold chain is large, growing fast, and increasingly mission-critical.", "More of the world's most valuable, most fragile goods are moving further than ever before, through more handoffs and on longer, more complex lanes. Online grocery and pharmacy, rising incomes in emerging economies and the growth of biologics are all pushing more perishable value through the cold chain."],
                 ["The losses are enormous and largely accepted.", "The FAO attributes around 12% of all food lost or wasted, some 526 million tonnes a year, to insufficient refrigeration. In the transport phase specifically, industry estimates put perishable losses as high as 20-25%. Most of this is treated as an unavoidable cost of doing business. We do not believe it is."],
                 ["The damage that hurts most is the damage no one can explain.", "When a container arrives compromised, the financial loss is only half the problem. The other half is that no one can say what happened, where, or whose fault it was. That ambiguity is what turns a recoverable loss into an absorbed one, and a trading relationship into a dispute."],
                 ["The tools most exporters use stop exactly where the pain begins.", "Passive data loggers are, by the academic literature's own description, reactive. They reveal a problem only after the journey ends. Real-time trackers add a live location and a temperature line, but go dark precisely where risk is highest, and still answer only what, never why or who."],
@@ -514,25 +506,24 @@ export default function ColdChainReport2026Page() {
             <SectionAnchor id="category" />
             <H2>1. A category under pressure</H2>
 
-            <H3 id="cold-chain-market-size">1.1 The cold chain has never carried more, or mattered more</H3>
+            <H3 id="cold-chain-growth">1.1 The cold chain has never carried more, or mattered more</H3>
             <Body>
               The cold chain is the set of temperature-controlled steps that keep perishable and sensitive goods within a safe range from origin to destination. It is also one of the fastest-growing arteries of global trade.
             </Body>
 
             <StatBento>
-              <StatBox stat="~US$430-500B" label="Global cold chain logistics market, 2025-26" source="Precedence Research, GM Insights, Straits Research, TBRC" featured />
-              <StatBox stat="12.9-15.5%" label="Range of CAGRs forecast to the mid-2030s" />
-              <StatBox stat="~US$1.3-1.5T" label="Projected market by 2035" />
+              <StatBox stat="95%+" label="Approved biologics that depend on the cold chain" source="Roots Analysis (2026)" />
+              <StatBox stat="90%" label="Vaccines that depend on the cold chain" source="Roots Analysis (2026)" />
             </StatBento>
 
             <Body>
-              Several forces are driving this. The growth of e-commerce grocery and online pharmacy is pulling more chilled and frozen goods through more handoffs. Rising incomes and urbanisation in emerging economies are extending perishable supply chains across greater distances. And the pharmaceutical and biologics segment, where a single excursion can void an entire consignment, is the fastest-growing of all. Over 95% of approved biologics and 90% of vaccines are cold-chain dependent.
+              Several forces are driving this. The growth of e-commerce grocery and online pharmacy is pulling more chilled and frozen goods through more handoffs. Rising incomes and urbanisation in emerging economies are extending perishable supply chains across greater distances. And the pharmaceutical and biologics segment, where a single excursion can void an entire consignment, is the fastest-growing of all.
             </Body>
             <Source>Source: Roots Analysis (2026); segment growth per Precedence Research and GM Insights.</Source>
 
             <H3>1.2 Where the value concentrates</H3>
             <Body>
-              The headline market figure obscures a more useful truth for exporters: value and risk are not evenly spread. They concentrate at specific points and in specific commodities. In our work, the shipments that generate the most anxiety, and the largest claims, are the high-value, highly perishable categories moving on the longest, most complex lanes: berries and table grapes on multi-week ocean voyages; fresh seafood and shellfish where a single break is catastrophic; flowers on tight air-freight windows; and pharma where a single excursion can void a consignment worth millions.
+              Headline figures obscure a more useful truth for exporters: value and risk are not evenly spread. They concentrate at specific points and in specific commodities. In our work, the shipments that generate the most anxiety, and the largest claims, are the high-value, highly perishable categories moving on the longest, most complex lanes: berries and table grapes on multi-week ocean voyages; fresh seafood and shellfish where a single break is catastrophic; flowers on tight air-freight windows; and pharma where a single excursion can void a consignment worth millions.
             </Body>
             <Callout>
               Our field assessment: the 80/20 of cold-chain loss is real. A minority of lanes and commodities, long ocean transits of premium perishables and time-critical air freight of flowers and pharma, account for a disproportionate share of the value destroyed. These are precisely the shipments where conventional monitoring is least adequate.
@@ -786,7 +777,7 @@ export default function ColdChainReport2026Page() {
             {/* Method note */}
             <div className="mt-14 border-t border-gray-20 pt-8">
               <p className="text-[0.875rem] leading-[1.75] text-gray-50">
-                This report combines published data with Suply's own field assessment. Published figures covering market sizes, loss statistics, claim data, regulatory detail and technology-adoption trends are drawn from the FAO, the WHO, the FDA and Federal Register, peer-reviewed literature, market researchers (including Precedence Research, GM Insights, Straits Research, Future Market Insights and The Business Research Company), insurers and specialist claims handlers, and logistics-industry analysts, published across 2024-2026 and attributed at the point of use. Where market estimates differ, we present ranges rather than a single figure.
+                This report combines published data with Suply's own field assessment. Published figures covering loss statistics, claim data, regulatory detail and technology-adoption trends are drawn from the FAO, the WHO, the FDA and Federal Register, peer-reviewed literature, market researchers (including Precedence Research, GM Insights, Straits Research, Future Market Insights and The Business Research Company), insurers and specialist claims handlers, and logistics-industry analysts, published across 2024-2026 and attributed at the point of use. Where estimates differ, we present ranges rather than a single figure.
               </p>
               <p className="mt-3 text-[0.875rem] leading-[1.75] text-gray-50">
                 Statements identified as Suply's assessment, view or field observation reflect patterns we see in our work with exporters and are offered as informed judgment, not as audited measurements. We have kept the two categories distinct throughout so that readers can weigh each appropriately.
