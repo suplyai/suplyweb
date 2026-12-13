@@ -27,7 +27,7 @@ import type { PersonalView } from "@/personalisation/resolve";
 import { capitalise, commodityNoun } from "@/personalisation/labels";
 import type { Assumptions } from "@/savings/model";
 import { JourneyReceipt } from "./JourneyReceipt";
-import { JOURNEY_IN, PrologueColumn, PrologueSheet, PrologueStage, prologueSummary } from "./JourneyPrologue";
+import { JOURNEY_IN, OPENING_VH, PrologueColumn, PrologueSheet, PrologueStage, PrologueSwitch, prologueSummary } from "./JourneyPrologue";
 
 type Lang = "en" | "es";
 type Kind = "warning" | "fees" | "quality" | "claim" | "learn" | "rates";
@@ -287,13 +287,6 @@ const CARRIERS: Record<"ocean" | "air", Carrier[]> = {
   ],
 };
 
-/** Halfway along the longest leg: out at sea, well away from any port. */
-function longestLegMiddle(route: Route): number {
-  let best = 0;
-  for (let k = 1; k < route.at.length - 1; k++) if (route.at[k + 1] - route.at[k] > route.at[best + 1] - route.at[best]) best = k;
-  return (route.at[best] + route.at[best + 1]) / 2;
-}
-
 /**
  * The outcomes in the order a shipment meets them: a problem caught on the
  * way, the bill at the port, the buyer's view of the cargo, the claim, and
@@ -307,12 +300,15 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
   const prefix = es ? "/es" : "";
   const href = (k: OutcomeLink) => prefix + OUTCOME_HREF[k];
   const ocean = mode === "ocean";
+  // By sea, the cargo is most at risk in port, waiting for its next vessel: at the
+  // transshipment hub, or at the port of loading on a direct sailing.
+  const port = hub ?? names[0];
   return [
     {
       kind: "warning",
-      ...(ocean ? { f: longestLegMiddle(route), stop: -1 } : { f: 0, stop: 0 }),
+      ...(ocean && hub ? { f: route.at[1], stop: 1 } : { f: 0, stop: 0 }),
       tag: ocean
-        ? es ? "Temperatura en aumento en el mar" : "Temperature rising at sea"
+        ? es ? `Temperatura en aumento en ${port}` : `Temperature rising at ${port}`
         : es ? "Demasiado calor en la pista" : "Too warm on the tarmac",
       title: es ? "Evite la pérdida a tiempo" : "Stop the loss early",
       detail: es
@@ -401,10 +397,9 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
  * the panel's whole scroll on phones and tablets and on a wide screen (vh,
  * as in the wrapper's height). The journey keeps the rest, as it always had.
  */
-const OPENING_VH = 170;
-const WRAP_VH = { narrow: 610, wide: 650 };
+const WRAP_VH = { narrow: 680, wide: 720 };
 
-/** The visitor's progress through the journey's stretch, on a wide screen: the shipment sets off after LEAD and arrives at LEAD + TRAVEL. */
+/** The visitor's progress through the journey's stretch, on a wide screen: the outcomes on the way are timed as if the shipment set off at LEAD and arrived at LEAD + TRAVEL. */
 const LEAD = 0.05;
 const TRAVEL = 0.5;
 
@@ -442,7 +437,14 @@ function evenTimes(events: JourneyEvent[]): number[] {
 function travelKeys(events: JourneyEvent[], times: number[]): [number, number][] {
   const keys: [number, number][] = [[0.03, 0]];
   events.forEach((e, i) => {
-    if (!e.after) keys.push([times[i], Math.max(e.f, keys[keys.length - 1][1])]);
+    if (e.after) return;
+    const v = Math.max(e.f, keys[keys.length - 1][1]);
+    keys.push([times[i], v]);
+    // At a port on the way the cargo waits for its next vessel, and that's where the trouble starts: it stays a while.
+    if (e.stop > 0 && v < 1) {
+      const next = times.find((t, k) => k > i && t > times[i]) ?? 0.97;
+      keys.push([times[i] + Math.min(0.05, (next - times[i]) / 2), v]);
+    }
   });
   if (keys[keys.length - 1][1] < 1) {
     const after = events.findIndex((e) => e.after);
@@ -606,7 +608,7 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
     const all = m.span > 0 ? clamp01((m.p.top - m.w.top) / m.span) : 1;
     pro.set(clamp01(all / opening));
     const j = clamp01((all - opening) / (1 - opening));
-    travel.set(narrow ? along(keys, j) : clamp01((j - LEAD) / TRAVEL));
+    travel.set(along(keys, j));
     const n = times.filter((t) => j >= t).length;
     setReached((prev) => (prev === n ? prev : n));
     // While it's pinned on a phone, scrolling back a little doesn't bring the header down over it.
@@ -683,7 +685,7 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
         </ul>
       )}
       {!reduced && <p className="sr-only">{prologueSummary(l, mode)}</p>}
-      <div ref={wrapRef} className={cn("relative", !reduced && "h-[610vh] lg:h-[650vh]")}>
+      <div ref={wrapRef} className={cn("relative", !reduced && "h-[680vh] lg:h-[720vh]")}>
         <div
           ref={pinRef}
           className={cn(
@@ -726,6 +728,7 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
               >
                 <JourneyMap route={route} names={names} events={events} reached={reached} active={active} travel={travel} mode={mode} reduced={reduced} />
                 {!reduced && <PrologueSheet pro={pro} setpoint={view.preset.setpoint} lang={l} className="hidden lg:block" />}
+                {!reduced && <PrologueSwitch pro={pro} lang={l} className="absolute inset-x-0 top-[4.25rem] z-20 hidden lg:flex" />}
               </div>
 
               {!reduced && (
@@ -1045,6 +1048,8 @@ function JourneyMap({
         const across = vert === "c" ? (pin.name ? "-0.5rem" : "-50%") : vert === "d" ? clear : `calc(-100% - ${clear})`;
         const found = pin.idx.filter((i) => i < reached);
         const lit = found.length > 0;
+        // A long finding wraps rather than running off the edge of the map.
+        const fit = Math.max(120, (side === "r" ? roomR : roomL) - (vert === "c" ? 28 : 6) - 12);
         return (
           <div key={pin.key} className="absolute" style={{ left: `${x}%`, top: `${y}%` }}>
             {pin.idx.includes(active) && reached > 0 && !reduced && (
@@ -1076,7 +1081,7 @@ function JourneyMap({
                 vert === "u" ? "flex-col-reverse" : "flex-col",
               )}
               // Closed in on the port, findings elsewhere step aside: they may sit at the edge of the frame.
-              style={{ transform: `translate(${along}, ${across})`, opacity: pin.key === `stop-${last}` ? 1 : 1 - zoom }}
+              style={{ transform: `translate(${along}, ${across})`, opacity: pin.key === `stop-${last}` ? 1 : 1 - zoom, maxWidth: fit < 272 ? fit : undefined }}
             >
               {pin.name && (
                 <span className="text-[0.75rem] leading-none text-gray-60 md:text-[0.8125rem]" style={{ textShadow: NAME_HALO }}>

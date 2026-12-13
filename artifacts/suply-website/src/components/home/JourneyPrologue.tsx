@@ -1,5 +1,6 @@
 import { useMemo, type ComponentProps } from "react";
 import { easeIn, easeInOut, easeOut, motion, useTransform, type MotionValue } from "framer-motion";
+import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PORTAL_SETS, PortalWindow, portalText, type Portal, type PortalPlaces, type PortalText } from "@/components/site/CarrierPortals";
 import { READINGS, SPIKE, stamp } from "@/components/site/loggerReadings";
@@ -18,20 +19,34 @@ import { READINGS, SPIKE, stamp } from "@/components/site/loggerReadings";
 type Lang = "en" | "es";
 type Mode = "ocean" | "air";
 
+/** The opening's length (vh): the old way, then the turn to the new. */
+export const OPENING_VH = 240;
+const at = (vh: number) => vh / OPENING_VH;
+
 /** Where each part plays, as a share of the opening stretch. */
 const PT = {
-  drift: [0, 0.8],
-  hunt: [0.02, 0.62],
-  then: [0.12, 0.2],
+  // The hours it costs light up word by word, while the sheet scrolls on behind.
+  read: [at(2), at(28)],
+  drift: [0, at(160)],
+  hunt: [at(3), at(131)],
+  // The grey is at its heaviest by here.
+  heavy: at(120),
+  then: [at(46), at(60)],
   // The sites pile up one after another, hold, then go the way they came: the last one opened first.
-  site: (i: number) => [0.08 + i * 0.075, 0.16 + i * 0.075] as const,
-  leave: (i: number) => [0.56 + (4 - i) * 0.03, 0.62 + (4 - i) * 0.03] as const,
-  captionOut: [0.66, 0.76],
-  // The grey lifts and the readings that matter light up; then the scan line wipes the sheet away.
-  spot: [0.66, 0.74],
-  sweep: [0.74, 0.94],
-  // The journey's own content comes in as the scan line passes the middle, so the column is never left empty.
-  journeyIn: [0.79, 0.93],
+  site: (i: number) => [at(40 + i * 12.75), at(53 + i * 12.75)] as const,
+  leave: (i: number) => [at(121 + (4 - i) * 5.1), at(131.5 + (4 - i) * 5.1)] as const,
+  captionOut: [at(138), at(152)],
+  // The grey lifts and the readings that matter light up.
+  spot: [at(138), at(152)],
+  // The turn: the switch slides over to the new way, and the same data is said to become outcomes.
+  flip: [at(150), at(162)],
+  turn: [at(156), at(182)],
+  // Then the scan line wipes the sheet away to the map.
+  sweep: [at(190), at(222)],
+  turnOut: [at(208), at(218)],
+  switchOut: [at(210), at(220)],
+  // The journey's own content comes in as the turn leaves, so the column is never left empty.
+  journeyIn: [at(214), at(236)],
 } as const;
 
 /** When the journey's own content comes in over the last of the opening. */
@@ -42,7 +57,9 @@ const COPY = {
     file: "logger_export_20418.csv",
     question: "2,880 readings. Which ones matter?",
     cols: ["Date", "Time", "Temp (°C)", "RH (%)"],
+    ways: ["The old way", "With Suply"],
     hours: "Your team spends hours trawling through endless spreadsheets, trying to work out what went wrong and where.",
+    turn: "With Suply, the same data becomes outcomes: what went wrong, where, and what you can do about it.",
     then: {
       ocean: "Then it's over to carrier websites and vessel trackers for the details.",
       air: "Then it's over to airline websites and flight trackers for the details.",
@@ -52,7 +69,9 @@ const COPY = {
     file: "exportacion_registrador_20418.csv",
     question: "2.880 lecturas. ¿Cuáles importan?",
     cols: ["Fecha", "Hora", "Temp. (°C)", "HR (%)"],
+    ways: ["La forma antigua", "Con Suply"],
     hours: "Su equipo pasa horas revisando hojas de cálculo interminables para averiguar qué salió mal y dónde.",
+    turn: "Con Suply, los mismos datos se convierten en resultados: qué salió mal, dónde y qué puede hacer al respecto.",
     then: {
       ocean: "Después, a los sitios de las navieras y de rastreo de buques para conseguir los detalles.",
       air: "Después, a los sitios de las aerolíneas y de rastreo de vuelos para conseguir los detalles.",
@@ -60,10 +79,10 @@ const COPY = {
   },
 } as const;
 
-/** What the opening says, for screen readers: the hours, then the carrier sites. */
+/** What the opening says, for screen readers: the hours, the carrier sites, then the turn to the new way. */
 export function prologueSummary(lang: Lang, mode: Mode) {
   const c = COPY[lang];
-  return `${c.hours} ${c.then[mode]}`;
+  return `${c.hours} ${c.then[mode]} ${c.turn}`;
 }
 
 const num = (v: number, lang: Lang) => (lang === "es" ? v.toFixed(1).replace(".", ",") : v.toFixed(1));
@@ -99,12 +118,29 @@ function Row({ cells, head, bold, style }: { cells: string[]; head?: boolean; bo
  * the readings that matter light up, and a scan line wipes it all away to
  * the map underneath.
  */
-export function PrologueSheet({ pro, setpoint, lang, className }: { pro: MotionValue<number>; setpoint: number; lang: Lang; className?: string }) {
+export function PrologueSheet({
+  pro,
+  setpoint,
+  lang,
+  compact = false,
+  className,
+}: {
+  pro: MotionValue<number>;
+  setpoint: number;
+  lang: Lang;
+  /** A phone's short sheet: the readings that matter scroll up into view as they light up. */
+  compact?: boolean;
+  className?: string;
+}) {
   const c = COPY[lang];
   // The logger reads around this cargo's own setpoint.
   const rows = useMemo(() => READINGS.map(([t, h]) => [setpoint + (t - 1), h] as const), [setpoint]);
-  const drift = useTransform(pro, [...PT.drift], ["0%", "-18%"]);
-  const dim = useTransform(pro, [0, 0.55, PT.spot[0], PT.spot[1]], [0.08, 0.78, 0.78, 0.12]);
+  const drift = useTransform(
+    pro,
+    compact ? [0, PT.spot[0], PT.spot[1]] : [...PT.drift],
+    compact ? ["0%", "-16%", "-40%"] : ["0%", "-18%"],
+  );
+  const dim = useTransform(pro, [0, PT.heavy, PT.spot[0], PT.spot[1]], [0.08, 0.78, 0.78, 0.12]);
   const huntRow = useTransform(pro, [...PT.hunt], [0, 17]);
   const huntTop = useTransform(huntRow, (v) => `${(Math.round(v) + 2) * 1.75}rem`);
   const huntOpacity = useTransform(pro, [PT.hunt[0], PT.hunt[0] + 0.02, PT.spot[0], PT.spot[1]], [0, 1, 1, 0]);
@@ -241,6 +277,34 @@ function DeckWindow({
 
 /* ------------------------------------------------------------------ */
 
+/** A word of the statement, dim until the scroll reaches it. */
+function Word({ word, pro, at }: { word: string; pro: MotionValue<number>; at: [number, number] }) {
+  const opacity = useTransform(pro, at, [0.16, 1]);
+  return (
+    <>
+      <motion.span style={{ opacity }}>{word}</motion.span>{" "}
+    </>
+  );
+}
+
+/** The statement, lighting up word by word as the page scrolls through `range`. */
+function Statement({ text, pro, range }: { text: string; pro: MotionValue<number>; range: readonly [number, number] }) {
+  const words = text.split(" ");
+  const [a, b] = range;
+  const each = (b - a) * 0.3;
+  const step = words.length > 1 ? (b - a - each) / (words.length - 1) : 0;
+  return (
+    <>
+      {words.map((w, i) => (
+        <Word key={i} word={w} pro={pro} at={[a + i * step, a + i * step + each]} />
+      ))}
+    </>
+  );
+}
+
+/** The opening's statements: large, so the old way and the turn to the new can't be missed. */
+const STATEMENT = "mt-5 text-pretty text-[1.625rem] leading-[1.14] tracking-[-0.025em] text-ink xl:text-[1.875rem] 2xl:text-[2.125rem]";
+
 /** A clock running as the page scrolls: the hours going by. */
 function Clock({ pro, className }: { pro: MotionValue<number>; className?: string }) {
   const minute = useTransform(pro, [0, PT.captionOut[1]], [0, 360 * 9]);
@@ -254,29 +318,80 @@ function Clock({ pro, className }: { pro: MotionValue<number>; className?: strin
   );
 }
 
+/** The new way's mark, beside the turn: the clock's place, with the answer in it. */
+function Tick({ className }: { className?: string }) {
+  return (
+    <span aria-hidden className={cn("flex shrink-0 items-center justify-center rounded-full border-2", className)}>
+      <Check className="h-[55%] w-[55%]" strokeWidth={2.5} />
+    </span>
+  );
+}
+
+/**
+ * The old way or the new, floating over the sheet: the ink thumb sits on the
+ * old way through the opening and slides across at the turn, then the switch
+ * leaves with the sheet.
+ */
+export function PrologueSwitch({ pro, lang, className }: { pro: MotionValue<number>; lang: Lang; className?: string }) {
+  const c = COPY[lang];
+  const side = useTransform(pro, [...PT.flip], [0, 1], { ease: easeInOut });
+  const x = useTransform(side, (v) => `${v * 100}%`);
+  const ink = [useTransform(side, [0, 1], ["#ffffff", "#4f4d4c"]), useTransform(side, [0, 1], ["#4f4d4c", "#ffffff"])];
+  const opacity = useTransform(pro, [...PT.switchOut], [1, 0]);
+  const gone = useTransform(pro, (v) => (v >= PT.switchOut[1] ? "hidden" : "visible"));
+  return (
+    <motion.div aria-hidden style={{ opacity, visibility: gone }} className={cn("pointer-events-none justify-center", className)}>
+      <div className="relative grid grid-cols-2 rounded-full bg-white p-1 shadow-[0_14px_40px_-14px_rgba(7,7,7,0.55)]">
+        <motion.span style={{ x }} className="absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full bg-ink" />
+        {c.ways.map((way, i) => (
+          <motion.span
+            key={way}
+            style={{ color: ink[i] }}
+            className="relative whitespace-nowrap px-3.5 py-1.5 text-center text-[0.8125rem] font-semibold tracking-[-0.01em] sm:px-5 sm:py-2 sm:text-[0.9375rem]"
+          >
+            {way}
+          </motion.span>
+        ))}
+      </div>
+    </motion.div>
+  );
+}
+
 /**
  * Where the outcomes will be, on a wide screen: the hours the old way costs,
- * then the carrier sites piling up below.
+ * then the carrier sites piling up below; at the turn, what the same data
+ * becomes with Suply, in the same place.
  */
 export function PrologueColumn({ pro, mode, places, lang }: { pro: MotionValue<number>; mode: Mode; places: PortalPlaces; lang: Lang }) {
   const c = COPY[lang];
   const out = useTransform(pro, [...PT.captionOut], [1, 0]);
   const then = useTransform(pro, [...PT.then], [0, 1]);
   const thenY = useTransform(pro, [...PT.then], [10, 0]);
+  const turn = useTransform(pro, [PT.turn[0] - at(4), PT.turn[0], PT.turnOut[0], PT.turnOut[1]], [0, 1, 1, 0]);
+  const turnY = useTransform(pro, [PT.turn[0] - at(4), PT.turn[0]], [10, 0]);
   const gone = useTransform(pro, (v) => (v >= PT.journeyIn[1] ? "hidden" : "visible"));
   return (
     <motion.div aria-hidden style={{ visibility: gone }} className="pointer-events-none absolute inset-0 flex flex-col">
-      <motion.div style={{ opacity: out }} className="mt-5 flex gap-4 border-t border-gray-10 pt-5 xl:mt-6 xl:pt-6">
-        <Clock pro={pro} className="mt-1 h-9 w-9 border-ink text-ink xl:h-10 xl:w-10" />
-        <div className="min-w-0">
-          <p className="text-pretty text-[1.125rem] leading-snug tracking-[-0.01em] text-ink xl:text-[1.25rem]">{c.hours}</p>
-          <motion.p style={{ opacity: then, y: thenY }} className="mt-3 text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem]">
+      <div className="relative mt-5 border-t border-gray-10 pt-6 xl:mt-6 xl:pt-7">
+        <motion.div style={{ opacity: out }}>
+          <Clock pro={pro} className="h-10 w-10 border-ink text-ink xl:h-11 xl:w-11" />
+          <p className={STATEMENT}>
+            <Statement text={c.hours} pro={pro} range={PT.read} />
+          </p>
+          <motion.p style={{ opacity: then, y: thenY }} className="mt-4 text-pretty text-[1rem] leading-relaxed text-gray-60 xl:text-[1.0625rem]">
             {c.then[mode]}
           </motion.p>
-        </div>
-      </motion.div>
+        </motion.div>
+        {/* The turn, in the hours' place. */}
+        <motion.div style={{ opacity: turn, y: turnY }} className="absolute inset-x-0 top-6 xl:top-7">
+          <Tick className="h-10 w-10 border-ink text-ink xl:h-11 xl:w-11" />
+          <p className={STATEMENT}>
+            <Statement text={c.turn} pro={pro} range={PT.turn} />
+          </p>
+        </motion.div>
+      </div>
       {/* Room above for the tabs behind; a site swiped away leaves at the column's edge, not over the sheet. */}
-      <PrologueDeck pro={pro} mode={mode} places={places} lang={lang} className="-mx-4 mt-[4.5rem] h-[14.5rem] shrink-0 overflow-x-clip px-4 xl:-mx-6 xl:px-6" />
+      <PrologueDeck pro={pro} mode={mode} places={places} lang={lang} className="-mx-4 mt-auto mb-2 h-[14.5rem] shrink-0 overflow-x-clip px-4 xl:-mx-6 xl:px-6" />
     </motion.div>
   );
 }
@@ -302,23 +417,38 @@ export function PrologueStage({
   className?: string;
 }) {
   const c = COPY[lang];
-  const out = useTransform(pro, [...PT.captionOut], [1, 0]);
-  const hours = useTransform(pro, [...PT.then], [1, 0]);
-  const then = useTransform(pro, [...PT.then], [0, 1]);
+  const out = useTransform(pro, [...PT.turnOut], [1, 0]);
+  // One line gives way before the next comes in, so the two never show through each other.
+  const half = (PT.then[0] + PT.then[1]) / 2;
+  const hours = useTransform(pro, [PT.then[0], half], [1, 0]);
+  const then = useTransform(pro, [half, PT.then[1], PT.captionOut[0], PT.captionOut[1]], [0, 1, 1, 0]);
+  const clock = useTransform(pro, [...PT.captionOut], [1, 0]);
+  const turn = useTransform(pro, [PT.turn[0] - at(4), PT.turn[0]], [0, 1]);
   const gone = useTransform(pro, (v) => (v >= PT.journeyIn[1] ? "hidden" : "visible"));
   return (
     <motion.div aria-hidden style={{ visibility: gone }} className={cn("pointer-events-none overflow-hidden rounded-[1.5rem]", className)}>
-      <PrologueSheet pro={pro} setpoint={setpoint} lang={lang} />
-      <PrologueDeck pro={pro} mode={mode} places={places} lang={lang} className="absolute inset-x-3 top-14 z-20 mx-auto h-[14.5rem] max-w-[22rem]" />
+      <PrologueSheet pro={pro} setpoint={setpoint} lang={lang} compact />
+      <PrologueSwitch pro={pro} lang={lang} className="absolute inset-x-0 top-2.5 z-30 flex" />
+      <PrologueDeck pro={pro} mode={mode} places={places} lang={lang} className="absolute inset-x-3 top-[4.25rem] z-20 mx-auto h-[14.5rem] max-w-[22rem]" />
       <motion.div style={{ opacity: out }} className="absolute inset-x-2 bottom-2 z-20 flex gap-3 rounded-[1.25rem] bg-ink p-4 text-white shadow-[0_30px_70px_-30px_rgba(7,7,7,0.9)] md:p-5">
-        <Clock pro={pro} className="mt-0.5 h-8 w-8 border-white/80 text-white" />
-        {/* One line at a time, in the same place: the hours, then the carrier sites. */}
-        <div className="grid min-w-0 text-pretty text-[0.9375rem] leading-snug tracking-[-0.01em]">
+        <span className="relative mt-0.5 h-8 w-8 shrink-0">
+          <motion.span style={{ opacity: clock }} className="absolute inset-0">
+            <Clock pro={pro} className="h-8 w-8 border-white/80 text-white" />
+          </motion.span>
+          <motion.span style={{ opacity: turn }} className="absolute inset-0">
+            <Tick className="h-8 w-8 border-white/80 text-white" />
+          </motion.span>
+        </span>
+        {/* One line at a time, in the same place: the hours, the carrier sites, then the turn. */}
+        <div className="grid min-w-0 text-pretty text-[1.0625rem] leading-[1.25] tracking-[-0.015em] md:text-[1.25rem]">
           <motion.p style={{ opacity: hours }} className="[grid-area:1/1]">
-            {c.hours}
+            <Statement text={c.hours} pro={pro} range={PT.read} />
           </motion.p>
-          <motion.p style={{ opacity: then }} className="[grid-area:1/1]">
+          <motion.p style={{ opacity: then }} className="self-center [grid-area:1/1]">
             {c.then[mode]}
+          </motion.p>
+          <motion.p style={{ opacity: turn }} className="[grid-area:1/1]">
+            <Statement text={c.turn} pro={pro} range={PT.turn} />
           </motion.p>
         </div>
       </motion.div>

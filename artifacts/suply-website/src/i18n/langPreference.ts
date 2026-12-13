@@ -3,9 +3,10 @@
  *
  * An explicit choice (the EN/ES switch, "View in English", closing the notice)
  * always wins. "auto" is what the site picked for them: Spanish when their
- * browser's first language is Spanish, or when they are in a Spanish-speaking
- * country. Nothing here runs for search-engine crawlers, so both languages stay
- * indexed under their own addresses.
+ * browser ranks Spanish above English, or when they are in a Spanish-speaking
+ * country (told by the device's time zone at once, or by their IP address once
+ * our server answers). Nothing here runs for search-engine crawlers, so both
+ * languages stay indexed under their own addresses.
  *
  * Kept free of React and of other imports: vite.config.ts reads it to inline
  * EARLY_LANG_SCRIPT, which switches before the page is drawn.
@@ -33,6 +34,29 @@ export const SPANISH_PATHS = [
   "/pilot/10",
   "/pilot/5",
   "/pilot/2",
+];
+
+/**
+ * The time zones of the Spanish-speaking countries (as in countryHint's SPANISH): a
+ * device set to one of them is very likely there. Argentina's zones all start
+ * America/Argentina/, and are matched by that.
+ */
+export const SPANISH_ZONES = [
+  // Spain
+  "Europe/Madrid", "Africa/Ceuta", "Atlantic/Canary",
+  // Mexico
+  "America/Mexico_City", "America/Cancun", "America/Merida", "America/Monterrey", "America/Matamoros", "America/Chihuahua",
+  "America/Ciudad_Juarez", "America/Ojinaga", "America/Mazatlan", "America/Bahia_Banderas", "America/Hermosillo", "America/Tijuana",
+  "America/Ensenada", "America/Santa_Isabel",
+  // Central America and the Caribbean
+  "America/Guatemala", "America/El_Salvador", "America/Tegucigalpa", "America/Managua", "America/Costa_Rica", "America/Panama",
+  "America/Havana", "America/Santo_Domingo", "America/Puerto_Rico",
+  // South America
+  "America/Bogota", "America/Caracas", "America/Guayaquil", "Pacific/Galapagos", "America/Lima", "America/La_Paz",
+  "America/Santiago", "America/Punta_Arenas", "Pacific/Easter", "America/Buenos_Aires", "America/Cordoba", "America/Mendoza",
+  "America/Catamarca", "America/Jujuy", "America/Rosario", "America/Asuncion", "America/Montevideo",
+  // Equatorial Guinea
+  "Africa/Malabo",
 ];
 
 const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|embedly|preview|lighthouse|headless/i;
@@ -69,11 +93,30 @@ export function isBot(): boolean {
   return Boolean(navigator.webdriver) || BOT_RE.test(navigator.userAgent ?? "");
 }
 
-/** The browser's first language is Spanish (es, es-EC, es-419…). Any later language doesn't count. */
+/**
+ * The browser ranks Spanish (es, es-EC, es-419…) above English: first of all, or
+ * after a language the site doesn't have, as a Catalan, Galician or Portuguese
+ * speaker's browser often does. English first keeps English.
+ */
 export function browserPrefersSpanish(): boolean {
   if (typeof navigator === "undefined") return false;
-  const first = (navigator.languages?.[0] ?? navigator.language ?? "").toLowerCase();
-  return first.startsWith("es");
+  const list = navigator.languages?.length ? navigator.languages : [navigator.language ?? ""];
+  for (const tag of list) {
+    const base = tag.toLowerCase().split(/[-_]/)[0];
+    if (base === "es") return true;
+    if (base === "en") return false;
+  }
+  return false;
+}
+
+/** The device's time zone is in a Spanish-speaking country. */
+export function inSpanishZone(): boolean {
+  try {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
+    return zone.startsWith("America/Argentina/") || SPANISH_ZONES.includes(zone);
+  } catch {
+    return false;
+  }
 }
 
 export function readPref(): LangPref | null {
@@ -126,21 +169,24 @@ export function wasAutoSwitched(): boolean {
 }
 
 /**
- * Runs in <head> before anything is drawn: a stored language, or a browser set to
- * Spanish, moves an English page to its Spanish version at once. Same rules as above,
- * as plain script.
+ * Runs in <head> before anything is drawn: a stored language, a browser that ranks
+ * Spanish above English, or a time zone in a Spanish-speaking country, moves an
+ * English page to its Spanish version at once. Same rules as above, as plain script.
  */
 export function earlyLangScript(base: string): string {
   const b = base.endsWith("/") ? base.slice(0, -1) : base;
   return `(function(){try{
-var K=${JSON.stringify(LANG_PREF_KEY)},O=${JSON.stringify(OLD_BANNER_KEY)},S=${JSON.stringify(SWITCHED_KEY)},P=${JSON.stringify(SPANISH_PATHS)},B=${JSON.stringify(b)};
+var K=${JSON.stringify(LANG_PREF_KEY)},O=${JSON.stringify(OLD_BANNER_KEY)},S=${JSON.stringify(SWITCHED_KEY)},P=${JSON.stringify(SPANISH_PATHS)},Z=${JSON.stringify(SPANISH_ZONES)},B=${JSON.stringify(b)};
 var n=navigator;if(n.webdriver||${BOT_RE.toString()}.test(n.userAgent||""))return;
 var p=location.pathname;if(B&&p.indexOf(B)===0)p=p.slice(B.length);p=p.replace(/\\/+$/,"")||"/";
 if(p==="/es"||p.indexOf("/es/")===0)return;
 var pref=null;try{pref=JSON.parse(localStorage.getItem(K)||"null")}catch(e){}
 if(!pref){var o=localStorage.getItem(O);if(o==="accepted")pref={lang:"es"};else if(o==="dismissed")pref={lang:"en"};}
-var first=((n.languages&&n.languages[0])||n.language||"").toLowerCase();
-if((pref?pref.lang:(first.indexOf("es")===0?"es":"en"))!=="es")return;
+var auto=function(){var l=(n.languages&&n.languages.length)?n.languages:[n.language||""];
+for(var i=0;i<l.length;i++){var g=String(l[i]).toLowerCase().split(/[-_]/)[0];if(g==="es")return "es";if(g==="en")break;}
+var z="";try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+return(z.indexOf("America/Argentina/")===0||Z.indexOf(z)>=0)?"es":"en";};
+if((pref?pref.lang:auto())!=="es")return;
 var q=location.search,t=null;
 if(p==="/assessment"){if(!/[?&]lang=/.test(q))t="/assessment"+(q?q+"&":"?")+"lang=es";}
 else if(P.indexOf(p)>=0)t=(p==="/"?"/es/":"/es"+p+"/")+q;
