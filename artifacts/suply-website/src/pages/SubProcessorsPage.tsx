@@ -1,4 +1,3 @@
-import { Helmet } from "react-helmet-async";
 import { Layout, PageHero } from "@/components/site/Layout";
 import { SmartLink } from "@/components/site/primitives";
 import { Reveal } from "@/components/site/motion";
@@ -52,16 +51,6 @@ const SUB_PROCESSORS = [
 export default function SubProcessorsPage() {
   return (
     <Layout lang="en">
-      <Helmet>
-        <title>Sub-processors — Suply</title>
-        <meta name="description" content="List of Suply's approved data sub-processors including cloud infrastructure, database hosting, email delivery, and analytics providers." />
-        <link rel="canonical" href="https://suply.co/sub-processors" />
-        <meta property="og:title" content="Sub-processors — Suply" />
-        <meta property="og:description" content="Suply's list of approved third-party data processors." />
-        <meta property="og:url" content="https://suply.co/sub-processors" />
-        <meta name="twitter:title" content="Sub-processors — Suply" />
-        <meta name="twitter:description" content="Suply's list of approved third-party data processors." />
-      </Helmet>
 
       <PageHero
         align="left"
@@ -114,8 +103,8 @@ export default function SubProcessorsPage() {
         <div className="mt-12 max-w-[46rem] space-y-2 text-[0.9375rem] leading-relaxed text-gray-60">
           <p>
             To subscribe to change notifications or raise a concern about any sub-processor, contact us at{" "}
-            <a href="mailto:privacy@suply.co" className="link-underline text-ink">
-              privacy@suply.co
+            <a href="mailto:privacy@suply.ai" className="link-underline text-ink">
+              privacy@suply.ai
             </a>
             .
           </p>

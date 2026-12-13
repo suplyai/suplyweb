@@ -412,6 +412,11 @@ const BILINGUAL: BilingualCategory[] = [
           a: "No. You can start alongside what you use now: Suply goes in with the cargo and the shipment moves as normal. There's no configuration on your side.",
         },
         {
+          q: "I'm comparing loggers from Sensitech, Tive, DeltaTrak or Xsense. Why look at Suply?",
+          a: "Those providers sell temperature loggers and trackers, which give you a thermograph or live readings for each shipment. Suply gives you the readings too, from inside every shipment, and then works out what they mean for your margin: it warns you while there's still time to act, ties each problem to the leg and to whoever had the cargo, builds the claim pack, checks port charges and freight bills against what really happened, and gives you and your buyer one record to settle disputes on. You can run Suply alongside what you use today, on the same shipments, and compare what each gives back.",
+          link: { href: "/data-loggers-vs-cold-chain-intelligence", label: "Thermographs, data loggers and trackers compared →" },
+        },
+        {
           q: "Can we use our existing hardware?",
           a: "No. To answer these questions with confidence, we need a source of truth we can guarantee, both its calibration and its connectivity anywhere in the world. So we recommend our own device, running our own firmware, and it costs no more than comparable devices on the market. We're not a device company. We make our money from the outcomes: the money that lands back in your bank once we've found the margin that keeps eroding in the darkest parts of your supply chain. Others make their money selling devices, so with us you'll often pay less for the hardware.",
         },
@@ -444,6 +449,11 @@ const BILINGUAL: BilingualCategory[] = [
         {
           q: "Ya uso una etiqueta sensora. ¿Cambiar es complicado?",
           a: "No. Puede empezar junto a lo que usa ahora: Suply va con la carga y el envío sigue con normalidad. No hay nada que configurar por su parte.",
+        },
+        {
+          q: "Estoy comparando registradores de Sensitech, Tive, DeltaTrak o Xsense. ¿Por qué considerar Suply?",
+          a: "Esos proveedores venden registradores y rastreadores de temperatura, que le dan un termógrafo o lecturas en vivo de cada envío. Suply también le da las lecturas, desde dentro de cada envío, y además calcula lo que significan para su margen: le avisa mientras aún hay tiempo para actuar, vincula cada problema con el tramo y con quien tenía la carga, prepara el expediente de reclamo, coteja los cargos portuarios y las facturas de flete con lo que realmente ocurrió, y les da a usted y a su comprador un único registro para resolver disputas. Puede usar Suply junto a lo que usa hoy, en los mismos envíos, y comparar lo que cada uno le devuelve.",
+          link: { href: "/es/data-loggers-vs-cold-chain-intelligence", label: "Termógrafos, registradores y rastreadores comparados →" },
         },
         {
           q: "¿Podemos usar nuestro hardware actual?",

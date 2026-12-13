@@ -1,5 +1,4 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Helmet } from "react-helmet-async";
 import { BellRing, LayoutDashboard, PackageCheck, Plane, Route, Thermometer, Truck, type LucideIcon } from "lucide-react";
 import { useSubmitEchoPilotRequest } from "@workspace/api-client-react";
 import { Layout } from "@/components/site/Layout";
@@ -153,10 +152,6 @@ export default function EchoPilotPage({ deviceCount, lang = "en" }: { deviceCoun
 
   return (
     <Layout lang={lang}>
-      <Helmet>
-        <title>{t.title(deviceCount)}</title>
-        <meta name="description" content={t.description(deviceCount)} />
-      </Helmet>
 
       {submitted ? (
         <section className="pb-24 pt-14 md:pb-32 md:pt-24" aria-live="polite">

@@ -125,7 +125,7 @@ const copy = {
       highlight: "Suply covers the full cost of the hardware, shipping, and deployment. Once installed, a gateway automatically collects data from any Suply device that arrives within 0.5 km.",
       summary: "This gives you complete data on high-volume lanes at the lowest practical cost. We work with your team to map concentration points and place gateways quickly and effectively.",
       linkLabel: "Explore connectivity & gateways",
-      linkHref: "https://suply.co/stay-connected/"
+      linkHref: "https://suply.ai/stay-connected/"
     },
     leo: {
       kicker: "Future Proofing",
@@ -191,7 +191,7 @@ const copy = {
       highlight: "Suply cubre el costo total del hardware, el envío y la instalación. Una vez instalado, el gateway recopila automáticamente los datos de cualquier dispositivo Suply que llegue a un radio de 500 metros.",
       summary: "Así obtenemos datos completos en las rutas de mayor volumen al menor costo posible. Trabajamos con su equipo para mapear los puntos de concentración e instalar los gateways de forma rápida y efectiva.",
       linkLabel: "Conozcan más sobre conectividad y gateways",
-      linkHref: "https://suply.co/es/stay-connected/"
+      linkHref: "https://suply.ai/es/stay-connected/"
     },
     leo: {
       kicker: "Preparados para el futuro",
@@ -380,7 +380,7 @@ const scenes: DeckScene[] = [
             <FadeIn delay={0.55}>
               <div className="flex gap-3 shrink-0">
                 <a
-                  href="https://suply.co/scan"
+                  href="https://suply.ai/scan"
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="link-ios-app"
@@ -390,7 +390,7 @@ const scenes: DeckScene[] = [
                   <span className="font-sans font-semibold text-[14px]">iOS app</span>
                 </a>
                 <a
-                  href="https://suply.co/scan"
+                  href="https://suply.ai/scan"
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="link-android-app"

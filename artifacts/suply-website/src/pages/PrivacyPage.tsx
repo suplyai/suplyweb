@@ -1,5 +1,4 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { LegalPage } from "./LegalPage";
 
 const P = ({ children }: { children: React.ReactNode }) => <p>{children}</p>;
@@ -12,16 +11,6 @@ const UL = ({ items }: { items: string[] }) => (
 export default function PrivacyPage() {
   return (
     <>
-      <Helmet>
-        <title>Privacy Policy — Suply</title>
-        <meta name="description" content="How Suply collects, uses, and protects your personal data. Your rights under UK GDPR. Effective 9 May 2026." />
-        <link rel="canonical" href="https://suply.co/privacy" />
-        <meta property="og:title" content="Privacy Policy — Suply" />
-        <meta property="og:description" content="How Suply handles your personal data and your rights under UK GDPR." />
-        <meta property="og:url" content="https://suply.co/privacy" />
-        <meta name="twitter:title" content="Privacy Policy — Suply" />
-        <meta name="twitter:description" content="How Suply handles your personal data and your rights under UK GDPR." />
-      </Helmet>
       <LegalPage
         title="Privacy policy"
       effectiveDate="9 May 2026"

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Helmet } from "react-helmet-async";
 import { motion, useReducedMotion } from "framer-motion";
 import { Box, Flag, Router, ScanLine, Ship, Smartphone, Thermometer, Waypoints, type LucideIcon } from "lucide-react";
 import { Layout, stripArrow } from "@/components/site/Layout";
@@ -10,7 +9,6 @@ const en = {
   metaTitle: "Stay Connected to Every Shipment — Suply",
   metaDescription:
     "How shipment data reaches Suply: automatic gateway coverage and mobile app collection. Every device records continuously — no shipment data is lost.",
-  canonical: "https://suply.co/stay-connected",
   titleLine1: "Stay connected to",
   titleLine2: "every shipment",
   reassurance:
@@ -60,7 +58,6 @@ const es: typeof en = {
   metaTitle: "Manténgase conectado a cada envío — Suply",
   metaDescription:
     "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recolección con la app móvil. Cada dispositivo registra continuamente — no se pierde ningún dato.",
-  canonical: "https://suply.co/es/stay-connected",
   titleLine1: "Manténgase conectado",
   titleLine2: "a cada envío",
   reassurance:
@@ -301,17 +298,6 @@ export default function StayConnectedPage({ lang = "en" }: { lang?: "en" | "es" 
 
   return (
     <Layout lang={lang}>
-      <Helmet>
-        <title>{t.metaTitle}</title>
-        <meta name="description" content={t.metaDescription} />
-        <link rel="canonical" href={t.canonical} />
-        <link rel="alternate" hrefLang="en" href="https://suply.co/stay-connected" />
-        <link rel="alternate" hrefLang="es" href="https://suply.co/es/stay-connected" />
-        <link rel="alternate" hrefLang="x-default" href="https://suply.co/stay-connected" />
-        <meta property="og:title" content={t.metaTitle} />
-        <meta property="og:description" content={t.metaDescription} />
-        <meta property="og:url" content={t.canonical} />
-      </Helmet>
 
       {/* Hero */}
       <section className="pb-16 pt-14 md:pb-24 md:pt-24">

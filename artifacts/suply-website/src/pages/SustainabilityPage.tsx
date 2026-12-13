@@ -1,4 +1,3 @@
-import { Helmet } from "react-helmet-async";
 import { Layout, PageHero } from "@/components/site/Layout";
 import { ButtonLink } from "@/components/site/primitives";
 import { ClipReveal, Parallax, Reveal, ScrollFill } from "@/components/site/motion";
@@ -8,16 +7,6 @@ import "@/components/company/company.css";
 export default function SustainabilityPage() {
   return (
     <Layout>
-      <Helmet>
-        <title>Sustainability — Suply</title>
-        <meta name="description" content="The greenest shipment is the one that doesn't spoil. How Suply prevents cold chain waste and why spoilage prevention is the largest sustainability lever in global trade." />
-        <link rel="canonical" href="https://suply.co/sustainability" />
-        <meta property="og:title" content="Sustainability — Suply" />
-        <meta property="og:description" content="The greenest shipment is the one that doesn't spoil. Cold chain has a waste problem before it has a carbon problem." />
-        <meta property="og:url" content="https://suply.co/sustainability" />
-        <meta name="twitter:title" content="Sustainability — Suply" />
-        <meta name="twitter:description" content="The greenest shipment is the one that doesn't spoil. Cold chain has a waste problem before it has a carbon problem." />
-      </Helmet>
 
       <PageHero title="The greenest shipment is the one that doesn't spoil." className="pb-12 md:pb-16" />
 

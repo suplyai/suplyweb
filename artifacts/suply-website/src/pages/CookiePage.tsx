@@ -1,5 +1,4 @@
 import React from "react";
-import { Helmet } from "react-helmet-async";
 import { LegalPage } from "./LegalPage";
 
 const P = ({ children }: { children: React.ReactNode }) => <p>{children}</p>;
@@ -33,16 +32,6 @@ function CookieTable({ rows }: { rows: CookieRow[] }) {
 export default function CookiePage() {
   return (
     <>
-      <Helmet>
-        <title>Cookie Policy — Suply</title>
-        <meta name="description" content="How Suply uses cookies, including strictly necessary, functional, and analytics cookies. Manage your preferences." />
-        <link rel="canonical" href="https://suply.co/cookies" />
-        <meta property="og:title" content="Cookie Policy — Suply" />
-        <meta property="og:description" content="How Suply uses cookies and how to manage your preferences." />
-        <meta property="og:url" content="https://suply.co/cookies" />
-        <meta name="twitter:title" content="Cookie Policy — Suply" />
-        <meta name="twitter:description" content="How Suply uses cookies and how to manage your preferences." />
-      </Helmet>
       <LegalPage
         title="Cookie policy"
       effectiveDate="9 May 2026"

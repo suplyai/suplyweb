@@ -3,7 +3,6 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { getFaqCategories, type FaqCategory } from "../data/faq";
 import type { Lang } from "../i18n/translations";
 import { Helmet } from "react-helmet-async";
-import { routeMeta } from "../routeMeta";
 import { Layout, PageHero, stripArrow } from "@/components/site/Layout";
 import { ButtonLink } from "@/components/site/primitives";
 import { EASE, EASE_EXPO, Reveal } from "@/components/site/motion";
@@ -186,7 +185,6 @@ function ContactCard({ u, className }: { u: UiCopy; className?: string }) {
 
 export default function FaqPage({ lang = "en" }: FaqPageProps) {
   const u = UI[lang];
-  const meta = routeMeta[lang === "es" ? "/es/faq" : "/faq"];
   const categories = getFaqCategories(lang);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [openItem, setOpenItem] = useState<string | null>(null);
@@ -216,22 +214,6 @@ export default function FaqPage({ lang = "en" }: FaqPageProps) {
   return (
     <Layout lang={lang}>
       <Helmet>
-      <html lang={lang} />
-      <title>{meta.title}</title>
-      <meta
-        name="description"
-        content={meta.description}
-      />
-      <link rel="canonical" href={meta.canonical} />
-      {meta.hreflang?.map(h => <link key={h.lang} rel="alternate" hrefLang={h.lang} href={h.href} />)}
-      <meta property="og:title" content={meta.ogTitle} />
-      <meta property="og:description" content={meta.ogDescription} />
-      <meta property="og:url" content={meta.ogUrl} />
-      <meta property="og:locale" content={meta.ogLocale} />
-      <meta property="og:image" content={meta.ogImage} />
-      <meta name="twitter:title" content={meta.ogTitle} />
-      <meta name="twitter:description" content={meta.ogDescription} />
-      <meta name="twitter:image" content={meta.ogImage} />
       <script type="application/ld+json">
         {JSON.stringify({
           "@context": "https://schema.org",

@@ -38,6 +38,7 @@ import { ScrollProgress } from "@/components/ScrollProgress";
 import { AfterHydration } from "@/components/AfterHydration";
 import { EngageWidget } from "@/components/EngageWidget";
 import EchoPilotPage from "@/pages/EchoPilotPage";
+import { RouteHead } from "@/seo/RouteHead";
 
 const queryClient = new QueryClient();
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -244,6 +245,7 @@ function App() {
           <AfterHydration>
             <ScrollProgress />
           </AfterHydration>
+          <RouteHead />
           <Router />
           <AfterHydration>
             <LangSwitch />

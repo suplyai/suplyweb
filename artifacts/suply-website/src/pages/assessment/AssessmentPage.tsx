@@ -1,5 +1,4 @@
 import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { Helmet } from "react-helmet-async";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Beef, Boxes, Cherry, Coffee, Download, FileText, Fish, Flower2, Gauge, Milk, Pill, Plane, Route, Salad, Shell, Ship, Truck,
@@ -1173,16 +1172,6 @@ export default function AssessmentPage() {
 
   return (
     <Layout lang={lang} footer={stage === 0 || stage === 4}>
-      <Helmet>
-        <title>Cold Chain Maturity Assessment — Suply</title>
-        <meta name="description" content="Evaluate your cold chain monitoring maturity and identify the gaps that determine whether losses get recovered or absorbed. A free diagnostic tool for exporters." />
-        <link rel="canonical" href="https://suply.co/assessment" />
-        <meta property="og:title" content="Cold Chain Maturity Assessment — Suply" />
-        <meta property="og:description" content="A free diagnostic for exporters. Measure your cold chain monitoring maturity and identify where losses go unrecovered." />
-        <meta property="og:url" content="https://suply.co/assessment" />
-        <meta name="twitter:title" content="Cold Chain Maturity Assessment — Suply" />
-        <meta name="twitter:description" content="A free diagnostic for exporters. Measure your cold chain maturity and identify where losses go unrecovered." />
-      </Helmet>
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div

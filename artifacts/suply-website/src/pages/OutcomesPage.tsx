@@ -1028,8 +1028,6 @@ export default function OutcomesPage({ lang = "en" }: { lang?: Lang }) {
   const c = COPY[lang];
   return (
     <Layout lang={lang}>
-      <title>{c.title}</title>
-      <meta name="description" content={c.meta} />
 
       <PageHero title={c.headline} intro={c.intro}>
         <ButtonLink href="/calculator">{c.calc}</ButtonLink>

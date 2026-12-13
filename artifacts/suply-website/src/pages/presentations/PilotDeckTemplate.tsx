@@ -949,7 +949,7 @@ function buildScenes(config: PilotDeckConfig): DeckScene[] {
                     href="/"
                     className="inline-flex items-center gap-2 border border-suply-black/20 text-suply-black font-sans font-semibold text-[14px] rounded-[12px] px-6 py-3.5 hover:bg-suply-black/5 transition-colors"
                   >
-                    {l === "es" ? "Visitar suply.co" : "Visit suply.co"}
+                    {l === "es" ? "Visitar suply.ai" : "Visit suply.ai"}
                   </a>
                 </div>
               </FadeIn>
