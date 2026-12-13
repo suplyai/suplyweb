@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useLocation } from "wouter";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, Globe } from "lucide-react";
@@ -22,31 +22,78 @@ import { MenuArt } from "./MenuArt";
 import { OfficeMap } from "./OfficeMap";
 import { EASE_EXPO } from "./motion";
 
+/** A page's address with its trailing slash, as the host serves it, so a full load skips the redirect. */
+const slashed = (path: string) => (path.includes("?") || path.endsWith("/") ? path : `${path}/`);
+
+/**
+ * EN / ES. Both languages are pages of this app, so the switch moves to the other
+ * one in place instead of reloading the site. It answers the moment it's pressed:
+ * the two labels swap places and the globe turns while the other page is built,
+ * and further presses are ignored until it's there. The motion is transform only,
+ * so it keeps running while the new page renders. A new-tab click, or a browser
+ * without scripts, follows the link as before.
+ */
 function LangSwitch({ lang, className, onNavigate }: { lang: Lang; className?: string; onNavigate?: () => void }) {
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
+  const reduced = useReducedMotion();
+  const [shift, setShift] = useState<number | null>(null);
+  const current = useRef<HTMLSpanElement>(null);
+  const next = useRef<HTMLSpanElement>(null);
+  // Ready again if this header stays on screen once the page has changed.
+  useEffect(() => setShift(null), [location]);
   const target = counterpart(location, lang);
   if (!target) return null;
   const other: Lang = lang === "en" ? "es" : "en";
+  const pending = shift !== null;
+
+  const go = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    if (pending) return;
+    rememberLang(other);
+    const a = current.current?.getBoundingClientRect();
+    const b = next.current?.getBoundingClientRect();
+    setShift(a && b && !reduced ? b.left + b.width / 2 - (a.left + a.width / 2) : 0);
+    // Let the swap start on screen, then build the other page. The assessment reads its language once, when it opens.
+    window.setTimeout(() => {
+      onNavigate?.();
+      if (target.includes("?")) window.location.assign(target);
+      else navigate(target);
+    }, reduced ? 0 : 180);
+  };
+
+  const move = (x: number) => (pending ? { transform: `translateX(${x}px)` } : undefined);
   return (
     <a
-      href={target}
+      href={slashed(target)}
       hrefLang={other}
-      onClick={() => {
-        rememberLang(other);
-        onNavigate?.();
-      }}
+      onClick={go}
+      aria-busy={pending || undefined}
       className={cn(
         "inline-flex h-10 items-center gap-1.5 rounded-full border border-gray-20 px-3 text-sm transition-colors hover:border-ink",
+        pending && "pointer-events-none border-ink",
         className,
       )}
       aria-label={other === "es" ? "Ver en español" : "View in English"}
     >
-      <Globe className="h-4 w-4 text-gray-50" aria-hidden />
-      <span className="font-medium">{lang.toUpperCase()}</span>
+      <Globe className={cn("h-4 w-4 text-gray-50 transition-colors", pending && "text-ink", pending && !reduced && "animate-spin")} aria-hidden />
+      <span
+        ref={current}
+        style={move(shift ?? 0)}
+        className={cn("inline-block font-medium transition-[color,transform] duration-300 ease-brand", pending && "text-gray-50")}
+      >
+        {lang.toUpperCase()}
+      </span>
       <span className="text-gray-40" aria-hidden>
         /
       </span>
-      <span className="text-gray-50">{other.toUpperCase()}</span>
+      <span
+        ref={next}
+        style={move(-(shift ?? 0))}
+        className={cn("inline-block text-gray-50 transition-[color,transform] duration-300 ease-brand", pending && "text-ink")}
+      >
+        {other.toUpperCase()}
+      </span>
     </a>
   );
 }

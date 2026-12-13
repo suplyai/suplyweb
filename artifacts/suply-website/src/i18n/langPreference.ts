@@ -143,7 +143,7 @@ var first=((n.languages&&n.languages[0])||n.language||"").toLowerCase();
 if((pref?pref.lang:(first.indexOf("es")===0?"es":"en"))!=="es")return;
 var q=location.search,t=null;
 if(p==="/assessment"){if(!/[?&]lang=/.test(q))t="/assessment"+(q?q+"&":"?")+"lang=es";}
-else if(P.indexOf(p)>=0)t=(p==="/"?"/es":"/es"+p)+q;
+else if(P.indexOf(p)>=0)t=(p==="/"?"/es/":"/es"+p+"/")+q;
 if(!t)return;
 if(!pref){localStorage.setItem(K,JSON.stringify({lang:"es",by:"auto"}));sessionStorage.setItem(S,"1");}
 document.documentElement.style.visibility="hidden";
