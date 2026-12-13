@@ -2,7 +2,8 @@
  * The How it works hero: a logger's spreadsheet, the old way, becomes what
  * Suply makes of the same readings as the visitor scrolls. First the old way
  * weighs in: the sheet greys over while a selection hunts down it, a caption
- * says what the hours go on, and carrier websites pile up on top. Then the
+ * says what the hours go on, and the carriers' sites and a vessel tracker
+ * pile up on top, each with a chore everyone knows. Then the
  * clutter clears, a scan line sweeps the grey away and the readings that
  * matter light up. They pull together into one bright line, which shoots to
  * Balboa on the shipment's route, where it happened, and the new way bursts
@@ -29,6 +30,8 @@ import { useProgressFromLoad } from "@/components/site/motion";
 import { VOYAGES, WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
 import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { cn } from "@/lib/utils";
+import aviancaIcon from "@/assets/compat/avianca.png";
+import unitedIcon from "@/assets/compat/united-airlines.png";
 
 type Lang = "en" | "es";
 
@@ -62,8 +65,24 @@ const COPY = {
     question: "2,880 readings. Which ones matter?",
     cols: ["Date", "Time", "Temp (°C)", "RH (%)"],
     hours: "Your team spends hours trawling through endless spreadsheets, trying to work out what went wrong and where.",
-    then: "Then it's over to carrier websites for the details.",
-    sites: ["Track & trace", "Terminal portal", "Vessel schedule"],
+    then: "Then it's over to carrier websites and vessel trackers for the details.",
+    portals: {
+      track: "Track",
+      maersk: {
+        tab: "Tracking",
+        ref: "MSKU 482931-0",
+        events: [
+          ["Gate in, Callao", "28 Oct"],
+          ["Loaded, Callao", "30 Oct"],
+          ["Discharged, Balboa", "2 Nov"],
+          ["Arrival, Rotterdam", "Pending"],
+        ],
+      },
+      msc: { tab: "Track a shipment", ref: "MEDU 731442-8", cookies: "We use cookies to improve your experience.", accept: "Accept all", settings: "Settings" },
+      avianca: { tab: "Track your AWB", ref: "AWB 134-2051 8842", searching: "Searching…" },
+      united: { tab: "Shipment status", expired: "Your session has expired.", again: "Sign in again to see this shipment.", signIn: "Sign in" },
+      vessel: { tab: "Live map", status: "Reefer · Moored at Balboa", since: "Since 2 Nov, 01:40" },
+    },
     shipment: "Shipment 20418",
     lane: "Blueberries · Callao → Rotterdam",
     toRecover: "to recover on this shipment",
@@ -111,8 +130,24 @@ const COPY = {
     question: "2.880 lecturas. ¿Cuáles importan?",
     cols: ["Fecha", "Hora", "Temp. (°C)", "HR (%)"],
     hours: "Su equipo pasa horas revisando hojas de cálculo interminables para averiguar qué salió mal y dónde.",
-    then: "Después, a los sitios web de las navieras para conseguir los detalles.",
-    sites: ["Rastreo", "Portal de la terminal", "Itinerario del buque"],
+    then: "Después, a los sitios de navieras, aerolíneas y rastreo de buques para conseguir los detalles.",
+    portals: {
+      track: "Rastrear",
+      maersk: {
+        tab: "Rastreo",
+        ref: "MSKU 482931-0",
+        events: [
+          ["Ingreso, Callao", "28 oct"],
+          ["Cargado, Callao", "30 oct"],
+          ["Descargado, Balboa", "2 nov"],
+          ["Llegada, Rotterdam", "Pendiente"],
+        ],
+      },
+      msc: { tab: "Rastrear un envío", ref: "MEDU 731442-8", cookies: "Usamos cookies para mejorar su experiencia.", accept: "Aceptar todas", settings: "Configurar" },
+      avianca: { tab: "Rastree su guía", ref: "AWB 134-2051 8842", searching: "Buscando…" },
+      united: { tab: "Estado del envío", expired: "Su sesión ha expirado.", again: "Inicie sesión de nuevo para ver este envío.", signIn: "Iniciar sesión" },
+      vessel: { tab: "Mapa en vivo", status: "Refrigerado · Atracado en Balboa", since: "Desde el 2 nov, 01:40" },
+    },
     shipment: "Envío 20418",
     lane: "Arándanos · Callao → Rotterdam",
     toRecover: "por recuperar en este envío",
@@ -167,37 +202,42 @@ const money = (v: number, lang: Lang) => {
  * then a line, then a point of light that flies to Balboa on the map; the new
  * way bursts open from there, and each outcome takes the spotlight in turn.
  */
+/** Pinned scroll the story plays over, in vh: the stage's height comes on top (see the wrapper's height). */
+const SPAN = 370;
+const at = (vh: number) => vh / SPAN;
 const T = {
-  drift: [0, 0.23],
-  hunt: [0.015, 0.205],
-  dim: [0, 0.2],
-  hours: [0.023, 0.06],
-  site: (i: number) => [0.068 + i * 0.027, 0.099 + i * 0.027] as const,
-  then: [0.099, 0.13],
-  clear: [0.205, 0.236],
-  flip: [0.22, 0.258],
-  sweep: [0.236, 0.296],
-  spot: [0.266, 0.304],
-  isolate: [0.304, 0.342],
-  take: [0.345, 0.355],
-  squash: [0.355, 0.38],
-  wash: [0.355, 0.405],
-  shrink: [0.38, 0.4],
-  travel: [0.383, 0.42],
-  land: [0.418, 0.428],
-  ring: [0.418, 0.47],
-  bloom: [0.418, 0.49],
-  route: [0.43, 0.6],
-  head: [0.44, 0.51],
-  card: (i: number) => [0.48 + i * 0.025, 0.54 + i * 0.025] as const,
-  focus: (i: number) => [0.63 + i * 0.072, 0.702 + i * 0.072] as const,
+  drift: [0, at(80)],
+  hunt: [at(5), at(70)],
+  dim: [0, at(68)],
+  hours: [at(8), at(20)],
+  // Five carrier sites, one after another, piling up over the sheet.
+  site: (i: number) => [at(22 + i * 9), at(32 + i * 9)] as const,
+  then: [at(31), at(42)],
+  clear: [at(80), at(90)],
+  flip: [at(86), at(98)],
+  sweep: [at(90), at(116)],
+  spot: [at(106), at(120)],
+  isolate: [at(120), at(134)],
+  take: [at(135), at(138)],
+  // The change itself, given about twice the scroll it had, so it can be followed.
+  squash: [at(138), at(156)],
+  wash: [at(138), at(164)],
+  shrink: [at(156), at(168)],
+  travel: [at(159), at(190)],
+  land: [at(189), at(193)],
+  ring: [at(189), at(213)],
+  bloom: [at(189), at(217)],
+  route: [at(193), at(250)],
+  head: [at(197), at(221)],
+  card: (i: number) => [at(211 + i * 8), at(231 + i * 8)] as const,
+  focus: (i: number) => [at(262 + i * 24), at(286 + i * 24)] as const,
 } as const;
 /** How long one outcome's spotlight takes to hand over to the next. */
-const EDGE = 0.012;
+const EDGE = at(4);
 const FOCUS_ON = T.focus(0)[0];
 const FOCUS_OFF = T.focus(3)[1];
 /** Where each side of the switch takes the story. */
-const REST = [0.16, 0.97] as const;
+const REST = [at(72), 0.97] as const;
 /** The bar the readings that matter become: as a line, then as the point that lands on Balboa (px). */
 const LINE = 6;
 const DOT = 14;
@@ -237,7 +277,7 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div ref={ref} className="container-wide relative mt-14 h-[420vh] md:mt-20">
+    <div ref={ref} className="container-wide relative mt-14 h-[460vh] md:mt-20">
       <p className="sr-only">{c.summary}</p>
       <motion.div
         style={{ scale: grow }}
@@ -483,8 +523,8 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
 
       {/* What the hours go on: the caption, and carrier websites piling up over the sheet. */}
       <motion.div style={{ opacity: oldOpacity, scale: oldScale }} className="pointer-events-none absolute inset-0 origin-center">
-        {c.sites.map((site, i) => (
-          <SiteWindow key={site} title={site} index={i} p={progress} />
+        {PORTALS.map((portal, i) => (
+          <SiteWindow key={portal.id} portal={portal} c={c} index={i} p={progress} />
         ))}
         <HoursCaption c={c} p={progress} />
       </motion.div>
@@ -577,53 +617,191 @@ function HoursCaption({ c, p }: { c: Copy; p: MotionValue<number> }) {
   );
 }
 
-/** Where each carrier site lands over the sheet: cascading down from the top right. */
-const SITE_POS = [
-  "right-3 top-3 sm:right-[7%] sm:top-[7%]",
-  "right-6 top-12 sm:right-[4%] sm:top-[19%]",
-  "right-9 top-[5.25rem] sm:right-[10%] sm:top-[31%]",
+type PortalId = "maersk" | "msc" | "avianca" | "united" | "vessel";
+interface Portal {
+  id: PortalId;
+  name: string;
+  icon: string;
+  /** The address bar, as the site would show it. */
+  url: string;
+}
+
+/** The sites a shipper ends up on for one shipment's details: the lines, the airlines and a vessel tracker. */
+const PORTALS: Portal[] = [
+  { id: "maersk", name: "Maersk", icon: "/maersk-favicon.png", url: "maersk.com/tracking/MSKU4829310" },
+  { id: "msc", name: "MSC", icon: "/msc-com-brandmark.svg", url: "msc.com/track-a-shipment" },
+  { id: "avianca", name: "Avianca Cargo", icon: aviancaIcon, url: "aviancacargo.com/tracking" },
+  { id: "united", name: "United Cargo", icon: unitedIcon, url: "unitedcargo.com/shipment-status" },
+  { id: "vessel", name: "MarineTraffic", icon: "/marinetraffic-favicon.png", url: "marinetraffic.com/en/ais/home" },
 ];
 
-/** One carrier website, greyed like the rest of the old way, popping up over the sheet. */
-function SiteWindow({ title, index, p }: { title: string; index: number; p: MotionValue<number> }) {
+/** Where each site lands over the sheet: piling up across it, clear of the caption bottom left. */
+const SITE_POS: Record<PortalId, string> = {
+  maersk: "right-3 top-3 sm:right-auto sm:left-[4%] sm:top-[10%]",
+  msc: "right-5 top-[3.4rem] sm:right-auto sm:left-[29%] sm:top-[19%]",
+  avianca: "right-7 top-[6.05rem] sm:right-[3%] sm:top-[9%]",
+  united: "right-4 top-[8.7rem] sm:right-[20%] sm:top-[31%]",
+  vessel: "right-2 top-[11.35rem] sm:right-[3%] sm:top-[45%]",
+};
+
+/** One carrier site, popping up over the sheet: its own icon and address, and the chore it means. */
+function SiteWindow({ portal, c, index, p }: { portal: Portal; c: Copy; index: number; p: MotionValue<number> }) {
   const [a, b] = T.site(index);
   const opacity = useTransform(p, [a, b], [0, 1]);
-  const y = useTransform(p, [a, b], [22, 0]);
-  const scale = useTransform(p, [a, b], [0.94, 1]);
+  const y = useTransform(p, [a, b], [26, 0]);
+  const scale = useTransform(p, [a, b], [0.92, 1]);
+  const t = c.portals;
+  const tab = t[portal.id].tab;
   return (
     <motion.div
       style={{ opacity, y, scale }}
       className={cn(
-        "absolute w-[72%] max-w-[22rem] overflow-hidden rounded-xl bg-gray-10 font-sans shadow-[0_28px_60px_-28px_rgba(7,7,7,0.75)] ring-1 ring-gray-30 sm:w-[38%]",
-        SITE_POS[index],
+        "absolute w-[80%] max-w-[23rem] overflow-hidden rounded-xl bg-white font-sans text-ink shadow-[0_28px_60px_-24px_rgba(7,7,7,0.8)] ring-1 ring-gray-30 sm:w-[40%] lg:w-[32%]",
+        portal.id === "vessel" && "max-w-[25rem] sm:w-[44%] lg:w-[36%]",
+        SITE_POS[portal.id],
       )}
     >
-      <div className="flex items-center gap-2 border-b border-gray-30 bg-gray-20 px-3 py-2">
-        <span className="flex gap-1" aria-hidden="true">
-          <span className="h-2 w-2 rounded-full bg-gray-30" />
-          <span className="h-2 w-2 rounded-full bg-gray-30" />
-          <span className="h-2 w-2 rounded-full bg-gray-30" />
-        </span>
-        <span className="truncate rounded-full bg-white/70 px-2.5 py-0.5 text-[0.6875rem] text-gray-60 sm:text-[0.75rem]">{title}</span>
-      </div>
-      <div className="space-y-2 p-3 sm:space-y-2.5 sm:p-4">
-        <div className="flex items-center gap-2">
-          <span className="h-6 flex-1 rounded-md bg-white ring-1 ring-gray-20" />
-          <span className="h-6 w-12 rounded-md bg-gray-30" />
+      {/* The browser: a tab with the site's icon, and its address. */}
+      <div className="bg-gray-10 px-2.5 pt-2 sm:px-3">
+        <div className="flex items-end gap-2">
+          <span className="mb-2 flex gap-1" aria-hidden="true">
+            <span className="h-2 w-2 rounded-full bg-gray-30" />
+            <span className="h-2 w-2 rounded-full bg-gray-30" />
+            <span className="h-2 w-2 rounded-full bg-gray-30" />
+          </span>
+          <span className="flex min-w-0 items-center gap-1.5 rounded-t-lg bg-white px-2.5 py-1.5">
+            <img src={portal.icon} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0 rounded-[3px] object-contain" />
+            <span className="truncate text-[0.6875rem] font-medium sm:text-[0.75rem]">
+              {portal.name} · {tab}
+            </span>
+          </span>
         </div>
-        {index === 1 ? (
-          <div className="flex h-12 items-center justify-center">
-            <span className="h-5 w-5 animate-spin rounded-full border-2 border-gray-30 border-t-gray-50 motion-reduce:animate-none" />
-          </div>
-        ) : (
-          <>
-            <span className="block h-2 w-[86%] rounded-full bg-gray-20" />
-            <span className="block h-2 w-[64%] rounded-full bg-gray-20" />
-            <span className="block h-2 w-[74%] rounded-full bg-gray-20" />
-          </>
-        )}
+      </div>
+      <div className="flex items-center gap-2 border-b border-gray-20 px-2.5 py-1.5 sm:px-3">
+        <span className="truncate rounded-md bg-gray-5 px-2 py-1 font-mono text-[0.625rem] text-gray-50 sm:text-[0.6875rem]">{portal.url}</span>
+      </div>
+      <div className="p-2.5 text-[0.6875rem] sm:p-3 sm:text-[0.75rem]">
+        <PortalBody id={portal.id} c={c} />
       </div>
     </motion.div>
+  );
+}
+
+/** A search box with the reference already typed in. */
+function Search({ value, button, caret }: { value: string; button: string; caret?: boolean }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <span className="flex h-7 min-w-0 flex-1 items-center rounded-md px-2 font-mono text-[0.625rem] ring-1 ring-gray-30 sm:text-[0.6875rem]">
+        <span className="truncate">{value}</span>
+        {caret && <span className="ml-0.5 h-3.5 w-px animate-pulse bg-ink motion-reduce:animate-none" />}
+      </span>
+      <span className="flex h-7 shrink-0 items-center rounded-md bg-gray-70 px-2.5 text-[0.625rem] font-medium text-white sm:text-[0.6875rem]">{button}</span>
+    </div>
+  );
+}
+
+function PortalBody({ id, c }: { id: PortalId; c: Copy }) {
+  const t = c.portals;
+  if (id === "maersk") {
+    // Milestones, and not a word about the cargo's temperature.
+    return (
+      <>
+        <Search value={t.maersk.ref} button={t.track} />
+        <ol className="mt-2.5 space-y-1.5">
+          {t.maersk.events.map(([what, when], i) => (
+            <li key={what} className="flex items-center gap-2">
+              <span className={cn("h-2 w-2 shrink-0 rounded-full", i < 3 ? "bg-gray-60" : "ring-1 ring-gray-40")} />
+              <span className="min-w-0 flex-1 truncate">{what}</span>
+              <span className="shrink-0 tabular-nums text-gray-50">{when}</span>
+            </li>
+          ))}
+        </ol>
+      </>
+    );
+  }
+  if (id === "msc") {
+    // The answer is under a cookie banner.
+    return (
+      <div className="relative">
+        <Search value={t.msc.ref} button={t.track} />
+        <div className="mt-2.5 space-y-1.5 opacity-60">
+          <span className="block h-2 w-[80%] rounded-full bg-gray-20" />
+          <span className="block h-2 w-[62%] rounded-full bg-gray-20" />
+        </div>
+        <div className="absolute inset-x-0 -bottom-1 rounded-lg bg-gray-90 p-2.5 text-white shadow-[0_10px_30px_-12px_rgba(7,7,7,0.8)]">
+          <p className="leading-snug">{t.msc.cookies}</p>
+          <div className="mt-2 flex gap-1.5">
+            <span className="rounded-md bg-white px-2 py-1 font-medium text-ink">{t.msc.accept}</span>
+            <span className="rounded-md px-2 py-1 ring-1 ring-white/40">{t.msc.settings}</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  if (id === "avianca") {
+    // Still searching.
+    return (
+      <>
+        <Search value={t.avianca.ref} button={t.track} caret />
+        <div className="mt-3 flex items-center gap-2 text-gray-50">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-20 border-t-gray-60 motion-reduce:animate-none" />
+          {t.avianca.searching}
+        </div>
+      </>
+    );
+  }
+  if (id === "united") {
+    // Signed out, again.
+    return (
+      <div>
+        <p className="font-medium">{t.united.expired}</p>
+        <p className="mt-0.5 text-gray-50">{t.united.again}</p>
+        <div className="mt-2.5 flex items-center gap-1.5">
+          <span className="h-7 flex-1 rounded-md ring-1 ring-gray-30" />
+          <span className="h-7 flex-1 rounded-md ring-1 ring-gray-30" />
+          <span className="flex h-7 shrink-0 items-center rounded-md bg-gray-70 px-2.5 font-medium text-white">{t.united.signIn}</span>
+        </div>
+      </div>
+    );
+  }
+  return <VesselMap c={c} />;
+}
+
+/** A vessel tracker's live map around the Panama Canal: the ship, moored at Balboa, and nothing about the cargo inside it. */
+function VesselMap({ c }: { c: Copy }) {
+  const t = c.portals.vessel;
+  return (
+    <div className="relative -m-2.5 h-36 overflow-hidden bg-[#dfe7ec] sm:-m-3 sm:h-40">
+      <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
+        {/* The isthmus, the Caribbean above it and the Pacific below. */}
+        <path
+          d="M0 58 C 40 50 70 70 110 66 C 150 62 170 44 205 50 C 240 56 265 40 300 36 C 335 32 370 44 400 38 L400 92 C 368 98 336 86 300 92 C 262 98 240 112 205 106 C 172 100 150 118 110 116 C 70 114 42 100 0 108 Z"
+          fill="#cfd5cf"
+        />
+        <path d="M196 50 C 200 70 204 88 208 106" stroke="#b9c7d0" strokeWidth="3" fill="none" />
+        {/* Other ships about. */}
+        {[
+          [52, 26, 30, "#8fbf98"],
+          [120, 34, -20, "#d39b9b"],
+          [300, 18, 110, "#8fbf98"],
+          [350, 70, 200, "#8fb3d6"],
+          [80, 138, 70, "#8fbf98"],
+          [300, 132, 150, "#d39b9b"],
+          [360, 124, -40, "#8fbf98"],
+          [170, 140, 10, "#8fb3d6"],
+        ].map(([x, y, r, fill], i) => (
+          <path key={i} d="M0 -6 L4 5 L0 3 L-4 5 Z" fill={fill as string} stroke="#ffffff" strokeWidth="0.8" transform={`translate(${x} ${y}) rotate(${r})`} />
+        ))}
+        {/* The ship. */}
+        <circle cx="222" cy="122" r="11" fill="#4f9c63" opacity="0.18" className="animate-pulse motion-reduce:animate-none" />
+        <path d="M0 -8 L5.5 7 L0 4 L-5.5 7 Z" fill="#4f9c63" stroke="#ffffff" strokeWidth="1.2" transform="translate(222 122) rotate(160)" />
+      </svg>
+      <div className="absolute left-2.5 top-2.5 max-w-[70%] rounded-lg bg-white p-2 shadow-[0_8px_24px_-12px_rgba(7,7,7,0.6)] sm:left-3 sm:top-3">
+        <p className="truncate text-[0.6875rem] font-semibold tracking-[0.02em] sm:text-[0.75rem]">ANDEAN REEFER</p>
+        <p className="mt-0.5 truncate text-[0.625rem] text-gray-60 sm:text-[0.6875rem]">{t.status}</p>
+        <p className="truncate text-[0.625rem] text-gray-50 sm:text-[0.6875rem]">{t.since}</p>
+      </div>
+    </div>
   );
 }
 
