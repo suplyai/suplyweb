@@ -42,7 +42,7 @@ const COPY = {
     found: (mode: Mode, days: { billed: number; left: number }): Record<ReceiptKind, Finding> => ({
       warning:
         mode === "ocean"
-          ? { how: "Your team alerted with days still to act", status: "Caught at sea", tone: "flag" }
+          ? { how: "Your team alerted with days still to act", status: "Caught in port", tone: "flag" }
           : { how: "Your team alerted before take-off", status: "Caught on the ground", tone: "flag" },
       rates: { how: "Timed and put down to the carrier", status: "In the meeting pack", tone: "ok" },
       fees: {
@@ -65,7 +65,7 @@ const COPY = {
     found: (mode: Mode, days: { billed: number; left: number }): Record<ReceiptKind, Finding> => ({
       warning:
         mode === "ocean"
-          ? { how: "Su equipo recibió la alerta con días para actuar", status: "Detectado en el mar", tone: "flag" }
+          ? { how: "Su equipo recibió la alerta con días para actuar", status: "Detectado en puerto", tone: "flag" }
           : { how: "Su equipo recibió la alerta antes del despegue", status: "Detectado en tierra", tone: "flag" },
       rates: { how: "Medido y atribuido al transportista", status: "En el paquete para la reunión", tone: "ok" },
       fees: {

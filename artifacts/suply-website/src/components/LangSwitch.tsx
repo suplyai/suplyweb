@@ -9,6 +9,7 @@ import {
   browserPrefersSpanish,
   chooseLang,
   counterpart,
+  inSpanishZone,
   isBot,
   isSpanishPage,
   readPref,
@@ -20,11 +21,12 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 /**
  * Puts visitors from Spanish-speaking countries on the Spanish site, and lets them back out.
  *
- * A stored language or a Spanish browser is handled before the page is drawn (the
- * script vite.config.ts inlines in <head>). This covers the rest: moving between
- * pages inside the app, and visitors whose browser is in English but who are in a
- * Spanish-speaking country, which needs the country lookup. Once switched, a small
- * note on the Spanish page offers English, and whatever they pick is kept.
+ * A stored language, a browser that ranks Spanish above English, or a time zone in
+ * a Spanish-speaking country is handled before the page is drawn (the script
+ * vite.config.ts inlines in <head>). This covers the rest: moving between pages
+ * inside the app, and visitors in a Spanish-speaking country whose device doesn't
+ * show it, which needs the country lookup. Once switched, a small note on the
+ * Spanish page offers English, and whatever they pick is kept.
  */
 export function LangSwitch() {
   const [location, navigate] = useLocation();
@@ -59,7 +61,7 @@ export function LangSwitch() {
       if (pref.lang === "es") go();
       return;
     }
-    if (browserPrefersSpanish()) {
+    if (browserPrefersSpanish() || inSpanishZone()) {
       autoSwitchedToSpanish();
       go();
       return;
