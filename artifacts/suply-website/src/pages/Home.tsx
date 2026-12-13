@@ -1,4 +1,5 @@
 import React, { useRef } from "react";
+import { DeviceBand } from "@/components/home/DeviceBand";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "../i18n/LangContext";
 import { Layout, stripArrow } from "@/components/site/Layout";
@@ -241,6 +242,11 @@ function HomeContent() {
       {/* Without Suply / With Suply: the notice clock running, then the evidence already waiting. */}
       <SectionBoundary name="lights">
         <LightsOn personal={lights} />
+      </SectionBoundary>
+
+      {/* Our device, in every shipment: where the journey's readings come from. */}
+      <SectionBoundary name="device">
+        <DeviceBand />
       </SectionBoundary>
 
       <SectionBoundary name="journey">

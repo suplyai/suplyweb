@@ -40,7 +40,7 @@ import { PinnedSteps } from "@/components/explainers/PinnedSteps";
 import { OldWayNewWay } from "./OldWayNewWay";
 import { COMMODITY_PHOTO, IdentifierArt } from "./IdentifierArt";
 import { VoyageMap } from "@/components/explainers/VoyageMap";
-import { WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
+import { EdgeCards } from "@/components/site/EdgeCards";
 
 // Data types
 type CargoType = "roses" | "blueberries" | "avocados" | null;
@@ -407,136 +407,6 @@ function Trace({ kind }: { kind: "defrost" | "spike" | "sustained" }) {
         />
       )}
     </svg>
-  );
-}
-
-/** Floating chapter control: previous and next, progress, and the cargo in play. */
-/** The Suply device, held up in a hand, rising a little as the card scrolls through. */
-function DeviceCard({ title, body }: { title: string; body: string }) {
-  const reduced = useReducedMotion();
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const y = useTransform(scrollYProgress, [0, 1], reduced ? ["0%", "0%"] : ["10%", "-6%"]);
-  return (
-    <article
-      ref={ref}
-      className="group relative flex h-[32rem] flex-col overflow-hidden rounded-[1.5rem] bg-gray-5 sm:h-[34rem] md:h-[26rem] md:flex-row lg:h-[36rem] lg:flex-col"
-    >
-      <div className="relative z-10 p-6 md:w-1/2 md:p-9 lg:w-auto">
-        <h3 className="type-h3">{title}</h3>
-        <p className="text-body mt-4 max-w-[30rem] text-gray-60">{body}</p>
-      </div>
-      <div className="relative min-h-0 flex-1">
-        <motion.img
-          src={PHOTO.device}
-          alt=""
-          loading="lazy"
-          width={1395}
-          height={1127}
-          style={{ y }}
-          className="absolute -bottom-[14%] left-1/2 w-[118%] max-w-none -translate-x-[46%] object-contain transition-transform duration-[1.4s] ease-brand group-hover:scale-[1.03] md:-bottom-[30%] md:w-[128%] md:-translate-x-[42%] lg:-bottom-[14%] lg:w-[118%] lg:-translate-x-[46%]"
-        />
-      </div>
-    </article>
-  );
-}
-
-/** Mercator position on the dot grid: one unit is two degrees of longitude, rows start at 80°N. */
-const MERC = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360));
-const gridPos = (lon: number, lat: number) => ({ x: (lon + 236) / 2, y: (MERC(80) - MERC(lat)) / ((2 * Math.PI) / 180) });
-
-/** Ports and airports Suply readings come in from, as lit points on the map. */
-const LIT: [number, number][] = [
-  [-77.1, -12.05], [-79.9, -2.2], [-79.57, 8.95], [-75.5, 10.4], [-74.1, 4.7], [-71.6, -33.0], [-46.3, -23.96],
-  [-80.2, 25.8], [-74.0, 40.7], [-118.2, 33.75], [4.48, 51.92], [0.48, 51.5], [9.99, 53.55], [-5.45, 36.13],
-  [-0.33, 39.45], [18.42, -33.92], [31.03, -29.86], [39.67, -4.04], [55.27, 25.2], [103.8, 1.29],
-];
-
-/** The map's window: the Americas, Europe and Africa, out to the Gulf. */
-const NET = { x: 59, y: 22, w: 90, h: 76 };
-
-/** Land dots with at least one neighbour, so lone islands don't sit as stray dots in the sea. Built once, in the browser. */
-let netDotsPath: string | null = null;
-function netDots() {
-  if (netDotsPath) return netDotsPath;
-  const on = (row: number, col: number) => {
-    const hex = WORLD_DOT_ROWS[row];
-    if (!hex || col < 0 || col >= WORLD_DOT_COLS) return false;
-    return ((parseInt(hex[col >> 2], 16) >> (3 - (col & 3))) & 1) === 1;
-  };
-  let d = "";
-  WORLD_DOT_ROWS.forEach((_, row) => {
-    const off = row % 2 ? 0.5 : 0;
-    for (let col = 0; col < WORLD_DOT_COLS; col++) {
-      if (!on(row, col)) continue;
-      if ([-1, 0, 1].some((dr) => [-1, 0, 1].some((dc) => (dr || dc) && on(row + dr, col + dc)))) d += `M${col + off} ${row}h0`;
-    }
-  });
-  return (netDotsPath = d);
-}
-
-/** A dark dotted map with Suply's lit points pulsing on it, and the words along the bottom. */
-function NetworkCard({ title, body }: { title: string; body: string }) {
-  const reduced = useReducedMotion();
-  const [dots, setDots] = useState("");
-  useEffect(() => setDots(netDots()), []);
-  return (
-    <article className="relative isolate flex h-[32rem] flex-col justify-end overflow-hidden rounded-[1.5rem] bg-ink text-white sm:h-[34rem] md:h-[30rem] lg:h-[36rem]">
-      <svg
-        aria-hidden="true"
-        viewBox={`${NET.x} ${NET.y} ${NET.w} ${NET.h}`}
-        preserveAspectRatio="xMidYMin meet"
-        className="absolute inset-x-0 top-0 -z-10 h-[78%] w-full md:h-[82%]"
-      >
-        <path
-          d={dots}
-          fill="none"
-          stroke="#fff"
-          strokeOpacity={0.2}
-          strokeWidth={0.62}
-          strokeLinecap="round"
-          className="transition-opacity duration-1000"
-          style={{ opacity: dots ? 1 : 0 }}
-        />
-        {LIT.map(([lon, lat], i) => {
-          const { x, y } = gridPos(lon, lat);
-          return (
-            <g key={i}>
-              {!reduced && (
-                <circle cx={x} cy={y} r={0.6} fill="var(--color-signal)">
-                  <animate attributeName="r" values="0.6;2.6" dur="2.8s" begin={`${(i * 0.37) % 2.8}s`} repeatCount="indefinite" />
-                  <animate attributeName="opacity" values="0.55;0" dur="2.8s" begin={`${(i * 0.37) % 2.8}s`} repeatCount="indefinite" />
-                </circle>
-              )}
-              <circle cx={x} cy={y} r={0.62} fill="var(--color-signal)" />
-            </g>
-          );
-        })}
-      </svg>
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-ink via-ink/85 to-transparent" />
-      <div className="p-6 md:p-9">
-        <h3 className="type-h3">{title}</h3>
-        <p className="text-body mt-4 max-w-[30rem] text-white/75">{body}</p>
-      </div>
-    </article>
-  );
-}
-
-/** The truck photo fills the card, set low so it clears the words; its sky fades into the ink behind them. */
-function QuestionsCard({ title, body }: { title: string; body: string }) {
-  return (
-    <article className="group relative isolate flex h-[32rem] flex-col overflow-hidden rounded-[1.5rem] bg-ink text-white sm:h-[34rem] md:h-[30rem] lg:h-[36rem]">
-      <img
-        src={PHOTO.transit}
-        alt=""
-        loading="lazy"
-        className="absolute inset-x-0 top-[34%] -z-10 h-[80%] w-full object-cover object-[35%_center] transition-transform duration-[1.4s] ease-brand [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_32%)] [mask-image:linear-gradient(to_bottom,transparent,#000_32%)] group-hover:scale-[1.04] md:top-[40%] md:h-[66%] lg:top-[38%] lg:h-[68%]"
-      />
-      <div className="p-6 md:p-9">
-        <h3 className="type-h3">{title}</h3>
-        <p className="text-body mt-4 max-w-[30rem] text-white/80">{body}</p>
-      </div>
-    </article>
   );
 }
 
@@ -1191,7 +1061,7 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      {/* Chapter 01: readings at the edge, connected anywhere. No hardware detail on purpose. */}
+      {/* Chapter 01: our device at the edge, connected anywhere. */}
       <section id={sceneId("paths")} ref={sceneRef("paths")} className="border-t border-gray-20">
         <div className="container-x section">
           <ChapterHeader
@@ -1202,35 +1072,30 @@ export default function HowItWorksPage() {
             )}
           />
           {/* Three cards: the device in the shipment, the network it reports over, and what its readings answer. */}
-          <Stagger className="mt-14 grid gap-4 md:mt-20 md:grid-cols-2 lg:grid-cols-3 lg:gap-5" stagger={0.1}>
-            <StaggerItem className="md:col-span-2 lg:col-span-1">
-              <DeviceCard
-                title={L("Our device, in your shipment", "Nuestro dispositivo, en su envío")}
-                body={L(
-                  "A Suply device goes in with your cargo before it ships, in the container or on the pallet. From there it records temperature and humidity from inside the shipment, origin to arrival.",
-                  "Un dispositivo Suply viaja con su carga desde antes del embarque, en el contenedor o en el pallet. Desde ahí registra la temperatura y la humedad dentro del envío, del origen a la llegada."
-                )}
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <NetworkCard
-                title={L("Connected in any country", "Conectado en cualquier país")}
-                body={L(
-                  "Suply connects globally, wherever your shipment goes. Readings reach us on the way, so if one drifts you know while there's still time to react.",
-                  "Suply se conecta en todo el mundo, vaya donde vaya su envío. Las lecturas nos llegan durante el trayecto, así que si una se desvía, usted lo sabe mientras aún hay tiempo para reaccionar."
-                )}
-              />
-            </StaggerItem>
-            <StaggerItem>
-              <QuestionsCard
-                title={L("The bigger questions", "Las grandes preguntas")}
-                body={L(
-                  "Temperature and humidity from inside the shipment, origin to arrival. That's what lets Suply answer the bigger questions: what happened, where it happened, who's responsible and what to do next.",
-                  "Temperatura y humedad desde dentro del envío, del origen a la llegada. Eso es lo que permite a Suply responder las grandes preguntas: qué pasó, dónde pasó, quién es responsable y qué hacer después."
-                )}
-              />
-            </StaggerItem>
-          </Stagger>
+          <EdgeCards
+            className="mt-14 md:mt-20"
+            device={{
+              title: L("Our device, in your shipment", "Nuestro dispositivo, en su envío"),
+              body: L(
+                "A Suply device goes in with your cargo before it ships, in the container or on the pallet. From there it records temperature and humidity from inside the shipment, origin to arrival.",
+                "Un dispositivo Suply viaja con su carga desde antes del embarque, en el contenedor o en el pallet. Desde ahí registra la temperatura y la humedad dentro del envío, del origen a la llegada."
+              ),
+            }}
+            network={{
+              title: L("Connected in any country", "Conectado en cualquier país"),
+              body: L(
+                "Suply connects globally, wherever your shipment goes. Readings reach us on the way, so if one drifts you know while there's still time to react.",
+                "Suply se conecta en todo el mundo, vaya donde vaya su envío. Las lecturas nos llegan durante el trayecto, así que si una se desvía, usted lo sabe mientras aún hay tiempo para reaccionar."
+              ),
+            }}
+            outcome={{
+              title: L("The bigger questions", "Las grandes preguntas"),
+              body: L(
+                "Temperature and humidity from inside the shipment, origin to arrival. That's what lets Suply answer the bigger questions: what happened, where it happened, who's responsible and what to do next.",
+                "Temperatura y humedad desde dentro del envío, del origen a la llegada. Eso es lo que permite a Suply responder las grandes preguntas: qué pasó, dónde pasó, quién es responsable y qué hacer después."
+              ),
+            }}
+          />
           <Outcome>
             {L(
               "Wherever your cargo goes, you get the same thing: one record, from any country, that a decision or a claim can rest on.",
