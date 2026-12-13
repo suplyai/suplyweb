@@ -78,7 +78,16 @@ const COPY = {
           ["Arrival, Rotterdam", "Pending"],
         ],
       },
-      msc: { tab: "Track a shipment", ref: "MEDU 731442-8", cookies: "We use cookies to improve your experience.", accept: "Accept all", settings: "Settings" },
+      msc: {
+        tab: "Track a shipment",
+        ref: "MEDU 731442-8",
+        rows: [
+          ["Port of loading", "Callao"],
+          ["Transshipment", "Balboa"],
+          ["Port of discharge", "Rotterdam"],
+          ["Latest move", "Discharged, 2 Nov"],
+        ],
+      },
       avianca: { tab: "Track your AWB", ref: "AWB 134-2051 8842", searching: "Searching…" },
       united: { tab: "Shipment status", expired: "Your session has expired.", again: "Sign in again to see this shipment.", signIn: "Sign in" },
       vessel: { tab: "Live map", status: "Reefer · Moored at Balboa", since: "Since 2 Nov, 01:40" },
@@ -143,7 +152,16 @@ const COPY = {
           ["Llegada, Rotterdam", "Pendiente"],
         ],
       },
-      msc: { tab: "Rastrear un envío", ref: "MEDU 731442-8", cookies: "Usamos cookies para mejorar su experiencia.", accept: "Aceptar todas", settings: "Configurar" },
+      msc: {
+        tab: "Rastrear un envío",
+        ref: "MEDU 731442-8",
+        rows: [
+          ["Puerto de carga", "Callao"],
+          ["Trasbordo", "Balboa"],
+          ["Puerto de descarga", "Rotterdam"],
+          ["Último movimiento", "Descargado, 2 nov"],
+        ],
+      },
       avianca: { tab: "Rastree su guía", ref: "AWB 134-2051 8842", searching: "Buscando…" },
       united: { tab: "Estado del envío", expired: "Su sesión ha expirado.", again: "Inicie sesión de nuevo para ver este envío.", signIn: "Iniciar sesión" },
       vessel: { tab: "Mapa en vivo", status: "Refrigerado · Atracado en Balboa", since: "Desde el 2 nov, 01:40" },
@@ -203,41 +221,41 @@ const money = (v: number, lang: Lang) => {
  * way bursts open from there, and each outcome takes the spotlight in turn.
  */
 /** Pinned scroll the story plays over, in vh: the stage's height comes on top (see the wrapper's height). */
-const SPAN = 370;
+const SPAN = 394;
 const at = (vh: number) => vh / SPAN;
 const T = {
-  drift: [0, at(80)],
-  hunt: [at(5), at(70)],
-  dim: [0, at(68)],
-  hours: [at(8), at(20)],
-  // Five carrier sites, one after another, piling up over the sheet.
-  site: (i: number) => [at(22 + i * 9), at(32 + i * 9)] as const,
-  then: [at(31), at(42)],
-  clear: [at(80), at(90)],
-  flip: [at(86), at(98)],
-  sweep: [at(90), at(116)],
-  spot: [at(106), at(120)],
-  isolate: [at(120), at(134)],
-  take: [at(135), at(138)],
+  drift: [0, at(104)],
+  hunt: [at(5), at(96)],
+  dim: [0, at(92)],
+  hours: [at(10), at(24)],
+  // The sheet has the screen to itself for a while; then five carrier sites pile up beside it, one after another.
+  site: (i: number) => [at(46 + i * 9), at(56 + i * 9)] as const,
+  then: [at(52), at(63)],
+  clear: [at(104), at(114)],
+  flip: [at(110), at(122)],
+  sweep: [at(114), at(140)],
+  spot: [at(130), at(144)],
+  isolate: [at(144), at(158)],
+  take: [at(159), at(162)],
   // The change itself, given about twice the scroll it had, so it can be followed.
-  squash: [at(138), at(156)],
-  wash: [at(138), at(164)],
-  shrink: [at(156), at(168)],
-  travel: [at(159), at(190)],
-  land: [at(189), at(193)],
-  ring: [at(189), at(213)],
-  bloom: [at(189), at(217)],
-  route: [at(193), at(250)],
-  head: [at(197), at(221)],
-  card: (i: number) => [at(211 + i * 8), at(231 + i * 8)] as const,
-  focus: (i: number) => [at(262 + i * 24), at(286 + i * 24)] as const,
+  squash: [at(162), at(180)],
+  wash: [at(162), at(188)],
+  shrink: [at(180), at(192)],
+  travel: [at(183), at(214)],
+  land: [at(213), at(217)],
+  ring: [at(213), at(237)],
+  bloom: [at(213), at(241)],
+  route: [at(217), at(274)],
+  head: [at(221), at(245)],
+  card: (i: number) => [at(235 + i * 8), at(255 + i * 8)] as const,
+  focus: (i: number) => [at(286 + i * 24), at(310 + i * 24)] as const,
 } as const;
 /** How long one outcome's spotlight takes to hand over to the next. */
 const EDGE = at(4);
 const FOCUS_ON = T.focus(0)[0];
 const FOCUS_OFF = T.focus(3)[1];
 /** Where each side of the switch takes the story. */
-const REST = [at(72), 0.97] as const;
+const REST = [at(96), 0.97] as const;
 /** The bar the readings that matter become: as a line, then as the point that lands on Balboa (px). */
 const LINE = 6;
 const DOT = 14;
@@ -277,7 +295,7 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div ref={ref} className="container-wide relative mt-14 h-[460vh] md:mt-20">
+    <div ref={ref} className="container-wide relative mt-14 h-[485vh] md:mt-20">
       <p className="sr-only">{c.summary}</p>
       <motion.div
         style={{ scale: grow }}
@@ -355,7 +373,7 @@ type Copy = (typeof COPY)[Lang];
 function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<number> }) {
   const drift = useTransform(progress, [...T.drift], ["0%", "-20%"]);
   // The old way weighs in: the sheet greys over, and a selection hunts down it, never reaching the readings that matter.
-  const dim = useTransform(progress, [...T.dim], [0.45, 1]);
+  const dim = useTransform(progress, [...T.dim], [0.25, 1]);
   const huntRow = useTransform(progress, [...T.hunt], [0, 17]);
   const huntTop = useTransform(huntRow, (v) => `${(Math.round(v) + 2) * 1.75}rem`);
   const huntOpacity = useTransform(progress, [T.hunt[0], T.hunt[0] + 0.02, ...T.clear], [0, 1, 1, 0]);
@@ -635,13 +653,13 @@ const PORTALS: Portal[] = [
   { id: "vessel", name: "MarineTraffic", icon: "/marinetraffic-favicon.png", url: "marinetraffic.com/en/ais/home" },
 ];
 
-/** Where each site lands over the sheet: piling up across it, clear of the caption bottom left. */
+/** Where each site lands: in two staggered columns over the sheet's empty columns on the right, clear of the readings and the caption. */
 const SITE_POS: Record<PortalId, string> = {
-  maersk: "right-3 top-3 sm:right-auto sm:left-[4%] sm:top-[10%]",
-  msc: "right-5 top-[3.4rem] sm:right-auto sm:left-[29%] sm:top-[19%]",
-  avianca: "right-7 top-[6.05rem] sm:right-[3%] sm:top-[9%]",
-  united: "right-4 top-[8.7rem] sm:right-[20%] sm:top-[31%]",
-  vessel: "right-2 top-[11.35rem] sm:right-[3%] sm:top-[45%]",
+  maersk: "right-3 top-3 sm:right-[10%] sm:top-[6%] lg:right-[19%]",
+  msc: "right-5 top-[3.4rem] sm:right-[2%] sm:top-[14%]",
+  avianca: "right-7 top-[6.05rem] sm:right-[10%] sm:top-[44%] lg:right-[19%]",
+  united: "right-4 top-[8.7rem] sm:right-[2%] sm:top-[38%]",
+  vessel: "right-2 top-[11.35rem] sm:right-[6%] sm:top-[60%]",
 };
 
 /** One carrier site, popping up over the sheet: its own icon and address, and the chore it means. */
@@ -656,8 +674,8 @@ function SiteWindow({ portal, c, index, p }: { portal: Portal; c: Copy; index: n
     <motion.div
       style={{ opacity, y, scale }}
       className={cn(
-        "absolute w-[80%] max-w-[23rem] overflow-hidden rounded-xl bg-white font-sans text-ink shadow-[0_28px_60px_-24px_rgba(7,7,7,0.8)] ring-1 ring-gray-30 sm:w-[40%] lg:w-[32%]",
-        portal.id === "vessel" && "max-w-[25rem] sm:w-[44%] lg:w-[36%]",
+        "absolute w-[80%] max-w-[22rem] overflow-hidden rounded-xl bg-white font-sans text-ink shadow-[0_28px_60px_-24px_rgba(7,7,7,0.8)] ring-1 ring-gray-30 sm:w-[40%] lg:w-[25%]",
+        portal.id === "vessel" && "max-w-[26rem] sm:w-[46%] lg:w-[32%]",
         SITE_POS[portal.id],
       )}
     >
@@ -720,22 +738,19 @@ function PortalBody({ id, c }: { id: PortalId; c: Copy }) {
     );
   }
   if (id === "msc") {
-    // The answer is under a cookie banner.
+    // Ports and the latest move, and again nothing about what happened to the cargo.
     return (
-      <div className="relative">
+      <>
         <Search value={t.msc.ref} button={t.track} />
-        <div className="mt-2.5 space-y-1.5 opacity-60">
-          <span className="block h-2 w-[80%] rounded-full bg-gray-20" />
-          <span className="block h-2 w-[62%] rounded-full bg-gray-20" />
-        </div>
-        <div className="absolute inset-x-0 -bottom-1 rounded-lg bg-gray-90 p-2.5 text-white shadow-[0_10px_30px_-12px_rgba(7,7,7,0.8)]">
-          <p className="leading-snug">{t.msc.cookies}</p>
-          <div className="mt-2 flex gap-1.5">
-            <span className="rounded-md bg-white px-2 py-1 font-medium text-ink">{t.msc.accept}</span>
-            <span className="rounded-md px-2 py-1 ring-1 ring-white/40">{t.msc.settings}</span>
-          </div>
-        </div>
-      </div>
+        <dl className="mt-2.5 divide-y divide-gray-20 rounded-md ring-1 ring-gray-20">
+          {t.msc.rows.map(([label, value]) => (
+            <div key={label} className="flex items-center justify-between gap-2 px-2 py-1">
+              <dt className="truncate text-gray-50">{label}</dt>
+              <dd className="shrink-0 font-medium">{value}</dd>
+            </div>
+          ))}
+        </dl>
+      </>
     );
   }
   if (id === "avianca") {
