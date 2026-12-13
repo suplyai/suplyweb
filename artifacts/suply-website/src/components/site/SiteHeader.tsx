@@ -103,7 +103,7 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
                 onClick={onNavigate}
                 className={cn(
                   "group flex h-full flex-col rounded-[1rem] border px-4 py-3.5 transition-colors hover:border-ink",
-                  l.highlight ? "border-sage-20 bg-sage-20" : l.wide ? "border-sage-20 bg-sage-10" : "border-gray-20 hover:bg-gray-2",
+                  l.highlight ? "border-sage-20 bg-sage-20" : l.wide || l.tint ? "border-sage-20 bg-sage-10" : "border-gray-20 hover:bg-gray-2",
                 )}
               >
                 <span className="flex items-center justify-between gap-2 text-[0.9375rem] font-medium">
@@ -114,7 +114,7 @@ function MegaPanel({ group, lang, onNavigate }: { group: NavGroup; lang: Lang; o
                     <Arrow
                       className={cn(
                         "h-3.5 w-3.5 transition-all",
-                        l.highlight || l.wide
+                        l.highlight || l.wide || l.tint
                           ? "group-hover:translate-x-[3px]"
                           : "-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100",
                       )}
@@ -207,7 +207,7 @@ function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                               onClick={onClose}
                               className={cn(
                                 "flex items-start justify-between gap-4 rounded-2xl py-3",
-                                l.highlight ? "my-1 bg-sage-20 px-4" : l.wide ? "my-1 bg-sage-10 px-4" : "px-1",
+                                l.highlight ? "my-1 bg-sage-20 px-4" : l.wide || l.tint ? "my-1 bg-sage-10 px-4" : "px-1",
                               )}
                             >
                               <span>
@@ -216,7 +216,7 @@ function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
                                   <span className="mt-0.5 block text-sm text-gray-50">{l.description[lang]}</span>
                                 )}
                               </span>
-                              <Arrow className={cn("mt-1.5 h-4 w-4", l.highlight || l.wide ? "text-ink" : "text-gray-40")} />
+                              <Arrow className={cn("mt-1.5 h-4 w-4", l.highlight || l.wide || l.tint ? "text-ink" : "text-gray-40")} />
                             </SmartLink>
                           </li>
                         ))}

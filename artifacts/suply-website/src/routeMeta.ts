@@ -126,7 +126,7 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
       title: `Suply | ${TAGLINE.en}`,
       description: `${TAGLINE.en} More than a thermograph: real-time temperature evidence from inside every shipment to stop losses, win claims and cut fees.`,
       ogDescription:
-        "Every shipment makes you smarter. Suply gives you the real-time evidence your carriers hoped you'd never have, so you can settle disputes, catch hidden charges and negotiate rates on your terms.",
+        "Every shipment makes you smarter. Our device inside each one gives you the evidence your carriers hoped you'd never have, so you can settle disputes, catch hidden charges and negotiate rates on your terms.",
       card: "home",
     },
     {
@@ -134,7 +134,7 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
       title: `Suply | ${TAGLINE.es}`,
       description: `${TAGLINE.es} Más que un termógrafo: evidencia en tiempo real desde cada envío para evitar pérdidas, ganar reclamos y reducir cargos.`,
       ogDescription:
-        "Cada envío lo hace más inteligente. Suply le da, en tiempo real, la evidencia que sus transportistas esperaban que nunca tuviera, para que resuelva disputas, detecte cargos ocultos y negocie tarifas en sus propios términos.",
+        "Cada envío lo hace más inteligente. Nuestro dispositivo dentro de cada uno le da la evidencia que sus transportistas esperaban que nunca tuviera, para que resuelva disputas, detecte cargos ocultos y negocie tarifas en sus propios términos.",
       card: "home-es",
     },
   ),

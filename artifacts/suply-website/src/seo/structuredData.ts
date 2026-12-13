@@ -16,7 +16,7 @@ const LOGO_ID = `${SITE}/#logo`;
 
 const DESCRIPTION =
   "Suply protects cargo and recovers margin for importers and exporters of perishable and high-value goods. " +
-  "It records temperature and humidity from inside each shipment and follows the journey with carrier, vessel and flight data, " +
+  "Its own device travels inside each shipment, recording temperature and humidity, and Suply follows the journey with carrier, vessel and flight data, " +
   "then turns that evidence into early warnings, cargo claims, answers to buyer deductions, demurrage and detention disputes, " +
   "freight-invoice audits and better carrier rates. More than a thermograph or data logger: the readings, and what they mean for your margin.";
 

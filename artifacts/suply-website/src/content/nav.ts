@@ -17,6 +17,8 @@ export type NavLink = {
   highlight?: boolean;
   /** Spans both of the menu's columns, on a light sage tint. */
   wide?: boolean;
+  /** On a light sage tint, in one column. */
+  tint?: boolean;
 };
 
 /** Which illustration a menu's feature card shows (components/site/MenuArt). */
@@ -116,6 +118,16 @@ export const productGroup: NavGroup = {
       hrefEs: "/es/outcomes#carriers",
     },
     {
+      label: { en: "The Suply device", es: "El dispositivo Suply" },
+      description: {
+        en: "Ours, in every shipment, recording from inside the cargo.",
+        es: "El nuestro, en cada envío, registrando desde dentro de la carga.",
+      },
+      href: "/how-it-works#hiw-paths",
+      hrefEs: "/es/how-it-works#hiw-paths",
+      tint: true,
+    },
+    {
       label: { en: "Beyond the thermograph", es: "Más allá del termógrafo" },
       description: {
         en: "Data loggers vs cold chain intelligence, compared.",
@@ -123,7 +135,7 @@ export const productGroup: NavGroup = {
       },
       href: "/data-loggers-vs-cold-chain-intelligence",
       hrefEs: "/es/data-loggers-vs-cold-chain-intelligence",
-      wide: true,
+      tint: true,
     },
   ],
   feature: {

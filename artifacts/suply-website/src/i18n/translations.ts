@@ -5,7 +5,7 @@ const en = {
   hero: {
     headlineLine1: "Protect your cargo.",
     headlineLine2: "Recover your margin.",
-    subtextLine1: "Every shipment makes you smarter. Suply gives you the real-time evidence your carriers hoped you'd never have, so you can settle disputes, catch hidden charges and negotiate rates on your terms.",
+    subtextLine1: "Every shipment makes you smarter. Our device inside each one gives you the evidence your carriers hoped you'd never have, so you can settle disputes, catch hidden charges and negotiate rates on your terms.",
     subtextLine2: "",
     subtextLine3: "",
     subtextLine4: "Suply changes the equation.",
@@ -570,7 +570,7 @@ const es: typeof en = {
   hero: {
     headlineLine1: "Proteja su carga.",
     headlineLine2: "Recupere su margen.",
-    subtextLine1: "Cada envío lo hace más inteligente. Suply le da, en tiempo real, la evidencia que sus transportistas esperaban que nunca tuviera, para que resuelva disputas, detecte cargos ocultos y negocie tarifas en sus propios términos.",
+    subtextLine1: "Cada envío lo hace más inteligente. Nuestro dispositivo dentro de cada uno le da la evidencia que sus transportistas esperaban que nunca tuviera, para que resuelva disputas, detecte cargos ocultos y negocie tarifas en sus propios términos.",
     subtextLine2: "",
     subtextLine3: "",
     subtextLine4: "Suply cambia la ecuaci\u00f3n.",

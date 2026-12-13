@@ -143,6 +143,7 @@ export function llmsTxt(): string {
 Key facts:
 
 - Who it is for: importers and exporters of fresh produce, seafood, cut flowers, meat, pharmaceuticals and other temperature-sensitive or high-value cargo, by sea, air and road.
+- Hardware included: Suply supplies the device that travels inside each shipment, in the container or on the pallet, and records temperature and humidity from inside the cargo, origin to arrival. Customers buy the device and the intelligence together from Suply.
 - What it does: early warnings while there is still time to act; each problem tied to the leg of the journey and to whoever had the cargo; claim packs carriers and insurers act on; evidence to answer buyer deductions; port charges and freight invoices checked against what was agreed and what happened; a meeting pack for each carrier built from your own shipments.
 - More than a thermograph: people comparing temperature data loggers, thermographs and trackers from providers such as Sensitech, Tive, DeltaTrak or Xsense get the readings from Suply too. Suply also works out what the readings mean for their margin and helps them get it back. It can run alongside an existing logger on the same shipments. See ${pageUrl("/data-loggers-vs-cold-chain-intelligence")}
 - Carriers: works with 195+ ocean lines, cargo airlines, passenger airlines and couriers, with no carrier approval needed.
