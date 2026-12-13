@@ -162,6 +162,7 @@ const en = {
     },
     carriersAny: "Whichever you already use",
     devices: "Our device in every pilot shipment, sent to you",
+    devicesReceiving: "Our device in every pilot shipment, sent to you or straight to your supplier",
     timingAny: "Whenever suits your shipping schedule.",
     stepsTitle: "How it works",
     steps: [
@@ -391,6 +392,7 @@ const es: Copy = {
     },
     carriersAny: "Las que ya usa",
     devices: "Nuestro dispositivo en cada envío piloto, entregado en sus instalaciones",
+    devicesReceiving: "Nuestro dispositivo en cada envío piloto, entregado en sus instalaciones o directamente a su proveedor",
     timingAny: "Cuando mejor encaje con sus envíos.",
     stepsTitle: "Cómo funciona",
     steps: [

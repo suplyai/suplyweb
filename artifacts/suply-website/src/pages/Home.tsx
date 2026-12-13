@@ -38,7 +38,8 @@ import { CompanyMark } from "../personalisation/CompanyMark";
  * The homepage follows the live site's order: the website field, the brief it
  * produces, Without / With Suply, the journey, the four stages, the pilot plan,
  * the founders, the product range, customer stories and the close. The device
- * section was taken out: the marketing pages no longer talk about hardware.
+ * band after Without / With Suply makes clear we supply the hardware; on a
+ * tailored page it follows the visitor's mode, goods and company.
  *
  * Sections the live site hides at the client's request (device network, AI
  * integration, pricing, "from data to decisions", the arrival report, the
@@ -246,7 +247,7 @@ function HomeContent() {
 
       {/* Our device, in every shipment: where the journey's readings come from. */}
       <SectionBoundary name="device">
-        <DeviceBand />
+        <DeviceBand view={view} />
       </SectionBoundary>
 
       <SectionBoundary name="journey">

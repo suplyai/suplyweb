@@ -12,16 +12,23 @@ import { WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
  */
 
 export type EdgeCardCopy = { title: string; body: string };
+/** The photo behind the third card, and the point of it kept in view. */
+export type EdgePhoto = { src: string; position: string };
+
+const TRUCK: EdgePhoto = { src: "/truckhero.webp", position: "35% center" };
 
 export function EdgeCards({
   device,
   network,
   outcome,
+  outcomePhoto = TRUCK,
   className,
 }: {
   device: EdgeCardCopy;
   network: EdgeCardCopy;
   outcome: EdgeCardCopy;
+  /** Defaults to the truck; the home page swaps in the visitor's own mode. */
+  outcomePhoto?: EdgePhoto;
   className?: string;
 }) {
   return (
@@ -33,7 +40,7 @@ export function EdgeCards({
         <NetworkCard {...network} />
       </StaggerItem>
       <StaggerItem>
-        <QuestionsCard {...outcome} />
+        <QuestionsCard {...outcome} photo={outcomePhoto} />
       </StaggerItem>
     </Stagger>
   );
@@ -150,15 +157,17 @@ function NetworkCard({ title, body }: { title: string; body: string }) {
   );
 }
 
-/** The truck photo fills the card, set low so it clears the words; its sky fades into the ink behind them. */
-function QuestionsCard({ title, body }: { title: string; body: string }) {
+/** The photo fills the card, set low so it clears the words; its top fades into the ink behind them. */
+function QuestionsCard({ title, body, photo }: { title: string; body: string; photo: EdgePhoto }) {
   return (
     <article className="group relative isolate flex h-[32rem] flex-col overflow-hidden rounded-[1.5rem] bg-ink text-white sm:h-[34rem] md:h-[30rem] lg:h-[36rem]">
       <img
-        src="/truckhero.webp"
+        key={photo.src}
+        src={photo.src}
         alt=""
         loading="lazy"
-        className="absolute inset-x-0 top-[34%] -z-10 h-[80%] w-full object-cover object-[35%_center] transition-transform duration-[1.4s] ease-brand [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_32%)] [mask-image:linear-gradient(to_bottom,transparent,#000_32%)] group-hover:scale-[1.04] md:top-[40%] md:h-[66%] lg:top-[38%] lg:h-[68%]"
+        style={{ objectPosition: photo.position }}
+        className="absolute inset-x-0 top-[34%] -z-10 h-[80%] w-full object-cover transition-transform duration-[1.4s] ease-brand [-webkit-mask-image:linear-gradient(to_bottom,transparent,#000_32%)] [mask-image:linear-gradient(to_bottom,transparent,#000_32%)] group-hover:scale-[1.04] md:top-[40%] md:h-[66%] lg:top-[38%] lg:h-[68%]"
       />
       <div className="p-6 md:p-9">
         <h3 className="type-h3">{title}</h3>
