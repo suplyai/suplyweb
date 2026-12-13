@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   AnimatePresence,
   animate,
@@ -9,6 +9,7 @@ import {
   useScroll,
   useTransform,
   type AnimationPlaybackControls,
+  type MotionStyle,
   type MotionValue,
 } from "framer-motion";
 import { Check, Plane, Ship } from "lucide-react";
@@ -397,7 +398,7 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
  * the panel's whole scroll on phones and tablets and on a wide screen (vh,
  * as in the wrapper's height). The journey keeps the rest, as it always had.
  */
-const WRAP_VH = { narrow: 680, wide: 720 };
+const WRAP_VH = { narrow: 684, wide: 724 };
 
 /** The visitor's progress through the journey's stretch, on a wide screen: the outcomes on the way are timed as if the shipment set off at LEAD and arrived at LEAD + TRAVEL. */
 const LEAD = 0.05;
@@ -685,7 +686,7 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
         </ul>
       )}
       {!reduced && <p className="sr-only">{prologueSummary(l, mode)}</p>}
-      <div ref={wrapRef} className={cn("relative", !reduced && "h-[680vh] lg:h-[720vh]")}>
+      <div ref={wrapRef} className={cn("relative", !reduced && "h-[684vh] lg:h-[724vh]")}>
         <div
           ref={pinRef}
           className={cn(
@@ -702,19 +703,22 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
             {/* The lane, and the outcomes found along it */}
             <div
               className={cn(
-                "min-h-0 shrink-0 flex-col px-3 pb-4 pt-4 lg:flex lg:w-[27rem] lg:px-4 lg:pt-5 xl:w-[31rem] xl:px-6 xl:pt-7 2xl:w-[33rem]",
+                "min-h-0 shrink-0 flex-col px-3 pb-4 pt-4 lg:flex lg:w-[27rem] lg:px-4 lg:pb-5 lg:pt-5 xl:w-[31rem] xl:px-6 xl:pb-7 xl:pt-7 2xl:w-[33rem]",
                 reduced ? "flex" : "hidden",
               )}
             >
               {header(false)}
               {/* The old way first, where the outcomes will be; they come in as the sheet is wiped away. */}
               <div className="relative flex min-h-0 flex-1 flex-col">
-                <motion.div style={reduced ? undefined : { opacity: journeyIn, y: journeyY, pointerEvents: journeyHit }}>
-                  <p className="mt-4 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem] [@media(max-height:780px)]:hidden">
-                    {intro}
-                  </p>
-                  <OutcomeList events={events} reached={reached} reduced={reduced} onPick={goTo} lang={l} />
-                </motion.div>
+                <FittedOutcomes
+                  intro={intro}
+                  events={events}
+                  reached={reached}
+                  reduced={reduced}
+                  onPick={goTo}
+                  lang={l}
+                  style={reduced ? undefined : { opacity: journeyIn, y: journeyY, pointerEvents: journeyHit }}
+                />
                 {!reduced && <PrologueColumn pro={pro} mode={mode} places={portalPlaces} lang={l} />}
               </div>
             </div>
@@ -1144,21 +1148,95 @@ function Step({ n, lit }: { n: number; lit: boolean }) {
 const learnMore = (lang: Lang) => (lang === "es" ? "Saber más" : "Learn more");
 
 /** Beside the map on a wide screen: the outcomes, the latest one open with what happened and what Suply does. */
+/**
+ * How much the outcomes give up to fit a short column, in turn: nothing, the intro, some
+ * room between the rows, the carriers, the tags.
+ */
+type Fit = 0 | 1 | 2 | 3 | 4;
+
+/**
+ * The intro and the outcomes, fitted to the column, so whichever outcome is open clears
+ * the bottom of the panel. It measures the tallest one ahead of time (hidden copies, laid
+ * out like the real ones) and gives up only as much as it must: more on a short screen or
+ * in a longer language, nothing where there's room.
+ */
+function FittedOutcomes({
+  intro,
+  events,
+  reached,
+  reduced,
+  onPick,
+  lang,
+  style,
+}: {
+  intro: string;
+  events: JourneyEvent[];
+  reached: number;
+  reduced: boolean;
+  onPick: (i: number) => void;
+  lang: Lang;
+  style?: MotionStyle;
+}) {
+  const box = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(0);
+  const [fonts, setFonts] = useState(0);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || reduced) return;
+    const ro = new ResizeObserver(([entry]) => setHeight(Math.round(entry.contentRect.height)));
+    ro.observe(el);
+    // Text set in the fallback font measures differently: measure again once the real one is in.
+    void document.fonts?.ready.then(() => setFonts(1));
+    return () => ro.disconnect();
+  }, [reduced]);
+  const key = `${height}|${fonts}|${lang}|${events.map((e) => e.tag).join("|")}`;
+  const [fitted, setFitted] = useState<{ key: string; fit: Fit }>({ key: "", fit: 0 });
+  const fit: Fit = reduced ? 0 : fitted.key === key ? fitted.fit : 0;
+  useLayoutEffect(() => {
+    const el = box.current;
+    const ol = el?.querySelector<HTMLElement>("[data-fit=list]");
+    if (reduced || !el || !ol || !height) return;
+    const rows = [...ol.querySelectorAll<HTMLElement>("[data-fit=row]")];
+    const tallest = Math.max(0, ...[...el.querySelectorAll<HTMLElement>("[data-fit=copy]")].map((c) => c.offsetHeight));
+    // Everything above the list, the list's top line, every row closed with its line beneath, and the tallest outcome open.
+    const need = ol.offsetTop + 1 + rows.reduce((sum, r) => sum + r.offsetHeight + 1, 0) + tallest;
+    if (need > el.clientHeight && fit < 4) setFitted({ key, fit: (fit + 1) as Fit });
+  }, [key, fit, reduced, height]);
+
+  return (
+    <motion.div ref={box} style={style} className={cn("relative", !reduced && "min-h-0 flex-1")}>
+      {fit < 1 && <p className="mt-4 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem]">{intro}</p>}
+      <OutcomeList events={events} reached={reached} reduced={reduced} onPick={onPick} lang={lang} fit={fit} />
+      {!reduced && (
+        <div aria-hidden className="pointer-events-none invisible absolute inset-x-0 top-0 h-0 overflow-hidden">
+          {events.map((ev) => (
+            <div key={ev.kind} data-fit="copy">
+              <OutcomeDetail ev={ev} lang={lang} fit={fit} copy />
+            </div>
+          ))}
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 function OutcomeList({
   events,
   reached,
   reduced,
   onPick,
   lang,
+  fit,
 }: {
   events: JourneyEvent[];
   reached: number;
   reduced: boolean;
   onPick: (i: number) => void;
   lang: Lang;
+  fit: Fit;
 }) {
   return (
-    <ol className="mt-5 border-t border-gray-10 xl:mt-6 [@media(max-height:760px)]:mt-4!">
+    <ol data-fit="list" className={cn("border-t border-gray-10", fit >= 2 ? "mt-4" : "mt-5 xl:mt-6")}>
       {events.map((ev, i) => {
         const lit = i < reached;
         // Before the shipment sets off, the first one is already open: what's coming.
@@ -1181,7 +1259,12 @@ function OutcomeList({
             {reduced ? (
               <div className="flex items-center gap-3.5 py-3.5">{head}</div>
             ) : (
-              <button type="button" onClick={() => onPick(i)} className="group flex w-full items-center gap-3.5 py-3 text-left xl:py-3.5 [@media(max-height:760px)]:py-2.5!">
+              <button
+                type="button"
+                data-fit="row"
+                onClick={() => onPick(i)}
+                className={cn("group flex w-full items-center gap-3.5 text-left", fit >= 2 ? "py-2.5" : "py-3 xl:py-3.5")}
+              >
                 {head}
               </button>
             )}
@@ -1195,20 +1278,7 @@ function OutcomeList({
                   transition={{ duration: 0.55, ease: EASE_EXPO }}
                   className="overflow-hidden"
                 >
-                  <div className="pb-4 pl-[2.625rem] xl:pb-5">
-                    <p className="inline-flex items-center gap-2 rounded-full bg-gray-5 py-1.5 pl-2.5 pr-3 text-[0.8125rem] leading-tight text-ink [@media(max-height:700px)]:hidden">
-                      <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-warning" />
-                      {ev.tag}
-                    </p>
-                    <p className="mt-3 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem] [@media(max-height:700px)]:mt-0">
-                      {ev.detail}
-                    </p>
-                    {ev.carriers && <Carriers list={ev.carriers} lang={lang} className="[@media(max-height:760px)]:hidden" />}
-                    <SmartLink href={ev.href} className="group/more mt-3 inline-flex items-center gap-2 text-[0.875rem] font-medium text-ink">
-                      {learnMore(lang)}
-                      <Arrow className="h-3 w-3 transition-transform duration-300 group-hover/more:translate-x-0.5" />
-                    </SmartLink>
-                  </div>
+                  <OutcomeDetail ev={ev} lang={lang} fit={fit} />
                 </motion.div>
               )}
             </AnimatePresence>
@@ -1221,6 +1291,35 @@ function OutcomeList({
         );
       })}
     </ol>
+  );
+}
+
+/** An open outcome: what happened, what Suply does about it, and where to read more. A `copy` is only measured, never seen. */
+function OutcomeDetail({ ev, lang, fit, copy = false }: { ev: JourneyEvent; lang: Lang; fit: Fit; copy?: boolean }) {
+  const more = (
+    <>
+      {learnMore(lang)}
+      <Arrow className="h-3 w-3 transition-transform duration-300 group-hover/more:translate-x-0.5" />
+    </>
+  );
+  return (
+    <div className="pb-4 pl-[2.625rem] xl:pb-5">
+      {fit < 4 && (
+        <p className="inline-flex items-center gap-2 rounded-full bg-gray-5 py-1.5 pl-2.5 pr-3 text-[0.8125rem] leading-tight text-ink">
+          <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-warning" />
+          {ev.tag}
+        </p>
+      )}
+      <p className={cn("max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem]", fit < 4 && "mt-3")}>{ev.detail}</p>
+      {ev.carriers && fit < 3 && <Carriers list={ev.carriers} lang={lang} />}
+      {copy ? (
+        <span className="mt-3 inline-flex items-center gap-2 text-[0.875rem] font-medium">{more}</span>
+      ) : (
+        <SmartLink href={ev.href} className="group/more mt-3 inline-flex items-center gap-2 text-[0.875rem] font-medium text-ink">
+          {more}
+        </SmartLink>
+      )}
+    </div>
   );
 }
 
