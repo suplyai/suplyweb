@@ -40,7 +40,7 @@ import { PinnedSteps } from "@/components/explainers/PinnedSteps";
 import { OldWayNewWay } from "./OldWayNewWay";
 import { COMMODITY_PHOTO, IdentifierArt } from "./IdentifierArt";
 import { VoyageMap } from "@/components/explainers/VoyageMap";
-import { EdgeCards } from "@/components/site/EdgeCards";
+import { EdgeCards, MODE_PHOTO } from "@/components/site/EdgeCards";
 
 // Data types
 type CargoType = "roses" | "blueberries" | "avocados" | null;
@@ -1071,9 +1071,11 @@ export default function HowItWorksPage() {
               "Todo empieza con un dispositivo Suply dentro de su envío. Registra la temperatura y la humedad junto a su carga durante todo el trayecto, y se conecta en cualquier país del mundo."
             )}
           />
-          {/* Three cards: the device in the shipment, the network it reports over, and what its readings answer. */}
+          {/* Three cards: the device in the shipment, the network it reports over, and what its readings answer.
+              The third card's photo follows the chosen cargo's way of shipping: the aircraft or the container yard. */}
           <EdgeCards
             className="mt-14 md:mt-20"
+            outcomePhoto={spec ? MODE_PHOTO[spec.mode] : undefined}
             device={{
               title: L("Our device, in your shipment", "Nuestro dispositivo, en su envío"),
               body: L(
