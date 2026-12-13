@@ -24,6 +24,7 @@ import {
   useReducedMotion,
   useScroll,
   useTransform,
+  type MotionStyle,
   type MotionValue,
 } from "framer-motion";
 import { useProgressFromLoad } from "@/components/site/motion";
@@ -231,6 +232,8 @@ const T = {
   // The sheet has the screen to itself for a while; then five carrier sites pile up beside it, one after another.
   site: (i: number) => [at(46 + i * 9), at(56 + i * 9)] as const,
   then: [at(52), at(63)],
+  // On a phone the caption gives up its first line to the second, so the sites have the room.
+  fold: [at(52), at(64)],
   // The pile holds a moment, then the sites close one by one, the last one opened first.
   leave: (i: number) => [at(110 + (4 - i) * 4), at(118 + (4 - i) * 4)] as const,
   clear: [at(128), at(138)],
@@ -615,11 +618,12 @@ function HoursCaption({ c, p }: { c: Copy; p: MotionValue<number> }) {
   const first = useTransform(p, [...T.hours], [0, 1]);
   const firstY = useTransform(p, [...T.hours], [18, 0]);
   const second = useTransform(p, [...T.then], [0, 1]);
+  const fold = useTransform(p, [...T.fold], [0, 1]);
   const minute = useTransform(p, [0, T.clear[1]], [0, 360 * 9]);
   const hour = useTransform(p, [0, T.clear[1]], [0, 360 * 0.75]);
   return (
     <motion.div
-      style={{ opacity: first, y: firstY }}
+      style={{ opacity: first, y: firstY, "--fold": fold } as MotionStyle}
       className="absolute inset-x-3 bottom-3 z-10 flex gap-4 rounded-[1.25rem] bg-ink/95 p-4 text-white shadow-[0_30px_70px_-30px_rgba(7,7,7,0.9)] sm:inset-x-auto sm:bottom-8 sm:left-8 sm:max-w-[30rem] sm:p-6 lg:bottom-10 lg:left-10 lg:max-w-[33rem]"
     >
       <span aria-hidden="true" className="relative mt-0.5 block h-9 w-9 shrink-0 rounded-full border-2 border-white/80 sm:h-11 sm:w-11">
@@ -628,8 +632,13 @@ function HoursCaption({ c, p }: { c: Copy; p: MotionValue<number> }) {
         <span className="absolute left-1/2 top-1/2 -ml-[3px] -mt-[3px] block h-1.5 w-1.5 rounded-full bg-white" />
       </span>
       <span className="min-w-0">
-        <span className="block text-[1rem] leading-snug tracking-[-0.01em] sm:text-[1.1875rem] lg:text-[1.3125rem]">{c.hours}</span>
-        <motion.span style={{ opacity: second }} className="mt-2 block text-[0.9375rem] leading-snug text-white/65 sm:text-[1.0625rem] lg:text-[1.125rem]">
+        <span className="block overflow-hidden text-[1rem] leading-snug tracking-[-0.01em] max-sm:[max-height:calc((1-var(--fold))*12rem)] max-sm:[opacity:calc(1-var(--fold)*2)] sm:text-[1.1875rem] lg:text-[1.3125rem]">
+          {c.hours}
+        </span>
+        <motion.span
+          style={{ opacity: second }}
+          className="mt-2 block text-[0.9375rem] leading-snug text-white/65 max-sm:[color:rgb(255_255_255/calc(0.65+var(--fold)*0.35))] max-sm:[margin-top:calc((1-var(--fold))*0.5rem)] sm:text-[1.0625rem] lg:text-[1.125rem]"
+        >
           {c.then}
         </motion.span>
       </span>
@@ -655,54 +664,83 @@ const PORTALS: Portal[] = [
   { id: "vessel", name: "MarineTraffic", icon: "/marinetraffic-favicon.png", url: "marinetraffic.com/en/ais/home" },
 ];
 
-/** Where each site lands: in two staggered columns over the sheet's empty columns on the right, clear of the readings and the caption. */
+/**
+ * Where each site lands from a tablet up: in two staggered columns over the
+ * sheet's empty columns on the right, clear of the readings and the caption.
+ * A phone has no room for columns, so there the sites stack as a deck.
+ */
 const SITE_POS: Record<PortalId, string> = {
-  maersk: "right-3 top-3 sm:right-[10%] sm:top-[6%] lg:right-[19%]",
-  msc: "right-5 top-[3.4rem] sm:right-[2%] sm:top-[14%]",
-  avianca: "right-7 top-[6.05rem] sm:right-[10%] sm:top-[44%] lg:right-[19%]",
-  united: "right-4 top-[8.7rem] sm:right-[2%] sm:top-[38%]",
-  vessel: "right-2 top-[11.35rem] sm:right-[6%] sm:top-[60%]",
+  maersk: "sm:right-[10%] sm:top-[6%] lg:right-[19%]",
+  msc: "sm:right-[2%] sm:top-[14%]",
+  avianca: "sm:right-[10%] sm:top-[44%] lg:right-[19%]",
+  united: "sm:right-[2%] sm:top-[38%]",
+  vessel: "sm:right-[6%] sm:top-[60%]",
 };
 
-/** One carrier site, popping up over the sheet: its own icon and address, and the chore it means. */
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+/**
+ * One carrier site, popping up over the sheet: its own icon and address, and
+ * the chore it means. On a phone the sites stack as a deck: each one rises in
+ * from below and reads in full in front, each one opened after it pushes it
+ * back a step (its tab still showing above), and when the pile clears they are
+ * swiped away one by one, bringing the one behind forward. They stay solid
+ * while they move, so no window's text shows through another's.
+ */
 function SiteWindow({ portal, c, index, p }: { portal: Portal; c: Copy; index: number; p: MotionValue<number> }) {
   const [a, b] = T.site(index);
   const [c0, d] = T.leave(index);
-  const opacity = useTransform(p, [a, b, c0, d], [0, 1, 1, 0]);
+  // Opaque early in its rise, so the window it lands on doesn't show through it.
+  const opacity = useTransform(p, [a, a + (b - a) * 0.4, c0, d], [0, 1, 1, 0]);
   const y = useTransform(p, [a, b, c0, d], [26, 0, 0, -14]);
   const scale = useTransform(p, [a, b, c0, d], [0.92, 1, 1, 0.95]);
+  // How many steps back in the phone's deck: the sites opened after this one and not yet closed.
+  const depth = useTransform(p, (v) => {
+    let n = 0;
+    for (let j = index + 1; j < PORTALS.length; j++) {
+      const [ja, jb] = T.site(j);
+      const [jc, jd] = T.leave(j);
+      n += clamp01((v - ja) / (jb - ja)) - clamp01((v - jc) / (jd - jc));
+    }
+    return n;
+  });
+  const rise = useTransform(p, [a, b], [0, 1], { ease: easeOut });
+  const gone = useTransform(p, [c0, d], [0, 1], { ease: easeIn });
   const t = c.portals;
   const tab = t[portal.id].tab;
   return (
     <motion.div
-      style={{ opacity, y, scale }}
+      style={{ opacity, y, scale, "--depth": depth, "--rise": rise, "--gone": gone } as MotionStyle}
       className={cn(
-        "absolute w-[80%] max-w-[22rem] overflow-hidden rounded-xl bg-white font-sans text-ink shadow-[0_28px_60px_-24px_rgba(7,7,7,0.8)] ring-1 ring-gray-30 sm:w-[40%] lg:w-[25%]",
-        portal.id === "vessel" && "max-w-[26rem] sm:w-[46%] lg:w-[32%]",
+        "absolute inset-x-3 top-[3.75rem] mx-auto max-w-[22rem] max-sm:opacity-100! max-sm:[transform:none]! sm:left-auto sm:mx-0 sm:w-[40%] lg:w-[25%]",
+        portal.id === "vessel" && "sm:max-w-[26rem] sm:w-[46%] lg:w-[32%]",
         SITE_POS[portal.id],
       )}
     >
-      {/* The browser: a tab with the site's icon, and its address. */}
-      <div className="bg-gray-10 px-2.5 pt-2 sm:px-3">
-        <div className="flex items-end gap-2">
-          <span className="mb-2 flex gap-1" aria-hidden="true">
-            <span className="h-2 w-2 rounded-full bg-gray-30" />
-            <span className="h-2 w-2 rounded-full bg-gray-30" />
-            <span className="h-2 w-2 rounded-full bg-gray-30" />
-          </span>
-          <span className="flex min-w-0 items-center gap-1.5 rounded-t-lg bg-white px-2.5 py-1.5">
-            <img src={portal.icon} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0 rounded-[3px] object-contain" />
-            <span className="truncate text-[0.6875rem] font-medium sm:text-[0.75rem]">
-              {portal.name} · {tab}
+      {/* On a phone: up from below, a step back and a little smaller for each site in front (gone past the second), and swiped off to the right. */}
+      <div className="overflow-hidden rounded-xl bg-white font-sans text-ink shadow-[0_28px_60px_-24px_rgba(7,7,7,0.8)] ring-1 ring-gray-30 max-sm:h-[14.5rem] max-sm:origin-top max-sm:[opacity:min(calc(3_-_var(--depth)),calc(var(--rise)_*_8),calc((1_-_var(--gone))_*_3))] max-sm:[transform:translate(calc(var(--gone)_*_112%),calc((1_-_var(--rise))_*_13rem_-_var(--depth)_*_1.75rem))_rotate(calc(var(--gone)_*_5deg))_scale(calc(1_-_var(--depth)_*_0.045))]">
+        {/* The browser: a tab with the site's icon, and its address. */}
+        <div className="bg-gray-10 px-2.5 pt-2 sm:px-3">
+          <div className="flex items-end gap-2">
+            <span className="mb-2 flex gap-1" aria-hidden="true">
+              <span className="h-2 w-2 rounded-full bg-gray-30" />
+              <span className="h-2 w-2 rounded-full bg-gray-30" />
+              <span className="h-2 w-2 rounded-full bg-gray-30" />
             </span>
-          </span>
+            <span className="flex min-w-0 items-center gap-1.5 rounded-t-lg bg-white px-2.5 py-1.5">
+              <img src={portal.icon} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0 rounded-[3px] object-contain" />
+              <span className="truncate text-[0.6875rem] font-medium sm:text-[0.75rem]">
+                {portal.name} · {tab}
+              </span>
+            </span>
+          </div>
         </div>
-      </div>
-      <div className="flex items-center gap-2 border-b border-gray-20 px-2.5 py-1.5 sm:px-3">
-        <span className="truncate rounded-md bg-gray-5 px-2 py-1 font-mono text-[0.625rem] text-gray-50 sm:text-[0.6875rem]">{portal.url}</span>
-      </div>
-      <div className="p-2.5 text-[0.6875rem] sm:p-3 sm:text-[0.75rem]">
-        <PortalBody id={portal.id} c={c} />
+        <div className="flex items-center gap-2 border-b border-gray-20 px-2.5 py-1.5 sm:px-3">
+          <span className="truncate rounded-md bg-gray-5 px-2 py-1 font-mono text-[0.625rem] text-gray-50 sm:text-[0.6875rem]">{portal.url}</span>
+        </div>
+        <div className="p-2.5 text-[0.6875rem] sm:p-3 sm:text-[0.75rem]">
+          <PortalBody id={portal.id} c={c} />
+        </div>
       </div>
     </motion.div>
   );

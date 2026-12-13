@@ -1,5 +1,5 @@
 import { useLang } from "@/i18n/LangContext";
-import { EdgeCards, type EdgeCardCopy, type EdgePhoto } from "@/components/site/EdgeCards";
+import { EdgeCards, MODE_PHOTO, type EdgeCardCopy } from "@/components/site/EdgeCards";
 import { ButtonLink } from "@/components/site/primitives";
 import { Reveal, SplitReveal } from "@/components/site/motion";
 import { commodityNoun } from "@/personalisation/labels";
@@ -74,13 +74,6 @@ const PLACE: Record<Mode, { en: string; es: string; enTail: string; esTail: stri
   road: { en: "in the trailer", es: "en el camión", enTail: "", esTail: "" },
 };
 
-/** The photo behind the third card: the container yard, the aircraft being loaded, or the truck. */
-const PHOTO: Record<Mode, EdgePhoto> = {
-  ocean: { src: "/pexels-kelly-6572479.jpg", position: "50% 40%" },
-  air: { src: "/aircargol.webp", position: "40% center" },
-  road: { src: "/truckhero.webp", position: "35% center" },
-};
-
 function tailored(view: PersonalView, lang: Lang): { device: EdgeCardCopy; outcome: EdgeCardCopy } {
   const base = COPY[lang];
   const noun = commodityNoun(view, lang);
@@ -137,7 +130,7 @@ export function DeviceBand({ view = null }: { view?: PersonalView | null }) {
           device={own?.device ?? c.device}
           network={c.network}
           outcome={own?.outcome ?? c.outcome}
-          outcomePhoto={view ? PHOTO[view.mode] : undefined}
+          outcomePhoto={view ? MODE_PHOTO[view.mode] : undefined}
         />
         <Reveal className="mt-8 lg:mt-10">
           <ButtonLink href={c.href} variant="outline">

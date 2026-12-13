@@ -17,6 +17,13 @@ export type EdgePhoto = { src: string; position: string };
 
 const TRUCK: EdgePhoto = { src: "/truckhero.webp", position: "35% center" };
 
+/** The third card's photo for a way of shipping: the container yard, the aircraft being loaded, or the truck. */
+export const MODE_PHOTO: Record<"ocean" | "air" | "road", EdgePhoto> = {
+  ocean: { src: "/pexels-kelly-6572479.jpg", position: "50% 40%" },
+  air: { src: "/aircargol.webp", position: "40% center" },
+  road: TRUCK,
+};
+
 export function EdgeCards({
   device,
   network,
