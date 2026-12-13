@@ -27,6 +27,7 @@ import type { PersonalView } from "@/personalisation/resolve";
 import { capitalise, commodityNoun } from "@/personalisation/labels";
 import type { Assumptions } from "@/savings/model";
 import { JourneyReceipt } from "./JourneyReceipt";
+import { JOURNEY_IN, PrologueColumn, PrologueSheet, PrologueStage, prologueSummary } from "./JourneyPrologue";
 
 type Lang = "en" | "es";
 type Kind = "warning" | "fees" | "quality" | "claim" | "learn" | "rates";
@@ -395,7 +396,15 @@ function eventsFor(mode: "ocean" | "air", route: Route, names: string[], hasHub:
   ];
 }
 
-/** The visitor's progress through the pinned stretch, on a wide screen: the shipment sets off after LEAD and arrives at LEAD + TRAVEL. */
+/**
+ * The old way comes first: the opening stretch of the pinned panel (vh), and
+ * the panel's whole scroll on phones and tablets and on a wide screen (vh,
+ * as in the wrapper's height). The journey keeps the rest, as it always had.
+ */
+const OPENING_VH = 170;
+const WRAP_VH = { narrow: 610, wide: 650 };
+
+/** The visitor's progress through the journey's stretch, on a wide screen: the shipment sets off after LEAD and arrives at LEAD + TRAVEL. */
 const LEAD = 0.05;
 const TRAVEL = 0.5;
 
@@ -490,10 +499,13 @@ export interface JourneyOutcomesProps {
  * One shipment's journey, origin to destination, and the places on it where
  * Suply protects its value: a problem caught on the way, the bill at the
  * port, the buyer's view of the cargo and the claim, then what the journey
- * teaches and what it's worth at the next rate talks. The panel grows as it
- * scrolls in and stays pinned while the shipment travels the map; each
- * outcome opens beside it as it's reached. Then, as the page moves on, a
- * receipt of the savings found prints out from under the map.
+ * teaches and what it's worth at the next rate talks. It opens on the old
+ * way: the logger's spreadsheet where the map will be, and the carrier sites
+ * piling up where the outcomes will be, until a scan line wipes the sheet
+ * away to the map. The panel grows as it scrolls in and stays pinned while
+ * the shipment travels the map; each outcome opens beside it as it's
+ * reached. Then, as the page moves on, a receipt of the savings found prints
+ * out from under the map.
  */
 export function JourneyOutcomes({ view, mark, receiptMark, savings, className }: JourneyOutcomesProps) {
   const { lang } = useLang();
@@ -517,6 +529,11 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
   const route = useMemo(() => (places ? buildRoute(places) : null), [places]);
   const names = useMemo(() => (places ?? []).map((p) => bare(p, l)), [places, l]);
   const hasHub = (places?.length ?? 0) === 3;
+  // The carrier sites in the opening name the same places as the lane.
+  const portalPlaces = useMemo(
+    () => ({ from: names[0] ?? "", via: hasHub ? names[1] : null, to: names[names.length - 1] ?? "" }),
+    [names, hasHub],
+  );
   const events = useMemo(() => (route ? eventsFor(mode, route, names, hasHub, l) : []), [route, mode, names, hasHub, l]);
   // The receipt tells the journey in the order it happened: what went on along the way, then the arrival and after.
   const receiptLines = useMemo(() => {
@@ -540,6 +557,14 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
   const pinRef = useRef<HTMLDivElement>(null);
   const [reached, setReached] = useState(0);
   const travel = useMotionValue(0);
+  /** The visitor's way through the opening, the old way, from 0 to 1. */
+  const pro = useMotionValue(0);
+  // The journey's own content comes in as the sheet is wiped away, and can't be clicked before.
+  const journeyIn = useTransform(pro, [...JOURNEY_IN], [0, 1]);
+  const journeyY = useTransform(pro, [...JOURNEY_IN], [16, 0]);
+  const journeyHit = useTransform(pro, (v) => (v >= JOURNEY_IN[1] ? "auto" : "none"));
+  /** The opening's share of the pinned scroll. */
+  const opening = OPENING_VH / ((narrow ? WRAP_VH.narrow : WRAP_VH.wide) - 100);
   /** How far the panel has moved on since it unpinned (px): negative while it's still pinned. The receipt prints from this. */
   const released = useMotionValue(0);
   // Before the page measures itself: the content width, as the page lays it out.
@@ -551,8 +576,9 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
   useEffect(() => {
     if (!reduced) return;
     travel.set(1);
+    pro.set(1);
     setReached(events.length);
-  }, [reduced, travel, events.length]);
+  }, [reduced, travel, pro, events.length]);
 
   const measure = useCallback(() => {
     const wrap = wrapRef.current;
@@ -576,15 +602,17 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
     const s = panelSize(vw, vh, e);
     width.set(`${Math.round(s.w)}px`);
     height.set(`${Math.round(s.h)}px`);
-    // Then, once pinned, the scroll drives the journey.
-    const j = m.span > 0 ? clamp01((m.p.top - m.w.top) / m.span) : 1;
+    // Then, once pinned, the scroll drives the old way, and then the journey.
+    const all = m.span > 0 ? clamp01((m.p.top - m.w.top) / m.span) : 1;
+    pro.set(clamp01(all / opening));
+    const j = clamp01((all - opening) / (1 - opening));
     travel.set(narrow ? along(keys, j) : clamp01((j - LEAD) / TRAVEL));
     const n = times.filter((t) => j >= t).length;
     setReached((prev) => (prev === n ? prev : n));
     // While it's pinned on a phone, scrolling back a little doesn't bring the header down over it.
     holdHeader(narrow && m.w.top <= m.top + 1 && m.w.bottom >= m.p.bottom - 1);
     released.set(m.top + m.p.height - m.w.bottom);
-  }, [reduced, measure, width, height, travel, times, keys, narrow, released]);
+  }, [reduced, measure, width, height, travel, pro, opening, times, keys, narrow, released]);
 
   useMotionValueEvent(scrollY, "change", update);
   useEffect(() => () => holdHeader(false), []);
@@ -625,9 +653,10 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
       // On a phone, land a quarter of the way into it, so a small nudge of the page doesn't step back out.
       const into = narrow ? ((times[i + 1] ?? 1) - times[i]) * 0.25 : 0.02;
       const j = Math.min(1, times[i] + into);
-      scrollToTarget(Math.ceil(window.scrollY + m.w.top - m.top + j * m.span));
+      const all = opening + j * (1 - opening);
+      scrollToTarget(Math.ceil(window.scrollY + m.w.top - m.top + all * m.span));
     },
-    [measure, reduced, times, narrow],
+    [measure, reduced, times, narrow, opening],
   );
 
   if (!route || !places) return null;
@@ -653,7 +682,8 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
           ))}
         </ul>
       )}
-      <div ref={wrapRef} className={cn("relative", !reduced && "h-[440vh] lg:h-[480vh]")}>
+      {!reduced && <p className="sr-only">{prologueSummary(l, mode)}</p>}
+      <div ref={wrapRef} className={cn("relative", !reduced && "h-[610vh] lg:h-[650vh]")}>
         <div
           ref={pinRef}
           className={cn(
@@ -675,21 +705,39 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
               )}
             >
               {header(false)}
-              <p className="mt-4 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem] [@media(max-height:780px)]:hidden">
-                {intro}
-              </p>
-              <OutcomeList events={events} reached={reached} reduced={reduced} onPick={goTo} lang={l} />
+              {/* The old way first, where the outcomes will be; they come in as the sheet is wiped away. */}
+              <div className="relative flex min-h-0 flex-1 flex-col">
+                <motion.div style={reduced ? undefined : { opacity: journeyIn, y: journeyY, pointerEvents: journeyHit }}>
+                  <p className="mt-4 max-w-[30rem] text-pretty text-[0.9375rem] leading-relaxed text-gray-60 xl:text-[1rem] [@media(max-height:780px)]:hidden">
+                    {intro}
+                  </p>
+                  <OutcomeList events={events} reached={reached} reduced={reduced} onPick={goTo} lang={l} />
+                </motion.div>
+                {!reduced && <PrologueColumn pro={pro} mode={mode} places={portalPlaces} lang={l} />}
+              </div>
             </div>
             {!reduced && <div className="px-2 pt-2 md:px-3 lg:hidden">{header(true)}</div>}
 
-            <div
-              className={cn("relative isolate min-h-0 min-w-0 flex-1 overflow-hidden rounded-[1.5rem]", reduced && "min-h-[22rem]")}
-              style={{ backgroundColor: MAP_BG }}
-            >
-              <JourneyMap route={route} names={names} events={events} reached={reached} active={active} travel={travel} mode={mode} reduced={reduced} />
-            </div>
+            {/* The map, and below it on a phone or tablet the outcome card. On a wide screen this wrapper steps aside. */}
+            <div className="relative flex min-h-0 min-w-0 flex-1 flex-col gap-2 lg:contents">
+              <div
+                className={cn("relative isolate min-h-0 min-w-0 flex-1 overflow-hidden rounded-[1.5rem]", reduced && "min-h-[22rem]")}
+                style={{ backgroundColor: MAP_BG }}
+              >
+                <JourneyMap route={route} names={names} events={events} reached={reached} active={active} travel={travel} mode={mode} reduced={reduced} />
+                {!reduced && <PrologueSheet pro={pro} setpoint={view.preset.setpoint} lang={l} className="hidden lg:block" />}
+              </div>
 
-            {!reduced && <OutcomeCard events={events} reached={reached} active={active} lang={l} onPick={goTo} />}
+              {!reduced && (
+                <motion.div style={{ opacity: journeyIn, pointerEvents: journeyHit }} className="lg:hidden">
+                  <OutcomeCard events={events} reached={reached} active={active} lang={l} onPick={goTo} />
+                </motion.div>
+              )}
+              {/* On a phone or tablet the old way has the map's room and the card's together. */}
+              {!reduced && (
+                <PrologueStage pro={pro} setpoint={view.preset.setpoint} mode={mode} places={portalPlaces} lang={l} className="absolute inset-0 z-10 lg:hidden" />
+              )}
+            </div>
           </motion.div>
         </div>
       </div>

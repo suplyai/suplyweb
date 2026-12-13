@@ -13,7 +13,7 @@
  * across as the change happens. The stage is pinned while it plays; with
  * reduced motion it shows the end state, and the switch flips between the two.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   easeIn,
   easeInOut,
@@ -31,30 +31,14 @@ import { useProgressFromLoad } from "@/components/site/motion";
 import { VOYAGES, WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
 import { scrollToTarget } from "@/components/site/SmoothScroll";
 import { cn } from "@/lib/utils";
-import aviancaIcon from "@/assets/compat/avianca.png";
-import unitedIcon from "@/assets/compat/united-airlines.png";
+import { READINGS, SPIKE, stamp } from "@/components/site/loggerReadings";
+import { PORTAL_SETS, PortalWindow, portalText, type Portal, type PortalText } from "@/components/site/CarrierPortals";
 
 type Lang = "en" | "es";
 
-/** Readings every 15 minutes from 21:00 on 2 November: temperature (°C) and relative humidity (%). Rows 20–26 are the excursion. */
-const READINGS: Array<[number, number]> = [
-  [1.1, 90.4], [1.3, 91.9], [1.2, 91.7], [1.2, 91.5], [1.0, 91.4], [0.8, 89.8], [1.0, 88.5], [1.1, 89.2],
-  [1.2, 89.6], [1.4, 89.9], [1.1, 91.5], [1.0, 92.4], [0.9, 91.4], [0.8, 90.7], [1.2, 90.3], [1.3, 88.9],
-  [1.2, 88.4], [1.3, 89.8], [0.9, 90.6], [0.9, 91.0], [2.9, 87.5], [4.6, 84.1], [6.4, 80.2], [7.8, 77.6],
-  [7.5, 78.3], [5.6, 81.9], [3.4, 85.8], [0.9, 90.9], [1.2, 91.6], [1.2, 91.5], [1.3, 92.0], [1.3, 91.2],
-  [0.9, 89.3], [0.9, 88.9], [1.0, 89.3], [1.0, 89.2], [1.4, 90.2], [1.3, 92.0], [1.1, 92.0], [1.1, 91.2],
-  [0.8, 91.1], [0.9, 90.0], [1.2, 88.5], [1.2, 88.9], [1.4, 89.9], [1.2, 90.2], [0.9, 91.3], [1.0, 92.5],
-];
-const SPIKE: [number, number] = [20, 26];
 const CLAIM = 18400;
 const TOTAL = 20550;
 
-function stamp(i: number): [string, string] {
-  const minutes = 21 * 60 + i * 15;
-  const day = minutes >= 24 * 60 ? 3 : 2;
-  const m = minutes % (24 * 60);
-  return [`2026-11-0${day}`, `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`];
-}
 
 const COPY = {
   en: {
@@ -67,32 +51,6 @@ const COPY = {
     cols: ["Date", "Time", "Temp (°C)", "RH (%)"],
     hours: "Your team spends hours trawling through endless spreadsheets, trying to work out what went wrong and where.",
     then: "Then it's over to carrier websites and vessel trackers for the details.",
-    portals: {
-      track: "Track",
-      maersk: {
-        tab: "Tracking",
-        ref: "MSKU 482931-0",
-        events: [
-          ["Gate in, Callao", "28 Oct"],
-          ["Loaded, Callao", "30 Oct"],
-          ["Discharged, Balboa", "2 Nov"],
-          ["Arrival, Rotterdam", "Pending"],
-        ],
-      },
-      msc: {
-        tab: "Track a shipment",
-        ref: "MEDU 731442-8",
-        rows: [
-          ["Port of loading", "Callao"],
-          ["Transshipment", "Balboa"],
-          ["Port of discharge", "Rotterdam"],
-          ["Latest move", "Discharged, 2 Nov"],
-        ],
-      },
-      avianca: { tab: "Track your AWB", ref: "AWB 134-2051 8842", searching: "Searching…" },
-      united: { tab: "Shipment status", expired: "Your session has expired.", again: "Sign in again to see this shipment.", signIn: "Sign in" },
-      vessel: { tab: "Live map", status: "Reefer · Moored at Balboa", since: "Since 2 Nov, 01:40" },
-    },
     shipment: "Shipment 20418",
     lane: "Blueberries · Callao → Rotterdam",
     toRecover: "to recover on this shipment",
@@ -141,32 +99,6 @@ const COPY = {
     cols: ["Fecha", "Hora", "Temp. (°C)", "HR (%)"],
     hours: "Su equipo pasa horas revisando hojas de cálculo interminables para averiguar qué salió mal y dónde.",
     then: "Después, a los sitios de navieras, aerolíneas y rastreo de buques para conseguir los detalles.",
-    portals: {
-      track: "Rastrear",
-      maersk: {
-        tab: "Rastreo",
-        ref: "MSKU 482931-0",
-        events: [
-          ["Ingreso, Callao", "28 oct"],
-          ["Cargado, Callao", "30 oct"],
-          ["Descargado, Balboa", "2 nov"],
-          ["Llegada, Rotterdam", "Pendiente"],
-        ],
-      },
-      msc: {
-        tab: "Rastrear un envío",
-        ref: "MEDU 731442-8",
-        rows: [
-          ["Puerto de carga", "Callao"],
-          ["Trasbordo", "Balboa"],
-          ["Puerto de descarga", "Rotterdam"],
-          ["Último movimiento", "Descargado, 2 nov"],
-        ],
-      },
-      avianca: { tab: "Rastree su guía", ref: "AWB 134-2051 8842", searching: "Buscando…" },
-      united: { tab: "Estado del envío", expired: "Su sesión ha expirado.", again: "Inicie sesión de nuevo para ver este envío.", signIn: "Iniciar sesión" },
-      vessel: { tab: "Mapa en vivo", status: "Refrigerado · Atracado en Balboa", since: "Desde el 2 nov, 01:40" },
-    },
     shipment: "Envío 20418",
     lane: "Arándanos · Callao → Rotterdam",
     toRecover: "por recuperar en este envío",
@@ -396,6 +328,7 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
   const spikeInk = useTransform(progress, [...T.spot], ["#070707", "#45ed7d"]);
   const sheetOpacity = useTransform(progress, [...T.take], [1, 0]);
   const wash = useTransform(progress, [...T.wash], [0, 1]);
+  const portals = useMemo(() => portalText(lang, PLACES), [lang]);
 
   // Where the lit readings sit once the sheet has drifted, and where Balboa sits on the map, in the stage's own pixels.
   const stageRef = useRef<HTMLDivElement>(null);
@@ -547,7 +480,7 @@ function Stage({ c, lang, p: progress }: { c: Copy; lang: Lang; p: MotionValue<n
       {/* What the hours go on: the caption, and carrier websites piling up over the sheet. */}
       <motion.div style={{ opacity: oldOpacity, scale: oldScale }} className="pointer-events-none absolute inset-0 origin-center">
         {PORTALS.map((portal, i) => (
-          <SiteWindow key={portal.id} portal={portal} c={c} index={i} p={progress} />
+          <SiteWindow key={portal.id} portal={portal} text={portals} lang={lang} index={i} p={progress} />
         ))}
         <HoursCaption c={c} p={progress} />
       </motion.div>
@@ -646,35 +579,22 @@ function HoursCaption({ c, p }: { c: Copy; p: MotionValue<number> }) {
   );
 }
 
-type PortalId = "maersk" | "msc" | "avianca" | "united" | "vessel";
-interface Portal {
-  id: PortalId;
-  name: string;
-  icon: string;
-  /** The address bar, as the site would show it. */
-  url: string;
-}
-
 /** The sites a shipper ends up on for one shipment's details: the lines, the airlines and a vessel tracker. */
-const PORTALS: Portal[] = [
-  { id: "maersk", name: "Maersk", icon: "/maersk-favicon.png", url: "maersk.com/tracking/MSKU4829310" },
-  { id: "msc", name: "MSC", icon: "/msc-com-brandmark.svg", url: "msc.com/track-a-shipment" },
-  { id: "avianca", name: "Avianca Cargo", icon: aviancaIcon, url: "aviancacargo.com/tracking" },
-  { id: "united", name: "United Cargo", icon: unitedIcon, url: "unitedcargo.com/shipment-status" },
-  { id: "vessel", name: "MarineTraffic", icon: "/marinetraffic-favicon.png", url: "marinetraffic.com/en/ais/home" },
-];
+const PORTALS = PORTAL_SETS.mixed;
+/** Where the shipment in the story went, as the carrier sites name it. */
+const PLACES = { from: "Callao", via: "Balboa", to: "Rotterdam" };
 
 /**
  * Where each site lands from a tablet up: in two staggered columns over the
  * sheet's empty columns on the right, clear of the readings and the caption.
  * A phone has no room for columns, so there the sites stack as a deck.
  */
-const SITE_POS: Record<PortalId, string> = {
+const SITE_POS: Record<string, string> = {
   maersk: "sm:right-[10%] sm:top-[6%] lg:right-[19%]",
   msc: "sm:right-[2%] sm:top-[14%]",
   avianca: "sm:right-[10%] sm:top-[44%] lg:right-[19%]",
   united: "sm:right-[2%] sm:top-[38%]",
-  vessel: "sm:right-[6%] sm:top-[60%]",
+  marinetraffic: "sm:right-[6%] sm:top-[60%]",
 };
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -687,7 +607,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
  * swiped away one by one, bringing the one behind forward. They stay solid
  * while they move, so no window's text shows through another's.
  */
-function SiteWindow({ portal, c, index, p }: { portal: Portal; c: Copy; index: number; p: MotionValue<number> }) {
+function SiteWindow({ portal, text, lang, index, p }: { portal: Portal; text: PortalText; lang: Lang; index: number; p: MotionValue<number> }) {
   const [a, b] = T.site(index);
   const [c0, d] = T.leave(index);
   // Opaque early in its rise, so the window it lands on doesn't show through it.
@@ -706,158 +626,23 @@ function SiteWindow({ portal, c, index, p }: { portal: Portal; c: Copy; index: n
   });
   const rise = useTransform(p, [a, b], [0, 1], { ease: easeOut });
   const gone = useTransform(p, [c0, d], [0, 1], { ease: easeIn });
-  const t = c.portals;
-  const tab = t[portal.id].tab;
   return (
     <motion.div
       style={{ opacity, y, scale, "--depth": depth, "--rise": rise, "--gone": gone } as MotionStyle}
       className={cn(
         "absolute inset-x-3 top-[3.75rem] mx-auto max-w-[22rem] max-sm:opacity-100! max-sm:[transform:none]! sm:left-auto sm:mx-0 sm:w-[40%] lg:w-[25%]",
-        portal.id === "vessel" && "sm:max-w-[26rem] sm:w-[46%] lg:w-[32%]",
+        portal.kind === "map" && "sm:max-w-[26rem] sm:w-[46%] lg:w-[32%]",
         SITE_POS[portal.id],
       )}
     >
       {/* On a phone: up from below, a step back and a little smaller for each site in front (gone past the second), and swiped off to the right. */}
-      <div className="overflow-hidden rounded-xl bg-white font-sans text-ink shadow-[0_28px_60px_-24px_rgba(7,7,7,0.8)] ring-1 ring-gray-30 max-sm:h-[14.5rem] max-sm:origin-top max-sm:[opacity:min(calc(3_-_var(--depth)),calc(var(--rise)_*_8),calc((1_-_var(--gone))_*_3))] max-sm:[transform:translate(calc(var(--gone)_*_112%),calc((1_-_var(--rise))_*_13rem_-_var(--depth)_*_1.75rem))_rotate(calc(var(--gone)_*_5deg))_scale(calc(1_-_var(--depth)_*_0.045))]">
-        {/* The browser: a tab with the site's icon, and its address. */}
-        <div className="bg-gray-10 px-2.5 pt-2 sm:px-3">
-          <div className="flex items-end gap-2">
-            <span className="mb-2 flex gap-1" aria-hidden="true">
-              <span className="h-2 w-2 rounded-full bg-gray-30" />
-              <span className="h-2 w-2 rounded-full bg-gray-30" />
-              <span className="h-2 w-2 rounded-full bg-gray-30" />
-            </span>
-            <span className="flex min-w-0 items-center gap-1.5 rounded-t-lg bg-white px-2.5 py-1.5">
-              <img src={portal.icon} alt="" width={14} height={14} className="h-3.5 w-3.5 shrink-0 rounded-[3px] object-contain" />
-              <span className="truncate text-[0.6875rem] font-medium sm:text-[0.75rem]">
-                {portal.name} · {tab}
-              </span>
-            </span>
-          </div>
-        </div>
-        <div className="flex items-center gap-2 border-b border-gray-20 px-2.5 py-1.5 sm:px-3">
-          <span className="truncate rounded-md bg-gray-5 px-2 py-1 font-mono text-[0.625rem] text-gray-50 sm:text-[0.6875rem]">{portal.url}</span>
-        </div>
-        <div className="p-2.5 text-[0.6875rem] sm:p-3 sm:text-[0.75rem]">
-          <PortalBody id={portal.id} c={c} />
-        </div>
-      </div>
+      <PortalWindow
+        portal={portal}
+        text={text}
+        lang={lang}
+        className="max-sm:h-[14.5rem] max-sm:origin-top max-sm:[opacity:min(calc(3_-_var(--depth)),calc(var(--rise)_*_8),calc((1_-_var(--gone))_*_3))] max-sm:[transform:translate(calc(var(--gone)_*_112%),calc((1_-_var(--rise))_*_13rem_-_var(--depth)_*_1.75rem))_rotate(calc(var(--gone)_*_5deg))_scale(calc(1_-_var(--depth)_*_0.045))]"
+      />
     </motion.div>
-  );
-}
-
-/** A search box with the reference already typed in. */
-function Search({ value, button, caret }: { value: string; button: string; caret?: boolean }) {
-  return (
-    <div className="flex items-center gap-1.5">
-      <span className="flex h-7 min-w-0 flex-1 items-center rounded-md px-2 font-mono text-[0.625rem] ring-1 ring-gray-30 sm:text-[0.6875rem]">
-        <span className="truncate">{value}</span>
-        {caret && <span className="ml-0.5 h-3.5 w-px animate-pulse bg-ink motion-reduce:animate-none" />}
-      </span>
-      <span className="flex h-7 shrink-0 items-center rounded-md bg-gray-70 px-2.5 text-[0.625rem] font-medium text-white sm:text-[0.6875rem]">{button}</span>
-    </div>
-  );
-}
-
-function PortalBody({ id, c }: { id: PortalId; c: Copy }) {
-  const t = c.portals;
-  if (id === "maersk") {
-    // Milestones, and not a word about the cargo's temperature.
-    return (
-      <>
-        <Search value={t.maersk.ref} button={t.track} />
-        <ol className="mt-2.5 space-y-1.5">
-          {t.maersk.events.map(([what, when], i) => (
-            <li key={what} className="flex items-center gap-2">
-              <span className={cn("h-2 w-2 shrink-0 rounded-full", i < 3 ? "bg-gray-60" : "ring-1 ring-gray-40")} />
-              <span className="min-w-0 flex-1 truncate">{what}</span>
-              <span className="shrink-0 tabular-nums text-gray-50">{when}</span>
-            </li>
-          ))}
-        </ol>
-      </>
-    );
-  }
-  if (id === "msc") {
-    // Ports and the latest move, and again nothing about what happened to the cargo.
-    return (
-      <>
-        <Search value={t.msc.ref} button={t.track} />
-        <dl className="mt-2.5 divide-y divide-gray-20 rounded-md ring-1 ring-gray-20">
-          {t.msc.rows.map(([label, value]) => (
-            <div key={label} className="flex items-center justify-between gap-2 px-2 py-1">
-              <dt className="truncate text-gray-50">{label}</dt>
-              <dd className="shrink-0 font-medium">{value}</dd>
-            </div>
-          ))}
-        </dl>
-      </>
-    );
-  }
-  if (id === "avianca") {
-    // Still searching.
-    return (
-      <>
-        <Search value={t.avianca.ref} button={t.track} caret />
-        <div className="mt-3 flex items-center gap-2 text-gray-50">
-          <span className="h-4 w-4 animate-spin rounded-full border-2 border-gray-20 border-t-gray-60 motion-reduce:animate-none" />
-          {t.avianca.searching}
-        </div>
-      </>
-    );
-  }
-  if (id === "united") {
-    // Signed out, again.
-    return (
-      <div>
-        <p className="font-medium">{t.united.expired}</p>
-        <p className="mt-0.5 text-gray-50">{t.united.again}</p>
-        <div className="mt-2.5 flex items-center gap-1.5">
-          <span className="h-7 flex-1 rounded-md ring-1 ring-gray-30" />
-          <span className="h-7 flex-1 rounded-md ring-1 ring-gray-30" />
-          <span className="flex h-7 shrink-0 items-center rounded-md bg-gray-70 px-2.5 font-medium text-white">{t.united.signIn}</span>
-        </div>
-      </div>
-    );
-  }
-  return <VesselMap c={c} />;
-}
-
-/** A vessel tracker's live map around the Panama Canal: the ship, moored at Balboa, and nothing about the cargo inside it. */
-function VesselMap({ c }: { c: Copy }) {
-  const t = c.portals.vessel;
-  return (
-    <div className="relative -m-2.5 h-36 overflow-hidden bg-[#dfe7ec] sm:-m-3 sm:h-40">
-      <svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" aria-hidden="true">
-        {/* The isthmus, the Caribbean above it and the Pacific below. */}
-        <path
-          d="M0 58 C 40 50 70 70 110 66 C 150 62 170 44 205 50 C 240 56 265 40 300 36 C 335 32 370 44 400 38 L400 92 C 368 98 336 86 300 92 C 262 98 240 112 205 106 C 172 100 150 118 110 116 C 70 114 42 100 0 108 Z"
-          fill="#cfd5cf"
-        />
-        <path d="M196 50 C 200 70 204 88 208 106" stroke="#b9c7d0" strokeWidth="3" fill="none" />
-        {/* Other ships about. */}
-        {[
-          [52, 26, 30, "#8fbf98"],
-          [120, 34, -20, "#d39b9b"],
-          [300, 18, 110, "#8fbf98"],
-          [350, 70, 200, "#8fb3d6"],
-          [80, 138, 70, "#8fbf98"],
-          [300, 132, 150, "#d39b9b"],
-          [360, 124, -40, "#8fbf98"],
-          [170, 140, 10, "#8fb3d6"],
-        ].map(([x, y, r, fill], i) => (
-          <path key={i} d="M0 -6 L4 5 L0 3 L-4 5 Z" fill={fill as string} stroke="#ffffff" strokeWidth="0.8" transform={`translate(${x} ${y}) rotate(${r})`} />
-        ))}
-        {/* The ship. */}
-        <circle cx="222" cy="122" r="11" fill="#4f9c63" opacity="0.18" className="animate-pulse motion-reduce:animate-none" />
-        <path d="M0 -8 L5.5 7 L0 4 L-5.5 7 Z" fill="#4f9c63" stroke="#ffffff" strokeWidth="1.2" transform="translate(222 122) rotate(160)" />
-      </svg>
-      <div className="absolute left-2.5 top-2.5 max-w-[70%] rounded-lg bg-white p-2 shadow-[0_8px_24px_-12px_rgba(7,7,7,0.6)] sm:left-3 sm:top-3">
-        <p className="truncate text-[0.6875rem] font-semibold tracking-[0.02em] sm:text-[0.75rem]">ANDEAN REEFER</p>
-        <p className="mt-0.5 truncate text-[0.625rem] text-gray-60 sm:text-[0.6875rem]">{t.status}</p>
-        <p className="truncate text-[0.625rem] text-gray-50 sm:text-[0.6875rem]">{t.since}</p>
-      </div>
-    </div>
   );
 }
 
