@@ -221,7 +221,7 @@ const money = (v: number, lang: Lang) => {
  * way bursts open from there, and each outcome takes the spotlight in turn.
  */
 /** Pinned scroll the story plays over, in vh: the stage's height comes on top (see the wrapper's height). */
-const SPAN = 394;
+const SPAN = 432;
 const at = (vh: number) => vh / SPAN;
 const T = {
   drift: [0, at(104)],
@@ -231,24 +231,26 @@ const T = {
   // The sheet has the screen to itself for a while; then five carrier sites pile up beside it, one after another.
   site: (i: number) => [at(46 + i * 9), at(56 + i * 9)] as const,
   then: [at(52), at(63)],
-  clear: [at(104), at(114)],
-  flip: [at(110), at(122)],
-  sweep: [at(114), at(140)],
-  spot: [at(130), at(144)],
-  isolate: [at(144), at(158)],
-  take: [at(159), at(162)],
+  // The pile holds a moment, then the sites close one by one, the last one opened first.
+  leave: (i: number) => [at(110 + (4 - i) * 4), at(118 + (4 - i) * 4)] as const,
+  clear: [at(128), at(138)],
+  flip: [at(132), at(146)],
+  sweep: [at(138), at(174)],
+  spot: [at(162), at(180)],
+  isolate: [at(180), at(196)],
+  take: [at(197), at(200)],
   // The change itself, given about twice the scroll it had, so it can be followed.
-  squash: [at(162), at(180)],
-  wash: [at(162), at(188)],
-  shrink: [at(180), at(192)],
-  travel: [at(183), at(214)],
-  land: [at(213), at(217)],
-  ring: [at(213), at(237)],
-  bloom: [at(213), at(241)],
-  route: [at(217), at(274)],
-  head: [at(221), at(245)],
-  card: (i: number) => [at(235 + i * 8), at(255 + i * 8)] as const,
-  focus: (i: number) => [at(286 + i * 24), at(310 + i * 24)] as const,
+  squash: [at(200), at(218)],
+  wash: [at(200), at(226)],
+  shrink: [at(218), at(230)],
+  travel: [at(221), at(252)],
+  land: [at(251), at(255)],
+  ring: [at(251), at(275)],
+  bloom: [at(251), at(279)],
+  route: [at(255), at(312)],
+  head: [at(259), at(283)],
+  card: (i: number) => [at(273 + i * 8), at(293 + i * 8)] as const,
+  focus: (i: number) => [at(324 + i * 24), at(348 + i * 24)] as const,
 } as const;
 /** How long one outcome's spotlight takes to hand over to the next. */
 const EDGE = at(4);
@@ -295,7 +297,7 @@ export function OldWayNewWay({ lang }: { lang: Lang }) {
   }
 
   return (
-    <div ref={ref} className="container-wide relative mt-14 h-[485vh] md:mt-20">
+    <div ref={ref} className="container-wide relative mt-14 h-[520vh] md:mt-20">
       <p className="sr-only">{c.summary}</p>
       <motion.div
         style={{ scale: grow }}
@@ -665,9 +667,10 @@ const SITE_POS: Record<PortalId, string> = {
 /** One carrier site, popping up over the sheet: its own icon and address, and the chore it means. */
 function SiteWindow({ portal, c, index, p }: { portal: Portal; c: Copy; index: number; p: MotionValue<number> }) {
   const [a, b] = T.site(index);
-  const opacity = useTransform(p, [a, b], [0, 1]);
-  const y = useTransform(p, [a, b], [26, 0]);
-  const scale = useTransform(p, [a, b], [0.92, 1]);
+  const [c0, d] = T.leave(index);
+  const opacity = useTransform(p, [a, b, c0, d], [0, 1, 1, 0]);
+  const y = useTransform(p, [a, b, c0, d], [26, 0, 0, -14]);
+  const scale = useTransform(p, [a, b, c0, d], [0.92, 1, 1, 0.95]);
   const t = c.portals;
   const tab = t[portal.id].tab;
   return (
