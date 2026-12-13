@@ -112,7 +112,8 @@ export function PilotPlan() {
                 </Row>
                 <Row label={view.mode === "air" ? c.carriersAir : c.rows.carriers} value={carriers.length ? carriers.join(", ") : c.carriersAny} />
                 <Row label={c.rows.timing} value={timing} />
-                <Row label={c.rows.devices} value={c.devices} />
+                {/* An importer's cargo is packed by their supplier, so the devices can go straight there. */}
+                <Row label={c.rows.devices} value={view.role === "receiving" ? c.devicesReceiving : c.devices} />
               </dl>
               <PilotSteps title={c.stepsTitle} steps={c.steps} focus={c.focus} />
             </div>
