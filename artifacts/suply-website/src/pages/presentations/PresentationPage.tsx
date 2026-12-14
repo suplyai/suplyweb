@@ -1,6 +1,7 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { deckRegistry } from "./registry";
+import { deckRegistry, SITE_STYLED_DECKS } from "./registry";
+import { SiteDeckGate } from "./SiteDeckShell";
 import { PresentationConfigContext, type PilotConfig } from "./PresentationConfigContext";
 import NotFound from "@/pages/not-found";
 import { PresentationLanguageContext, type PresentationLanguage } from "./PresentationLanguageContext";
@@ -246,11 +247,13 @@ export default function PresentationPage({ slug }: { slug: string }) {
         </>
       );
     }
-    return legacy(
+    const siteStyled = SITE_STYLED_DECKS.has(status.componentKey);
+    const wrap = siteStyled ? (node: React.ReactNode) => <>{node}</> : legacy;
+    return wrap(
       <>
         <meta name="robots" content="noindex" />
         <React.Suspense
-          fallback={<div className="fixed inset-0 bg-suply-off-white" />}
+          fallback={<div className={`fixed inset-0 ${siteStyled ? "bg-ink" : "bg-suply-off-white"}`} />}
         >
           <PresentationConfigContext.Provider
             value={
@@ -277,6 +280,20 @@ export default function PresentationPage({ slug }: { slug: string }) {
   const displayTitle = isPalmarReview
     ? language === "es" ? "Suply + Palmar — Resultados del piloto" : "Suply + Palmar — Pilot Review"
     : status.title;
+  if (SITE_STYLED_DECKS.has(status.componentKey)) {
+    return (
+      <SiteDeckGate
+        title={displayTitle}
+        language={language}
+        copy={copy}
+        password={password}
+        onPasswordChange={setPassword}
+        onSubmit={submit}
+        busy={busy}
+        error={error ? copy[error] : null}
+      />
+    );
+  }
   return legacy(
     <>
       <meta name="robots" content="noindex" />
