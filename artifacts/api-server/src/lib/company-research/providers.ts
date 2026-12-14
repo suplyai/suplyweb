@@ -11,7 +11,7 @@ import { CLAUDE_MODELS, claudeConfigured, claudeStructured } from "../claude";
 import { logger } from "../logger";
 import { normaliseSourceUrl, openAiConfigured, structuredChat, webResearch, type JsonSchema } from "../openai";
 import { tavilyConfigured, tavilySearch, type TavilyResult } from "../tavily";
-import { SITE_EXTRACTION_SCHEMA, TRADE_RESEARCH_SCHEMA } from "./schema";
+import { SITE_GOODS_SCHEMA, SITE_REACH_SCHEMA, TRADE_RESEARCH_SCHEMA } from "./schema";
 
 export function researchAvailable(): boolean {
   return claudeConfigured() || openAiConfigured();
@@ -164,7 +164,8 @@ export function keepLookupWarm(): void {
 
 export async function warmLookup(): Promise<void> {
   const forms = [
-    { model: CLAUDE_MODELS.extract, schema: SITE_EXTRACTION_SCHEMA },
+    { model: CLAUDE_MODELS.extract, schema: SITE_GOODS_SCHEMA },
+    { model: CLAUDE_MODELS.extract, schema: SITE_REACH_SCHEMA },
     { model: CLAUDE_MODELS.research, schema: TRADE_RESEARCH_SCHEMA },
   ];
   const started = Date.now();

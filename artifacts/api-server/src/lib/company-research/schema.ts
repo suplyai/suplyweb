@@ -154,12 +154,12 @@ const nullableStr = { type: ["string", "null"] } as const;
 const siteEvidence = {
   type: "array",
   description:
-    "Where this is stated. url must be one of the page URLs provided. quote must be copied verbatim from that page's text, in its original language, max 160 characters.",
+    "Where this is stated. page: the number of the PAGE the quote is from. quote must be copied verbatim from that page's text, in its original language, max 160 characters.",
   items: {
     type: "object",
     additionalProperties: false,
-    required: ["url", "quote"],
-    properties: { url: str, quote: str },
+    required: ["page", "quote"],
+    properties: { page: { type: "integer" }, quote: str },
   },
 } as const;
 
@@ -198,69 +198,83 @@ const sensitiveFlag = {
 };
 const modeEnum = { type: "string", enum: [...MODES] };
 
-export const SITE_EXTRACTION_SCHEMA = {
-  name: "company_site_facts",
-  schema: obj({
-    isCompanySite: {
-      type: "boolean",
-      description: "false if the pages are parked, empty, an error page, or not about a company.",
-    },
-    companyName: obj({ value: str, evidence: siteEvidence }),
-    role: obj({ value: { type: "string", enum: [...ROLES] }, evidence: siteEvidence }),
-    commodities: {
-      ...list({
-        id: commodityEnum,
-        detail: { ...nullableStr, description: "Variety or product detail as stated, e.g. Cavendish, MD-2, Hass." },
-        sensitive: sensitiveFlag,
-        nameEn,
-        nameEs,
-        evidence: siteEvidence,
-      }),
-      description: "Goods the company itself ships or trades, most prominent first.",
-    },
-    originCountries: {
-      ...list({ value: { ...str, description: "Country name in English." }, evidence: siteEvidence }),
-      description: "Countries the company's goods are grown, produced or shipped from.",
-    },
-    originPorts: list({
-      value: { ...str, description: "Port or airport name as commonly known in English, without the country." },
-      country: { ...nullableStr, description: "Country of that port, in English." },
+/** Every fact read from the company's own site. */
+const SITE_FIELDS = {
+  isCompanySite: {
+    type: "boolean",
+    description: "false if the pages are parked, empty, an error page, or not about a company.",
+  },
+  companyName: obj({ value: str, evidence: siteEvidence }),
+  role: obj({ value: { type: "string", enum: [...ROLES] }, evidence: siteEvidence }),
+  commodities: {
+    ...list({
+      id: commodityEnum,
+      detail: { ...nullableStr, description: "Variety or product detail as stated, e.g. Cavendish, MD-2, Hass." },
+      sensitive: sensitiveFlag,
+      nameEn,
+      nameEs,
       evidence: siteEvidence,
     }),
-    modes: {
-      ...list({ value: modeEnum, evidence: siteEvidence }),
-      description:
-        "Only modes the pages actually mention for getting the goods to another country. air: air freight, air cargo, flights, airlines, airports or air waybills. ocean: sea freight, containers, reefers, vessels or seaports. road: only goods trucked from one country to another (e.g. Spain to the UK, Mexico to the US); never deliveries within a country, from the port to a warehouse, or to shops.",
-    },
-    airlines: {
-      ...list({ value: { ...str, description: "The airline's usual name, e.g. 'LATAM Cargo'." }, evidence: siteEvidence }),
-      description: "Cargo airlines the pages name as carrying this company's goods. Not freight forwarders, agents or handling companies.",
-    },
-    destinations: {
-      ...list({
-        country: { ...nullableStr, description: "Country name in English, or null." },
-        port: { ...nullableStr, description: "Destination port or airport, or null." },
-        evidence: siteEvidence,
-      }),
-      description: "Markets or destinations the pages name. Generic phrases like 'global markets' do not count.",
-    },
-    usesTemperatureLoggers: obj({
-      value: { type: "boolean", description: "true only if the pages say they use temperature loggers, recorders or monitoring devices in transit." },
-      evidence: siteEvidence,
-    }),
-    certifications: list({ value: str, evidence: siteEvidence }),
-    customers: {
-      ...list({
-        name: { ...str, description: "The customer's usual short trading name, as the page writes it (e.g. 'Tesco')." },
-        country: { ...nullableStr, description: "Country where that customer is, in English, if the page says." },
-        kind: { type: "string", enum: [...CUSTOMER_KINDS] },
-        evidence: siteEvidence,
-      }),
-      description:
-        "Companies the pages name as buyers or customers this company sells or supplies to: retailers, supermarket chains, importers, distributors. Only names written in the page text. Not certifiers, partners, suppliers, growers, shipping lines, investors, banks, associations or awards.",
-    },
+    description: "Goods the company itself ships or trades, most prominent first.",
+  },
+  originCountries: {
+    ...list({ value: { ...str, description: "Country name in English." }, evidence: siteEvidence }),
+    description: "Countries the company's goods are grown, produced or shipped from.",
+  },
+  originPorts: list({
+    value: { ...str, description: "Port or airport name as commonly known in English, without the country." },
+    country: { ...nullableStr, description: "Country of that port, in English." },
+    evidence: siteEvidence,
   }),
+  modes: {
+    ...list({ value: modeEnum, evidence: siteEvidence }),
+    description:
+      "Only modes the pages actually mention for getting the goods to another country. air: air freight, air cargo, flights, airlines, airports or air waybills. ocean: sea freight, containers, reefers, vessels or seaports. road: only goods trucked from one country to another (e.g. Spain to the UK, Mexico to the US); never deliveries within a country, from the port to a warehouse, or to shops.",
+  },
+  airlines: {
+    ...list({ value: { ...str, description: "The airline's usual name, e.g. 'LATAM Cargo'." }, evidence: siteEvidence }),
+    description: "Cargo airlines the pages name as carrying this company's goods. Not freight forwarders, agents or handling companies.",
+  },
+  destinations: {
+    ...list({
+      country: { ...nullableStr, description: "Country name in English, or null." },
+      port: { ...nullableStr, description: "Destination port or airport, or null." },
+      evidence: siteEvidence,
+    }),
+    description: "Markets or destinations the pages name. Generic phrases like 'global markets' do not count.",
+  },
+  usesTemperatureLoggers: obj({
+    value: { type: "boolean", description: "true only if the pages say they use temperature loggers, recorders or monitoring devices in transit." },
+    evidence: siteEvidence,
+  }),
+  certifications: list({ value: str, evidence: siteEvidence }),
+  customers: {
+    ...list({
+      name: { ...str, description: "The customer's usual short trading name, as the page writes it (e.g. 'Tesco')." },
+      country: { ...nullableStr, description: "Country where that customer is, in English, if the page says." },
+      kind: { type: "string", enum: [...CUSTOMER_KINDS] },
+      evidence: siteEvidence,
+    }),
+    description:
+      "Companies the pages name as buyers or customers this company sells or supplies to: retailers, supermarket chains, importers, distributors. Only names written in the page text. Not certifiers, partners, suppliers, growers, shipping lines, investors, banks, associations or awards.",
+  },
 };
+
+type SiteField = keyof typeof SITE_FIELDS;
+function siteSchema(name: string, keys: SiteField[]) {
+  return { name, schema: obj(Object.fromEntries(keys.map((k) => [k, SITE_FIELDS[k]]))) };
+}
+
+/**
+ * The site is read by two requests side by side, each writing about half the
+ * facts, so the visitor waits for the longer half rather than the whole.
+ */
+export const SITE_GOODS_FIELDS = ["isCompanySite", "companyName", "role", "commodities", "modes", "usesTemperatureLoggers", "certifications"] as const;
+export const SITE_REACH_FIELDS = ["originCountries", "originPorts", "destinations", "airlines", "customers"] as const;
+/** The company and its goods. */
+export const SITE_GOODS_SCHEMA = siteSchema("company_site_goods", [...SITE_GOODS_FIELDS]);
+/** Where it ships from and to, and who buys. */
+export const SITE_REACH_SCHEMA = siteSchema("company_site_reach", [...SITE_REACH_FIELDS]);
 
 export const TRADE_RESEARCH_SCHEMA = {
   name: "company_trade_facts",
@@ -335,7 +349,8 @@ export const TRADE_RESEARCH_SCHEMA = {
 // ─── Raw model output types ─────────────────────────────────────────────────
 
 export interface SiteEvidence {
-  url: string;
+  /** 1-based number of the page the quote is from. */
+  page: number;
   quote: string;
 }
 export interface WebEvidence {
@@ -363,6 +378,9 @@ export interface SiteExtraction {
   airlines: Array<{ value: string } & WithSiteEvidence>;
   customers: Array<{ name: string; country: string | null; kind: CustomerKind } & WithSiteEvidence>;
 }
+
+export type SiteGoods = Pick<SiteExtraction, (typeof SITE_GOODS_FIELDS)[number]>;
+export type SiteReach = Pick<SiteExtraction, (typeof SITE_REACH_FIELDS)[number]>;
 
 export interface TradeResearch {
   legalName: { value: string | null } & WithWebEvidence;
