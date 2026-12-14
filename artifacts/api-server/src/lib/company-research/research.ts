@@ -1,8 +1,9 @@
 import { normaliseCompanyUrl, safeFetch, SafeFetchError } from "../safe-fetch";
-import { normaliseSourceUrl, openAiConfigured, structuredChat, webResearch } from "../openai";
+import { normaliseSourceUrl } from "../openai";
 import { extractPage, pickSubpages, type PageExtract } from "./html-extract";
 import { fetchFavicon, ICON_VERSION } from "./favicon";
 import { crossBorderRoad, modeSources } from "./mode-evidence";
+import { readSite, researchAvailable, researchTrade, type TradePass } from "./providers";
 import {
   COMMODITY_IDS,
   CUSTOMER_KINDS,
@@ -40,6 +41,8 @@ export type ResearchEvent =
   | { type: "stage"; stage: ResearchStage; detail?: Record<string, string | number> }
   | { type: "profile"; profile: CompanyProfile }
   | { type: "error"; code: ResearchErrorCode; message: string }
+  /** Why something failed, for the server log and the lookup email. Never sent to the visitor. */
+  | { type: "note"; message: string }
   | { type: "done" };
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
@@ -528,30 +531,47 @@ function tradeInput(domain: string, home: PageExtract | null): string {
   return lines.filter(Boolean).join("\n");
 }
 
-const RESEARCH_PASSES = [
+const RESEARCH_PASSES: TradePass[] = [
   // Fast pass: identity and the basics; lands within a few seconds of the first profile.
   {
-    model: process.env.OPENAI_MODEL_RESEARCH_FAST ?? "gpt-4.1-mini",
-    searchContextSize: "medium" as const,
     focus: "Focus first on the company's legal name, the country it ships from, the goods it ships and its main markets.",
+    searches: (name, domain) => [{ query: `${name} (${domain}): company, products, where it ships from, export markets`, depth: "basic", maxResults: 8 }],
+    openai: { model: process.env.OPENAI_MODEL_RESEARCH_FAST ?? "gpt-4.1-mini", searchContextSize: "medium" },
   },
   // Exporter-side records: show every destination, not just one importing country.
   {
-    model: process.env.OPENAI_MODEL_RESEARCH ?? "gpt-5.4-mini",
-    reasoningEffort: "none" as const,
-    searchContextSize: "low" as const,
     focus:
       "Focus on export-side records and registers from the country the company ships from (export declarations, exporter directories, trade-data summaries of its main destination countries and ports of loading). Importing-country customs data only covers shipments to that one country, so look beyond it.",
+    searches: (name) => [
+      { query: `${name} export shipments: destination countries and ports, trade data`, depth: "advanced", maxResults: 6 },
+      { query: `${name} air freight exports: airport, cargo airline`, depth: "basic", maxResults: 5 },
+    ],
+    openai: { model: process.env.OPENAI_MODEL_RESEARCH ?? "gpt-5.4-mini", reasoningEffort: "none", searchContextSize: "low" },
   },
   // Importer-side records: specific lanes, carriers and operational details.
   {
-    model: process.env.OPENAI_MODEL_RESEARCH ?? "gpt-5.4-mini",
-    reasoningEffort: "none" as const,
-    searchContextSize: "low" as const,
     focus:
       "Focus on shipment-level records such as bills of lading: ports of loading and discharge, consignees, shipping lines, container counts, and any mention of temperature recorders or loggers.",
+    searches: (name) => [{ query: `${name} bill of lading shipments: consignee, port of loading, port of discharge, shipping line`, depth: "advanced", maxResults: 8 }],
+    openai: { model: process.env.OPENAI_MODEL_RESEARCH ?? "gpt-5.4-mini", reasoningEffort: "none", searchContextSize: "low" },
   },
 ];
+
+const PAGE_NAME_NOISE = /^(home|homepage|home page|inicio|página de inicio|welcome|bienvenid[oa]s?|official site|sitio oficial)$/i;
+
+/** The company's name as its homepage gives it, for search queries; the domain if the page doesn't say. */
+function nameForSearch(domain: string, home: PageExtract | null): string {
+  const stem = domain.split(".")[0].replace(/[-_]+/g, " ");
+  const squash = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const site = clean(home?.siteName, 60);
+  if (site && !PAGE_NAME_NOISE.test(site)) return site;
+  const parts = clean(home?.title, 160)
+    .split(/\s+[|–—\-:·•]\s+/)
+    .map((t) => t.trim())
+    .filter((t) => t && t.length <= 60 && !PAGE_NAME_NOISE.test(t));
+  const named = parts.find((t) => squash(t).includes(squash(stem)) || (squash(t).length >= 3 && squash(stem).includes(squash(t))));
+  return named ?? stem.replace(/\b\w/g, (c) => c.toUpperCase());
+}
 
 function mergeTrade(profile: CompanyProfile, raw: TradeResearch, consulted: Map<string, string | undefined>): number {
   let added = 0;
@@ -705,7 +725,7 @@ export async function researchCompany(
     emit({ type: "error", code: "invalid_url", message: e instanceof Error ? e.message : "Invalid address" });
     return null;
   }
-  if (!openAiConfigured()) {
+  if (!researchAvailable()) {
     emit({ type: "error", code: "not_configured", message: "Company research is not available right now." });
     return null;
   }
@@ -729,17 +749,21 @@ export async function researchCompany(
   // Public trade research starts now, in parallel with reading the site.
   emit({ type: "stage", stage: "trade_research" });
   const researchInput = tradeInput(domain, home);
-  const passes = RESEARCH_PASSES.map(({ focus, ...pass }) =>
-    webResearch<TradeResearch>({
-      ...pass,
+  const searchName = nameForSearch(domain, home);
+  const passes = RESEARCH_PASSES.map((pass, i) =>
+    researchTrade<TradeResearch>(pass, {
+      name: searchName,
+      domain,
+      brief: researchInput,
       instructions: TRADE_INSTRUCTIONS,
-      input: `${researchInput}\n${focus}`,
       schema: TRADE_RESEARCH_SCHEMA,
-      timeoutMs: 22_000,
       signal,
     }).then(
       (r) => ({ ok: true as const, ...r }),
-      () => ({ ok: false as const }),
+      (e: unknown) => {
+        if (!signal.aborted) emit({ type: "note", message: `Trade research pass ${i + 1} failed: ${e instanceof Error ? e.message : String(e)}` });
+        return { ok: false as const };
+      },
     ),
   );
 
@@ -754,15 +778,15 @@ export async function researchCompany(
     emit({ type: "stage", stage: "identifying" });
     let raw: SiteExtraction;
     try {
-      raw = await structuredChat<SiteExtraction>({
+      raw = await readSite<SiteExtraction>({
         system: SITE_SYSTEM,
         user: `Company website: ${domain}\n\n${buildModelInput(pages)}`,
         schema: SITE_EXTRACTION_SCHEMA,
-        timeoutMs: 20_000,
         signal,
       });
-    } catch {
+    } catch (e) {
       if (signal.aborted) return null;
+      emit({ type: "note", message: `Reading the site failed: ${e instanceof Error ? e.message : String(e)}` });
       emit({ type: "error", code: "research_failed", message: "We couldn't analyse that website." });
       return null;
     }
@@ -784,7 +808,7 @@ export async function researchCompany(
     if (signal.aborted) return null;
     if (!r.ok) continue;
     succeeded++;
-    const n = mergeTrade(profile, r.data, r.sources);
+    const n = r.data ? mergeTrade(profile, r.data, r.sources) : 0;
     added += n;
     if (n && remaining.size && (home || profile.commodities.length)) {
       if (!profile.favicon) profile.favicon = await Promise.race([faviconPromise, Promise.resolve(null)]);

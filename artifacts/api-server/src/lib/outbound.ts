@@ -188,12 +188,17 @@ export async function researchNext(log: Log, only?: string[]): Promise<WorkResul
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), RESEARCH_LIMIT_MS);
     let lastError: string | undefined;
+    let cause: string | undefined;
     let profile: CompanyProfile | null = null;
     try {
       profile = await researchCompany(
         row.input,
         (e) => {
           if (e.type === "error") lastError = e.message;
+          if (e.type === "note") {
+            cause ??= e.message.slice(0, 300);
+            log.warn({ domain: row.domain, cause: e.message }, "Outbound research: a step failed");
+          }
         },
         controller.signal,
       );
@@ -206,7 +211,9 @@ export async function researchNext(log: Log, only?: string[]): Promise<WorkResul
     if (!profile) {
       await finish(row.id, {
         status: "failed",
-        error: controller.signal.aborted ? "Research took too long. Try again." : (lastError ?? "We couldn't find enough about this company."),
+        error: controller.signal.aborted
+          ? "Research took too long. Try again."
+          : `${lastError ?? "We couldn't find enough about this company."}${cause ? ` (${cause})` : ""}`,
       });
     } else {
       const saved = await saveProfile(row.domain, profile);

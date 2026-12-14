@@ -11,9 +11,11 @@
     "test:partners": "esbuild src/routes/partner-applications.test.ts --bundle --platform=node --format=esm --external:express --external:@replit/connectors-sdk --external:zod --outfile=node_modules/.cache/partner-applications.test.mjs && node node_modules/.cache/partner-applications.test.mjs"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "@clerk/express": "^2.1.61",
     "@clerk/shared": "^4.29.3",
     "@ip-location-db/dbip-city-mmdb": "^2.3.2026060513",
+    "@opentelemetry/api": "^1.10.0",
     "@replit/connectors-sdk": "^0.4.2",
     "@workspace/api-zod": "workspace:*",
     "@workspace/db": "workspace:*",
