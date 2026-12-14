@@ -33,7 +33,7 @@ const CATEGORY_META: Record<
   container_shipping_line: {
     title: "Ocean container shipping lines",
     blurb:
-      "Suply is compatible with every major ocean container line and connected to their systems. For every ocean shipment we receive container milestones, vessel positions, port calls, transshipments, and estimated arrival updates directly from the carrier's network. No carrier approval required.",
+      "Suply is compatible with every major ocean container line and connected to their systems. For every ocean shipment we receive container milestones, port calls, transshipments, estimated arrival updates and the vessel each container is on, directly from the carrier's network. Suply then tracks that vessel by satellite, so you see exactly where it is, even far out at sea. No carrier approval required.",
   },
   cargo_airline: {
     title: "Cargo airlines",
@@ -77,7 +77,7 @@ const FAQS: { q: string; a: string; paragraphs?: string[] }[] = [
   },
   {
     q: "What data does Suply receive from ocean shipping lines?",
-    a: "For ocean freight, Suply receives container milestones, live vessel positions, port call events, transshipment updates, and estimated time of arrival changes directly from every major container shipping line's systems.",
+    a: "For ocean freight, Suply receives container milestones, port call events, transshipment updates, estimated time of arrival changes and the vessel each container is on, directly from every major container shipping line's systems. Suply then tracks that vessel by satellite, so you see exactly where it is, even far out at sea.",
   },
   {
     q: "What data does Suply receive from airlines?",
@@ -249,7 +249,8 @@ export default function CarriersPage() {
               <strong className="font-medium text-ink">No carrier approval required.</strong> There is nothing to request,
               no integration project, and no waiting. Every carrier on this page is ready to go today. For air freight,
               Suply tracks courier and AWB milestones. For ocean freight, Suply is connected to every major shipping
-              line's systems and receives all container milestones and vessel movements.
+              line's systems and receives all container milestones and the vessel each container is on. Suply then
+              tracks that vessel by satellite, so you see exactly where it is, even far out at sea.
             </p>
           </Reveal>
         </div>
