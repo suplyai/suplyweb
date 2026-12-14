@@ -1,7 +1,7 @@
 import { Router, type IRouter, type Request, type Response } from "express";
 import { getAuth } from "@clerk/express";
 import { normaliseCompanyUrl } from "../lib/safe-fetch";
-import { refreshFavicon, researchCompany, type ResearchEvent } from "../lib/company-research/research";
+import { prefetchHome, refreshFavicon, researchCompany, type ResearchEvent } from "../lib/company-research/research";
 import { ICON_VERSION } from "../lib/company-research/favicon";
 import type { CompanyProfile } from "../lib/company-research/schema";
 import { mayNotify, notifyBarry, notifyLookup, notifyReturn, profileRows, sendToVisitor, type LookupOutcome } from "../lib/lookup-notify";
@@ -50,6 +50,12 @@ function clientKey(req: Request): string {
     .map((s) => s.trim())
     .filter(Boolean);
   return xff[xff.length - 1] ?? req.ip ?? "unknown";
+}
+
+/** Whether this visitor has used up their lookups, without counting a new one. */
+function overLimit(key: string): boolean {
+  const prev = attempts.get(key);
+  return Boolean(prev && prev.expiresAt > Date.now() && prev.count >= PER_CLIENT_LIMIT);
 }
 
 function rateLimited(key: string): boolean {
@@ -164,8 +170,15 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
     void location.then((l) => notifyLookup({ ...notice, location: l }, req.log));
   };
 
+  // The company's homepage is fetched while the cache is checked: a stored
+  // database lookup can take a second or two when the database has been idle.
+  const controller = new AbortController();
+  const home = restore || overLimit(visitor) || running >= MAX_CONCURRENT ? null : prefetchHome(input, controller.signal);
+  const dropPrefetch = () => controller.abort();
+
   const cached = await findProfile(domain);
   if (cached) {
+    dropPrefetch();
     send({ type: "stage", stage: "reading_site", detail: { domain } });
     send({ type: "profile", profile: cached, cached: true });
     const iconJob = refreshIcon(domain, cached);
@@ -182,19 +195,20 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
   }
 
   if (rateLimited(visitor)) {
+    dropPrefetch();
     send({ type: "error", code: "research_failed", message: "Too many lookups. Try again later or choose what you ship below." });
     res.end();
     notify("rate_limited");
     return;
   }
   if (running >= MAX_CONCURRENT) {
+    dropPrefetch();
     send({ type: "error", code: "research_failed", message: "We're busy right now. Choose what you ship below, or try again in a minute." });
     res.end();
     notify("busy");
     return;
   }
 
-  const controller = new AbortController();
   res.on("close", () => {
     if (!res.writableFinished) controller.abort();
   });
@@ -203,7 +217,7 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
   running++;
   let outcome: LookupOutcome = "failed";
   try {
-    const profile = await researchCompany(input, send, controller.signal);
+    const profile = await researchCompany(input, send, controller.signal, home);
     outcome = profile ? "researched" : lastError ? "failed" : "no_result";
     if (profile && profile.phase === "enriched") {
       cacheSet(domain, profile);
