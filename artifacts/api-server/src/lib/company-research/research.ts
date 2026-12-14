@@ -535,7 +535,7 @@ const RESEARCH_PASSES: TradePass[] = [
   // Fast pass: identity and the basics; lands within a few seconds of the first profile.
   {
     focus: "Focus first on the company's legal name, the country it ships from, the goods it ships and its main markets.",
-    searches: (name, domain) => [{ query: `${name} (${domain}): company, products, where it ships from, export markets`, depth: "basic", maxResults: 8 }],
+    searches: (name, domain) => [{ query: `${name} (${domain}): company, products, where it ships from, export markets`, depth: "fast", maxResults: 8 }],
     openai: { model: process.env.OPENAI_MODEL_RESEARCH_FAST ?? "gpt-4.1-mini", searchContextSize: "medium" },
   },
   // Exporter-side records: show every destination, not just one importing country.
@@ -543,8 +543,8 @@ const RESEARCH_PASSES: TradePass[] = [
     focus:
       "Focus on export-side records and registers from the country the company ships from (export declarations, exporter directories, trade-data summaries of its main destination countries and ports of loading). Importing-country customs data only covers shipments to that one country, so look beyond it.",
     searches: (name) => [
-      { query: `${name} export shipments: destination countries and ports, trade data`, depth: "advanced", maxResults: 6 },
-      { query: `${name} air freight exports: airport, cargo airline`, depth: "basic", maxResults: 5 },
+      { query: `${name} export shipments: destination countries and ports, trade data`, depth: "fast", maxResults: 6 },
+      { query: `${name} air freight exports: airport, cargo airline`, depth: "fast", maxResults: 5 },
     ],
     openai: { model: process.env.OPENAI_MODEL_RESEARCH ?? "gpt-5.4-mini", reasoningEffort: "none", searchContextSize: "low" },
   },
@@ -552,7 +552,7 @@ const RESEARCH_PASSES: TradePass[] = [
   {
     focus:
       "Focus on shipment-level records such as bills of lading: ports of loading and discharge, consignees, shipping lines, container counts, and any mention of temperature recorders or loggers.",
-    searches: (name) => [{ query: `${name} bill of lading shipments: consignee, port of loading, port of discharge, shipping line`, depth: "advanced", maxResults: 8 }],
+    searches: (name) => [{ query: `${name} bill of lading shipments: consignee, port of loading, port of discharge, shipping line`, depth: "fast", maxResults: 8 }],
     openai: { model: process.env.OPENAI_MODEL_RESEARCH ?? "gpt-5.4-mini", reasoningEffort: "none", searchContextSize: "low" },
   },
 ];

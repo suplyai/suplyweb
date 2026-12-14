@@ -3,8 +3,8 @@
  *
  * Key: ANTHROPIC_API (Replit Secret), falling back to ANTHROPIC_API_KEY.
  * Optional: ANTHROPIC_MODEL_EXTRACT and ANTHROPIC_MODEL_RESEARCH (both default
- * to Claude Opus 5.5), and ANTHROPIC_FAST=0 to stop using fast mode for the
- * site reading a visitor waits on.
+ * to Claude Opus 5.5), and ANTHROPIC_FAST=0 to stop using fast mode (it costs
+ * twice the standard price).
  */
 import Anthropic from "@anthropic-ai/sdk";
 import type { JsonSchema } from "./openai";

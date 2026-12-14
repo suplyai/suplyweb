@@ -2,7 +2,8 @@
  * Tavily web search (REST), for the lookup's public trade research.
  *
  * Key: TAVILY_API (Replit Secret), falling back to TAVILY_API_KEY.
- * TAVILY_BASE_URL points it elsewhere (for tests).
+ * TAVILY_BASE_URL points it elsewhere (for tests). TAVILY_SEARCH_DEPTH (fast,
+ * basic or advanced) overrides every search's depth, to trade speed for relevance.
  */
 
 const BASE_URL = (process.env.TAVILY_BASE_URL || "https://api.tavily.com").replace(/\/$/, "");
@@ -57,7 +58,8 @@ export async function tavilySearch(
   query: string,
   opts: { depth?: "basic" | "advanced" | "fast"; maxResults?: number; timeoutMs?: number; signal?: AbortSignal } = {},
 ): Promise<TavilyResult[]> {
-  const depth = opts.depth ?? "basic";
+  const forced = process.env.TAVILY_SEARCH_DEPTH;
+  const depth = forced === "fast" || forced === "basic" || forced === "advanced" ? forced : (opts.depth ?? "basic");
   const data = await call(
     "/search",
     {
