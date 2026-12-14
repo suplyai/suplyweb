@@ -134,7 +134,7 @@ function NetworkCard({ title, body }: { title: string; body: string }) {
           d={dots}
           fill="none"
           stroke="#fff"
-          strokeOpacity={0.2}
+          strokeOpacity={0.42}
           strokeWidth={0.62}
           strokeLinecap="round"
           className="transition-opacity duration-1000"
@@ -155,7 +155,8 @@ function NetworkCard({ title, body }: { title: string; body: string }) {
           );
         })}
       </svg>
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-2/3 bg-gradient-to-t from-ink via-ink/85 to-transparent" />
+      {/* Dark only behind the words, so the map above stays clear. */}
+      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 -z-10 h-[42%] bg-gradient-to-t from-ink via-ink/90 to-transparent" />
       <div className="p-6 md:p-9">
         <h3 className="type-h3">{title}</h3>
         <p className="text-body mt-4 max-w-[30rem] text-white/75">{body}</p>
