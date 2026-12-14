@@ -322,10 +322,7 @@ export const footerColumns: { title: L; links: NavLink[] }[] = [
   },
   {
     title: { en: "Company", es: "Empresa" },
-    links: [
-      ...companyGroup.links,
-      { label: { en: "Sub-processors", es: "Subencargados" }, href: "/sub-processors" },
-    ],
+    links: companyGroup.links,
   },
 ];
 

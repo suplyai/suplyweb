@@ -16,7 +16,6 @@ import PartnersPage from "@/pages/PartnersPage";
 import HubblePage from "@/pages/HubblePage";
 import ScanPage from "@/pages/ScanPage";
 import InstallAndroidPage from "@/pages/InstallAndroidPage";
-import SubProcessorsPage from "@/pages/SubProcessorsPage";
 import AssessmentPage from "@/pages/assessment/AssessmentPage";
 import CarriersPage from "@/pages/CarriersPage";
 import CalculatorPage from "@/pages/CalculatorPage";
@@ -81,7 +80,6 @@ function SSRRouter() {
       <Route path="/partners" component={PartnersPage} />
       <Route path="/scan" component={ScanPage} />
       <Route path="/install/android" component={InstallAndroidPage} />
-      <Route path="/sub-processors" component={SubProcessorsPage} />
       <Route path="/es">
         <LangProvider lang="es">
           <Home />
