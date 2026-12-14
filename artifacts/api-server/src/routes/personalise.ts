@@ -14,6 +14,9 @@ import { KEY_EVENTS, activityHeadline, parseActivity, type Activity } from "../l
 import { getBackdrop, isBackdropSubject } from "../lib/backdrop";
 import { cacheGet, cacheSet, findProfile } from "../lib/profile-cache";
 import { siteFor } from "../lib/site-origin";
+import { claudeStatus } from "../lib/claude";
+import { tavilyStatus } from "../lib/tavily";
+import { openAiConfigured } from "../lib/openai";
 import { recordOpen } from "../lib/outbound";
 import { isPartnerRef, partnersFor, recordPartnerOpen } from "../lib/partner-links";
 import { requestLocation } from "../lib/visitor-country";
@@ -139,7 +142,13 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
   // What the research produced so far, for the lookup notification.
   let latest: CompanyProfile | null = null;
   let lastError: string | undefined;
+  // Why a step failed (provider errors): for the log and Barry's email, never the visitor.
+  const causes: string[] = [];
   const send = (event: ResearchEvent & { at?: number; cached?: boolean }) => {
+    if (event.type === "note") {
+      causes.push(event.message.slice(0, 400));
+      return;
+    }
     if (event.type === "profile") latest = event.profile;
     if (event.type === "error") lastError = event.message;
     if (res.writableEnded || res.destroyed) return;
@@ -150,7 +159,8 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
     if (restore) return;
     quietFor(visitor, domain);
     if (!mayNotify(visitor)) return;
-    const notice = { input, domain, at: new Date(started), outcome, ms: Date.now() - started, profile: latest, error: lastError };
+    const error = [lastError, ...causes].filter(Boolean).join(" – ") || undefined;
+    const notice = { input, domain, at: new Date(started), outcome, ms: Date.now() - started, profile: latest, error };
     void location.then((l) => notifyLookup({ ...notice, location: l }, req.log));
   };
 
@@ -203,6 +213,7 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
       { domain, ms: Date.now() - started, ok: Boolean(profile), confidence: profile?.confidence, note: profile?.researchNote },
       "Company personalisation research finished",
     );
+    if (causes.length) req.log.warn({ domain, causes }, "Company personalisation research: a step failed");
   } catch (err) {
     req.log.error({ err, domain }, "Company personalisation research failed");
     send({ type: "error", code: "research_failed", message: "We couldn't analyse that website." });
@@ -214,6 +225,35 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
     res.end();
     notify(outcome);
   }
+});
+
+/**
+ * GET /api/personalise/status
+ *
+ * Whether the services behind the company lookup work: Claude (one tiny
+ * request) and Tavily (its usage endpoint, which spends no searches). Checked
+ * at most every ten minutes, however often this is asked. No key is ever shown.
+ */
+type ServiceStatus = { at: number; body: Record<string, unknown> };
+const STATUS_TTL_MS = 10 * 60_000;
+let lastStatus: ServiceStatus | null = null;
+let statusJob: Promise<ServiceStatus> | null = null;
+
+router.get("/personalise/status", async (_req: Request, res: Response): Promise<void> => {
+  if (!lastStatus || Date.now() - lastStatus.at > STATUS_TTL_MS) {
+    statusJob ??= Promise.all([claudeStatus(), tavilyStatus()])
+      .then(([claude, tavily]) => {
+        const research = tavily.ok ? "trade research on Claude + Tavily" : openAiConfigured() ? "trade research on OpenAI" : "no trade research";
+        const lookup = claude.ok ? `Claude; ${research}` : openAiConfigured() ? "OpenAI only" : "unavailable";
+        return { at: Date.now(), body: { lookup, claude, tavily, openai: { configured: openAiConfigured() } } };
+      })
+      .finally(() => {
+        statusJob = null;
+      });
+    lastStatus = await statusJob;
+  }
+  res.setHeader("cache-control", "no-store");
+  res.json({ ...lastStatus.body, checkedAt: new Date(lastStatus.at).toISOString() });
 });
 
 /**

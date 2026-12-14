@@ -63,10 +63,6 @@ from = "/trust"
 to = "/index.html"
 
 [[services.production.rewrites]]
-from = "/sub-processors"
-to = "/index.html"
-
-[[services.production.rewrites]]
 from = "/terms"
 to = "/index.html"
 

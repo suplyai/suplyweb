@@ -1,6 +1,6 @@
 /*
- * Building blocks for the company pages (partners, trust, sustainability,
- * sub-processors and legal): framed media that grows on scroll, editorial
+ * Building blocks for the company pages (partners, trust, sustainability
+ * and legal): framed media that grows on scroll, editorial
  * split sections, link cards with a round arrow button and status tags.
  *
  * Note: cn() (tailwind-merge) drops text-xl-body / text-l-body / text-body when

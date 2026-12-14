@@ -115,7 +115,7 @@ const LLMS_SECTIONS: { title: string; paths: string[] }[] = [
   },
   { title: "Answers and research", paths: ["/faq", "/cold-chain-2026", "/assessment", "/sustainability"] },
   { title: "Coverage", paths: ["/carriers", "/stay-connected", "/connectivity", "/scan"] },
-  { title: "Company", paths: ["/partners", "/trust", "/sub-processors"] },
+  { title: "Company", paths: ["/partners", "/trust"] },
   {
     title: "En español",
     paths: ["/es", "/es/outcomes", "/es/how-it-works", "/es/data-loggers-vs-cold-chain-intelligence", "/es/faq", "/es/stay-connected"],

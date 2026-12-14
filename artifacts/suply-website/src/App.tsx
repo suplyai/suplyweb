@@ -24,7 +24,6 @@ import HubblePage from "@/pages/HubblePage";
 import AssessmentPage from "@/pages/assessment/AssessmentPage";
 import CalculatorPage from "@/pages/CalculatorPage";
 import ColdChainReport2026Page from "@/pages/ColdChainReport2026Page";
-import SubProcessorsPage from "@/pages/SubProcessorsPage";
 import FaqPage from "@/pages/FaqPage";
 import SustainabilityPage from "@/pages/SustainabilityPage";
 import HowItWorksPage from "@/pages/how-it-works/HowItWorksPage";
@@ -165,7 +164,6 @@ function Router() {
       </Route>
       <Route path="/partners" component={PartnersPage} />
       <Route path="/trust" component={TrustPage} />
-      <Route path="/sub-processors" component={SubProcessorsPage} />
       <Route path="/terms" component={TermsPage} />
       <Route path="/privacy" component={PrivacyPage} />
       <Route path="/cookies" component={CookiePage} />

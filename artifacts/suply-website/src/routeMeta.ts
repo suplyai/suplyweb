@@ -287,12 +287,6 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
       "Suply's security practices, compliance status and data ownership policy. SOC 2 Type 2 in progress. GDPR compliant. Your shipment data is always yours.",
     type: "AboutPage",
   }),
-  page("/sub-processors", "en", {
-    name: "Sub-processors",
-    title: "Sub-processors | Suply",
-    description: "The third-party sub-processors Suply uses, including cloud infrastructure, database hosting, email delivery and analytics.",
-    parent: "/trust",
-  }),
   page("/terms", "en", {
     name: "Terms and conditions",
     title: "Terms and conditions | Suply",
