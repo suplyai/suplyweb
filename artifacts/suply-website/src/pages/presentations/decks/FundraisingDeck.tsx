@@ -97,9 +97,9 @@ const TRACTION = [
 ] as const;
 
 const COMPARE = [
+  ["Make their margin on hardware", "A low hardware margin, priced to undercut them"],
+  ["Built around the next, fancier device", "Built around outcomes; the device is the way in"],
   ["A graph or a map", "Money back on claims, deductions, port fees and freight bills"],
-  ["One device’s readings", "The device, satellite vessel positions, carrier milestones, port events and invoices"],
-  ["The customer’s team builds the case", "Done for the customer, ready to send"],
   ["Paid whether or not money comes back", "Paid a share of the money it recovers"],
 ] as const;
 
@@ -153,7 +153,7 @@ const slides: SiteSlide[] = [
             </In>
             <In delay={0.4}>
               <p className="type-h4 mt-8 max-w-[26rem] text-gray-60">
-                Data loggers give them a graph. Trackers give them a map. Neither gets the money back.
+                Logistics charges have always been a black box, and new fees appear all the time.
               </p>
             </In>
           </div>
@@ -169,6 +169,28 @@ const slides: SiteSlide[] = [
     ),
   },
   {
+    id: "devices",
+    label: "Devices have only ever been a cost",
+    tone: "dark",
+    render: () => (
+      <Slide>
+        <In>
+          <Title className="max-w-[18ch]">Shippers already pay for devices. They have never paid back.</Title>
+        </In>
+        <In delay={0.12}>
+          <p className="text-xl-body mt-8 max-w-[44rem] text-white/70 text-pretty">
+            Every year the industry spends hundreds of millions of dollars on tens of millions of devices. Like
+            printer ink, they are bought, deployed and, with luck, leave a graph at the end. Not a dollar comes back,
+            and nothing is learned from one shipment to the next.
+          </p>
+        </In>
+        <In delay={0.24}>
+          <p className="type-h4 mt-8 max-w-[40rem]">Each of those devices could tell the real story of the shipment. Ours does.</p>
+        </In>
+      </Slide>
+    ),
+  },
+  {
     id: "solution",
     label: "What Suply does",
     tone: "soft",
@@ -176,8 +198,11 @@ const slides: SiteSlide[] = [
       <Slide>
         <In>
           <Title>Suply finds the money and gets it back.</Title>
+          <Lead>
+            It shows what happened to the cargo, where, why, who’s to blame and who owes the customer money.
+          </Lead>
         </In>
-        <div className="mt-12 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid gap-4 md:grid-cols-3">
           {HOW.map((step, i) => (
             <In key={step.title} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 md:p-8">
               <h3 className="type-h4">{step.title}</h3>
@@ -284,16 +309,19 @@ const slides: SiteSlide[] = [
     render: () => (
       <Slide>
         <In>
-          <Title>Suply earns when its customers get paid.</Title>
+          <Title>The device gets us in. Outcomes are the business.</Title>
         </In>
         <div className="mt-10 grid gap-3 md:grid-cols-2">
           {[
-            ["$35", "per device, one in every shipment. Suply makes $15 on each."],
-            ["10%", "of each outcome Suply delivers: claims settled, deductions avoided, fees and overcharges recovered"],
+            [
+              "$35",
+              "per device, one in every shipment. Suply makes $15 on each, so it undercuts any competitor’s connected device and replaces a cost shippers already carry.",
+            ],
+            ["10%", "of each outcome Suply delivers: claims settled, deductions avoided, fees and overcharges recovered."],
           ].map(([figure, label], i) => (
             <In key={figure} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 md:p-8">
               <p className="type-h1 tabular-nums">{figure}</p>
-              <p className="text-l-body mt-3 max-w-[30rem] text-gray-60">{label}</p>
+              <p className="text-l-body mt-3 max-w-[32rem] text-gray-60">{label}</p>
             </In>
           ))}
         </div>
@@ -337,11 +365,11 @@ const slides: SiteSlide[] = [
     render: () => (
       <Slide>
         <In>
-          <Title>Others report conditions. Suply recovers money.</Title>
+          <Title>Competitors sell devices. Suply sells outcomes.</Title>
         </In>
         <div className="mt-10 grid gap-3 md:grid-cols-2">
           <In delay={0.08} className="rounded-2xl bg-gray-5 p-6 md:p-8">
-            <h3 className="type-h4">Data loggers and trackers</h3>
+            <h3 className="type-h4">Logger and tracker makers</h3>
             <ul className="mt-5">
               {COMPARE.map(([them]) => (
                 <li key={them} className="text-l-body border-t border-gray-20 py-3.5 text-gray-60">
