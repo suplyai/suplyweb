@@ -100,7 +100,13 @@ const COMPARE = [
   ["A graph or a map", "Money back on claims, deductions, port fees and freight bills"],
   ["One device’s readings", "The device, satellite vessel positions, carrier milestones, port events and invoices"],
   ["The customer’s team builds the case", "Done for the customer, ready to send"],
-  ["Hardware to buy, manage and return", "Supplied in every shipment, nothing to collect"],
+  ["Paid whether or not money comes back", "Paid a share of the money it recovers"],
+] as const;
+
+const AT_STAKE = [
+  ["$2m", "in cargo claims settled"],
+  ["$1m+", "in extra fees and charges: double invoicing, delays, out-of-contract and new fees"],
+  ["Up to $1.5m", "in buyer disputes over arrival quality"],
 ] as const;
 
 const TEAM = [
@@ -112,7 +118,6 @@ const TEAM = [
 const USE_OF_FUNDS = [
   "Commercial leads across Latin America, Europe, the Middle East and Africa, and Asia-Pacific.",
   "Product for larger shipment volumes and more outcomes per shipment.",
-  "The planned Otonomi integration, connecting each shipment’s record to insurance.",
 ];
 
 /* ── Slides ──────────────────────────────────────────────────────────────── */
@@ -273,30 +278,56 @@ const slides: SiteSlide[] = [
     ),
   },
   {
-    id: "business-model",
-    label: "Business model",
+    id: "pricing",
+    label: "Pricing",
     tone: "soft",
     render: () => (
       <Slide>
         <In>
-          <p className="type-display">$20 per shipment</p>
+          <Title>Suply earns when its customers get paid.</Title>
         </In>
-        <In delay={0.1}>
-          <Lead className="mt-8">
-            The device, the tracking and the analysis in one price. Customers pay as they ship, so revenue grows with
-            every shipment they move.
-          </Lead>
-        </In>
-        <div className="mt-10 flex flex-wrap gap-3">
-          {["Pay as you ship", "No device collection", "No platform fee"].map((fact, i) => (
-            <In key={fact} delay={0.18 + i * 0.05}>
-              <span className="text-l-body inline-flex items-center gap-2.5 rounded-full bg-white px-5 py-2.5">
-                <CheckIcon className="h-4 w-4 text-signal-deep" />
-                {fact}
-              </span>
+        <div className="mt-10 grid gap-3 md:grid-cols-2">
+          {[
+            ["$35", "per device, one in every shipment"],
+            ["10%", "of each outcome Suply delivers: claims settled, deductions avoided, fees and overcharges recovered"],
+          ].map(([figure, label], i) => (
+            <In key={figure} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 md:p-8">
+              <p className="type-h1 tabular-nums">{figure}</p>
+              <p className="text-l-body mt-3 max-w-[30rem] text-gray-60">{label}</p>
             </In>
           ))}
         </div>
+        <In delay={0.28}>
+          <p className="text-l-body mt-8 max-w-[46rem] text-gray-60">
+            Every case runs through its own email address, copied in from first contact to settlement, so each
+            outcome, and the fee on it, is on record.
+          </p>
+        </In>
+      </Slide>
+    ),
+  },
+  {
+    id: "customer-value",
+    label: "A typical customer",
+    render: () => (
+      <Slide>
+        <In>
+          <Title>A typical customer has about $4.5m a year at stake.</Title>
+          <Lead>Our customers move 10,000 to 30,000 shipments a year. In a typical year:</Lead>
+        </In>
+        <div className="mt-10 grid gap-8 md:grid-cols-3">
+          {AT_STAKE.map(([figure, label], i) => (
+            <In key={figure} delay={0.1 + i * 0.06} className="border-t border-ink pt-4">
+              <p className="type-h2 tabular-nums">{figure}</p>
+              <p className="text-body mt-2 max-w-[22rem] text-gray-60">{label}</p>
+            </In>
+          ))}
+        </div>
+        <In delay={0.32} className="mt-10 rounded-2xl bg-sage-5 p-6 md:p-8">
+          <p className="type-h4 max-w-[48rem]">
+            For Suply: $350k to $1.05m a year in devices, plus 10% of everything it helps recover.
+          </p>
+        </In>
       </Slide>
     ),
   },
