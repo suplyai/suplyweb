@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import SiteDeckShell, { type SiteSlide } from "../SiteDeckShell";
+import SiteDeckShell, { useDeckStatic, type SiteSlide } from "../SiteDeckShell";
 import { ButtonLink, CheckIcon } from "@/components/site/primitives";
 import { EASE_EXPO } from "@/components/site/motion";
 import { cn } from "@/lib/utils";
@@ -11,17 +11,25 @@ import { cn } from "@/lib/utils";
  * One idea per slide. The figures on the traction and raise slides are
  * management figures; the shipment on the example slide is illustrative and
  * matches the one on the How it works page.
+ *
+ * Breakpoints are container queries (@min-[768px]: and so on, the site's sm,
+ * md and lg widths) against the slide area, not the window: the PDF copy is
+ * laid out on 1280px pages while the browser's print media queries still see
+ * the paper's width, so window breakpoints would collapse it to the tablet
+ * layout.
  */
 
 function Slide({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn("container-x flex flex-1 flex-col justify-center pb-12 pt-2 md:pb-14", className)}>
+    <div className={cn("container-x flex flex-1 flex-col justify-center pb-12 pt-2 @min-[768px]:pb-14", className)}>
       {children}
     </div>
   );
 }
 
 function In({ children, delay = 0, className }: { children: React.ReactNode; delay?: number; className?: string }) {
+  // The PDF copy of the deck is printed as it stands, so nothing animates in.
+  if (useDeckStatic()) return <div className={className}>{children}</div>;
   return (
     <motion.div
       className={className}
@@ -146,7 +154,7 @@ const slides: SiteSlide[] = [
     label: "The problem",
     render: () => (
       <Slide>
-        <div className="grid gap-10 lg:grid-cols-2 lg:gap-16">
+        <div className="grid gap-10 @min-[992px]:grid-cols-2 @min-[992px]:gap-16">
           <div>
             <In>
               <Title className="max-w-[16ch]">Perishable shippers lose margin on the way, and can’t prove where.</Title>
@@ -202,9 +210,9 @@ const slides: SiteSlide[] = [
             It shows what happened to the cargo, where, why, who’s to blame and who owes the customer money.
           </Lead>
         </In>
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+        <div className="mt-10 grid gap-4 @min-[768px]:grid-cols-3">
           {HOW.map((step, i) => (
-            <In key={step.title} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 md:p-8">
+            <In key={step.title} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 @min-[768px]:p-8">
               <h3 className="type-h4">{step.title}</h3>
               <p className="text-body mt-3 text-gray-60">{step.body}</p>
             </In>
@@ -221,7 +229,7 @@ const slides: SiteSlide[] = [
         <In>
           <Title>One record per shipment. Six ways it returns margin.</Title>
         </In>
-        <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-3 @min-[640px]:grid-cols-2 @min-[992px]:grid-cols-3">
           {OUTCOMES.map(([title, line], i) => (
             <In key={title} delay={0.08 + i * 0.05} className="rounded-2xl bg-gray-5 p-6">
               <h3 className="type-h5">{title}</h3>
@@ -238,20 +246,20 @@ const slides: SiteSlide[] = [
     tone: "soft",
     render: () => (
       <Slide>
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-16">
+        <div className="grid items-center gap-10 @min-[992px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @min-[992px]:gap-16">
           <In>
             <Title className="max-w-[14ch]">One shipment, US$20,550 to recover.</Title>
             <Lead>Blueberries from Callao to Rotterdam, via Balboa. An illustrative example.</Lead>
           </In>
-          <In delay={0.12} className="rounded-2xl bg-white p-6 md:px-8 md:py-7">
+          <In delay={0.12} className="rounded-2xl bg-white p-6 @min-[768px]:px-8 @min-[768px]:py-7">
             <ul>
               {EXAMPLE.map(([title, detail, value]) => (
-                <li key={title} className="border-b border-gray-20 py-3.5 first:pt-0 sm:flex sm:items-start sm:justify-between sm:gap-6">
+                <li key={title} className="border-b border-gray-20 py-3.5 first:pt-0 @min-[640px]:flex @min-[640px]:items-start @min-[640px]:justify-between @min-[640px]:gap-6">
                   <div>
                     <p className="type-h5">{title}</p>
                     <p className="text-body mt-1 text-gray-60">{detail}</p>
                   </div>
-                  <p className="type-h5 mt-1.5 tabular-nums sm:mt-0 sm:shrink-0 sm:text-right">{value}</p>
+                  <p className="type-h5 mt-1.5 tabular-nums @min-[640px]:mt-0 @min-[640px]:shrink-0 @min-[640px]:text-right">{value}</p>
                 </li>
               ))}
             </ul>
@@ -272,9 +280,9 @@ const slides: SiteSlide[] = [
         <In>
           <Title>Live since September 2026, with category leaders.</Title>
         </In>
-        <div className="mt-10 grid gap-3 md:grid-cols-2">
+        <div className="mt-10 grid gap-3 @min-[768px]:grid-cols-2">
           {CUSTOMERS.map((c, i) => (
-            <In key={c.name} delay={0.08 + i * 0.06} className="flex items-center gap-5 rounded-2xl bg-gray-5 p-5 md:p-6">
+            <In key={c.name} delay={0.08 + i * 0.06} className="flex items-center gap-5 rounded-2xl bg-gray-5 p-5 @min-[768px]:p-6">
               <img src={c.logo} alt="" className="h-16 w-16 shrink-0 rounded-xl object-contain" />
               <div>
                 <p className="type-h4">{c.name}</p>
@@ -286,7 +294,7 @@ const slides: SiteSlide[] = [
         <In delay={0.2}>
           <p className="text-l-body mt-4 text-gray-60">Both chose Suply after two-month trials.</p>
         </In>
-        <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 @min-[992px]:grid-cols-4">
           {TRACTION.map(([figure, label], i) => (
             <In key={label} delay={0.26 + i * 0.05} className="border-t border-ink pt-4">
               <p className="type-h2 tabular-nums">{figure}</p>
@@ -311,7 +319,7 @@ const slides: SiteSlide[] = [
         <In>
           <Title>The device gets us in. Outcomes are the business.</Title>
         </In>
-        <div className="mt-10 grid gap-3 md:grid-cols-2">
+        <div className="mt-10 grid gap-3 @min-[768px]:grid-cols-2">
           {[
             [
               "$35",
@@ -319,7 +327,7 @@ const slides: SiteSlide[] = [
             ],
             ["10%", "of each outcome Suply delivers: claims settled, deductions avoided, fees and overcharges recovered."],
           ].map(([figure, label], i) => (
-            <In key={figure} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 md:p-8">
+            <In key={figure} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 @min-[768px]:p-8">
               <p className="type-h1 tabular-nums">{figure}</p>
               <p className="text-l-body mt-3 max-w-[32rem] text-gray-60">{label}</p>
             </In>
@@ -343,7 +351,7 @@ const slides: SiteSlide[] = [
           <Title>A typical customer has about $4.5m a year at stake.</Title>
           <Lead>Our customers move 10,000 to 30,000 shipments a year. In a typical year:</Lead>
         </In>
-        <div className="mt-10 grid gap-8 md:grid-cols-3">
+        <div className="mt-10 grid gap-8 @min-[768px]:grid-cols-3">
           {AT_STAKE.map(([figure, label], i) => (
             <In key={figure} delay={0.1 + i * 0.06} className="border-t border-ink pt-4">
               <p className="type-h2 tabular-nums">{figure}</p>
@@ -351,7 +359,7 @@ const slides: SiteSlide[] = [
             </In>
           ))}
         </div>
-        <In delay={0.32} className="mt-10 rounded-2xl bg-sage-5 p-6 md:p-8">
+        <In delay={0.32} className="mt-10 rounded-2xl bg-sage-5 p-6 @min-[768px]:p-8">
           <p className="type-h4 max-w-[48rem]">
             For Suply: $350k to $1.05m a year in devices, $150k to $450k of it margin, plus 10% of everything it helps recover.
           </p>
@@ -367,8 +375,8 @@ const slides: SiteSlide[] = [
         <In>
           <Title>Competitors sell devices. Suply sells outcomes.</Title>
         </In>
-        <div className="mt-10 grid gap-3 md:grid-cols-2">
-          <In delay={0.08} className="rounded-2xl bg-gray-5 p-6 md:p-8">
+        <div className="mt-10 grid gap-3 @min-[768px]:grid-cols-2">
+          <In delay={0.08} className="rounded-2xl bg-gray-5 p-6 @min-[768px]:p-8">
             <h3 className="type-h4">Logger and tracker makers</h3>
             <ul className="mt-5">
               {COMPARE.map(([them]) => (
@@ -378,7 +386,7 @@ const slides: SiteSlide[] = [
               ))}
             </ul>
           </In>
-          <In delay={0.16} className="rounded-2xl bg-ink p-6 text-white md:p-8">
+          <In delay={0.16} className="rounded-2xl bg-ink p-6 text-white @min-[768px]:p-8">
             <h3 className="type-h4">Suply</h3>
             <ul className="mt-5">
               {COMPARE.map(([, us]) => (
@@ -401,7 +409,7 @@ const slides: SiteSlide[] = [
         <In>
           <Title>Operators from supply chain, freight and cold chain technology.</Title>
         </In>
-        <div className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8">
+        <div className="mt-12 grid gap-10 @min-[768px]:grid-cols-3 @min-[768px]:gap-8">
           {TEAM.map(([name, role, bio], i) => (
             <In key={name} delay={0.08 + i * 0.06} className="border-t border-ink pt-5">
               <h3 className="type-h4">{name}</h3>
@@ -422,7 +430,7 @@ const slides: SiteSlide[] = [
         <In>
           <Title>Raising $2m to scale what already works.</Title>
         </In>
-        <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-16">
+        <div className="mt-12 grid gap-12 @min-[992px]:grid-cols-2 @min-[992px]:gap-16">
           <In delay={0.1} className="grid grid-cols-2 gap-8 self-start">
             {[
               ["$4–6m", "revenue in 12 months"],

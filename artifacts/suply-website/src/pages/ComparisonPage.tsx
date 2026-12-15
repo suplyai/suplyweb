@@ -141,11 +141,11 @@ const COPY = {
       },
       {
         q: "Can we use our existing hardware?",
-        a: "No. To answer these questions with confidence, we need a source of truth we can guarantee, both its calibration and its connectivity anywhere in the world. So we recommend our own device, running our own firmware, and it costs no more than comparable devices on the market. We're not a device company. We make our money from the outcomes: the money that lands back in your bank once we've found the margin that keeps eroding in the darkest parts of your supply chain. Others make their money selling devices, so with us you'll often pay less for the hardware.",
+        a: "No. To answer these questions with confidence, we need a source of truth we can guarantee, both its calibration and its connectivity anywhere in the world. So we recommend our own device, running our own firmware, and it costs less than comparable connected devices on the market. We're not a device company. We make our money from the outcomes: the money that lands back in your bank once we've found the margin that keeps eroding in the darkest parts of your supply chain. Others make their money selling devices, so with us you pay less for the hardware.",
       },
       {
         q: "What does cold chain intelligence cost compared to a tracker?",
-        a: "Suply is designed to go on every shipment. Our own device, running our own firmware, costs no more than comparable trackers on the market, and the intelligence comes with it. We make our money from the outcomes, not the hardware. Pricing is agreed with you, based on your shipments.",
+        a: "Suply is designed to go on every shipment. Our own device, running our own firmware, costs less than comparable connected devices on the market, and the intelligence comes with it. We make our money from the outcomes, not the hardware. You pay for the device, and we take a share only of what we recover.",
       },
     ],
     ctaHeadline: "See it on your own lanes.",
@@ -278,11 +278,11 @@ const COPY = {
       },
       {
         q: "¿Podemos usar nuestro hardware actual?",
-        a: "No. Para responder a estas preguntas con certeza necesitamos una fuente de verdad que podamos garantizar, tanto en su calibración como en su conectividad en cualquier parte del mundo. Por eso recomendamos nuestro propio dispositivo, con nuestro propio firmware, y no cuesta más que los dispositivos comparables del mercado. No somos una empresa de dispositivos. Ganamos dinero con los resultados: el dinero que vuelve a su cuenta bancaria una vez que encontramos el margen que se sigue erosionando en los puntos más oscuros de su cadena de suministro. Otras empresas ganan dinero vendiendo dispositivos, así que con nosotros a menudo pagará menos por el hardware.",
+        a: "No. Para responder a estas preguntas con certeza necesitamos una fuente de verdad que podamos garantizar, tanto en su calibración como en su conectividad en cualquier parte del mundo. Por eso recomendamos nuestro propio dispositivo, con nuestro propio firmware, y cuesta menos que los dispositivos conectados comparables del mercado. No somos una empresa de dispositivos. Ganamos dinero con los resultados: el dinero que vuelve a su cuenta bancaria una vez que encontramos el margen que se sigue erosionando en los puntos más oscuros de su cadena de suministro. Otras empresas ganan dinero vendiendo dispositivos, así que con nosotros paga menos por el hardware.",
       },
       {
         q: "¿Cuánto cuesta la inteligencia de cadena de frío frente a un rastreador?",
-        a: "Suply está diseñado para ir en todos los envíos. Nuestro propio dispositivo, con nuestro propio firmware, no cuesta más que los rastreadores comparables del mercado, y la inteligencia viene incluida. Ganamos dinero con los resultados, no con el hardware. El precio se acuerda con usted, según sus envíos.",
+        a: "Suply está diseñado para ir en todos los envíos. Nuestro propio dispositivo, con nuestro propio firmware, cuesta menos que los dispositivos conectados comparables del mercado, y la inteligencia viene incluida. Ganamos dinero con los resultados, no con el hardware. Usted paga el dispositivo, y nosotros solo cobramos una parte de lo que recuperamos.",
       },
     ],
     ctaHeadline: "Compruébelo en sus propias rutas.",
