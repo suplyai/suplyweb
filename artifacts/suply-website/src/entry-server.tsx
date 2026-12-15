@@ -26,6 +26,7 @@ import HowItWorksPage from "@/pages/how-it-works/HowItWorksPage";
 import StayConnectedPage from "@/pages/StayConnectedPage";
 import ComparisonPage from "@/pages/ComparisonPage";
 import OutcomesPage from "@/pages/OutcomesPage";
+import DevicesPage from "@/pages/DevicesPage";
 import EchoPilotPage from "@/pages/EchoPilotPage";
 
 function SSRRouter() {
@@ -64,6 +65,12 @@ function SSRRouter() {
       </Route>
       <Route path="/es/outcomes">
         <OutcomesPage lang="es" />
+      </Route>
+      <Route path="/devices">
+        <DevicesPage lang="en" />
+      </Route>
+      <Route path="/es/devices">
+        <DevicesPage lang="es" />
       </Route>
       <Route path="/data-loggers-vs-cold-chain-intelligence">
         <ComparisonPage lang="en" />

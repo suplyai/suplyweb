@@ -8,13 +8,13 @@ import { ClipReveal, EASE, EASE_EXPO, Reveal, ScrollFill, SplitReveal, Stagger, 
 const en = {
   metaTitle: "Stay Connected to Every Shipment — Suply",
   metaDescription:
-    "How shipment data reaches Suply: automatic gateway coverage and mobile app collection. Every device records continuously — no shipment data is lost.",
+    "How shipment data reaches Suply: automatic gateway coverage and mobile app collection. Pulse keeps every reading while out of range; Echo keeps the highest temperature.",
   titleLine1: "Stay connected to",
   titleLine2: "every shipment",
   reassurance:
-    "Every Suply device records continuously — even when it can't transmit. No shipment data is ever lost.",
+    "Pulse keeps every reading while it can't transmit, and sends them all when it's back in range. Echo keeps the highest temperature it reaches until it's picked up again.",
   intro:
-    "Ocean shipments work differently. Suply devices travel through ports, vessels, warehouses, and inland networks across multiple countries — unlike a mobile phone, a tracker isn't always in reliable coverage. Short gaps in live data are completely normal, and everything stays safely stored on the device.",
+    "Ocean shipments work differently. Suply devices travel through ports, vessels, warehouses, and inland networks across multiple countries — unlike a mobile phone, a tracker isn't always in reliable coverage. Short gaps in live data are completely normal: Pulse stores every reading on the device, and Echo keeps the highest temperature until it's picked up.",
   opt1Title: "Option 1 · Suply Gateway",
   recommended: "Recommended",
   opt1Points: [
@@ -57,13 +57,13 @@ const en = {
 const es: typeof en = {
   metaTitle: "Manténgase conectado a cada envío — Suply",
   metaDescription:
-    "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recolección con la app móvil. Cada dispositivo registra continuamente — no se pierde ningún dato.",
+    "Cómo llegan los datos de envío a Suply: cobertura automática con gateway y recolección con la app móvil. Pulse guarda cada lectura sin cobertura; Echo, la temperatura más alta.",
   titleLine1: "Manténgase conectado",
   titleLine2: "a cada envío",
   reassurance:
-    "Cada dispositivo Suply registra continuamente — incluso cuando no puede transmitir. Nunca se pierde ningún dato de envío.",
+    "Pulse guarda cada lectura mientras no puede transmitir y las envía todas en cuanto vuelve a tener cobertura. Echo guarda la temperatura más alta que alcanza hasta que vuelve a detectarse.",
   intro:
-    "Los envíos marítimos funcionan de forma diferente. Los dispositivos Suply viajan por puertos, buques, almacenes y redes terrestres de varios países — a diferencia de un celular, un rastreador no siempre tiene cobertura confiable. Las pausas breves en los datos en vivo son completamente normales, y todo queda guardado de forma segura en el dispositivo.",
+    "Los envíos marítimos funcionan de forma diferente. Los dispositivos Suply viajan por puertos, buques, almacenes y redes terrestres de varios países — a diferencia de un celular, un rastreador no siempre tiene cobertura confiable. Las pausas breves en los datos en vivo son completamente normales: Pulse guarda cada lectura en el dispositivo y Echo guarda la temperatura más alta hasta que vuelve a detectarse.",
   opt1Title: "Opción 1 · Suply Gateway",
   recommended: "Recomendado",
   opt1Points: [
