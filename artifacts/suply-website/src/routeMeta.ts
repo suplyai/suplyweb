@@ -243,13 +243,13 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
       name: "Stay connected",
       title: "Stay connected to every shipment | Suply",
       description:
-        "How shipment data reaches Suply: automatic coverage along the route and collection with the mobile app. Readings are recorded throughout, so none is lost.",
+        "How shipment data reaches Suply: automatic coverage along the route, collection with the mobile app, and what each device keeps while out of range.",
     },
     {
       name: "Manténgase conectado",
       title: "Manténgase conectado a cada envío | Suply",
       description:
-        "Cómo llegan los datos de envío a Suply: cobertura automática en la ruta y recolección con la app móvil. Las lecturas se registran siempre, sin perder datos.",
+        "Cómo llegan los datos de envío a Suply: cobertura automática en la ruta, recolección con la app móvil y lo que guarda cada dispositivo sin cobertura.",
     },
   ),
   page("/calculator", "en", {

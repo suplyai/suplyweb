@@ -145,7 +145,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "What happens during stretches with no coverage?",
-          a: "Suply keeps recording and reports as soon as it's back in range, so you get a complete picture rather than a gap at the moment the risk was highest.",
+          a: "Pulse, our device for ocean, keeps recording and sends every reading as soon as it's back in range, so you get a complete picture rather than a gap at the moment the risk was highest. Echo, our device for air, keeps the highest temperature it reaches and reports it the next time it's picked up.",
         },
         {
           q: "Is there anything to set up?",
@@ -175,7 +175,7 @@ const BILINGUAL: BilingualCategory[] = [
         },
         {
           q: "¿Qué ocurre durante tramos sin cobertura?",
-          a: "Suply sigue registrando e informa en cuanto vuelve a tener cobertura, de modo que obtiene una imagen completa en lugar de una laguna en el momento en que el riesgo era mayor.",
+          a: "Pulse, nuestro dispositivo para marítimo, sigue registrando y envía cada lectura en cuanto vuelve a tener cobertura, de modo que obtiene una imagen completa en lugar de una laguna en el momento en que el riesgo era mayor. Echo, nuestro dispositivo para aéreo, guarda la temperatura más alta que alcanza y la envía la próxima vez que se detecta.",
         },
         {
           q: "¿Hay algo que configurar?",

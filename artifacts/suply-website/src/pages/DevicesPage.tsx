@@ -22,6 +22,7 @@ import {
   Ship,
   Smartphone,
   Thermometer,
+  ThermometerSun,
   type LucideIcon,
 } from "lucide-react";
 import type { Lang } from "../i18n/translations";
@@ -498,7 +499,7 @@ function Specs({ title, rows }: { title: string; rows: [string, string][] }) {
 
 const FEATURE_ICONS: Record<DeviceId, LucideIcon[]> = {
   pulse: [RadioTower, Container, HardDrive, Thermometer, BatteryFull],
-  echo: [Bluetooth, Plane, ShieldCheck, BatteryFull, Power],
+  echo: [Bluetooth, Plane, ThermometerSun, ShieldCheck, BatteryFull, Power],
 };
 
 function DeviceSection({ which, c }: { which: DeviceId; c: DevicesCopy }) {

@@ -9,6 +9,8 @@
  * Echo: Bluetooth through 145 million phones and gateways, little or no
  * connection inside a closed container, hundreds of pickups a day on air,
  * not dangerous goods, up to 12 months always on, IP65, 50.5 × 29.6 × 7 mm,
+ * keeps only the highest temperature it reaches between pickups and reports
+ * it when next picked up (user, Dec 2026: it doesn't store each reading),
  * 10.1 g, temperature with humidity as an option. Both single use, both on
  * Suply's own firmware with edge AI. No prices: "costs less" is as far as it goes.
  */
@@ -66,6 +68,8 @@ export interface DevicesCopy {
       echoFlight: [string, string];
     };
     sent: (n: string) => string;
+    peak: (v: string) => string;
+    peakLine: (v: string) => string;
     alerts: Record<RouteId, Record<DeviceId, Alert>>;
     stats: {
       clock: string;
@@ -146,7 +150,7 @@ const en: DevicesCopy = {
         why: [
           "It costs less than Pulse, and lasts up to 12 months.",
           "Inside a closed container it has little or no connection, so expect no warnings at sea, in port or near the coast.",
-          "Once the doors open and a phone or gateway is near, it's picked up again.",
+          "Once the doors open and a phone or gateway is near, it's picked up again and reports the highest temperature it reached in between.",
         ],
         other:
           "If you'd want to hear about a reefer that stops cooling at the transshipment port while there's still time to act, choose Pulse.",
@@ -188,6 +192,8 @@ const en: DevicesCopy = {
       echoFlight: ["In flight", "In flight"],
     },
     sent: (n) => `${n} readings sent in one go`,
+    peak: (v) => `Highest while out of range: ${v}`,
+    peakLine: (v) => `Highest: ${v}`,
     alerts: {
       ocean: {
         pulse: {
@@ -198,7 +204,7 @@ const en: DevicesCopy = {
         echo: {
           title: "Balboa, 02:00",
           body: "The reefer stops cooling on the quay.",
-          foot: "Inside the closed container, Echo can't reach a phone or gateway, so no warning reaches you.",
+          foot: "Inside the closed container, Echo can't reach a phone or gateway, so no warning reaches you. It keeps the highest temperature until it's picked up.",
         },
       },
       air: {
@@ -233,10 +239,10 @@ const en: DevicesCopy = {
       ocean: {
         pulse:
           "Pulse warned you from Balboa while the container was still on the quay, and each stretch at sea arrived in one go as soon as it neared the coast.",
-        echo: "Echo costs less, but inside the closed container it couldn't reach a phone or gateway, so no warning came from Balboa. For ocean, choose it only when you don't need warnings on the way.",
+        echo: "Echo costs less, but inside the closed container it couldn't reach a phone or gateway, so no warning came from Balboa. Picked up again at the cold store, it reported the highest temperature since Callao: Suply knew the goods had got too warm, but not when, or for how long. For ocean, choose it only when you don't need warnings on the way.",
       },
       air: {
-        echo: "Echo was picked up hundreds of times a day from the farm to the customer, and warned you from the tarmac within minutes. That's why we recommend it for air.",
+        echo: "Echo was picked up hundreds of times a day from the farm to the customer, and warned you from the tarmac within minutes. In flight it kept the highest temperature and reported it on landing. That's why we recommend it for air.",
         pulse:
           "Pulse warned you from the tarmac too, and sent the flight's readings on landing. For air we still recommend Echo: it isn't dangerous goods and its battery lasts up to a year.",
       },
@@ -291,13 +297,17 @@ const en: DevicesCopy = {
     features: [
       { title: "145 million gateways", body: "Phones and Bluetooth gateways at farms, in trucks, in warehouses and across airports." },
       { title: "Real time, end to end", body: "On air shipments it's picked up hundreds of times a day, from packing to delivery." },
+      {
+        title: "Keeps the highest temperature",
+        body: "Out of range, Echo remembers the highest temperature it reaches. When it's picked up again, Suply knows how warm the goods got in between, though not when, or for how long.",
+      },
       { title: "Not dangerous goods", body: "Small and light: 10 grams and 7 mm thin." },
       { title: "Up to 12 months", body: "Always on, always connecting." },
       { title: "On in 3 seconds", body: "Hold the button between the QR code and the ID until the light flashes. That's it." },
     ],
     limit: {
       title: "Where Pulse is the better choice",
-      body: "Inside a closed container Echo has little or no connection. It costs less, so it still suits ocean lanes that don't need warnings on the way. If you need to know the goods' condition in port, near the coast or on land, choose Pulse.",
+      body: "Inside a closed container Echo has little or no connection, and out of range it keeps the highest temperature, not every reading. It costs less, so it still suits ocean lanes that don't need warnings on the way. If you need to know the goods' condition in port, near the coast or on land, choose Pulse.",
     },
     parts: {
       qr: { title: "QR code", body: "Scan it to see the shipment Echo is travelling with." },
@@ -311,6 +321,7 @@ const en: DevicesCopy = {
     specs: [
       ["Senses", "Temperature, with humidity as an option"],
       ["Connects through", "Bluetooth: 145 million phones and gateways"],
+      ["Out of range", "Keeps the highest temperature until it's picked up"],
       ["Battery life", "Up to 12 months, always on"],
       ["Operating temperature", "−20°C to +65°C"],
       ["Operating humidity", "0–99% RH"],
@@ -335,7 +346,7 @@ const en: DevicesCopy = {
       [
         "Out of range",
         "Keeps recording every 10 minutes and sends it all on reconnecting",
-        "Picked up again when a phone or gateway is near",
+        "Keeps the highest temperature and reports it when a phone or gateway is near",
       ],
       ["Senses", "Temperature, humidity, light and location", "Temperature, with humidity as an option"],
       ["Battery", "Up to 60 days, lithium", "Up to 12 months, not dangerous goods"],
@@ -406,7 +417,7 @@ const es: DevicesCopy = {
         why: [
           "Cuesta menos que Pulse y dura hasta 12 meses.",
           "Dentro de un contenedor cerrado tiene poca o ninguna conexión, así que no espere alertas en el mar, en puerto ni cerca de la costa.",
-          "Cuando se abren las puertas y hay un teléfono o un gateway cerca, vuelve a detectarse.",
+          "Cuando se abren las puertas y hay un teléfono o un gateway cerca, vuelve a detectarse e informa de la temperatura más alta que alcanzó entretanto.",
         ],
         other:
           "Si quiere enterarse a tiempo de que un contenedor refrigerado deja de enfriar en el puerto de transbordo, elija Pulse.",
@@ -448,6 +459,8 @@ const es: DevicesCopy = {
       echoFlight: ["En vuelo", "En vuelo"],
     },
     sent: (n) => `${n} lecturas enviadas de una vez`,
+    peak: (v) => `Máxima sin cobertura: ${v}`,
+    peakLine: (v) => `Máxima: ${v}`,
     alerts: {
       ocean: {
         pulse: {
@@ -458,7 +471,7 @@ const es: DevicesCopy = {
         echo: {
           title: "Balboa, 02:00",
           body: "El contenedor refrigerado deja de enfriar en el muelle.",
-          foot: "Dentro del contenedor cerrado, Echo no alcanza ningún teléfono ni gateway, así que no le llega ninguna alerta.",
+          foot: "Dentro del contenedor cerrado, Echo no alcanza ningún teléfono ni gateway, así que no le llega ninguna alerta. Guarda la temperatura más alta hasta que vuelve a detectarse.",
         },
       },
       air: {
@@ -493,10 +506,10 @@ const es: DevicesCopy = {
       ocean: {
         pulse:
           "Pulse le avisó desde Balboa con el contenedor todavía en el muelle, y cada tramo en el mar llegó de una vez en cuanto se acercó a la costa.",
-        echo: "Echo cuesta menos, pero dentro del contenedor cerrado no alcanzó ningún teléfono ni gateway, así que no llegó ninguna alerta desde Balboa. Para marítimo, elíjalo solo si no necesita alertas durante el trayecto.",
+        echo: "Echo cuesta menos, pero dentro del contenedor cerrado no alcanzó ningún teléfono ni gateway, así que no llegó ninguna alerta desde Balboa. Al detectarse de nuevo en la cámara fría, informó de la temperatura más alta desde Callao: Suply supo que la mercancía se había calentado demasiado, pero no cuándo ni durante cuánto tiempo. Para marítimo, elíjalo solo si no necesita alertas durante el trayecto.",
       },
       air: {
-        echo: "Echo se detectó cientos de veces al día, de la finca al cliente, y le avisó desde la plataforma en cuestión de minutos. Por eso lo recomendamos para aéreo.",
+        echo: "Echo se detectó cientos de veces al día, de la finca al cliente, y le avisó desde la plataforma en cuestión de minutos. En vuelo guardó la temperatura más alta y la envió al aterrizar. Por eso lo recomendamos para aéreo.",
         pulse:
           "Pulse también le avisó desde la plataforma y envió las lecturas del vuelo al aterrizar. Aun así, para aéreo recomendamos Echo: no es mercancía peligrosa y su batería dura hasta un año.",
       },
@@ -551,6 +564,10 @@ const es: DevicesCopy = {
     features: [
       { title: "145 millones de gateways", body: "Teléfonos y gateways Bluetooth en fincas, camiones, almacenes y aeropuertos." },
       { title: "En tiempo real, de principio a fin", body: "En los envíos aéreos se detecta cientos de veces al día, del empaque a la entrega." },
+      {
+        title: "Guarda la temperatura más alta",
+        body: "Sin cobertura, Echo recuerda la temperatura más alta que alcanza. Cuando vuelve a detectarse, Suply sabe cuánto se calentó la mercancía entretanto, aunque no cuándo ni durante cuánto tiempo.",
+      },
       { title: "No es mercancía peligrosa", body: "Pequeño y ligero: 10 gramos y 7 mm de grosor." },
       { title: "Hasta 12 meses", body: "Siempre encendido, siempre conectándose." },
       {
@@ -560,7 +577,7 @@ const es: DevicesCopy = {
     ],
     limit: {
       title: "Cuándo conviene más Pulse",
-      body: "Dentro de un contenedor cerrado, Echo tiene poca o ninguna conexión. Cuesta menos, así que sigue siendo una opción para rutas marítimas que no necesitan alertas durante el trayecto. Si necesita conocer el estado de la mercancía en puerto, cerca de la costa o en tierra, elija Pulse.",
+      body: "Dentro de un contenedor cerrado, Echo tiene poca o ninguna conexión, y sin cobertura guarda la temperatura más alta, no cada lectura. Cuesta menos, así que sigue siendo una opción para rutas marítimas que no necesitan alertas durante el trayecto. Si necesita conocer el estado de la mercancía en puerto, cerca de la costa o en tierra, elija Pulse.",
     },
     parts: {
       qr: { title: "Código QR", body: "Escanéelo para ver el envío con el que viaja Echo." },
@@ -574,6 +591,7 @@ const es: DevicesCopy = {
     specs: [
       ["Mide", "Temperatura, con humedad como opción"],
       ["Se conecta por", "Bluetooth: 145 millones de teléfonos y gateways"],
+      ["Sin cobertura", "Guarda la temperatura más alta hasta que vuelve a detectarse"],
       ["Autonomía", "Hasta 12 meses, siempre encendido"],
       ["Temperatura de funcionamiento", "−20 °C a +65 °C"],
       ["Humedad de funcionamiento", "0–99 % HR"],
@@ -598,7 +616,7 @@ const es: DevicesCopy = {
       [
         "Sin cobertura",
         "Sigue registrando cada 10 minutos y lo envía todo al reconectarse",
-        "Vuelve a detectarse cuando hay un teléfono o gateway cerca",
+        "Guarda la temperatura más alta y la envía cuando hay un teléfono o gateway cerca",
       ],
       ["Mide", "Temperatura, humedad, luz y ubicación", "Temperatura, con humedad como opción"],
       ["Batería", "Hasta 60 días, de litio", "Hasta 12 meses, no es mercancía peligrosa"],

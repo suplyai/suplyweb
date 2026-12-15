@@ -9,8 +9,9 @@
  * warning, so the moment registers.
  *
  * Pulse keeps every reading while out of range, and they sweep in when it
- * reconnects. Echo is drawn only while a phone or gateway can pick it up; the
- * page makes no claim about any readings it may hold.
+ * reconnects. Echo keeps only the highest temperature it reaches while out of
+ * range: when it's picked up again, that ceiling is drawn over the gap, and the
+ * line itself stays unknown.
  */
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
@@ -177,6 +178,13 @@ function temperature(route: Route, t: number) {
   return route.base + noise + bump * (route.peak - route.base);
 }
 
+/** The highest temperature between a and b: all Echo keeps while out of range. */
+function highest(route: Route, a: number, b: number) {
+  let m = -Infinity;
+  for (let k = 0; k <= 400; k++) m = Math.max(m, temperature(route, a + ((b - a) * k) / 400));
+  return m;
+}
+
 const NONE = 0;
 const KNOWN = 1;
 const PENDING = 2;
@@ -296,12 +304,18 @@ export function Journey({ c, lang }: { c: DevicesCopy["journey"]; lang: Lang }) 
   const alertAt = route.incident.at + route.incident.width * 0.3;
   const missed = !isLive(route.incident.at, wins);
 
-  // Pauses: each time Pulse sends its backlog, and at the warning.
+  // Each time the device is heard from again after a gap, and the highest temperature in that gap.
+  const returns = useMemo(
+    () => wins.slice(1).map(([a], i) => ({ from: wins[i][1], at: a, high: highest(route, wins[i][1], a) })),
+    [route, wins],
+  );
+
+  // Pauses: each time the device is heard from again, and at the warning.
   const holds = useMemo(() => {
     const list = [{ u: uOf(alertAt), ms: 1900 }];
-    if (device === "pulse") for (const [a] of wins.slice(1)) list.push({ u: uOf(a) + 0.012, ms: 900 });
+    for (const r of returns) list.push({ u: uOf(r.at) + 0.012, ms: 900 });
     return list.sort((a, b) => a.u - b.u);
-  }, [uOf, alertAt, device, wins]);
+  }, [uOf, alertAt, returns]);
 
   useEffect(() => {
     const el = wrapRef.current;
@@ -408,15 +422,19 @@ export function Journey({ c, lang }: { c: DevicesCopy["journey"]; lang: Lang }) 
     wins.reduce((s, [a, b]) => s + Math.max(0, Math.min(b, p) - a), 0) * route.days * PICKUPS_PER_DAY,
   );
 
-  // "Sent in one go": shown for a moment after Pulse reconnects.
-  const sent =
-    device === "pulse"
-      ? wins
-          .slice(1)
-          .map(([a], i) => ({ at: a, n: Math.round((a - wins[i][1]) * route.days * READINGS_PER_DAY) }))
-          .find((s) => p >= s.at && u - uOf(s.at) < 0.075)
-      : undefined;
-  const sentLabel = sent ? c.sent(sent.n.toLocaleString(locale)) : "";
+  const degrees = (v: number) => {
+    const n = v.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    return lang === "es" ? `${n} °C` : `${n}°C`;
+  };
+
+  // Shown for a moment when the device is heard from again: Pulse's readings
+  // sent in one go, or the highest temperature Echo kept.
+  const sent = returns.find((r) => p >= r.at && u - uOf(r.at) < 0.075);
+  const sentLabel = !sent
+    ? ""
+    : device === "pulse"
+      ? c.sent(Math.round((sent.at - sent.from) * route.days * READINGS_PER_DAY).toLocaleString(locale))
+      : c.peak(degrees(sent.high));
   const sentW = sentLabel.length * 7 + 34;
 
   const offlineLabel =
@@ -598,6 +616,40 @@ export function Journey({ c, lang }: { c: DevicesCopy["journey"]; lang: Lang }) 
                 </text>
               </g>
             ))}
+            {/* Echo: the highest temperature it kept, drawn over the gap once it's picked up again */}
+            {device === "echo" &&
+              returns.map((r) => {
+                if (p < r.at) return null;
+                const f = reduced ? 1 : Math.min(1, (p - r.at) / SWEEP);
+                const x1 = X(r.at);
+                const x0 = x1 - f * (x1 - X(r.from));
+                const y = Y(r.high);
+                // The label sits inside the gap when it fits; otherwise just after it, clear of the trace before.
+                const label = c.peakLine(degrees(r.high));
+                const labelW = label.length * 6.6;
+                const inside = x1 - X(r.from) - 16 >= labelW;
+                const lx = inside ? x1 - 8 : Math.min(W, x1 + 6 + labelW);
+                return (
+                  <g key={r.at}>
+                    <rect x={x0} y={y} width={Math.max(0, x1 - x0)} height={L2.bottom - y} fill={INK} fillOpacity="0.045" />
+                    <line x1={x0} x2={x1} y1={y} y2={y} stroke={INK} strokeWidth="1.5" strokeDasharray="5 4" />
+                    {f >= 1 && (
+                      <motion.text
+                        x={lx}
+                        y={y - 8}
+                        fontSize="12"
+                        textAnchor="end"
+                        fill={INK}
+                        initial={reduced ? false : { opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        style={{ paintOrder: "stroke", stroke: "#fff", strokeWidth: 5, strokeLinejoin: "round" }}
+                      >
+                        {label}
+                      </motion.text>
+                    )}
+                  </g>
+                );
+              })}
             <path d={pending} fill="none" stroke="#8c8988" strokeWidth="1.6" strokeDasharray="2 4" strokeLinecap="round" />
             <path d={known} fill="none" stroke={INK} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
 
