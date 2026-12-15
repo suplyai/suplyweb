@@ -5,9 +5,7 @@ import { ButtonLink } from "@/components/site/primitives";
 import { EASE_EXPO } from "@/components/site/motion";
 import { cn } from "@/lib/utils";
 import {
-  ClaimPack,
   Coverage,
-  DotMap,
   LoggerSheet,
   SplitBar,
   StakeBar,
@@ -71,23 +69,21 @@ const LEAKS = [
   "Days of staff time chasing carriers, ports and paperwork",
 ];
 
-const HOW: Array<{ title: string; body: string; art: React.ReactNode }> = [
+/** What Suply does, as three steps in order: the record, what it means, the money. */
+const STEPS = [
   {
-    title: "Our device in every shipment",
-    body: "We supply it. It records temperature, humidity and location from inside the cargo, from packing to delivery.",
-    art: <img src="/suply_device_zoom.webp" alt="" className="h-full w-full object-cover object-[80%_45%]" />,
+    verb: "Record",
+    body: "We put our own device in every shipment. It records temperature, humidity and location from packing to delivery.",
   },
   {
-    title: "Every move, from every source",
-    body: "We track all 7,705 container vessels by satellite and match each shipment to carrier milestones, port events and invoices.",
-    art: <img src="/suply_sattelite.webp" alt="" className="h-full w-full object-cover object-[50%_38%]" />,
+    verb: "Match",
+    body: "We match every reading to where the cargo was and who had it, using satellite tracking of all 7,705 container vessels, port events and invoices.",
   },
   {
-    title: "Money back, done for them",
-    body: "Claim packs, deduction evidence, fee disputes, invoice checks and carrier reviews, ready to send.",
-    art: <ClaimPack />,
+    verb: "Recover",
+    body: "We work out who owes the customer money and prepare the claim, dispute or invoice challenge, ready to send.",
   },
-];
+] as const;
 
 const OUTCOMES = [
   ["Recover more on cargo claims", "Claim packs carriers and insurers act on, ready in minutes."],
@@ -270,21 +266,33 @@ const slides: SiteSlide[] = [
       <Slide>
         <In>
           <Title>Suply finds the money and gets it back.</Title>
-          <Lead>
-            It shows what happened to the cargo, where, why, who’s to blame and who owes the customer money.
-          </Lead>
         </In>
-        <div className="mt-10 grid gap-4 @min-[768px]:grid-cols-3">
-          {HOW.map((step, i) => (
-            <In key={step.title} delay={0.1 + i * 0.08} className="overflow-hidden rounded-2xl bg-white">
-              <div className="h-36 overflow-hidden">{step.art}</div>
-              <div className="p-6 @min-[768px]:px-7 @min-[768px]:pb-7">
-                <h3 className="type-h4">{step.title}</h3>
-                <p className="text-body mt-3 text-gray-60">{step.body}</p>
-              </div>
-            </In>
+        <ol className="mt-10 grid gap-8 @min-[768px]:mt-16 @min-[768px]:grid-cols-3">
+          {STEPS.map((step, i) => (
+            <li key={step.verb}>
+              <In delay={0.12 + i * 0.12}>
+                <div className="flex items-center">
+                  <span
+                    className={cn(
+                      "type-h5 grid h-11 w-11 shrink-0 place-items-center rounded-full border",
+                      i === STEPS.length - 1 ? "border-ink bg-ink text-white" : "border-ink",
+                    )}
+                  >
+                    {i + 1}
+                  </span>
+                  {/* The line on to the next step, ending in an arrowhead just short of its number. */}
+                  {i < STEPS.length - 1 && (
+                    <span aria-hidden className="relative ml-3 hidden h-px flex-1 bg-gray-40 @min-[768px]:-mr-5 @min-[768px]:block">
+                      <span className="absolute -top-[3.5px] right-0 h-2 w-2 rotate-45 border-r border-t border-gray-40" />
+                    </span>
+                  )}
+                </div>
+                <h3 className="type-h2 mt-4 @min-[768px]:mt-6">{step.verb}</h3>
+                <p className="text-l-body mt-3 max-w-[22rem] text-gray-60 text-pretty">{step.body}</p>
+              </In>
+            </li>
           ))}
-        </div>
+        </ol>
       </Slide>
     ),
   },
@@ -532,22 +540,19 @@ const slides: SiteSlide[] = [
     label: "Contact",
     tone: "dark",
     render: () => (
-      <div className="relative flex flex-1 flex-col">
-        <DotMap className="pointer-events-none absolute bottom-[3%] right-[-2%] hidden w-[64%] text-white [mask-image:linear-gradient(to_right,transparent,black_28%)] @min-[768px]:block" />
-        <Slide className="relative">
-          <In>
-            <h2 className="type-display max-w-[14ch]">Protect your cargo. Recover your margin.</h2>
-          </In>
-          <In delay={0.12}>
-            <p className="text-xl-body mt-8 text-white/70">Barry Rollins, Founder & CEO</p>
-          </In>
-          <In delay={0.2} className="mt-8 flex flex-wrap items-center gap-3">
-            <ButtonLink href="mailto:Barry@suply.ai" variant="light-lg" data-testid="link-contact">
-              Barry@suply.ai
-            </ButtonLink>
-          </In>
-        </Slide>
-      </div>
+      <Slide>
+        <In>
+          <h2 className="type-display max-w-[14ch]">Protect your cargo. Recover your margin.</h2>
+        </In>
+        <In delay={0.12}>
+          <p className="text-xl-body mt-8 text-white/70">Barry Rollins, Founder & CEO</p>
+        </In>
+        <In delay={0.2} className="mt-8 flex flex-wrap items-center gap-3">
+          <ButtonLink href="mailto:Barry@suply.ai" variant="light-lg" data-testid="link-contact">
+            Barry@suply.ai
+          </ButtonLink>
+        </In>
+      </Slide>
     ),
   },
 ];

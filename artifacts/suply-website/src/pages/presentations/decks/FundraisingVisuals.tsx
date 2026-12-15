@@ -1,7 +1,5 @@
 import React from "react";
-import { DOT_COLS, DOT_LAT_TOP, DOT_ROWS, DOT_STEP } from "@/lib/worldDots";
 import { READINGS, stamp } from "@/components/site/loggerReadings";
-import { CheckIcon } from "@/components/site/primitives";
 import { cn } from "@/lib/utils";
 
 /*
@@ -9,82 +7,6 @@ import { cn } from "@/lib/utils";
  * animation or measuring, so the PDF copy (printed without running scripts)
  * shows exactly what the screen does.
  */
-
-/* ── Dotted world map ────────────────────────────────────────────────────── */
-
-type LonLat = [number, number];
-
-/** Cold chain lanes our customers run (as on the homepage map). */
-const LANES: Array<[LonLat, LonLat]> = [
-  [[-77.1, -12.0], [4.4, 51.9]], // Callao to Rotterdam
-  [[-71.6, -33.0], [-75.2, 39.9]], // San Antonio to Philadelphia
-  [[36.8, -1.3], [4.9, 52.3]], // Nairobi to Amsterdam
-  [[-74.1, 4.7], [-80.2, 25.8]], // Bogotá to Miami
-  [[-46.3, -23.9], [-0.1, 51.5]], // Santos to London
-  [[18.4, -33.9], [12.6, 55.7]], // Cape Town to Copenhagen
-  [[39.7, -4.0], [55.3, 25.3]], // Mombasa to Dubai
-  [[-79.9, -2.2], [-118.2, 34.0]], // Guayaquil to Los Angeles
-];
-
-const MAP_W = 360;
-const MAP_H = DOT_LAT_TOP + 58; // 78°N to 58°S
-const toXY = ([lon, lat]: LonLat) => ({ x: lon + 180, y: DOT_LAT_TOP - lat });
-
-/** Every land dot as one path of zero-length strokes with round caps. */
-let dotPath: string | null = null;
-function landDots(): string {
-  if (dotPath) return dotPath;
-  const parts: string[] = [];
-  for (let row = 0; row < DOT_ROWS.length; row++) {
-    const hex = DOT_ROWS[row];
-    const y = (row + 0.5) * DOT_STEP;
-    const off = row % 2 ? DOT_STEP / 2 : 0;
-    for (let c = 0; c < DOT_COLS; c++) {
-      const nib = parseInt(hex[c >> 2], 16);
-      if (!((nib >> (3 - (c & 3))) & 1)) continue;
-      let x = (c + 0.5) * DOT_STEP + off;
-      if (x > 360) x -= 360;
-      parts.push(`M${x.toFixed(2)} ${y.toFixed(2)}h0`);
-    }
-  }
-  dotPath = parts.join("");
-  return dotPath;
-}
-
-function lanePath(from: LonLat, to: LonLat): string {
-  const a = toXY(from);
-  const b = toXY(to);
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const dist = Math.hypot(dx, dy);
-  let nx = -dy / dist;
-  let ny = dx / dist;
-  if (ny > 0) {
-    nx = -nx;
-    ny = -ny;
-  }
-  const lift = dist * 0.28;
-  const c = { x: (a.x + b.x) / 2 + nx * lift, y: (a.y + b.y) / 2 + ny * lift };
-  return `M${a.x} ${a.y}Q${c.x} ${c.y} ${b.x} ${b.y}`;
-}
-
-/** A still dotted map of the world with our customers' lanes, for dark slides. */
-export function DotMap({ className }: { className?: string }) {
-  return (
-    <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} className={className} aria-hidden fill="none">
-      <path d={landDots()} stroke="currentColor" strokeOpacity={0.16} strokeWidth={DOT_STEP * 0.62} strokeLinecap="round" />
-      {LANES.map(([from, to]) => (
-        <path key={`${from}-${to}`} d={lanePath(from, to)} stroke="currentColor" strokeOpacity={0.5} strokeWidth={0.45} />
-      ))}
-      {LANES.flatMap(([from, to]) =>
-        [from, to].map((p) => {
-          const { x, y } = toXY(p);
-          return <circle key={`${p}-${from}-${to}`} cx={x} cy={y} r={1.1} fill="currentColor" />;
-        }),
-      )}
-    </svg>
-  );
-}
 
 /* ── A logger's spreadsheet ──────────────────────────────────────────────── */
 
@@ -322,28 +244,6 @@ export function Coverage() {
           </p>
         </div>
       ))}
-    </div>
-  );
-}
-
-/* ── A claim pack ────────────────────────────────────────────────────────── */
-
-/** What "money back, done for them" looks like: a claim pack, ready to send. */
-export function ClaimPack() {
-  return (
-    <div className="flex h-full flex-col justify-center bg-gray-5 px-6 py-5">
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="type-h5">Claim pack, shipment 20418</p>
-        <p className="type-h5">US$18,400</p>
-      </div>
-      <ul className="mt-3 space-y-1.5">
-        {["Temperature record from inside the cargo", "Terminal events at Balboa", "Notice sent inside the window"].map((item) => (
-          <li key={item} className="flex items-center gap-2.5 text-sm text-gray-60">
-            <CheckIcon className="h-3.5 w-3.5 shrink-0 text-signal-deep" />
-            {item}
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

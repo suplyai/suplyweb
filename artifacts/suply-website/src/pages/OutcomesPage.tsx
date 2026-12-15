@@ -6,27 +6,29 @@
  * product does for that outcome (Claims, Audit and carrier Review), with no
  * invented figures; staff time keeps the calculator's own explanation.
  */
-import { useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type TargetAndTransition,
+  type Transition,
+} from "framer-motion";
 import {
   ArrowRight,
   ArrowRightLeft,
   BellRing,
-  FileMinus,
   FileSpreadsheet,
   FileText,
   Flag,
-  Handshake,
-  Hourglass,
   Leaf,
-  Lightbulb,
   Plane,
-  Receipt,
-  Scale,
   Ship,
   TriangleAlert,
   TrendingDown,
-  UsersRound,
   Wind,
   type LucideIcon,
 } from "lucide-react";
@@ -35,7 +37,8 @@ import { SAVINGS_COPY } from "../savings/copy";
 import type { LeverId } from "../savings/model";
 import { Layout, PageHero } from "@/components/site/Layout";
 import { Arrow, ButtonLink, SmartLink } from "@/components/site/primitives";
-import { Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { EASE, Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { PaperShadow } from "@/components/site/PaperShadow";
 import { Mark } from "@/components/explainers/Marks";
 import { cn } from "@/lib/utils";
 import aviancaIcon from "@/assets/compat/avianca.png";
@@ -81,16 +84,6 @@ type SectionId = LeverId | "learn";
 
 /** The order of the calculator's lines, which is also the order of the header menu, with learning before carriers. */
 const ORDER: SectionId[] = ["claims", "deductions", "time", "demurrage", "audit", "learn", "carriers"];
-
-const ICONS: Record<SectionId, LucideIcon> = {
-  claims: Scale,
-  deductions: FileMinus,
-  time: UsersRound,
-  demurrage: Hourglass,
-  audit: Receipt,
-  learn: Lightbulb,
-  carriers: Handshake,
-};
 
 const COPY = {
   en: {
@@ -265,6 +258,8 @@ const COPY = {
           title: "Sea freight invoice",
           carrier: "Maersk",
           route: "Callao → Rotterdam",
+          refLabel: "Container",
+          ref: "MNBU 304871 6",
           lines: [
             { label: "Ocean freight rate", status: "Above agreed", tone: "over" },
             { label: "Terminal storage", status: "Matches", tone: "ok" },
@@ -280,6 +275,8 @@ const COPY = {
           title: "Air freight invoice",
           carrier: "Avianca Cargo",
           route: "Bogotá → Miami",
+          refLabel: "Air waybill",
+          ref: "729-4815 2635",
           lines: [
             { label: "Air freight rate", status: "Above agreed", tone: "over" },
             { label: "Airport cold storage", status: "Matches", tone: "ok" },
@@ -484,6 +481,8 @@ const COPY = {
           title: "Factura de flete marítimo",
           carrier: "Maersk",
           route: "Callao → Róterdam",
+          refLabel: "Contenedor",
+          ref: "MNBU 304871 6",
           lines: [
             { label: "Flete marítimo", status: "Sobre lo acordado", tone: "over" },
             { label: "Almacenaje en terminal", status: "Cuadra", tone: "ok" },
@@ -499,6 +498,8 @@ const COPY = {
           title: "Factura de flete aéreo",
           carrier: "Avianca Cargo",
           route: "Bogotá → Miami",
+          refLabel: "Guía aérea",
+          ref: "729-4815 2635",
           lines: [
             { label: "Flete aéreo", status: "Sobre lo acordado", tone: "over" },
             { label: "Almacenaje en frío en el aeropuerto", status: "Cuadra", tone: "ok" },
@@ -545,42 +546,247 @@ function Panel({ children, className }: { children: ReactNode; className?: strin
   );
 }
 
+/*
+ * Small movements inside the cards, each timed from the moment its card is
+ * seen: rows rise in turn, checks land and draw their tick, timelines fill
+ * stop by stop. With reduced motion everything shows in its final state.
+ */
+
+/** Whether an element has come into view, once, to time a card's movements against. */
+function useSeen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const seen = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  return [ref, seen] as const;
+}
+
+const SNAP: Transition = { type: "spring", stiffness: 460, damping: 20 };
+const DRAW_EASE = [0.65, 0, 0.35, 1] as const;
+
+/** A row that rises into place when its card is seen, after `delay` seconds. */
+function Rise({
+  seen,
+  delay,
+  y = 8,
+  as = "li",
+  className,
+  children,
+}: {
+  seen: boolean;
+  delay: number;
+  y?: number;
+  as?: "li" | "div";
+  className?: string;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  if (reduced) {
+    const Plain = as;
+    return <Plain className={className}>{children}</Plain>;
+  }
+  const Comp = (as === "li" ? motion.li : motion.div) as typeof motion.div;
+  return (
+    <Comp
+      className={className}
+      initial={{ opacity: 0, y }}
+      animate={seen ? { opacity: 1, y: 0 } : undefined}
+      transition={{ duration: 0.85, ease: EASE, delay }}
+    >
+      {children}
+    </Comp>
+  );
+}
+
+/** A check that lands, then draws its tick. */
+function Tick({ seen, delay, onDark = false, className }: { seen: boolean; delay: number; onDark?: boolean; className?: string }) {
+  const reduced = useReducedMotion();
+  if (reduced) return <Mark kind="yes" onDark={onDark} className={className} />;
+  return (
+    <motion.span
+      aria-hidden
+      className={cn(
+        "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full",
+        onDark ? "bg-signal text-ink" : "bg-ink text-signal",
+        className,
+      )}
+      initial={{ scale: 0.5, opacity: 0 }}
+      animate={seen ? { scale: 1, opacity: 1 } : undefined}
+      transition={{ scale: { ...SNAP, delay }, opacity: { duration: 0.2, delay } }}
+    >
+      <svg viewBox="0 0 16 16" fill="none" className="h-3 w-3">
+        <motion.path
+          d="m3 8.5 3.2 3.2L13 4.8"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="square"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={seen ? { pathLength: 1, opacity: 1 } : undefined}
+          transition={{
+            pathLength: { duration: 0.4, ease: DRAW_EASE, delay: delay + 0.15 },
+            opacity: { duration: 0.01, delay: delay + 0.15 },
+          }}
+        />
+      </svg>
+    </motion.span>
+  );
+}
+
+/** A signal dot that sends out a soft ring: `repeat` times, or for as long as it shows ("infinite"). */
+function SignalDot({
+  seen = true,
+  delay = 0,
+  repeat = "infinite",
+  className,
+}: {
+  seen?: boolean;
+  delay?: number;
+  repeat?: number | "infinite";
+  className?: string;
+}) {
+  const reduced = useReducedMotion();
+  return (
+    <span aria-hidden className={cn("relative h-1.5 w-1.5 shrink-0", className)}>
+      <span className="absolute inset-0 rounded-full bg-signal" />
+      {!reduced && seen && (
+        <span
+          className="absolute inset-0 animate-ping-slow rounded-full bg-signal opacity-0"
+          style={{ animationDelay: `${delay}s`, animationIterationCount: repeat }}
+        />
+      )}
+    </span>
+  );
+}
+
+/** A timeline's line, filling from the first stop to the last as each is reached. */
+function TimelineLine({ seen, delay, duration }: { seen: boolean; delay: number; duration: number }) {
+  const reduced = useReducedMotion();
+  const line = "absolute bottom-6 left-[0.6875rem] top-6 w-px";
+  return (
+    <>
+      <span aria-hidden className={cn(line, "bg-gray-20")} />
+      {!reduced && (
+        <motion.span
+          aria-hidden
+          className={cn(line, "origin-top bg-gray-40")}
+          initial={{ scaleY: 0 }}
+          animate={seen ? { scaleY: 1 } : undefined}
+          transition={{ duration, ease: "linear", delay }}
+        />
+      )}
+    </>
+  );
+}
+
+/** A stop's dot, landing as the line reaches it; `live` keeps a slow pulse on the latest stop. */
+function StopDot({ seen, delay, className, live = false }: { seen: boolean; delay: number; className: string; live?: boolean }) {
+  const reduced = useReducedMotion();
+  if (reduced) return <span className={cn("h-2 w-2 rounded-full", className)} />;
+  return (
+    <span className="relative grid h-2 w-2 place-items-center">
+      <motion.span
+        className={cn("h-2 w-2 rounded-full", className)}
+        initial={{ scale: 0 }}
+        animate={seen ? { scale: 1 } : undefined}
+        transition={{ ...SNAP, delay }}
+      />
+      {live && seen && (
+        <span
+          className={cn("absolute inset-0 animate-ping-slow rounded-full opacity-0", className)}
+          style={{ animationDelay: `${delay + 0.5}s` }}
+        />
+      )}
+    </span>
+  );
+}
+
+/** The free-time warning: as its stop is reached the bell rings, and a soft ring goes out twice. */
+function RingingBell({ seen, delay }: { seen: boolean; delay: number }) {
+  const reduced = useReducedMotion();
+  if (reduced) return <BellRing className="h-3.5 w-3.5" strokeWidth={2} />;
+  return (
+    <>
+      <motion.span
+        className="grid place-items-center"
+        style={{ transformOrigin: "50% 10%" }}
+        initial={{ rotate: 0 }}
+        animate={seen ? { rotate: [0, -16, 14, -10, 6, -3, 0] } : undefined}
+        transition={{ duration: 0.9, ease: "easeInOut", delay: delay + 0.1 }}
+      >
+        <BellRing className="h-3.5 w-3.5" strokeWidth={2} />
+      </motion.span>
+      <motion.span
+        aria-hidden
+        className="pointer-events-none absolute -inset-[2px] rounded-full border-2 border-signal"
+        initial={{ scale: 1, opacity: 0 }}
+        animate={seen ? { scale: [1, 1.8], opacity: [0.55, 0] } : undefined}
+        transition={{ duration: 1.1, ease: "easeOut", delay: delay + 0.1, repeat: 1, repeatDelay: 0.15 }}
+      />
+    </>
+  );
+}
+
+/** "Days", struck through as it is seen. */
+function Struck({ seen, delay, className, children }: { seen: boolean; delay: number; className?: string; children: ReactNode }) {
+  const reduced = useReducedMotion();
+  if (reduced) return <s className={cn("text-gray-40 decoration-2", className)}>{children}</s>;
+  return (
+    <s
+      className={cn("relative self-start no-underline transition-colors duration-700", seen ? "text-gray-40" : "text-gray-70", className)}
+      style={{ transitionDelay: `${delay}s` }}
+    >
+      {children}
+      <motion.span
+        aria-hidden
+        className="absolute -inset-x-[0.04em] top-[0.56em] h-[2px] origin-left bg-gray-40"
+        initial={{ scaleX: 0 }}
+        animate={seen ? { scaleX: 1 } : undefined}
+        transition={{ duration: 0.6, ease: DRAW_EASE, delay }}
+      />
+    </s>
+  );
+}
+
 function ClaimsCard({ c }: { c: Copy }) {
+  const [list, seen] = useSeen<HTMLUListElement>();
+  const at = (i: number) => 0.2 + 0.16 * i;
   return (
     <div className="rounded-[1.5rem] bg-ink p-6 text-white shadow-[0_30px_60px_-30px_rgb(7_7_7/0.45)] sm:p-7">
       <div className="flex items-center justify-between gap-4">
         <span className="type-h5">{c.claims.title}</span>
-        <span aria-hidden className="h-2 w-2 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.2)]" />
+        <span className="rounded-full shadow-[0_0_0_4px_rgb(69_237_125/0.2)]">
+          <SignalDot className="block h-2 w-2" />
+        </span>
       </div>
       <p className="mt-1 text-[0.9375rem] text-white/60">{c.claims.sub}</p>
-      <Stagger as="ul" className="mt-6 divide-y divide-white/10 border-y border-white/10" stagger={0.12} delay={0.2}>
-        {c.claims.rows.map((r) => (
-          <StaggerItem as="li" key={r} y={8} className="flex items-center gap-3 py-3.5">
-            <Mark kind="yes" onDark />
+      <ul ref={list} className="mt-6 divide-y divide-white/10 border-y border-white/10">
+        {c.claims.rows.map((r, i) => (
+          <Rise key={r} seen={seen} delay={at(i)} className="flex items-center gap-3 py-3.5">
+            <Tick seen={seen} delay={at(i) + 0.3} onDark />
             <span className="text-[0.9375rem]">{r}</span>
-          </StaggerItem>
+          </Rise>
         ))}
-      </Stagger>
+      </ul>
       <p className="mt-5 text-[0.9375rem] text-white/60">{c.claims.foot}</p>
     </div>
   );
 }
 
 function DeductionsCard({ c }: { c: Copy }) {
+  const [list, seen] = useSeen<HTMLUListElement>();
+  const at = (i: number) => 0.2 + 0.16 * i;
   return (
     <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
       <div className="flex items-baseline justify-between gap-4">
         <span className="type-h5">{c.deductions.title}</span>
         <span className="text-[0.9375rem] text-gray-50">{c.deductions.sub}</span>
       </div>
-      <Stagger as="ul" className="mt-6 grid gap-2.5" stagger={0.12} delay={0.2}>
-        {c.deductions.rows.map((r) => (
-          <StaggerItem as="li" key={r} y={8} className="flex items-start gap-3 rounded-[1rem] bg-gray-5 px-4 py-3.5">
-            <Mark kind="yes" className="mt-px" />
+      <ul ref={list} className="mt-6 grid gap-2.5">
+        {c.deductions.rows.map((r, i) => (
+          <Rise key={r} seen={seen} delay={at(i)} className="flex items-start gap-3 rounded-[1rem] bg-gray-5 px-4 py-3.5">
+            <Tick seen={seen} delay={at(i) + 0.3} className="mt-px" />
             <span className="text-[0.9375rem] text-ink">{r}</span>
-          </StaggerItem>
+          </Rise>
         ))}
-      </Stagger>
+      </ul>
       <p className="mt-5 text-[0.9375rem] text-gray-60">{c.deductions.foot}</p>
     </div>
   );
@@ -588,11 +794,14 @@ function DeductionsCard({ c }: { c: Copy }) {
 
 function TimeCard({ c }: { c: Copy }) {
   const t = c.time;
+  const [cards, seen] = useSeen<HTMLDivElement>();
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <Reveal y={12} className="flex flex-col rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.2)]">
+    <div ref={cards} className="grid gap-3 sm:grid-cols-2">
+      <Rise as="div" y={12} seen={seen} delay={0} className="flex flex-col rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.2)]">
         <span className="text-[0.9375rem] text-gray-50">{t.byHand}</span>
-        <span className="type-h2 mt-2 text-gray-40 line-through decoration-2">{t.byHandValue}</span>
+        <Struck seen={seen} delay={0.75} className="type-h2 mt-2">
+          {t.byHandValue}
+        </Struck>
         <ul className="mt-5 grid gap-2 text-[0.9375rem] text-gray-60">
           {t.byHandItems.map((i) => (
             <li key={i} className="flex items-center gap-2.5">
@@ -601,52 +810,54 @@ function TimeCard({ c }: { c: Copy }) {
             </li>
           ))}
         </ul>
-      </Reveal>
-      <Reveal y={12} delay={0.15} className="flex flex-col rounded-[1.5rem] bg-ink p-6 text-white shadow-[0_30px_60px_-30px_rgb(7_7_7/0.45)]">
+      </Rise>
+      <Rise as="div" y={12} seen={seen} delay={0.15} className="flex flex-col rounded-[1.5rem] bg-ink p-6 text-white shadow-[0_30px_60px_-30px_rgb(7_7_7/0.45)]">
         <span className="text-[0.9375rem] text-white/60">{t.withSuply}</span>
         <span className="type-h2 mt-2">{t.withSuplyValue}</span>
         <ul className="mt-5 grid gap-2.5 text-[0.9375rem]">
-          {t.withSuplyItems.map((i) => (
+          {t.withSuplyItems.map((i, k) => (
             <li key={i} className="flex items-start gap-2.5">
-              <Mark kind="yes" onDark className="h-5 w-5" />
+              <Tick seen={seen} delay={1.2 + 0.2 * k} onDark className="h-5 w-5" />
               {i}
             </li>
           ))}
         </ul>
-      </Reveal>
+      </Rise>
     </div>
   );
 }
 
 function DemurrageCard({ c }: { c: Copy }) {
   const d = c.demurrage;
+  const [list, seen] = useSeen<HTMLOListElement>();
+  const last = d.rows.length - 1;
+  // The line travels down the stops at an even pace; each stop lights as it arrives.
+  const STEP = 0.45;
+  const at = (i: number) => 0.45 + STEP * i;
   return (
     <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
       <span className="type-h5">{d.title}</span>
-      <Stagger
-        as="ol"
-        className="relative mt-6 before:absolute before:bottom-6 before:left-[0.6875rem] before:top-6 before:w-px before:bg-gray-20"
-        stagger={0.14}
-        delay={0.2}
-      >
+      <ol ref={list} className="relative mt-6">
+        <TimelineLine seen={seen} delay={at(0)} duration={STEP * last} />
         {d.rows.map((r, i) => {
           // The free-time warning is a stop of its own: a bell, and how it went out, where the others are confirmed.
           const warn = i === d.warnAt;
+          const end = i === last;
           return (
-            <StaggerItem as="li" key={r} y={8} className="relative flex items-center justify-between gap-4 py-3">
+            <Rise key={r} seen={seen} delay={at(i) - 0.3} className="relative flex items-center justify-between gap-4 py-3">
               <span className="flex items-center gap-4">
                 <span
                   aria-hidden
                   className={cn(
                     "relative z-10 grid h-6 w-6 shrink-0 place-items-center rounded-full border-2",
                     warn ? "border-ink bg-ink text-signal" : "bg-white",
-                    !warn && (i === d.rows.length - 1 ? "border-ink" : "border-gray-30"),
+                    !warn && (end ? "border-ink" : "border-gray-30"),
                   )}
                 >
                   {warn ? (
-                    <BellRing className="h-3.5 w-3.5" strokeWidth={2} />
+                    <RingingBell seen={seen} delay={at(i)} />
                   ) : (
-                    <span className={cn("h-2 w-2 rounded-full", i === d.rows.length - 1 ? "bg-signal" : "bg-ink")} />
+                    <StopDot seen={seen} delay={at(i)} className={end ? "bg-signal" : "bg-ink"} live={end} />
                   )}
                 </span>
                 <span className="text-[0.9375rem] text-ink">{r}</span>
@@ -660,17 +871,17 @@ function DemurrageCard({ c }: { c: Copy }) {
               >
                 {warn ? d.warnTag : d.tag}
               </span>
-            </StaggerItem>
+            </Rise>
           );
         })}
-      </Stagger>
-      <Reveal y={8} delay={0.8} className="mt-4 flex items-center justify-between gap-4 rounded-[1rem] bg-gray-5 px-4 py-3">
+      </ol>
+      <Rise as="div" seen={seen} delay={at(last) + 0.25} className="mt-4 flex items-center justify-between gap-4 rounded-[1rem] bg-gray-5 px-4 py-3">
         <span className="text-[0.9375rem] text-ink">{d.flag.label}</span>
         <span className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink px-2.5 py-1 text-[0.8125rem] text-white">
-          <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />
+          <SignalDot seen={seen} delay={at(last) + 0.8} repeat={2} />
           {d.flag.status}
         </span>
-      </Reveal>
+      </Rise>
       <p className="mt-5 text-[0.9375rem] text-gray-60">{d.foot}</p>
     </div>
   );
@@ -684,6 +895,30 @@ const BILL_MARK: Record<Way, { icon: string; tile: boolean }> = {
   sea: { icon: "/maersk-favicon.png", tile: true },
   air: { icon: aviancaIcon, tile: false },
 };
+
+/**
+ * Switching invoices: the receipt is torn off with a small tug, then falls
+ * away, tipping as it goes, right out through the bottom of the panel.
+ */
+const TEAR_OFF: TargetAndTransition = {
+  y: [null, "-1.2%", "150%"],
+  x: [null, "0%", "5%"],
+  rotate: [null, -0.8, 9],
+  opacity: [1, 1, 0],
+  transition: {
+    duration: 1.1,
+    times: [0, 0.14, 1],
+    ease: ["easeOut", [0.5, 0, 0.9, 0.55]],
+    opacity: { duration: 1.1, times: [0, 0.85, 1], ease: "linear" },
+  },
+};
+
+/** Then the new receipt feeds out of the printer, once the old one has mostly fallen. */
+const PRINT_DELAY = 0.75;
+const PRINT_DURATION = 1.9;
+const PRINT: Transition = { duration: PRINT_DURATION, ease: [0.35, 0.05, 0.25, 1], delay: PRINT_DELAY };
+
+const BILL_SHADOW = "shadow-[0_1px_2px_rgb(7_7_7/0.05),0_10px_20px_-10px_rgb(7_7_7/0.12),0_28px_56px_-20px_rgb(7_7_7/0.2)]";
 
 /**
  * The freight bill as a receipt from the carrier, printing out of the
@@ -700,16 +935,27 @@ function AuditCard({ c }: { c: Copy }) {
   const slot = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: slot, offset: ["start 0.95", "start 0.3"] });
   const feed = useTransform(scrollYProgress, [0, 1], ["-76%", "0%"]);
+  // The printer's light blinks while the new receipt prints.
+  const [printing, setPrinting] = useState(false);
+  const printTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(printTimer.current), []);
   const pick = (w: Way) => {
     if (w === way) return;
     setWay(w);
     setSwitched(true);
+    if (reduced) return;
+    setPrinting(true);
+    window.clearTimeout(printTimer.current);
+    printTimer.current = window.setTimeout(() => setPrinting(false), (PRINT_DELAY + PRINT_DURATION) * 1000);
   };
   return (
     <div>
       {/* The printer, with the switch between a sea and an air invoice */}
       <div className="relative z-10 flex items-center justify-between gap-3 rounded-[1.25rem] bg-ink py-2 pl-4 pr-2 shadow-[0_24px_40px_-28px_rgb(7_7_7/0.7)]">
-        <span aria-hidden className="h-2 w-2 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.18)]" />
+        <span
+          aria-hidden
+          className={cn("h-2 w-2 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.18)]", printing && "animate-pulse")}
+        />
         <div role="group" aria-label={a.switchLabel} className="flex gap-0.5 rounded-full bg-white/10 p-1">
           {(["sea", "air"] as const).map((w) => (
             <button
@@ -730,20 +976,24 @@ function AuditCard({ c }: { c: Copy }) {
         <span aria-hidden className="absolute inset-x-4 -bottom-px h-1.5 rounded-full bg-black" />
       </div>
 
-      {/* Under the printer: the receipt feeds out as the page scrolls */}
-      {/* Wider than the printer, so the paper's shadow fades out before the edge. */}
-      <div ref={slot} className="relative -mx-5 -mb-8 overflow-hidden px-8 pb-8">
-        <motion.div style={reduced ? undefined : { y: feed }} className="grid">
+      {/* Under the printer: the receipt feeds out as the page scrolls. */}
+      {/* Clipped above the slot only: below it, a torn-off receipt falls out through the panel. */}
+      <div ref={slot} className="relative -mx-5 -mb-8 px-8 pb-8 [clip-path:polygon(-400px_0,calc(100%+400px)_0,calc(100%+400px)_calc(100%+2000px),-400px_calc(100%+2000px))]">
+        {/* Its torn top edge sits just inside the slot, out of sight until it's ripped off. */}
+        <motion.div style={reduced ? undefined : { y: feed }} className="-mt-[7px] grid">
           <AnimatePresence initial={false}>
             <motion.div
               key={way}
               initial={switched && !reduced ? { y: "-100%" } : false}
-              animate={{ y: "0%", opacity: 1 }}
-              exit={reduced ? { opacity: 0, transition: { duration: 0.2 } } : { y: 48, opacity: 0, rotate: 1.5, transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } }}
-              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-              className="drop-shadow-[0_16px_18px_rgb(7_7_7/0.14)] [grid-area:1/1]"
+              animate={{ y: "0%", x: "0%", rotate: 0, opacity: 1 }}
+              exit={reduced ? { opacity: 0, transition: { duration: 0.2 } } : TEAR_OFF}
+              transition={PRINT}
+              style={{ transformOrigin: "50% 0%" }}
+              className="[grid-area:1/1]"
             >
-              <PrintedBill way={way} c={c} />
+              <PaperShadow shadow={BILL_SHADOW}>
+                <PrintedBill way={way} c={c} />
+              </PaperShadow>
             </motion.div>
           </AnimatePresence>
         </motion.div>
@@ -758,7 +1008,7 @@ function PrintedBill({ way, c }: { way: Way; c: Copy }) {
   const bill = a.bills[way];
   const mark = BILL_MARK[way];
   return (
-    <div className="edge-zigzag bg-white px-5 pb-9 pt-6 sm:px-6">
+    <div className="edge-torn bg-white px-5 pb-9 pt-[1.875rem] sm:px-6">
       <div className="flex flex-col items-center text-center">
         <span
           className={cn(
@@ -771,6 +1021,9 @@ function PrintedBill({ way, c }: { way: Way; c: Copy }) {
         <span className="type-h5 mt-3">{bill.title}</span>
         <span className="mt-1 text-[0.875rem] text-gray-50">
           {bill.carrier} · <Arrowed text={bill.route} className="h-[0.85em] w-[0.85em]" />
+        </span>
+        <span className="mt-0.5 text-[0.875rem] text-gray-50">
+          {bill.refLabel} <span className="tabular-nums text-gray-70">{bill.ref}</span>
         </span>
       </div>
       <ul className="mt-5 border-y border-dashed border-gray-30 py-2">
@@ -813,7 +1066,7 @@ function ReceiptChip({ tone, children }: { tone: Tone; children: ReactNode }) {
 }
 
 /** A finding to raise in ink, with the signal dot; anything in order stays quiet grey. */
-function StatusChip({ flag, children }: { flag: boolean; children: ReactNode }) {
+function StatusChip({ flag, seen, delay = 0, children }: { flag: boolean; seen?: boolean; delay?: number; children: ReactNode }) {
   return (
     <span
       className={cn(
@@ -821,7 +1074,7 @@ function StatusChip({ flag, children }: { flag: boolean; children: ReactNode }) 
         flag ? "bg-ink text-white" : "bg-gray-5 text-gray-60",
       )}
     >
-      {flag && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-signal" />}
+      {flag && <SignalDot seen={seen ?? false} delay={delay} repeat={1} />}
       {children}
     </span>
   );
@@ -829,6 +1082,11 @@ function StatusChip({ flag, children }: { flag: boolean; children: ReactNode }) 
 
 function CarriersCard({ c }: { c: Copy }) {
   const r = c.carriers;
+  const [list, seen] = useSeen<HTMLUListElement>();
+  const [raise, raiseSeen] = useSeen<HTMLUListElement>();
+  const [agreed, agreedSeen] = useSeen<HTMLDivElement>();
+  const reduced = useReducedMotion();
+  const at = (i: number) => 0.2 + 0.12 * i;
   return (
     <div className="grid gap-3">
       <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
@@ -847,20 +1105,32 @@ function CarriersCard({ c }: { c: Copy }) {
             </span>
           </div>
         </div>
-        <Stagger as="ul" className="mt-5 divide-y divide-gray-20 border-y border-gray-20" stagger={0.1} delay={0.2}>
-          {r.rows.map((row) => (
-            <StaggerItem as="li" key={row.label} y={8} className="flex items-center justify-between gap-4 py-3.5">
+        <ul ref={list} className="mt-5 divide-y divide-gray-20 border-y border-gray-20">
+          {r.rows.map((row, i) => (
+            <Rise key={row.label} seen={seen} delay={at(i)} className="flex items-center justify-between gap-4 py-3.5">
               <span className="text-[0.9375rem] text-ink">{row.label}</span>
-              <StatusChip flag={row.flag}>{row.status}</StatusChip>
-            </StaggerItem>
+              <StatusChip flag={row.flag} seen={seen} delay={at(i) + 0.4}>
+                {row.status}
+              </StatusChip>
+            </Rise>
           ))}
-        </Stagger>
-        <Reveal y={8} delay={0.7} className="mt-4 rounded-[1rem] bg-gray-5 px-4 py-3.5">
+        </ul>
+        <Reveal y={8} delay={0.3} className="mt-4 rounded-[1rem] bg-gray-5 px-4 py-3.5">
           <span className="text-[0.8125rem] text-gray-60">{r.raiseTitle}</span>
-          <ul className="mt-2 grid gap-1.5">
-            {r.raise.map((x) => (
+          <ul ref={raise} className="mt-2 grid gap-1.5">
+            {r.raise.map((x, i) => (
               <li key={x} className="flex items-center gap-2.5 text-[0.9375rem] text-ink">
-                <Flag aria-hidden className="h-3.5 w-3.5 shrink-0 text-gray-60" strokeWidth={1.75} />
+                {/* Each flag is planted in turn. */}
+                <motion.span
+                  aria-hidden
+                  className="grid shrink-0 place-items-center"
+                  style={{ transformOrigin: "15% 100%" }}
+                  initial={reduced ? false : { rotate: -24, opacity: 0 }}
+                  animate={raiseSeen ? { rotate: 0, opacity: 1 } : undefined}
+                  transition={{ rotate: { ...SNAP, delay: 0.7 + 0.2 * i }, opacity: { duration: 0.2, delay: 0.7 + 0.2 * i } }}
+                >
+                  <Flag className="h-3.5 w-3.5 text-gray-60" strokeWidth={1.75} />
+                </motion.span>
                 {x}
               </li>
             ))}
@@ -882,10 +1152,10 @@ function CarriersCard({ c }: { c: Copy }) {
       {/* What the conversation won, recorded after the meeting. */}
       <Reveal y={12} delay={0.3} className="rounded-[1.5rem] bg-ink p-6 text-white sm:px-7">
         <span className="text-[0.9375rem] text-white/60">{r.agreedTitle}</span>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {r.agreed.map((a) => (
+        <div ref={agreed} className="mt-3 flex flex-wrap gap-2">
+          {r.agreed.map((a, i) => (
             <span key={a} className="inline-flex items-center gap-2 rounded-full border border-white/15 py-1.5 pl-2 pr-3 text-[0.9375rem]">
-              <Mark kind="yes" onDark className="h-5 w-5" />
+              <Tick seen={agreedSeen} delay={0.8 + 0.2 * i} onDark className="h-5 w-5" />
               {a}
             </span>
           ))}
@@ -899,6 +1169,11 @@ function CarriersCard({ c }: { c: Copy }) {
 /** One shipment, stage by stage, and what it changes next season. */
 function LearnCard({ c }: { c: Copy }) {
   const r = c.learn.card;
+  const [list, seen] = useSeen<HTMLOListElement>();
+  const [changes, changesSeen] = useSeen<HTMLDivElement>();
+  const last = r.stages.length - 1;
+  const STEP = 0.32;
+  const at = (i: number) => 0.4 + STEP * i;
   return (
     <div className="grid gap-3">
       <div className="rounded-[1.5rem] bg-white p-6 shadow-[0_30px_60px_-30px_rgb(7_7_7/0.25)] sm:p-7">
@@ -908,14 +1183,10 @@ function LearnCard({ c }: { c: Copy }) {
             <Arrowed text={r.sub} className="h-[0.85em] w-[0.85em]" />
           </span>
         </div>
-        <Stagger
-          as="ol"
-          className="relative mt-5 before:absolute before:bottom-6 before:left-[0.6875rem] before:top-6 before:w-px before:bg-gray-20"
-          stagger={0.12}
-          delay={0.2}
-        >
-          {r.stages.map((st) => (
-            <StaggerItem as="li" key={st.label} y={8} className="relative flex items-center justify-between gap-4 py-2.5">
+        <ol ref={list} className="relative mt-5">
+          <TimelineLine seen={seen} delay={at(0)} duration={STEP * last} />
+          {r.stages.map((st, i) => (
+            <Rise key={st.label} seen={seen} delay={at(i) - 0.3} className="relative flex items-center justify-between gap-4 py-2.5">
               <span className="flex items-center gap-4">
                 <span
                   aria-hidden
@@ -924,23 +1195,25 @@ function LearnCard({ c }: { c: Copy }) {
                     st.flag ? "border-ink" : "border-gray-30",
                   )}
                 >
-                  <span className={cn("h-2 w-2 rounded-full", st.flag ? "bg-ink" : "bg-gray-30")} />
+                  <StopDot seen={seen} delay={at(i)} className={st.flag ? "bg-ink" : "bg-gray-30"} />
                 </span>
                 <span className="text-[0.9375rem] text-ink">{st.label}</span>
               </span>
-              <StatusChip flag={st.flag}>{st.status}</StatusChip>
-            </StaggerItem>
+              <StatusChip flag={st.flag} seen={seen} delay={at(i) + 0.15}>
+                {st.status}
+              </StatusChip>
+            </Rise>
           ))}
-        </Stagger>
+        </ol>
         <p className="mt-4 text-[0.9375rem] text-gray-60">{r.foot}</p>
       </div>
       {/* What the journey changes, kept so the next season can be held up against it. */}
       <Reveal y={12} delay={0.3} className="rounded-[1.5rem] bg-ink p-6 text-white sm:px-7">
         <span className="text-[0.9375rem] text-white/60">{r.changeTitle}</span>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {r.changes.map((a) => (
+        <div ref={changes} className="mt-3 flex flex-wrap gap-2">
+          {r.changes.map((a, i) => (
             <span key={a} className="inline-flex items-center gap-2 rounded-full border border-white/15 py-1.5 pl-2 pr-3 text-[0.9375rem]">
-              <Mark kind="yes" onDark className="h-5 w-5" />
+              <Tick seen={changesSeen} delay={0.8 + 0.2 * i} onDark className="h-5 w-5" />
               {a}
             </span>
           ))}
@@ -972,19 +1245,13 @@ function Outcome({ id, index, lang, c }: { id: SectionId; index: number; lang: L
   const link = lever
     ? { href: "/calculator", label: c.calcLink }
     : { href: lang === "es" ? "/es/how-it-works#hiw-report" : "/how-it-works#hiw-report", label: c.learn.link };
-  const Icon = ICONS[id];
   const Visual = VISUALS[id];
   const flip = index % 2 === 1;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="border-t border-gray-20">
       <div className="container-x grid items-center gap-10 py-20 md:py-28 lg:grid-cols-12 lg:gap-8">
         <div className={cn("lg:col-span-5", flip && "lg:order-2 lg:col-start-8")}>
-          <Reveal y={12}>
-            <span className="icon-btn h-12 w-12 bg-ink text-signal" aria-hidden>
-              <Icon className="h-5 w-5" strokeWidth={1.75} />
-            </span>
-          </Reveal>
-          <SplitReveal as="h2" id={`${id}-title`} text={lever ? lever.title("ocean") : c.learn.title} className="type-h2 mt-7" />
+          <SplitReveal as="h2" id={`${id}-title`} text={lever ? lever.title("ocean") : c.learn.title} className="type-h2" />
           <Reveal delay={0.1}>
             <p className="text-xl-body mt-6 text-ink">{own?.what ?? lever?.what("ocean")}</p>
             {/* One paragraph, or a few that each open on what they do, in ink. */}
