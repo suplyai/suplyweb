@@ -10,8 +10,10 @@ import { computeSavings, defaultInputs } from "@/savings/model";
 import { cn } from "@/lib/utils";
 import "@/components/tools/tools.css";
 
-/** Typical hardware prices per shipment. Suply's own device costs about the same as a real-time tracker. */
-const PRICE = { usb: 10, tracker: 40, suply: 40 } as const;
+/** Typical market prices per shipment for a USB logger and a real-time tracker.
+ *  Suply's own price never appears on the site: its row says only that it
+ *  costs less than a real-time tracker, with no figure and no spend bar. */
+const PRICE = { usb: 10, tracker: 40 } as const;
 const STOPS = [50, 100, 250, 500, 1000, 2500, 5000, 10000, 20000, 30000];
 const DEFAULT_STOP = 2;
 /** The share of Suply's estimate a real-time tracker is given: something, but negligible. */
@@ -22,47 +24,45 @@ const CARGO: CommodityId[] = ["berries", "avocados", "cherries", "shrimp", "fish
 
 const COPY = {
   en: {
-    title: "The same spend on hardware.\nA very different return.",
+    title: "You already pay for devices.\nOurs pays you back.",
     intro:
-      "For years, loggers have gone into shipments as a cost: an expensive consumable, bought, packed and thrown away, with little thought for what it gives back. Suply costs about the same in hardware, but it goes to work in your shipments, looking for margin to recover. That's what comes back to you.",
+      "For years, devices have gone into shipments as a cost, like printer ink: bought, packed and thrown away, with at best a graph at the end. Device companies make their money on the hardware. We don't. Our device costs less than a real-time tracker, and it goes to work in your shipments: what happened, where, why, who's to blame and who owes you money.",
     cargo: "Cargo",
     volume: "Shipments a year",
     spend: "Spent on hardware",
-    back: "Back to you",
+    back: "Found for you",
     perYear: "a year",
     rows: {
       usb: { name: "USB data logger", price: "About US$10 a shipment", note: "A graph after arrival, if anyone downloads it. It can show what went wrong, once it's too late to act." },
       tracker: { name: "Real-time tracker", price: "About US$40 a shipment", note: "Spots problems sooner, but gives little back." },
       suply: {
         name: "Suply",
-        price: "About the same as a real-time tracker",
+        price: "Less than a real-time tracker",
         note: "Found in claims, buyer deductions, team time, port charges, freight bills and carrier rates.",
       },
     },
-    times: (x: string) => `${x}× what you spend`,
-    basis: "Back to you uses the same conservative estimates as our savings calculator, for sea freight. A real-time tracker gets a small share, for spotting problems sooner, and a USB logger half of that, as it shows them only after arrival.",
+    basis: "Found for you uses the same conservative estimates as our savings calculator, for sea freight. A real-time tracker gets a small share, for spotting problems sooner, and a USB logger half of that, as it shows them only after arrival.",
     calc: "Use your own numbers",
   },
   es: {
-    title: "El mismo gasto en hardware.\nUn retorno muy distinto.",
+    title: "Usted ya paga por dispositivos.\nEl nuestro le devuelve dinero.",
     intro:
-      "Durante años, los registradores han viajado en los envíos como un costo: un consumible caro que se compra, se empaca y se tira, sin pensar mucho en lo que devuelve. Suply cuesta más o menos lo mismo en hardware, pero se pone a trabajar en sus envíos, buscando margen que recuperar. Eso es lo que vuelve a usted.",
+      "Durante años, los dispositivos han viajado en los envíos como un costo, igual que la tinta de impresora: se compran, se empacan y se tiran, y con suerte dejan un gráfico al final. Las empresas de dispositivos ganan dinero con el hardware. Nosotros no. Nuestro dispositivo cuesta menos que un rastreador en tiempo real y se pone a trabajar en sus envíos: qué pasó, dónde, por qué, quién es responsable y quién le debe dinero.",
     cargo: "Carga",
     volume: "Envíos al año",
     spend: "Gasto en hardware",
-    back: "Lo que vuelve a usted",
+    back: "Encontrado para usted",
     perYear: "al año",
     rows: {
       usb: { name: "Registrador USB", price: "Unos US$10 por envío", note: "Un gráfico después de la llegada, si alguien lo descarga. Puede mostrar qué salió mal, cuando ya es tarde para actuar." },
       tracker: { name: "Rastreador en tiempo real", price: "Unos US$40 por envío", note: "Detecta los problemas antes, pero le devuelve muy poco." },
       suply: {
         name: "Suply",
-        price: "Más o menos lo mismo que un rastreador en tiempo real",
+        price: "Menos que un rastreador en tiempo real",
         note: "En reclamos, descuentos de compradores, tiempo del equipo, cargos portuarios, facturas de flete y tarifas de transporte.",
       },
     },
-    times: (x: string) => `${x}× lo que gasta`,
-    basis: "Lo que vuelve a usted usa las mismas estimaciones conservadoras que nuestra calculadora de ahorro, para carga marítima. Un rastreador en tiempo real recibe una pequeña parte, por detectar los problemas antes, y un registrador USB la mitad de eso, porque solo los muestra después de la llegada.",
+    basis: "Lo encontrado para usted usa las mismas estimaciones conservadoras que nuestra calculadora de ahorro, para carga marítima. Un rastreador en tiempo real recibe una pequeña parte, por detectar los problemas antes, y un registrador USB la mitad de eso, porque solo los muestra después de la llegada.",
     calc: "Use sus propias cifras",
   },
 } as const;
@@ -72,11 +72,6 @@ function groupDigits(n: number, lang: Lang) {
   return lang === "es" ? s.replace(/,/g, ".") : s;
 }
 const usd = (n: number, lang: Lang) => `US$${groupDigits(n, lang)}`;
-/** A multiple to one decimal, or whole from ten up: 4.1, 12. */
-function times(x: number, lang: Lang) {
-  const s = x >= 10 ? String(Math.round(x)) : x.toFixed(1);
-  return lang === "es" ? s.replace(".", ",") : s;
-}
 
 function Bar({ share, tone, label }: { share: number; tone: "spend" | "back" | "none"; label: string }) {
   const reduced = useReducedMotion();
@@ -96,9 +91,9 @@ function Bar({ share, tone, label }: { share: number; tone: "spend" | "back" | "
 }
 
 /**
- * Hardware spend against what comes back, for a logger, a tracker and Suply,
- * at the visitor's volume. Suply's return is the savings calculator's own
- * conservative estimate, never a customer figure.
+ * Hardware spend against what each finds for you, for a logger, a tracker and
+ * Suply, at the visitor's volume. Suply's figure is the savings calculator's own
+ * conservative estimate, never a customer figure. Suply's spend is never shown.
  */
 export function SpendVsReturn({ lang }: { lang: Lang }) {
   const c = COPY[lang];
@@ -109,14 +104,14 @@ export function SpendVsReturn({ lang }: { lang: Lang }) {
   // A tracker raises the alarm sooner, so it gets a small share of what Suply finds: well below what it costs.
   const trackerBack = Math.round((back * TRACKER_SHARE) / 10) * 10;
   const loggerBack = Math.round((back * LOGGER_SHARE) / 10) * 10;
-  const spend = { usb: PRICE.usb * shipments, tracker: PRICE.tracker * shipments, suply: PRICE.suply * shipments };
+  const spend = { usb: PRICE.usb * shipments, tracker: PRICE.tracker * shipments };
   const scale = Math.max(back, spend.tracker) * 1.04;
   const fill = (stop / (STOPS.length - 1)) * 100;
 
   const rows = [
     { id: "usb", spend: spend.usb, back: loggerBack },
     { id: "tracker", spend: spend.tracker, back: trackerBack },
-    { id: "suply", spend: spend.suply, back },
+    { id: "suply", spend: null, back },
   ] as const;
 
   return (
@@ -173,28 +168,27 @@ export function SpendVsReturn({ lang }: { lang: Lang }) {
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                     <p className="type-h5">{row.name}</p>
-                    <p className="text-sm text-gray-60">{row.price}</p>
+                    {r.spend !== null && <p className="text-sm text-gray-60">{row.price}</p>}
                   </div>
                   <div className="mt-5 grid gap-x-6 gap-y-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
                     <div className="flex flex-col">
                       <p className="text-sm text-gray-60">{c.spend}</p>
-                      <p className="mt-1 text-[1.25rem] leading-tight tracking-[-0.01em] tabular-nums text-ink">
-                        <TweenFigure value={r.spend} format={(n) => usd(n, lang)} />
-                        <span className="ml-1.5 text-sm text-gray-50">{c.perYear}</span>
-                      </p>
-                      <div className="mt-auto pt-3">
-                        <Bar share={r.spend / scale} tone="spend" label={usd(r.spend, lang)} />
-                      </div>
+                      {r.spend === null ? (
+                        <p className="mt-1 text-[1.25rem] leading-tight tracking-[-0.01em] text-ink">{row.price}</p>
+                      ) : (
+                        <>
+                          <p className="mt-1 text-[1.25rem] leading-tight tracking-[-0.01em] tabular-nums text-ink">
+                            <TweenFigure value={r.spend} format={(n) => usd(n, lang)} />
+                            <span className="ml-1.5 text-sm text-gray-50">{c.perYear}</span>
+                          </p>
+                          <div className="mt-auto pt-3">
+                            <Bar share={r.spend / scale} tone="spend" label={usd(r.spend, lang)} />
+                          </div>
+                        </>
+                      )}
                     </div>
                     <div className="flex flex-col">
-                      <p className="flex flex-wrap items-center justify-between gap-2 text-sm text-gray-60">
-                        {c.back}
-                        {isSuply && r.spend > 0 && (
-                          <span className="rounded-full bg-sage-20 px-2.5 py-0.5 text-[0.8125rem] tabular-nums text-ink">
-                            {c.times(times(r.back / r.spend, lang))}
-                          </span>
-                        )}
-                      </p>
+                      <p className="text-sm text-gray-60">{c.back}</p>
                       {isSuply ? (
                         <p className="mt-1 text-[1.75rem] leading-tight tracking-[-0.025em] tabular-nums text-ink sm:text-[2rem]">
                           <TweenFigure value={r.back} format={(n) => usd(n, lang)} />
