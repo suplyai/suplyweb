@@ -216,7 +216,7 @@ export async function researchNext(log: Log, only?: string[]): Promise<WorkResul
           : `${lastError ?? "We couldn't find enough about this company."}${cause ? ` (${cause})` : ""}`,
       });
     } else {
-      const saved = await saveProfile(row.domain, profile);
+      const saved = await saveProfile(row.domain, profile, { fresh: true });
       if (!saved) {
         await finish(row.id, { status: "failed", error: "The research couldn't be stored. Try again." });
       } else {

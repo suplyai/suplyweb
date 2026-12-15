@@ -20,6 +20,8 @@ import { openAiConfigured } from "../lib/openai";
 import { recordOpen } from "../lib/outbound";
 import { isPartnerRef, partnersFor, recordPartnerOpen } from "../lib/partner-links";
 import { requestLocation } from "../lib/visitor-country";
+import { correctionsFrom, correctionsHtml, keepCorrections, lastChoices } from "../lib/lookup-corrections";
+import { mainCommodity } from "../lib/company-research/mode";
 
 /**
  * POST /api/personalise  { url: string }
@@ -221,7 +223,7 @@ router.post("/personalise", async (req: Request, res: Response): Promise<void> =
     outcome = profile ? "researched" : lastError ? "failed" : "no_result";
     if (profile && profile.phase === "enriched") {
       cacheSet(domain, profile);
-      void saveProfile(domain, profile);
+      void saveProfile(domain, profile, { fresh: true });
     }
     req.log.info(
       { domain, ms: Date.now() - started, ok: Boolean(profile), confidence: profile?.confidence, note: profile?.researchNote },
@@ -383,6 +385,15 @@ router.post("/personalise/remember", (req: Request, res: Response): void => {
   res.setHeader("Set-Cookie", `${COOKIE}=${value}; Max-Age=${COOKIE_MAX_AGE_S}; ${attrs}`);
   res.status(204).end();
 
+  // A visitor who changes the goods or the mode the lookup chose: perhaps the lookup got it wrong.
+  if (domain && (overrides.commodity || overrides.mode) && !teamSignedIn(req)) {
+    const who = clientKey(req);
+    const company = domain;
+    void findProfile(company)
+      .then((profile) => keepCorrections(who, company, correctionsFrom(profile, overrides)))
+      .catch(() => undefined);
+  }
+
   if (body.visit === true && domain) {
     // A team member checking a link: not the prospect.
     if ((via === "out" || via === "partner") && teamSignedIn(req)) return;
@@ -398,11 +409,13 @@ router.post("/personalise/remember", (req: Request, res: Response): void => {
       const choices = [overrides.commodity, overrides.mode, overrides.shipments ? `${overrides.shipments.toLocaleString("en-GB")} a year` : null]
         .filter((v): v is string | number => Boolean(v))
         .map((v) => String(v).replace(/_/g, " "));
+      const known = stats?.profile ?? cacheGet(domain);
       await notifyReturn(
         {
           domain,
           at,
-          profile: stats?.profile ?? cacheGet(domain),
+          profile: known,
+          corrections: correctionsHtml(domain, correctionsFrom(known, overrides)),
           firstSeenAt: stats?.firstSeenAt ?? null,
           lookups: stats?.lookups ?? null,
           returnVisits: stats?.returnVisits ?? null,
@@ -638,7 +651,15 @@ router.post("/personalise/lead", async (req: Request, res: Response): Promise<vo
     });
     if (lead.activity) await saveActivity(lead.domain, lead.activity.session, lead.activity, lead.activity.seconds);
     const partners = await partnersFor(lead.domain).catch(() => []);
-    const notice = buildLeadNotice(lead, profile, fit, history, profileRows(profile), location, partners);
+    // The goods they ended on, and a mode only if they chose one themselves (a new product brings its own usual mode).
+    const explicit = lead.activity ? lastChoices(lead.activity.events) : {};
+    const changed = correctionsFrom(profile, {
+      commodity: lead.commodity,
+      mode: explicit.mode ?? (lead.commodity === mainCommodity(profile) ? lead.mode : undefined),
+    });
+    if (!teamSignedIn(req)) keepCorrections(clientKey(req), lead.domain, changed);
+    const ownLane = lead.activity?.events.some((e) => e.e === "lane" && e.v === "own") ? "own" : null;
+    const notice = buildLeadNotice(lead, profile, fit, history, profileRows(profile), location, partners, correctionsHtml(lead.domain, changed, ownLane));
     await notifyBarry(notice.subject, notice.html, lead.domain, req.log);
     req.log.info({ domain: lead.domain, kind: lead.kind, fit: fit.score }, "Website lead received");
   })().catch((err) => req.log.error({ err }, "Lead follow-up failed"));
@@ -694,6 +715,8 @@ router.post("/personalise/activity", async (req: Request, res: Response): Promis
   const profile = await findProfile(domain);
   if (!profile) return;
   await saveActivity(domain, activity.session, activity, activity.seconds);
+  const changed = correctionsFrom(profile, lastChoices(activity.events));
+  if (!teamSignedIn(req)) keepCorrections(clientKey(req), domain, changed);
 
   const key = `${domain}|${activity.session}`;
   if ((leadSessions.get(key) ?? 0) > Date.now()) return;
@@ -710,7 +733,18 @@ router.post("/personalise/activity", async (req: Request, res: Response): Promis
   const fit = fitScore(profile);
   const history = await companyHistory(domain);
   const location = await requestLocation(req).catch(() => null);
-  const notice = buildVisitNotice(domain, profile, fit, activity, activityHeadline(activity), history, Boolean(prev), location);
+  const ownLane = activity.events.some((e) => e.e === "lane" && e.v === "own") ? "own" : null;
+  const notice = buildVisitNotice(
+    domain,
+    profile,
+    fit,
+    activity,
+    activityHeadline(activity),
+    history,
+    Boolean(prev),
+    location,
+    correctionsHtml(domain, changed, ownLane),
+  );
   await notifyBarry(notice.subject, notice.html, domain, req.log);
 });
 

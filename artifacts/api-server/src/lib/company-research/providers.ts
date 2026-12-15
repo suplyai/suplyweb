@@ -54,8 +54,8 @@ export interface TradeSearch {
 export interface TradePass {
   /** What this pass looks for, added to the shared research brief. */
   focus: string;
-  /** The Tavily searches for this pass, from the company's name and domain. */
-  searches: (name: string, domain: string) => TradeSearch[];
+  /** The Tavily searches for this pass, from the company's name, domain and the country it is based in, if known. */
+  searches: (name: string, domain: string, country: string | null) => TradeSearch[];
   /** The same pass on OpenAI's own web search, for the fallback. */
   openai: { model: string; reasoningEffort?: "none" | "low"; searchContextSize: "low" | "medium" };
 }
@@ -73,7 +73,7 @@ function attr(s: string): string {
  */
 export async function researchTrade<T>(
   pass: TradePass,
-  ctx: { name: string; domain: string; brief: string; instructions: string; schema: JsonSchema; signal: AbortSignal },
+  ctx: TradeContext,
 ): Promise<{ data: T | null; sources: Map<string, string | undefined> }> {
   const failed: string[] = [];
   if (claudeConfigured() && tavilyConfigured()) {
@@ -103,26 +103,86 @@ export async function researchTrade<T>(
   throw new ProviderError(failed.join(" · "));
 }
 
-async function searchThenRead<T>(
-  pass: TradePass,
-  ctx: { name: string; domain: string; brief: string; instructions: string; schema: JsonSchema; signal: AbortSignal },
-): Promise<{ data: T | null; sources: Map<string, string | undefined> }> {
-  const searches = pass.searches(ctx.name, ctx.domain);
+export interface TradeContext {
+  name: string;
+  domain: string;
+  country: string | null;
+  brief: string;
+  instructions: string;
+  schema: JsonSchema;
+  signal: AbortSignal;
+}
+
+function plainWords(text: string): string {
+  return text
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/** Words in a company name that many other companies share. */
+const COMMON_WORD =
+  /^(the|and|los|las|del|de|la|el|y|group|grupo|fresh|fruit|fruits|frutas?|foods?|produce|international|internacional|export|exports|exporter|exportadora|exportaciones|import|imports|trading|company|compania|farms?|agricola|agricultural|agro|holdings?|global|world|worldwide|sa|sac|saa|ltd|ltda|limited|inc|llc|corp|gmbh|bv|nv|spa|srl|sl|plc|co|com|www)$/;
+
+/**
+ * The ways a search result can name this company: its name and its domain's
+ * name, run together ("freshdelmonte"), and the first word of its name that
+ * other companies don't share.
+ */
+export function companyKeys(name: string, domain: string): { joined: string[]; words: string[] } {
+  const nameWords = plainWords(name).split(" ").filter((w) => w && !COMMON_WORD.test(w));
+  const stem = domain.replace(/^www\./, "").split(".")[0];
+  const stemParts = plainWords(stem.replace(/[-_]+/g, " ")).split(" ").filter((w) => w && !COMMON_WORD.test(w));
+  const joined = [nameWords.join(""), stemParts.join(""), ...stemParts].filter((k) => k.length >= 6);
+  const words = [nameWords.find((w) => w.length >= 4), ...stemParts.filter((w) => w.length >= 4 && w.length < 6)].filter(
+    (w): w is string => Boolean(w),
+  );
+  return { joined: [...new Set(joined)], words: [...new Set(words)] };
+}
+
+/**
+ * Whether a search result is about this company: it names it, or it is on the
+ * company's own site. Results about other companies are never shown to Claude,
+ * so no fact can come from them.
+ */
+export function namesCompany(hit: { url: string; title: string; content: string }, keys: ReturnType<typeof companyKeys>, domain: string): boolean {
+  if (!keys.joined.length && !keys.words.length) return true;
+  try {
+    const host = new URL(hit.url).hostname.replace(/^www\./, "");
+    if (host === domain || host.endsWith(`.${domain}`)) return true;
+  } catch {
+    /* not a URL: judged on its text */
+  }
+  const text = plainWords(`${hit.title} ${hit.content} ${hit.url}`);
+  const run = text.replace(/ /g, "");
+  return keys.joined.some((k) => run.includes(k)) || keys.words.some((w) => ` ${text} `.includes(` ${w} `));
+}
+
+async function searchThenRead<T>(pass: TradePass, ctx: TradeContext): Promise<{ data: T | null; sources: Map<string, string | undefined> }> {
+  const searches = pass.searches(ctx.name, ctx.domain, ctx.country);
   const settled = await Promise.allSettled(
     searches.map((s) => tavilySearch(s.query, { depth: s.depth, maxResults: s.maxResults, timeoutMs: 10_000, signal: ctx.signal })),
   );
   const results: TavilyResult[] = [];
   const sources = new Map<string, string | undefined>();
+  const keys = companyKeys(ctx.name, ctx.domain);
+  let returned = 0;
   for (const r of settled) {
     if (r.status !== "fulfilled") continue;
     for (const hit of r.value) {
       const url = normaliseSourceUrl(hit.url);
       if (!url || sources.has(url)) continue;
+      returned++;
+      // A page that doesn't name the company is about someone else, however close the match.
+      if (!namesCompany({ ...hit, url }, keys, ctx.domain)) continue;
       sources.set(url, hit.title || undefined);
       results.push({ ...hit, url });
     }
   }
   if (!results.length) {
+    if (returned) return { data: null, sources };
     const failure = settled.find((r): r is PromiseRejectedResult => r.status === "rejected");
     if (failure) throw failure.reason;
     return { data: null, sources };

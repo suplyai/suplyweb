@@ -51,15 +51,92 @@ export async function loadProfile(domain: string): Promise<CompanyProfile | null
   return asProfile(rows?.[0]?.profile);
 }
 
-/** A fresh research result: stored, or replacing the older one. False if it couldn't be stored. */
-export async function saveProfile(domain: string, profile: CompanyProfile): Promise<boolean> {
+/**
+ * A research result: stored, or replacing the older one. False if it couldn't be stored.
+ * `fresh`: the company was researched again from scratch, so visitors' corrections of the old result are cleared.
+ */
+export async function saveProfile(domain: string, profile: CompanyProfile, opts: { fresh?: boolean } = {}): Promise<boolean> {
   const rows = await run(
     `INSERT INTO company_lookups (domain, profile) VALUES ($1, $2::jsonb)
      ON CONFLICT (domain) DO UPDATE SET profile = EXCLUDED.profile, researched_at = now(), last_seen_at = now(),
-       lookups = company_lookups.lookups + 1`,
-    [domain, JSON.stringify(profile)],
+       lookups = company_lookups.lookups + 1,
+       corrections = CASE WHEN $3::boolean THEN NULL ELSE company_lookups.corrections END`,
+    [domain, JSON.stringify(profile), Boolean(opts.fresh)],
   );
   return rows !== null;
+}
+
+export type CorrectionField = "goods" | "mode";
+export interface Correction {
+  from: string;
+  to: string;
+  at: string;
+  count: number;
+}
+export type Corrections = Partial<Record<CorrectionField, Correction>>;
+
+/** A visitor changed what the lookup chose for their page. Kept per field: the latest change, and how many there have been. */
+export async function recordCorrection(domain: string, field: CorrectionField, from: string, to: string): Promise<void> {
+  await run(
+    `UPDATE company_lookups SET corrections = coalesce(corrections, '{}'::jsonb) || jsonb_build_object($2::text,
+       jsonb_build_object('from', $3::text, 'to', $4::text, 'at', now(), 'count', coalesce((corrections -> $2::text ->> 'count')::int, 0) + 1))
+     WHERE domain = $1`,
+    [domain, field, from.slice(0, 40), to.slice(0, 40)],
+  );
+}
+
+const asCorrections = (v: unknown): Corrections | null => {
+  if (!v || typeof v !== "object") return null;
+  const out: Corrections = {};
+  for (const k of ["goods", "mode"] as const) {
+    const c = (v as Record<string, unknown>)[k] as Record<string, unknown> | undefined;
+    if (c && typeof c.to === "string") out[k] = { from: String(c.from ?? ""), to: c.to, at: String(c.at ?? ""), count: Number(c.count ?? 1) };
+  }
+  return Object.keys(out).length ? out : null;
+};
+
+export interface StoredLookup {
+  domain: string;
+  profile: CompanyProfile | null;
+  researchedAt: Date | null;
+  firstSeenAt: Date | null;
+  lastSeenAt: Date | null;
+  lookups: number;
+  returnVisits: number;
+  corrections: Corrections | null;
+}
+
+const asLookup = (r: Record<string, unknown>): StoredLookup => ({
+  domain: String(r.domain),
+  profile: asProfile(r.profile),
+  researchedAt: asDate(r.researched_at),
+  firstSeenAt: asDate(r.first_seen_at),
+  lastSeenAt: asDate(r.last_seen_at),
+  lookups: Number(r.lookups ?? 0),
+  returnVisits: Number(r.return_visits ?? 0),
+  corrections: asCorrections(r.corrections),
+});
+
+const LOOKUP_COLUMNS = "domain, profile, researched_at, first_seen_at, last_seen_at, lookups, return_visits, corrections";
+
+/** Companies looked up, latest first; with `corrected`, only those visitors corrected. Null without a database. */
+export async function listLookups(opts: { limit?: number; corrected?: boolean; search?: string } = {}): Promise<StoredLookup[] | null> {
+  const limit = Math.max(1, Math.min(200, opts.limit ?? 100));
+  const search = opts.search?.trim().toLowerCase().slice(0, 100) ?? "";
+  const rows = await run(
+    `SELECT ${LOOKUP_COLUMNS} FROM company_lookups
+     WHERE ($1::boolean IS NOT TRUE OR corrections IS NOT NULL)
+       AND ($2::text = '' OR domain ILIKE '%' || $2 || '%' OR profile -> 'name' ->> 'value' ILIKE '%' || $2 || '%')
+     ORDER BY last_seen_at DESC LIMIT $3`,
+    [Boolean(opts.corrected), search.replace(/[%_\\]/g, ""), limit],
+  );
+  return rows ? rows.map(asLookup) : null;
+}
+
+/** One company's stored lookup, whatever its age. */
+export async function getLookup(domain: string): Promise<StoredLookup | null> {
+  const rows = await run(`SELECT ${LOOKUP_COLUMNS} FROM company_lookups WHERE domain = $1`, [domain]);
+  return rows?.[0] ? asLookup(rows[0]) : null;
 }
 
 /** The website was entered again and served from memory or storage. */

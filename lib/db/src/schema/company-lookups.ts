@@ -13,6 +13,12 @@ export const companyLookupsTable = pgTable("company_lookups", {
   lastSeenAt: timestamp("last_seen_at", { withTimezone: true }).notNull().defaultNow(),
   lookups: integer("lookups").notNull().default(1),
   returnVisits: integer("return_visits").notNull().default(0),
+  /**
+   * What visitors changed on the page the lookup tailored, per field ("goods",
+   * "mode"): { from, to, at, count }. A sign the lookup may have got it wrong.
+   * Cleared when the company is researched again.
+   */
+  corrections: jsonb("corrections"),
 });
 
 export type CompanyLookup = typeof companyLookupsTable.$inferSelect;

@@ -144,6 +144,12 @@ export interface CompanyProfile {
   confidence: "high" | "medium" | "low";
   /** Set when trade research could not run or found nothing usable. */
   researchNote: "trade_research_unavailable" | "no_trade_records" | null;
+  /**
+   * How the company's own site was read: fetched by us, read through Tavily
+   * (the site turned us away or builds its text in the browser), or not at all.
+   * Missing on profiles stored before Tavily could read sites.
+   */
+  siteRead?: "fetched" | "extracted" | "unreachable";
 }
 
 // ─── JSON schemas for strict structured output ──────────────────────────────

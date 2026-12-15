@@ -12,6 +12,7 @@ import partnerApplicationsRouter from "./partner-applications";
 import personaliseRouter from "./personalise";
 import outboundRouter from "./outbound";
 import partnerLinksRouter from "./partner-links";
+import lookupsRouter from "./lookups";
 
 const router: IRouter = Router();
 
@@ -28,5 +29,6 @@ router.use(partnerApplicationsRouter);
 router.use(personaliseRouter);
 router.use(outboundRouter);
 router.use(partnerLinksRouter);
+router.use(lookupsRouter);
 
 export default router;
