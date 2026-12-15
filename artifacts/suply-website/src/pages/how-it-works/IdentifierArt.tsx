@@ -1,12 +1,12 @@
 /*
  * Drawn illustrations for the three identifiers on How it works: where the
  * container number sits on a reefer's doors (or the number on an air waybill),
- * the Suply ID on the back of the device, and the commodity with the basic
+ * the Suply ID on the back of the device (drawn in components/site/DeviceArt), and the commodity with the basic
  * conditions it needs. Each pairs the object with a card that reads out what
  * Suply takes from it; the commodity is shown as a photo behind its card (see
  * COMMODITY_PHOTO). Decorative: the step list beside it carries the words.
  */
-import { motion, useReducedMotion } from "framer-motion";
+import { Brackets, DEVICE_ID, EchoBack } from "@/components/site/DeviceArt";
 import { cn } from "@/lib/utils";
 
 type Lang = "en" | "es";
@@ -17,7 +17,6 @@ const INK = "#070707";
 const CONTAINER = { owner: "RFCU", serial: "204183", check: "2", type: "45R1" };
 /** An air waybill: airline prefix, serial and its mod-7 check digit. */
 const AWB = { prefix: "729", serial: "2041 837", check: "0" };
-const DEVICE_ID = "7K4Q-2041";
 
 /** Full-frame photos of each commodity, shown behind its card on the third step. */
 export const COMMODITY_PHOTO: Record<Commodity, string> = {
@@ -56,31 +55,6 @@ export interface CommoditySpec {
   rh: string;
   spike: string;
   risk: string;
-}
-
-/** Signal corner brackets that draw in around a box, as if the number were being read. */
-function Brackets({ x, y, w, h, delay = 0.35 }: { x: number; y: number; w: number; h: number; delay?: number }) {
-  const reduced = useReducedMotion();
-  const k = Math.min(7, w / 4, h / 2.5);
-  const d = [
-    `M${x} ${y + k}V${y}H${x + k}`,
-    `M${x + w - k} ${y}H${x + w}V${y + k}`,
-    `M${x + w} ${y + h - k}V${y + h}H${x + w - k}`,
-    `M${x + k} ${y + h}H${x}V${y + h - k}`,
-  ].join("");
-  return (
-    <motion.path
-      d={d}
-      fill="none"
-      stroke="var(--color-signal)"
-      strokeWidth={2.2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      initial={reduced ? false : { pathLength: 0, opacity: 0 }}
-      animate={{ pathLength: 1, opacity: 1 }}
-      transition={{ duration: 0.9, delay, ease: [0.22, 1, 0.36, 1] }}
-    />
-  );
 }
 
 /** The rear of a reefer container: flat doors, four locking bars, and the number on the right-hand door. */
@@ -197,71 +171,6 @@ function AirWaybill() {
   );
 }
 
-/** A deterministic 21 × 21 pattern that reads as a QR code. */
-function qrCells() {
-  const cells: [number, number][] = [];
-  const finder = (r: number, c: number) => {
-    const inBox = (r0: number, c0: number) => r >= r0 && r < r0 + 7 && c >= c0 && c < c0 + 7;
-    return inBox(0, 0) || inBox(0, 14) || inBox(14, 0);
-  };
-  for (let r = 0; r < 21; r++) {
-    for (let c = 0; c < 21; c++) {
-      if (finder(r, c)) continue;
-      if ((r * 7 + c * 13 + ((r * c) % 5)) % 3 === 0) cells.push([r, c]);
-    }
-  }
-  return cells;
-}
-const QR = qrCells();
-
-/** The back of the Suply device: its label, with a QR code and the ID printed beneath. */
-function DeviceBack() {
-  const s = 2.6;
-  const x0 = 72.7;
-  const y0 = 92;
-  const finders = [
-    [0, 0],
-    [0, 14],
-    [14, 0],
-  ];
-  return (
-    <svg viewBox="0 0 200 290" className="h-full w-full" aria-hidden="true">
-      <ellipse cx="100" cy="281" rx="64" ry="6" fill={INK} opacity="0.08" />
-      <rect x="40" y="10" width="120" height="264" rx="56" fill="#fff" stroke={INK} strokeWidth="1.4" />
-      <rect x="47" y="17" width="106" height="250" rx="50" fill="none" stroke="#e1e4e2" strokeWidth="1.2" />
-      {/* The label */}
-      <rect x="58" y="62" width="84" height="164" rx="12" fill="#f3f4f3" stroke="#d3d8d4" strokeWidth="1" />
-      <text x="100" y="80" fontSize="9" fontWeight="800" letterSpacing="0.8" textAnchor="middle" fill={INK}>
-        SUPLY
-      </text>
-      <rect x={x0 - 3} y={y0 - 3} width={21 * s + 6} height={21 * s + 6} rx="3" fill="#fff" />
-      {QR.map(([r, c]) => (
-        <rect key={`${r}-${c}`} x={x0 + c * s} y={y0 + r * s} width={s} height={s} fill={INK} />
-      ))}
-      {finders.map(([r, c]) => (
-        <g key={`${r}-${c}`}>
-          <rect x={x0 + c * s + s / 2} y={y0 + r * s + s / 2} width={6 * s} height={6 * s} fill="none" stroke={INK} strokeWidth={s} />
-          <rect x={x0 + (c + 2) * s} y={y0 + (r + 2) * s} width={3 * s} height={3 * s} fill={INK} />
-        </g>
-      ))}
-      <text x="100" y="174" fontSize="7" fontWeight="600" letterSpacing="0.6" textAnchor="middle" fill={INK} opacity="0.55">
-        SUPLY ID
-      </text>
-      <text x="100" y="188" fontSize="11" fontWeight="700" letterSpacing="0.6" textAnchor="middle" fill={INK}>
-        {DEVICE_ID}
-      </text>
-      <Brackets x={66} y={164} w={68} h={30} />
-      {[206, 212].map((y, i) => (
-        <rect key={y} x={i ? 82 : 74} y={y} width={i ? 36 : 52} height="2.4" rx="1.2" fill={INK} opacity="0.25" />
-      ))}
-      {/* The sensor vent along the bottom */}
-      {[0, 1, 2].map((i) => (
-        <rect key={i} x={88 + i * 9} y="244" width="5" height="10" rx="2.5" fill="#d3d8d4" />
-      ))}
-    </svg>
-  );
-}
-
 /** The card beside each object: what Suply reads from it. */
 function ReadOut({ label, value, sub, children }: { label: string; value?: React.ReactNode; sub?: React.ReactNode; children?: React.ReactNode }) {
   return (
@@ -304,7 +213,7 @@ export function IdentifierArt({
   const c = COPY[lang];
   const number = air ? `${AWB.prefix}-${AWB.serial}${AWB.check}` : `${CONTAINER.owner} ${CONTAINER.serial} ${CONTAINER.check}`;
   const object =
-    step === 0 ? (air ? <AirWaybill /> : <ContainerDoor />) : <DeviceBack />;
+    step === 0 ? (air ? <AirWaybill /> : <ContainerDoor />) : <EchoBack idBrackets />;
 
   let card: React.ReactNode;
   if (step === 0) {

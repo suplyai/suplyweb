@@ -159,6 +159,22 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
     },
   ),
   ...pair(
+    "/devices",
+    "/es/devices",
+    {
+      name: "Devices",
+      title: "Pulse and Echo: Suply's shipment monitoring devices | Suply",
+      description:
+        "Pulse connects over 4G with 2G fallback, even inside a container, for ocean. Echo is picked up by 145 million Bluetooth gateways, for air. Protect your cargo. Recover your margin.",
+    },
+    {
+      name: "Dispositivos",
+      title: "Pulse y Echo: los dispositivos de monitoreo de Suply | Suply",
+      description:
+        "Pulse se conecta por 4G con respaldo 2G, incluso dentro de un contenedor, para marítimo. Echo lo detectan 145 millones de gateways Bluetooth, para aéreo. Proteja su carga. Recupere su margen.",
+    },
+  ),
+  ...pair(
     "/how-it-works",
     "/es/how-it-works",
     {
