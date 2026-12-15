@@ -1,4 +1,5 @@
 import React from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import { Wordmark } from "@/components/site/Logo";
 import { EASE_EXPO } from "@/components/site/motion";
@@ -12,6 +13,10 @@ import { cn } from "@/lib/utils";
  *
  * Arrow keys, Page Up/Down, swipes and the two round buttons move between
  * slides. A thin bar along the top shows how far through the deck you are.
+ *
+ * Download PDF prints the deck: a hidden copy lays every slide out as one
+ * 1280×720 landscape page (see .deck-print in index.css), and the browser's
+ * Save as PDF turns that into the file. Ctrl+P prints the same pages.
  */
 
 export type SlideTone = "light" | "soft" | "dark";
@@ -29,6 +34,65 @@ const TONE: Record<SlideTone, string> = {
   soft: "bg-sage-5 text-ink",
   dark: "bg-ink text-white on-dark",
 };
+
+/** True inside the deck's print copy, where slides render without animation. */
+const DeckStaticContext = React.createContext(false);
+export const useDeckStatic = () => React.useContext(DeckStaticContext);
+
+function DownloadIcon() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden className="h-4 w-4 shrink-0">
+      <path d="M8 2v8M4.5 6.5 8 10l3.5-3.5M2.5 13.5h11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" />
+    </svg>
+  );
+}
+
+/** Every slide as one landscape page, in a copy that only shows when printing.
+ *  It renders into <body> so the print styles can hide everything else. */
+function DeckPrint({ slides }: { slides: SiteSlide[] }) {
+  if (typeof document === "undefined") return null;
+  return createPortal(
+    <DeckStaticContext.Provider value={true}>
+      <div className="deck-print" lang="en" aria-hidden>
+        <style>{"@page { size: 1280px 720px; margin: 0; }"}</style>
+        {slides.map((s) => (
+          <section key={s.id} className={cn("deck-print-page", TONE[s.tone ?? "light"])}>
+            <header className="flex h-20 shrink-0 items-center px-10">
+              <Wordmark className="h-[1.4rem]" title="" />
+            </header>
+            <div className="@container flex flex-1 flex-col">{s.render()}</div>
+          </section>
+        ))}
+      </div>
+    </DeckStaticContext.Provider>,
+    document.body,
+  );
+}
+
+/** Mark the page as printable as a deck, and name the PDF after the deck. */
+function useDeckPrint(title: string) {
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-deck-pdf", "");
+    let saved: string | null = null;
+    const before = () => {
+      if (saved === null) saved = document.title;
+      document.title = title;
+    };
+    const after = () => {
+      if (saved !== null) document.title = saved;
+      saved = null;
+    };
+    window.addEventListener("beforeprint", before);
+    window.addEventListener("afterprint", after);
+    return () => {
+      root.removeAttribute("data-deck-pdf");
+      window.removeEventListener("beforeprint", before);
+      window.removeEventListener("afterprint", after);
+      after();
+    };
+  }, [title]);
+}
 
 function Chevron({ dir }: { dir: "prev" | "next" }) {
   return (
@@ -190,6 +254,21 @@ export default function SiteDeckShell({ slides, title }: { slides: SiteSlide[]; 
   };
 
   useDeckChrome();
+  useDeckPrint(title);
+
+  const [preparing, setPreparing] = React.useState(false);
+  const downloadPdf = React.useCallback(async () => {
+    setPreparing(true);
+    try {
+      // Fonts and the logos in the print copy must be ready before printing.
+      await document.fonts?.ready;
+      const images = Array.from(document.querySelectorAll<HTMLImageElement>(".deck-print img"));
+      await Promise.all(images.map((img) => (img.complete ? null : img.decode().catch(() => null))));
+    } finally {
+      setPreparing(false);
+    }
+    window.print();
+  }, []);
 
   const slide = slides[index];
   const tone = slide.tone ?? "light";
@@ -223,6 +302,20 @@ export default function SiteDeckShell({ slides, title }: { slides: SiteSlide[]; 
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={downloadPdf}
+            disabled={preparing}
+            aria-label="Download the deck as a PDF"
+            data-testid="button-download-pdf"
+            className={cn(
+              "mr-1 flex h-10 w-10 items-center justify-center gap-2 rounded-full border text-sm transition-colors disabled:pointer-events-none disabled:opacity-50 md:mr-2 md:w-auto md:px-4",
+              dark ? "border-white/25 text-white hover:bg-white hover:text-ink" : "border-ink/15 text-ink hover:bg-ink hover:text-white",
+            )}
+          >
+            <DownloadIcon />
+            <span className="hidden md:inline">Download PDF</span>
+          </button>
+          <button
+            type="button"
             onClick={prev}
             disabled={index === 0}
             aria-label="Previous slide"
@@ -250,7 +343,7 @@ export default function SiteDeckShell({ slides, title }: { slides: SiteSlide[]; 
 
       <main
         ref={mainRef}
-        className="relative flex-1 overflow-y-auto overflow-x-hidden"
+        className="@container relative flex-1 overflow-y-auto overflow-x-hidden"
         onTouchStart={onTouchStart}
         onTouchEnd={onTouchEnd}
       >
@@ -269,6 +362,8 @@ export default function SiteDeckShell({ slides, title }: { slides: SiteSlide[]; 
           </motion.div>
         </AnimatePresence>
       </main>
+
+      <DeckPrint slides={slides} />
     </div>
   );
 }

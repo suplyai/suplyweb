@@ -339,6 +339,42 @@
     display: none;
   }
 
+  /* The deck's print copy (SiteDeckShell's Download PDF, or Ctrl+P): every
+     slide as one 1280×720 page, and nothing else on the page. Hidden on screen. */
+  .deck-print {
+    display: none;
+  }
+  @media print {
+    html[data-deck-pdf] body > :not(.deck-print) {
+      display: none !important;
+    }
+    html[data-deck-pdf] .deck-print {
+      display: block;
+    }
+    .deck-print-page {
+      display: flex;
+      flex-direction: column;
+      width: 1280px;
+      height: 720px;
+      overflow: hidden;
+      break-after: page;
+      break-inside: avoid;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .deck-print-page:last-child {
+      break-after: auto;
+    }
+    /* Print media queries see the paper (about 800px), not the 1280px page:
+       set the root and heading sizes a 1280px screen gets. */
+    html[data-deck-pdf] {
+      font-size: 15px;
+    }
+    .deck-print .type-display { font-size: 6.25rem; }
+    .deck-print .type-h1 { font-size: 4rem; }
+    .deck-print .type-h2 { font-size: 3rem; }
+  }
+
   .eyebrow {
     font-size: 0.75rem;
     line-height: 1.2;
