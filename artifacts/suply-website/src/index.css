@@ -332,6 +332,13 @@
     .text-l-body { font-size: 1.0625rem; }
   }
 
+  /* A full-screen deck (SiteDeckShell) hides the site's chat button and page
+     scroll bar: the deck has its own progress bar and contact slide. */
+  html[data-deck] [data-engage-widget],
+  html[data-deck] [data-scroll-progress] {
+    display: none;
+  }
+
   .eyebrow {
     font-size: 0.75rem;
     line-height: 1.2;

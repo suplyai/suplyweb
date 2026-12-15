@@ -13,6 +13,10 @@ import React from "react";
  * Use the admin panel at /admin/presentations — no code changes needed.
  * ────────────────────────────────────────────────────────────────────────────
  */
+/** Decks drawn in the redesigned site's style, with their own shell and gate.
+ *  Every other deck keeps the original site's styles (.suply-legacy). */
+export const SITE_STYLED_DECKS = new Set(["fundraising"]);
+
 export const deckRegistry: Record<string, React.LazyExoticComponent<React.ComponentType>> = {
   "palmar-review": React.lazy(() => import("./decks/PalmarPilotReviewDeck")),
   "fundraising": React.lazy(() => import("./decks/FundraisingDeck")),

@@ -796,7 +796,8 @@ export function EngageWidget() {
   if (!mounted) return null;
 
   return createPortal(
-    <>
+    // data-engage-widget lets a full-screen deck hide it (html[data-deck]).
+    <div data-engage-widget>
       <WidgetPanel lang={lang} isOpen={isOpen} onClose={close} prefill={prefill} isMobile={isMobile} panelRef={panelRef} />
 
       <button
@@ -844,7 +845,7 @@ export function EngageWidget() {
           {isOpen ? u.button.close : u.button.open}
         </span>
       </button>
-    </>,
+    </div>,
     document.body,
   );
 }
