@@ -69,19 +69,19 @@ const LEAKS = [
   "Days of staff time chasing carriers, ports and paperwork",
 ];
 
-/** What Suply does, as three steps in order: the record, what it means, the money. */
+/** What Suply does, as three steps in order: the record, what it means for the goods, the money. */
 const STEPS = [
   {
     verb: "Record",
     body: "We put our own device in every shipment. It records temperature, humidity and location from packing to delivery.",
   },
   {
-    verb: "Match",
-    body: "We match every reading to where the cargo was and who had it, using satellite tracking of all 7,705 container vessels, port events and invoices.",
+    verb: "Understand",
+    body: "We work out what happened to the goods, how it went wrong and on whose watch, combining the readings with vessel and aircraft tracking, carrier and port events, and the biology and physics of the cargo.",
   },
   {
     verb: "Recover",
-    body: "We work out who owes the customer money and prepare the claim, dispute or invoice challenge, ready to send.",
+    body: "We find who owes the customer money and prepare the claim, dispute or invoice challenge, ready to send.",
   },
 ] as const;
 
@@ -92,6 +92,15 @@ const OUTCOMES = [
   ["Recover freight overcharges", "Freight invoices checked against what was agreed and what happened."],
   ["Negotiate better rates", "A meeting pack for each carrier, built from the customer’s own shipments."],
   ["Save staff time", "No more building claim packs or chasing updates by hand."],
+] as const;
+
+/** The example shipment as Suply reads it: the condition of the goods first, then who had them. */
+const DIAGNOSIS = [
+  ["What happened", "Temperature inside the cargo rose from 1°C to 7.8°C and humidity fell to 78%, for under two hours."],
+  ["Where", "At Balboa, the transshipment port, from 02:00, while the container waited for its next vessel."],
+  ["How", "A sudden rise, not the fruit’s own slow warming: the reefer stopped cooling on the quay until the terminal checked it."],
+  ["The fruit", "About a day of shelf life lost. Still sound, so this lot should be sold first."],
+  ["On whose watch", "The terminal’s. That decides who pays."],
 ] as const;
 
 const EXAMPLE = [
@@ -297,6 +306,39 @@ const slides: SiteSlide[] = [
     ),
   },
   {
+    id: "condition",
+    label: "What happened to the goods",
+    render: () => (
+      <Slide>
+        <div className="grid items-center gap-10 @min-[992px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @min-[992px]:gap-16">
+          <div>
+            <In>
+              <Title className="max-w-[16ch]">Suply knows what happened to the goods, and why.</Title>
+              <Lead>Blueberries from Callao to Rotterdam, via Balboa, as Suply reads them. An illustrative example.</Lead>
+            </In>
+            <In delay={0.2} className="mt-8">
+              <p className="text-body text-gray-60">Inside the container at Balboa, overnight</p>
+              <TemperatureTrace surface="#ffffff" className="mt-3 max-w-[30rem]" />
+            </In>
+          </div>
+          <In delay={0.12} className="rounded-2xl bg-gray-5 p-6 @min-[768px]:px-8 @min-[768px]:py-7">
+            <dl>
+              {DIAGNOSIS.map(([question, answer]) => (
+                <div
+                  key={question}
+                  className="border-b border-gray-20 py-3.5 first:pt-0 last:border-0 last:pb-0 @min-[640px]:grid @min-[640px]:grid-cols-[10rem_minmax(0,1fr)] @min-[640px]:gap-6"
+                >
+                  <dt className="type-h5">{question}</dt>
+                  <dd className="text-body mt-1 text-gray-60 @min-[640px]:mt-0">{answer}</dd>
+                </div>
+              ))}
+            </dl>
+          </In>
+        </div>
+      </Slide>
+    ),
+  },
+  {
     id: "outcomes",
     label: "Six outcomes",
     render: () => (
@@ -325,11 +367,7 @@ const slides: SiteSlide[] = [
           <div>
             <In>
               <Title className="max-w-[14ch]">One shipment, US$20,550 to recover.</Title>
-              <Lead>Blueberries from Callao to Rotterdam, via Balboa. An illustrative example.</Lead>
-            </In>
-            <In delay={0.2} className="mt-8">
-              <p className="text-body text-gray-60">Inside the container at Balboa, overnight</p>
-              <TemperatureTrace className="mt-3 max-w-[30rem]" />
+              <Lead>The same blueberry shipment, outcome by outcome.</Lead>
             </In>
           </div>
           <In delay={0.12} className="rounded-2xl bg-white p-6 @min-[768px]:px-8 @min-[768px]:py-7">
