@@ -288,7 +288,7 @@ const slides: SiteSlide[] = [
         </In>
         <div className="mt-10 grid gap-3 md:grid-cols-2">
           {[
-            ["$35", "per device, one in every shipment"],
+            ["$35", "per device, one in every shipment. Suply makes $15 on each."],
             ["10%", "of each outcome Suply delivers: claims settled, deductions avoided, fees and overcharges recovered"],
           ].map(([figure, label], i) => (
             <In key={figure} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 md:p-8">
@@ -325,7 +325,7 @@ const slides: SiteSlide[] = [
         </div>
         <In delay={0.32} className="mt-10 rounded-2xl bg-sage-5 p-6 md:p-8">
           <p className="type-h4 max-w-[48rem]">
-            For Suply: $350k to $1.05m a year in devices, plus 10% of everything it helps recover.
+            For Suply: $350k to $1.05m a year in devices, $150k to $450k of it margin, plus 10% of everything it helps recover.
           </p>
         </In>
       </Slide>
