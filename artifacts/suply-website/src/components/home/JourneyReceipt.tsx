@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { inputsFor, type Assumptions } from "@/savings/model";
 import { capitalise, commodityLabel, commodityNoun } from "@/personalisation/labels";
 import type { PersonalView } from "@/personalisation/resolve";
+import { PaperShadow } from "@/components/site/PaperShadow";
 
 type Lang = "en" | "es";
 type Mode = "ocean" | "air";
@@ -259,7 +260,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
     return (
       <div className="container-x mt-8 flex justify-center">
         <div className="w-full max-w-[28rem] sm:max-w-[32rem] lg:max-w-[38rem] 2xl:max-w-[40rem]">
-          <Shadowed>{paper}</Shadowed>
+          <PaperShadow>{paper}</PaperShadow>
         </div>
       </div>
     );
@@ -279,29 +280,11 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
           {/* Hides the paper above the slot, and only there: its shadow is free to fade out at the sides and below. */}
           <div className="relative pb-14 [clip-path:polygon(-400px_0,calc(100%+400px)_0,calc(100%+400px)_calc(100%+400px),-400px_calc(100%+400px))]">
             <motion.div style={{ y }}>
-              <Shadowed>{paper}</Shadowed>
+              <PaperShadow>{paper}</PaperShadow>
             </motion.div>
           </div>
         </motion.div>
       </div>
-    </div>
-  );
-}
-
-/**
- * The paper's shadow, drawn as box-shadows on a layer behind it: a drop-shadow
- * filter on the moving paper gets cut off square in Safari. The shadow sits
- * mostly underneath and thins out towards the sides. The layer stops at the
- * valleys of the torn edge, so the teeth lie over the shadow.
- */
-function Shadowed({ children }: { children: ReactNode }) {
-  return (
-    <div className="relative">
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 bottom-[7px] shadow-[0_1px_2px_rgb(7_7_7/0.06),0_12px_24px_-10px_rgb(7_7_7/0.14),0_40px_80px_-24px_rgb(7_7_7/0.24)]"
-      />
-      <div className="relative">{children}</div>
     </div>
   );
 }

@@ -6,8 +6,8 @@
  * product does for that outcome (Claims, Audit and carrier Review), with no
  * invented figures; staff time keeps the calculator's own explanation.
  */
-import { useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type TargetAndTransition, type Transition } from "framer-motion";
 import {
   ArrowRight,
   ArrowRightLeft,
@@ -36,6 +36,7 @@ import type { LeverId } from "../savings/model";
 import { Layout, PageHero } from "@/components/site/Layout";
 import { Arrow, ButtonLink, SmartLink } from "@/components/site/primitives";
 import { Reveal, ScrollFill, SplitReveal, Stagger, StaggerItem } from "@/components/site/motion";
+import { PaperShadow } from "@/components/site/PaperShadow";
 import { Mark } from "@/components/explainers/Marks";
 import { cn } from "@/lib/utils";
 import aviancaIcon from "@/assets/compat/avianca.png";
@@ -265,6 +266,8 @@ const COPY = {
           title: "Sea freight invoice",
           carrier: "Maersk",
           route: "Callao → Rotterdam",
+          refLabel: "Container",
+          ref: "MNBU 304871 6",
           lines: [
             { label: "Ocean freight rate", status: "Above agreed", tone: "over" },
             { label: "Terminal storage", status: "Matches", tone: "ok" },
@@ -280,6 +283,8 @@ const COPY = {
           title: "Air freight invoice",
           carrier: "Avianca Cargo",
           route: "Bogotá → Miami",
+          refLabel: "Air waybill",
+          ref: "729-4815 2635",
           lines: [
             { label: "Air freight rate", status: "Above agreed", tone: "over" },
             { label: "Airport cold storage", status: "Matches", tone: "ok" },
@@ -484,6 +489,8 @@ const COPY = {
           title: "Factura de flete marítimo",
           carrier: "Maersk",
           route: "Callao → Róterdam",
+          refLabel: "Contenedor",
+          ref: "MNBU 304871 6",
           lines: [
             { label: "Flete marítimo", status: "Sobre lo acordado", tone: "over" },
             { label: "Almacenaje en terminal", status: "Cuadra", tone: "ok" },
@@ -499,6 +506,8 @@ const COPY = {
           title: "Factura de flete aéreo",
           carrier: "Avianca Cargo",
           route: "Bogotá → Miami",
+          refLabel: "Guía aérea",
+          ref: "729-4815 2635",
           lines: [
             { label: "Flete aéreo", status: "Sobre lo acordado", tone: "over" },
             { label: "Almacenaje en frío en el aeropuerto", status: "Cuadra", tone: "ok" },
@@ -686,6 +695,30 @@ const BILL_MARK: Record<Way, { icon: string; tile: boolean }> = {
 };
 
 /**
+ * Switching invoices: the receipt is torn off with a small tug, then falls
+ * away, tipping as it goes, right out through the bottom of the panel.
+ */
+const TEAR_OFF: TargetAndTransition = {
+  y: [null, "-1.2%", "150%"],
+  x: [null, "0%", "5%"],
+  rotate: [null, -0.8, 9],
+  opacity: [1, 1, 0],
+  transition: {
+    duration: 1.1,
+    times: [0, 0.14, 1],
+    ease: ["easeOut", [0.5, 0, 0.9, 0.55]],
+    opacity: { duration: 1.1, times: [0, 0.85, 1], ease: "linear" },
+  },
+};
+
+/** Then the new receipt feeds out of the printer, once the old one has mostly fallen. */
+const PRINT_DELAY = 0.75;
+const PRINT_DURATION = 1.9;
+const PRINT: Transition = { duration: PRINT_DURATION, ease: [0.35, 0.05, 0.25, 1], delay: PRINT_DELAY };
+
+const BILL_SHADOW = "shadow-[0_1px_2px_rgb(7_7_7/0.05),0_10px_20px_-10px_rgb(7_7_7/0.12),0_28px_56px_-20px_rgb(7_7_7/0.2)]";
+
+/**
  * The freight bill as a receipt from the carrier, printing out of the
  * printer as it scrolls into view. The switch on the printer reprints it as a
  * sea or an air invoice. Overcharges are called out in red; charges that need
@@ -700,16 +733,27 @@ function AuditCard({ c }: { c: Copy }) {
   const slot = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: slot, offset: ["start 0.95", "start 0.3"] });
   const feed = useTransform(scrollYProgress, [0, 1], ["-76%", "0%"]);
+  // The printer's light blinks while the new receipt prints.
+  const [printing, setPrinting] = useState(false);
+  const printTimer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(printTimer.current), []);
   const pick = (w: Way) => {
     if (w === way) return;
     setWay(w);
     setSwitched(true);
+    if (reduced) return;
+    setPrinting(true);
+    window.clearTimeout(printTimer.current);
+    printTimer.current = window.setTimeout(() => setPrinting(false), (PRINT_DELAY + PRINT_DURATION) * 1000);
   };
   return (
     <div>
       {/* The printer, with the switch between a sea and an air invoice */}
       <div className="relative z-10 flex items-center justify-between gap-3 rounded-[1.25rem] bg-ink py-2 pl-4 pr-2 shadow-[0_24px_40px_-28px_rgb(7_7_7/0.7)]">
-        <span aria-hidden className="h-2 w-2 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.18)]" />
+        <span
+          aria-hidden
+          className={cn("h-2 w-2 rounded-full bg-signal shadow-[0_0_0_4px_rgb(69_237_125/0.18)]", printing && "animate-pulse")}
+        />
         <div role="group" aria-label={a.switchLabel} className="flex gap-0.5 rounded-full bg-white/10 p-1">
           {(["sea", "air"] as const).map((w) => (
             <button
@@ -730,20 +774,24 @@ function AuditCard({ c }: { c: Copy }) {
         <span aria-hidden className="absolute inset-x-4 -bottom-px h-1.5 rounded-full bg-black" />
       </div>
 
-      {/* Under the printer: the receipt feeds out as the page scrolls */}
-      {/* Wider than the printer, so the paper's shadow fades out before the edge. */}
-      <div ref={slot} className="relative -mx-5 -mb-8 overflow-hidden px-8 pb-8">
-        <motion.div style={reduced ? undefined : { y: feed }} className="grid">
+      {/* Under the printer: the receipt feeds out as the page scrolls. */}
+      {/* Clipped above the slot only: below it, a torn-off receipt falls out through the panel. */}
+      <div ref={slot} className="relative -mx-5 -mb-8 px-8 pb-8 [clip-path:polygon(-400px_0,calc(100%+400px)_0,calc(100%+400px)_calc(100%+2000px),-400px_calc(100%+2000px))]">
+        {/* Its torn top edge sits just inside the slot, out of sight until it's ripped off. */}
+        <motion.div style={reduced ? undefined : { y: feed }} className="-mt-[7px] grid">
           <AnimatePresence initial={false}>
             <motion.div
               key={way}
               initial={switched && !reduced ? { y: "-100%" } : false}
-              animate={{ y: "0%", opacity: 1 }}
-              exit={reduced ? { opacity: 0, transition: { duration: 0.2 } } : { y: 48, opacity: 0, rotate: 1.5, transition: { duration: 0.35, ease: [0.4, 0, 1, 1] } }}
-              transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
-              className="drop-shadow-[0_16px_18px_rgb(7_7_7/0.14)] [grid-area:1/1]"
+              animate={{ y: "0%", x: "0%", rotate: 0, opacity: 1 }}
+              exit={reduced ? { opacity: 0, transition: { duration: 0.2 } } : TEAR_OFF}
+              transition={PRINT}
+              style={{ transformOrigin: "50% 0%" }}
+              className="[grid-area:1/1]"
             >
-              <PrintedBill way={way} c={c} />
+              <PaperShadow shadow={BILL_SHADOW}>
+                <PrintedBill way={way} c={c} />
+              </PaperShadow>
             </motion.div>
           </AnimatePresence>
         </motion.div>
@@ -758,7 +806,7 @@ function PrintedBill({ way, c }: { way: Way; c: Copy }) {
   const bill = a.bills[way];
   const mark = BILL_MARK[way];
   return (
-    <div className="edge-zigzag bg-white px-5 pb-9 pt-6 sm:px-6">
+    <div className="edge-torn bg-white px-5 pb-9 pt-[1.875rem] sm:px-6">
       <div className="flex flex-col items-center text-center">
         <span
           className={cn(
@@ -771,6 +819,9 @@ function PrintedBill({ way, c }: { way: Way; c: Copy }) {
         <span className="type-h5 mt-3">{bill.title}</span>
         <span className="mt-1 text-[0.875rem] text-gray-50">
           {bill.carrier} · <Arrowed text={bill.route} className="h-[0.85em] w-[0.85em]" />
+        </span>
+        <span className="mt-0.5 text-[0.875rem] text-gray-50">
+          {bill.refLabel} <span className="tabular-nums text-gray-70">{bill.ref}</span>
         </span>
       </div>
       <ul className="mt-5 border-y border-dashed border-gray-30 py-2">
