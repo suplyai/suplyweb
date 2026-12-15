@@ -127,7 +127,7 @@ const CUSTOMERS = [
 ];
 
 const TRACTION = [
-  ["$152k", "signed business"],
+  ["$218k", "signed business"],
   ["$1.2m", "expansion commitments"],
   ["$10.7m", "potential revenue in late-stage discussions"],
   ["50+", "companies in early conversations"],
@@ -548,7 +548,7 @@ const slides: SiteSlide[] = [
           <div className="pr-8 pt-5">
             <p className="type-h5">Today</p>
             <div className="mt-5 grid gap-6 @min-[768px]:grid-cols-2">
-              <Figure figure="$152k" label="signed, with Camposol and Palmar live" size="type-h3" />
+              <Figure figure="$218k" label="signed, with Camposol and Palmar live" size="type-h3" />
               <Figure figure="$1.2m" label="in expansion commitments" size="type-h3" />
             </div>
           </div>
