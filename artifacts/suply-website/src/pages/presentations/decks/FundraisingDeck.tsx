@@ -1,9 +1,20 @@
 import React from "react";
 import { motion } from "framer-motion";
 import SiteDeckShell, { useDeckStatic, type SiteSlide } from "../SiteDeckShell";
-import { ButtonLink, CheckIcon } from "@/components/site/primitives";
+import { ButtonLink } from "@/components/site/primitives";
 import { EASE_EXPO } from "@/components/site/motion";
 import { cn } from "@/lib/utils";
+import {
+  ClaimPack,
+  Coverage,
+  DotMap,
+  LoggerSheet,
+  SplitBar,
+  StakeBar,
+  TemperatureTrace,
+  type Part,
+  type Stake,
+} from "./FundraisingVisuals";
 
 /*
  * The investor deck at /investors, in the redesigned site's style.
@@ -60,18 +71,21 @@ const LEAKS = [
   "Days of staff time chasing carriers, ports and paperwork",
 ];
 
-const HOW = [
+const HOW: Array<{ title: string; body: string; art: React.ReactNode }> = [
   {
     title: "Our device in every shipment",
     body: "We supply it. It records temperature, humidity and location from inside the cargo, from packing to delivery.",
+    art: <img src="/suply_device_zoom.webp" alt="" className="h-full w-full object-cover object-[80%_45%]" />,
   },
   {
     title: "Every move, from every source",
     body: "We track all 7,705 container vessels by satellite and match each shipment to carrier milestones, port events and invoices.",
+    art: <img src="/suply_sattelite.webp" alt="" className="h-full w-full object-cover object-[50%_38%]" />,
   },
   {
     title: "Money back, done for them",
     body: "Claim packs, deduction evidence, fee disputes, invoice checks and carrier reviews, ready to send.",
+    art: <ClaimPack />,
   },
 ];
 
@@ -93,8 +107,18 @@ const EXAMPLE = [
 ] as const;
 
 const CUSTOMERS = [
-  { logo: "/fundraising-camposol.png", name: "Camposol", line: "The world’s largest blueberry exporter, based in Peru." },
-  { logo: "/fundraising-palmar.png", name: "Palmar", line: "One of Latin America’s leading banana exporters." },
+  {
+    logo: "/fundraising-camposol.png",
+    photo: "/commodity-blueberries.webp",
+    name: "Camposol",
+    line: "The world’s largest blueberry exporter, based in Peru.",
+  },
+  {
+    logo: "/fundraising-palmar.png",
+    photo: "/fundraising-palmar-box.webp",
+    name: "Palmar",
+    line: "One of Latin America’s leading banana exporters.",
+  },
 ];
 
 const TRACTION = [
@@ -104,18 +128,33 @@ const TRACTION = [
   ["50+", "companies in early conversations"],
 ] as const;
 
-const COMPARE = [
-  ["Make their margin on hardware", "A low hardware margin, priced to undercut them"],
-  ["Built around the next, fancier device", "Built around outcomes; the device is the way in"],
-  ["A graph or a map", "Money back on claims, deductions, port fees and freight bills"],
-  ["Paid whether or not money comes back", "Paid a share of the money it recovers"],
-] as const;
+const PRICING: Array<{ figure: string; text: string; parts: Part[]; label: string }> = [
+  {
+    figure: "$35",
+    text: "per device, one in every shipment, priced to undercut any competitor’s connected device and replace a cost shippers already carry.",
+    parts: [
+      { value: 20, figure: "$20", name: "Device cost" },
+      { value: 15, figure: "$15", name: "Suply’s margin", ours: true },
+    ],
+    label: "Of each $35 device, $20 is the device’s cost and $15 is Suply’s margin.",
+  },
+  {
+    figure: "10%",
+    text: "of each outcome Suply delivers: claims settled, deductions avoided, fees and overcharges recovered.",
+    parts: [
+      { value: 90, figure: "90%", name: "Kept by the customer" },
+      { value: 10, figure: "10%", name: "Suply’s fee", ours: true },
+    ],
+    label: "Of each dollar recovered, the customer keeps 90 cents and Suply’s fee is 10 cents.",
+  },
+];
 
-const AT_STAKE = [
-  ["$2m", "in cargo claims settled"],
-  ["$1m+", "in extra fees and charges: double invoicing, delays, out-of-contract and new fees"],
-  ["Up to $1.5m", "in buyer disputes over arrival quality"],
-] as const;
+/** Largest first, so the bar steps from dark to light. */
+const AT_STAKE: Stake[] = [
+  { value: 2, figure: "$2m", label: "in cargo claims settled" },
+  { value: 1.5, figure: "Up to $1.5m", label: "in buyer disputes over arrival quality" },
+  { value: 1, figure: "$1m+", label: "in extra fees and charges: double invoicing, delays, out-of-contract and new fees" },
+];
 
 const TEAM = [
   ["Barry Rollins", "Founder & CEO", "Built and sold a supply chain visibility business to private equity. Leads Suply’s strategy and growth."],
@@ -128,6 +167,16 @@ const USE_OF_FUNDS = [
   "Product for larger shipment volumes and more outcomes per shipment.",
 ];
 
+/** A figure over a line of text, under a rule: the deck's way of setting a number. */
+function Figure({ figure, label, size = "type-h2", rule = "border-ink" }: { figure: string; label: string; size?: string; rule?: string }) {
+  return (
+    <div className={cn("border-t pt-4", rule)}>
+      <p className={size}>{figure}</p>
+      <p className="text-body mt-2 text-gray-60">{label}</p>
+    </div>
+  );
+}
+
 /* ── Slides ──────────────────────────────────────────────────────────────── */
 
 const slides: SiteSlide[] = [
@@ -136,17 +185,24 @@ const slides: SiteSlide[] = [
     label: "Protect your cargo. Recover your margin.",
     tone: "dark",
     render: () => (
-      <Slide>
-        <In>
-          <h1 className="type-display max-w-[14ch]">Protect your cargo. Recover your margin.</h1>
-        </In>
-        <In delay={0.12}>
-          <p className="text-xl-body mt-8 max-w-[40rem] text-white/70 text-pretty">
-            Suply puts its own device in every perishable shipment and turns what happens on the way into
-            money back for the exporters and importers who own the cargo.
-          </p>
-        </In>
-      </Slide>
+      <div className="relative flex flex-1 flex-col">
+        <img
+          src="/fundraising-device-hand.webp"
+          alt=""
+          className="pointer-events-none absolute bottom-0 right-[-7%] hidden h-[84%] w-auto max-w-none @min-[768px]:block"
+        />
+        <Slide className="relative">
+          <In>
+            <h1 className="type-display max-w-[14ch]">Protect your cargo. Recover your margin.</h1>
+          </In>
+          <In delay={0.12}>
+            <p className="text-xl-body mt-8 max-w-[34rem] text-white/70 text-pretty">
+              Suply puts its own device in every perishable shipment and turns what happens on the way into
+              money back for the exporters and importers who own the cargo.
+            </p>
+          </In>
+        </Slide>
+      </div>
     ),
   },
   {
@@ -183,18 +239,26 @@ const slides: SiteSlide[] = [
     render: () => (
       <Slide>
         <In>
-          <Title className="max-w-[18ch]">Shippers already pay for devices. They have never paid back.</Title>
+          <Title className="max-w-[22ch]">Shippers already pay for devices. They have never paid back.</Title>
         </In>
-        <In delay={0.12}>
-          <p className="text-xl-body mt-8 max-w-[44rem] text-white/70 text-pretty">
-            Every year the industry spends hundreds of millions of dollars on tens of millions of devices. Like
-            printer ink, they are bought, deployed and, with luck, leave a graph at the end. Not a dollar comes back,
-            and nothing is learned from one shipment to the next.
-          </p>
-        </In>
-        <In delay={0.24}>
-          <p className="type-h4 mt-8 max-w-[40rem]">Each of those devices could tell the real story of the shipment. Ours does.</p>
-        </In>
+        <div className="mt-10 grid items-start gap-10 @min-[992px]:grid-cols-2 @min-[992px]:gap-16">
+          <div>
+            <In delay={0.12}>
+              <p className="text-xl-body max-w-[36rem] text-white/70 text-pretty">
+                Every year the industry spends hundreds of millions of dollars on tens of millions of devices. Like
+                printer ink, they are bought, deployed and, with luck, leave a graph at the end. Not a dollar comes
+                back, and nothing is learned from one shipment to the next.
+              </p>
+            </In>
+            <In delay={0.24}>
+              <p className="type-h4 mt-8 max-w-[32rem]">Each of those devices could tell the real story of the shipment. Ours does.</p>
+            </In>
+          </div>
+          <In delay={0.18}>
+            <LoggerSheet />
+            <p className="text-l-body mt-4 text-white/70">2,880 readings from one shipment. Which ones matter?</p>
+          </In>
+        </div>
       </Slide>
     ),
   },
@@ -212,9 +276,12 @@ const slides: SiteSlide[] = [
         </In>
         <div className="mt-10 grid gap-4 @min-[768px]:grid-cols-3">
           {HOW.map((step, i) => (
-            <In key={step.title} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 @min-[768px]:p-8">
-              <h3 className="type-h4">{step.title}</h3>
-              <p className="text-body mt-3 text-gray-60">{step.body}</p>
+            <In key={step.title} delay={0.1 + i * 0.08} className="overflow-hidden rounded-2xl bg-white">
+              <div className="h-36 overflow-hidden">{step.art}</div>
+              <div className="p-6 @min-[768px]:px-7 @min-[768px]:pb-7">
+                <h3 className="type-h4">{step.title}</h3>
+                <p className="text-body mt-3 text-gray-60">{step.body}</p>
+              </div>
             </In>
           ))}
         </div>
@@ -247,10 +314,16 @@ const slides: SiteSlide[] = [
     render: () => (
       <Slide>
         <div className="grid items-center gap-10 @min-[992px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @min-[992px]:gap-16">
-          <In>
-            <Title className="max-w-[14ch]">One shipment, US$20,550 to recover.</Title>
-            <Lead>Blueberries from Callao to Rotterdam, via Balboa. An illustrative example.</Lead>
-          </In>
+          <div>
+            <In>
+              <Title className="max-w-[14ch]">One shipment, US$20,550 to recover.</Title>
+              <Lead>Blueberries from Callao to Rotterdam, via Balboa. An illustrative example.</Lead>
+            </In>
+            <In delay={0.2} className="mt-8">
+              <p className="text-body text-gray-60">Inside the container at Balboa, overnight</p>
+              <TemperatureTrace className="mt-3 max-w-[30rem]" />
+            </In>
+          </div>
           <In delay={0.12} className="rounded-2xl bg-white p-6 @min-[768px]:px-8 @min-[768px]:py-7">
             <ul>
               {EXAMPLE.map(([title, detail, value]) => (
@@ -282,11 +355,14 @@ const slides: SiteSlide[] = [
         </In>
         <div className="mt-10 grid gap-3 @min-[768px]:grid-cols-2">
           {CUSTOMERS.map((c, i) => (
-            <In key={c.name} delay={0.08 + i * 0.06} className="flex items-center gap-5 rounded-2xl bg-gray-5 p-5 @min-[768px]:p-6">
-              <img src={c.logo} alt="" className="h-16 w-16 shrink-0 rounded-xl object-contain" />
+            <In key={c.name} delay={0.08 + i * 0.06} className="flex items-center gap-5 rounded-2xl bg-gray-5 p-3 pr-6">
+              <img src={c.photo} alt="" className="h-24 w-32 shrink-0 rounded-xl object-cover" />
               <div>
-                <p className="type-h4">{c.name}</p>
-                <p className="text-body mt-1 text-gray-60">{c.line}</p>
+                <div className="flex items-center gap-3">
+                  <img src={c.logo} alt="" className="h-9 w-9 shrink-0 rounded-lg object-contain" />
+                  <p className="type-h4">{c.name}</p>
+                </div>
+                <p className="text-body mt-2 text-gray-60">{c.line}</p>
               </div>
             </In>
           ))}
@@ -296,9 +372,8 @@ const slides: SiteSlide[] = [
         </In>
         <div className="mt-10 grid grid-cols-2 gap-x-8 gap-y-8 @min-[992px]:grid-cols-4">
           {TRACTION.map(([figure, label], i) => (
-            <In key={label} delay={0.26 + i * 0.05} className="border-t border-ink pt-4">
-              <p className="type-h2 tabular-nums">{figure}</p>
-              <p className="text-body mt-2 text-gray-60">{label}</p>
+            <In key={label} delay={0.26 + i * 0.05}>
+              <Figure figure={figure} label={label} />
             </In>
           ))}
         </div>
@@ -320,16 +395,11 @@ const slides: SiteSlide[] = [
           <Title>The device gets us in. Outcomes are the business.</Title>
         </In>
         <div className="mt-10 grid gap-3 @min-[768px]:grid-cols-2">
-          {[
-            [
-              "$35",
-              "per device, one in every shipment. Suply makes $15 on each, so it undercuts any competitor’s connected device and replaces a cost shippers already carry.",
-            ],
-            ["10%", "of each outcome Suply delivers: claims settled, deductions avoided, fees and overcharges recovered."],
-          ].map(([figure, label], i) => (
-            <In key={figure} delay={0.1 + i * 0.08} className="rounded-2xl bg-white p-6 @min-[768px]:p-8">
-              <p className="type-h1 tabular-nums">{figure}</p>
-              <p className="text-l-body mt-3 max-w-[32rem] text-gray-60">{label}</p>
+          {PRICING.map((p, i) => (
+            <In key={p.figure} delay={0.1 + i * 0.08} className="flex flex-col rounded-2xl bg-white p-6 @min-[768px]:p-8">
+              <p className="type-h1">{p.figure}</p>
+              <p className="text-l-body mt-3 max-w-[32rem] text-gray-60">{p.text}</p>
+              <SplitBar className="mt-auto pt-7" parts={p.parts} label={p.label} />
             </In>
           ))}
         </div>
@@ -351,14 +421,9 @@ const slides: SiteSlide[] = [
           <Title>A typical customer has about $4.5m a year at stake.</Title>
           <Lead>Our customers move 10,000 to 30,000 shipments a year. In a typical year:</Lead>
         </In>
-        <div className="mt-10 grid gap-8 @min-[768px]:grid-cols-3">
-          {AT_STAKE.map(([figure, label], i) => (
-            <In key={figure} delay={0.1 + i * 0.06} className="border-t border-ink pt-4">
-              <p className="type-h2 tabular-nums">{figure}</p>
-              <p className="text-body mt-2 max-w-[22rem] text-gray-60">{label}</p>
-            </In>
-          ))}
-        </div>
+        <In delay={0.12} className="mt-10">
+          <StakeBar parts={AT_STAKE} />
+        </In>
         <In delay={0.32} className="mt-10 rounded-2xl bg-sage-5 p-6 @min-[768px]:p-8">
           <p className="type-h4 max-w-[48rem]">
             For Suply: $350k to $1.05m a year in devices, $150k to $450k of it margin, plus 10% of everything it helps recover.
@@ -374,30 +439,14 @@ const slides: SiteSlide[] = [
       <Slide>
         <In>
           <Title>Competitors sell devices. Suply sells outcomes.</Title>
+          <Lead className="max-w-[52rem]">
+            Logger and tracker makers make their margin on hardware and build around the next, fancier device. They are
+            paid whether or not money comes back. Suply is paid a share of what it recovers.
+          </Lead>
         </In>
-        <div className="mt-10 grid gap-3 @min-[768px]:grid-cols-2">
-          <In delay={0.08} className="rounded-2xl bg-gray-5 p-6 @min-[768px]:p-8">
-            <h3 className="type-h4">Logger and tracker makers</h3>
-            <ul className="mt-5">
-              {COMPARE.map(([them]) => (
-                <li key={them} className="text-l-body border-t border-gray-20 py-3.5 text-gray-60">
-                  {them}
-                </li>
-              ))}
-            </ul>
-          </In>
-          <In delay={0.16} className="rounded-2xl bg-ink p-6 text-white @min-[768px]:p-8">
-            <h3 className="type-h4">Suply</h3>
-            <ul className="mt-5">
-              {COMPARE.map(([, us]) => (
-                <li key={us} className="text-l-body flex gap-3 border-t border-white/15 py-3.5">
-                  <CheckIcon className="mt-[0.3em] h-4 w-4 shrink-0 text-signal" />
-                  <span>{us}</span>
-                </li>
-              ))}
-            </ul>
-          </In>
-        </div>
+        <In delay={0.14} className="mt-10">
+          <Coverage />
+        </In>
       </Slide>
     ),
   },
@@ -407,16 +456,27 @@ const slides: SiteSlide[] = [
     render: () => (
       <Slide>
         <In>
-          <Title>Operators from supply chain, freight and cold chain technology.</Title>
+          <Title className="max-w-[26ch]">Operators from supply chain, freight and cold chain technology.</Title>
         </In>
-        <div className="mt-12 grid gap-10 @min-[768px]:grid-cols-3 @min-[768px]:gap-8">
-          {TEAM.map(([name, role, bio], i) => (
-            <In key={name} delay={0.08 + i * 0.06} className="border-t border-ink pt-5">
-              <h3 className="type-h4">{name}</h3>
-              <p className="text-body text-gray-50">{role}</p>
-              <p className="text-l-body mt-4 text-gray-60">{bio}</p>
-            </In>
-          ))}
+        <div className="mt-10 grid gap-10 @min-[992px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @min-[992px]:gap-16">
+          <In delay={0.08}>
+            <img
+              src="/simonbarry.webp"
+              alt="Barry Rollins and Simon Porter"
+              className="aspect-[5/4] w-full rounded-2xl object-cover object-[50%_30%]"
+            />
+          </In>
+          <div>
+            {TEAM.map(([name, role, bio], i) => (
+              <In key={name} delay={0.12 + i * 0.06} className="border-t border-ink py-4">
+                <div className="flex flex-wrap items-baseline gap-x-3">
+                  <h3 className="type-h4">{name}</h3>
+                  <p className="text-body text-gray-50">{role}</p>
+                </div>
+                <p className="text-body mt-2 max-w-[36rem] text-gray-60">{bio}</p>
+              </In>
+            ))}
+          </div>
         </div>
       </Slide>
     ),
@@ -430,29 +490,40 @@ const slides: SiteSlide[] = [
         <In>
           <Title>Raising $2m to scale what already works.</Title>
         </In>
-        <div className="mt-12 grid gap-12 @min-[992px]:grid-cols-2 @min-[992px]:gap-16">
-          <In delay={0.1} className="grid grid-cols-2 gap-8 self-start">
-            {[
-              ["$4–6m", "revenue in 12 months"],
-              ["80–120", "paying customers in 12 months"],
-            ].map(([figure, label]) => (
-              <div key={label} className="border-t border-ink pt-4">
-                <p className="type-h1 tabular-nums">{figure}</p>
-                <p className="text-body mt-2 text-gray-60">{label}</p>
-              </div>
+        <In delay={0.1} className="mt-12 grid grid-cols-2 gap-x-8">
+          <div className="flex items-center" aria-hidden>
+            <span className="h-3 w-3 shrink-0 rounded-full bg-ink" />
+            <span className="h-px flex-1 bg-ink" />
+          </div>
+          <div className="flex items-center" aria-hidden>
+            <span className="-ml-8 h-px w-8 bg-ink" />
+            <span className="h-3 w-3 shrink-0 rounded-full border-2 border-ink" />
+          </div>
+          <div className="pr-8 pt-5">
+            <p className="type-h5">Today</p>
+            <div className="mt-5 grid gap-6 @min-[768px]:grid-cols-2">
+              <Figure figure="$152k" label="signed, with Camposol and Palmar live" size="type-h3" />
+              <Figure figure="$1.2m" label="in expansion commitments" size="type-h3" />
+            </div>
+          </div>
+          <div className="pt-5">
+            <p className="type-h5">In 12 months</p>
+            <div className="mt-5 grid gap-6 @min-[768px]:grid-cols-2">
+              <Figure figure="$4–6m" label="revenue" size="type-h1" />
+              <Figure figure="80–120" label="paying customers" size="type-h1" />
+            </div>
+          </div>
+        </In>
+        <In delay={0.2} className="mt-12">
+          <h3 className="type-h5">Where the money goes</h3>
+          <ul className="mt-4 grid gap-x-8 @min-[768px]:grid-cols-2">
+            {USE_OF_FUNDS.map((item) => (
+              <li key={item} className="text-l-body border-t border-gray-30 py-4">
+                {item}
+              </li>
             ))}
-          </In>
-          <In delay={0.18}>
-            <h3 className="type-h5">Where the money goes</h3>
-            <ul className="mt-4">
-              {USE_OF_FUNDS.map((item) => (
-                <li key={item} className="text-l-body border-t border-gray-30 py-4">
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </In>
-        </div>
+          </ul>
+        </In>
       </Slide>
     ),
   },
@@ -461,19 +532,22 @@ const slides: SiteSlide[] = [
     label: "Contact",
     tone: "dark",
     render: () => (
-      <Slide>
-        <In>
-          <h2 className="type-display max-w-[14ch]">Protect your cargo. Recover your margin.</h2>
-        </In>
-        <In delay={0.12}>
-          <p className="text-xl-body mt-8 text-white/70">Barry Rollins, Founder & CEO</p>
-        </In>
-        <In delay={0.2} className="mt-8 flex flex-wrap items-center gap-3">
-          <ButtonLink href="mailto:Barry@suply.ai" variant="light-lg" data-testid="link-contact">
-            Barry@suply.ai
-          </ButtonLink>
-        </In>
-      </Slide>
+      <div className="relative flex flex-1 flex-col">
+        <DotMap className="pointer-events-none absolute bottom-[3%] right-[-2%] hidden w-[64%] text-white [mask-image:linear-gradient(to_right,transparent,black_28%)] @min-[768px]:block" />
+        <Slide className="relative">
+          <In>
+            <h2 className="type-display max-w-[14ch]">Protect your cargo. Recover your margin.</h2>
+          </In>
+          <In delay={0.12}>
+            <p className="text-xl-body mt-8 text-white/70">Barry Rollins, Founder & CEO</p>
+          </In>
+          <In delay={0.2} className="mt-8 flex flex-wrap items-center gap-3">
+            <ButtonLink href="mailto:Barry@suply.ai" variant="light-lg" data-testid="link-contact">
+              Barry@suply.ai
+            </ButtonLink>
+          </In>
+        </Slide>
+      </div>
     ),
   },
 ];

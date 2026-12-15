@@ -11,6 +11,7 @@ import PresentationPage from "@/pages/presentations/PresentationPage";
 import AdminPresentationsPage from "@/pages/presentations/AdminPresentationsPage";
 import PilotsPage from "@/pages/admin/PilotsPage";
 import OutboundPage from "@/pages/admin/OutboundPage";
+import LookupsPage from "@/pages/admin/LookupsPage";
 import ClaimsRoiPage from "@/pages/admin/ClaimsRoiPage";
 import Home from "@/pages/Home";
 import TermsPage from "@/pages/TermsPage";
@@ -186,6 +187,11 @@ function Router() {
       <Route path="/admin/outbound">
         <div className="suply-legacy">
           <OutboundPage />
+        </div>
+      </Route>
+      <Route path="/admin/lookups">
+        <div className="suply-legacy">
+          <LookupsPage />
         </div>
       </Route>
       <Route path="/admin/claims">

@@ -8,6 +8,7 @@
     "build": "node ./build.mjs",
     "start": "node --enable-source-maps ./dist/index.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "eval:lookup": "esbuild src/scripts/lookup-eval.ts --bundle --platform=node --format=esm --packages=external --log-level=warning --outfile=node_modules/.cache/lookup-eval.mjs && LOG_LEVEL=warn node node_modules/.cache/lookup-eval.mjs",
     "test:partners": "esbuild src/routes/partner-applications.test.ts --bundle --platform=node --format=esm --external:express --external:@replit/connectors-sdk --external:zod --outfile=node_modules/.cache/partner-applications.test.mjs && node node_modules/.cache/partner-applications.test.mjs"
   },
   "dependencies": {

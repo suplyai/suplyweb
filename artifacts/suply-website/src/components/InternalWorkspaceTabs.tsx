@@ -1,6 +1,6 @@
 import React from "react";
 
-type Workspace = "presentations" | "pilots" | "outbound" | "claims";
+type Workspace = "presentations" | "pilots" | "outbound" | "lookups" | "claims";
 
 interface InternalWorkspaceTabsProps {
   active: Workspace;
@@ -11,6 +11,7 @@ const tabs: Array<{ id: Workspace; label: string; path: string }> = [
   { id: "presentations", label: "Presentations", path: "/admin/presentations" },
   { id: "pilots", label: "Pilot Command", path: "/admin/pilots" },
   { id: "outbound", label: "Outbound", path: "/admin/outbound" },
+  { id: "lookups", label: "Lookups", path: "/admin/lookups" },
   { id: "claims", label: "Claims ROI", path: "/admin/claims" },
 ];
 

@@ -103,3 +103,50 @@ export async function tavilyStatus(): Promise<{ configured: boolean; ok: boolean
     return { configured: true, ok: false, detail: e instanceof Error ? e.message : String(e) };
   }
 }
+
+export interface TavilyPage {
+  url: string;
+  /** The page as Markdown. */
+  content: string;
+  favicon: string | null;
+}
+
+/**
+ * Pages read by Tavily's servers, for a site our own fetch can't read: one that
+ * turns away servers, or one whose text is only built in the browser. Up to 20
+ * addresses; the ones it couldn't read are left out. "advanced" reads more of
+ * the page (tables, embedded content) and costs twice as much.
+ */
+export async function tavilyExtract(
+  urls: string[],
+  opts: { depth?: "basic" | "advanced"; timeoutMs?: number; signal?: AbortSignal } = {},
+): Promise<TavilyPage[]> {
+  const list = urls.slice(0, 20);
+  if (!list.length) return [];
+  const timeoutMs = opts.timeoutMs ?? 15_000;
+  const data = await call(
+    "/extract",
+    {
+      method: "POST",
+      body: {
+        urls: list,
+        extract_depth: opts.depth ?? "advanced",
+        format: "markdown",
+        include_images: false,
+        include_favicon: true,
+        // Tavily's own limit, a little inside ours so it answers before we give up.
+        timeout: Math.max(1, Math.min(60, Math.floor(timeoutMs / 1000) - 1)),
+      },
+    },
+    timeoutMs,
+    opts.signal,
+  );
+  const out: TavilyPage[] = [];
+  for (const r of data?.results ?? []) {
+    const url = typeof r?.url === "string" ? r.url : "";
+    const content = typeof r?.raw_content === "string" ? r.raw_content : "";
+    if (!url || !content.trim()) continue;
+    out.push({ url, content, favicon: typeof r?.favicon === "string" && r.favicon ? r.favicon : null });
+  }
+  return out;
+}

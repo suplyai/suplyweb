@@ -167,6 +167,10 @@ const migrations: { name: string; sql: string }[] = [
     )`,
   },
   {
+    name: "add_company_lookups_corrections",
+    sql: `ALTER TABLE company_lookups ADD COLUMN IF NOT EXISTS corrections jsonb`,
+  },
+  {
     name: "create_website_leads",
     sql: `CREATE TABLE IF NOT EXISTS website_leads (
       id serial PRIMARY KEY,

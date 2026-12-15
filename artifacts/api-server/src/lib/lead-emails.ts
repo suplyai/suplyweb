@@ -428,6 +428,8 @@ export function buildLeadNotice(
   profileTable: string,
   location?: VisitorLocation | null,
   partners: Array<{ name: string; createdAt: Date; opens: number }> = [],
+  /** From lookup-corrections: the visitor changed what the lookup chose. */
+  corrections = "",
 ): { subject: string; html: string } {
   const company = profile?.name.value ?? lead.domain;
   const r = computeSavings(lead.inputs);
@@ -451,6 +453,7 @@ ${tr("Location", location ? `${e(locationLabel(location) ?? "")}<span style="col
 ${tr("When", e(londonTime(new Date())))}
 ${tr("Partner link", partners.map((x) => `${e(x.name)}, made ${e(londonTime(x.createdAt))}, opened ${x.opens} ${x.opens === 1 ? "time" : "times"}`).join("<br>"))}
 </table>
+${corrections}
 ${salesBlock(profile, fit, { firstName: firstNameOf(lead) })}
 <h3 style="font-size:15px;border-top:1px solid #eee;padding-top:16px;margin-top:16px">What they saw</h3>
 <table style="width:100%;border-collapse:collapse;font-size:14px">
@@ -485,6 +488,8 @@ export function buildVisitNotice(
   history: CompanyHistory | null,
   update: boolean,
   location?: VisitorLocation | null,
+  /** From lookup-corrections: the visitor changed what the lookup chose. */
+  corrections = "",
 ): { subject: string; html: string } {
   const company = profile?.name.value ?? domain;
   const subject = `${update ? "Visit update" : "Visit"}: ${company} · ${headline} · fit ${fit.grade}`;
@@ -492,6 +497,7 @@ export function buildVisitNotice(
 <h2 style="margin-top:0">${escapeHtml(company)} spent time on their page</h2>
 <p style="color:#444;margin-top:0">Someone looked at the page tailored to <a href="https://${escapeHtml(domain)}">${escapeHtml(domain)}</a> without leaving their details. This is what they did.</p>
 ${location ? `<p style="margin:0 0 16px"><strong>Location:</strong> ${escapeHtml(locationLabel(location) ?? "")}<span style="color:#888"> (approximate, from their IP address)</span></p>` : ""}
+${corrections}
 ${activityHtml(activity)}
 ${salesBlock(profile, fit)}
 ${historyHtml(history)}

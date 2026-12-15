@@ -6,6 +6,7 @@
  */
 import type { CompanyProfile, Fact } from "./company-research/schema";
 import { mainMode } from "./company-research/mode";
+import { LOOKUPS_PAGE } from "./lookup-corrections";
 import { escapeHtml } from "./email-html";
 import { fitScore, salesBlock } from "./fit";
 import { TEAM_INBOX } from "./team-inbox";
@@ -110,6 +111,14 @@ export function profileRows(p: CompanyProfile): string {
     row("Customers", list(p.customers ?? [], (v) => [v.name, v.country, v.kind !== "other" ? v.kind : null].filter(Boolean).join(" · "))),
     row("Confidence", escapeHtml(p.confidence)),
     row("Note", p.researchNote === "no_trade_records" ? "No public trade records found" : p.researchNote === "trade_research_unavailable" ? "Trade research unavailable" : ""),
+    row(
+      "Website read",
+      p.siteRead === "extracted"
+        ? "Through Tavily: the site turned our server away or builds its text in the browser"
+        : p.siteRead === "unreachable"
+          ? "Couldn't be read: facts come from public trade sources only"
+          : "",
+    ),
   ].join("");
 }
 
@@ -147,6 +156,7 @@ ${row("Outcome", `${escapeHtml(OUTCOME[n.outcome])}${n.ms ? ` in ${Math.round(n.
 </table>
 ${salesBlock(p, fit)}
 ${p ? `<h3 style="font-size:15px;border-top:1px solid #eee;padding-top:16px;margin-top:16px">What we found</h3><table style="width:100%;border-collapse:collapse">${profileRows(p)}</table>${sources(p)}` : ""}
+<p style="font-size:13px;margin-top:16px">Something wrong? <a href="${LOOKUPS_PAGE}?domain=${encodeURIComponent(n.domain)}">Research ${escapeHtml(n.domain)} again</a>.</p>
 <p style="color:#888;font-size:12px;margin-top:24px">Sent for every website entered, whether or not the visitor leaves contact details.</p>
 </body></html>`;
   return { subject, html };
@@ -167,6 +177,8 @@ export interface ReturnNotice {
   outbound?: { opens: number; createdBy: string | null; createdAt: Date; firstOpenedAt: Date | null };
   /** For a link a partner made in the partner portal. */
   partner?: { opens: number; partnerName: string | null; createdAt: Date; firstOpenedAt: Date | null };
+  /** From lookup-corrections: what they changed of the lookup's choices. */
+  corrections?: string;
 }
 
 const ordinal = (n: number) => {
@@ -225,6 +237,7 @@ ${row("Times entered", n.lookups ? String(n.lookups) : "")}
 ${row("Return visits", n.returnVisits ? String(n.returnVisits) : "")}
 ${row("Page tailored to", n.choices.length ? escapeHtml(n.choices.join(" · ")) : "")}
 </table>
+${n.corrections ?? ""}
 ${salesBlock(p, fit)}
 ${p ? `<h3 style="font-size:15px;border-top:1px solid #eee;padding-top:16px;margin-top:16px">What we know</h3><table style="width:100%;border-collapse:collapse">${profileRows(p)}</table>` : ""}
 <p style="color:#888;font-size:12px;margin-top:24px">${n.via ? "Sent at most once an hour per visitor and company." : "Sent at most once every 12 hours per visitor and company."}</p>
