@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Box, Flag, Router, ScanLine, Ship, Smartphone, Thermometer, Waypoints, type LucideIcon } from "lucide-react";
 import { Layout, stripArrow } from "@/components/site/Layout";
 import { ButtonLink, CheckIcon, MediaFrame } from "@/components/site/primitives";
@@ -167,18 +167,7 @@ function TimelineMock({ items }: { items: string[] }) {
                 <div className="min-w-0 flex-1 pt-1.5">
                   <p className="text-[0.9375rem] leading-snug text-ink">{item}</p>
                   {i === items.length - 1 ? (
-                    <svg viewBox="0 0 180 30" className="mt-2.5 h-8 w-full" fill="none">
-                      <motion.path
-                        d={spark}
-                        stroke="#00bc70"
-                        strokeWidth={1.8}
-                        strokeLinecap="round"
-                        initial={reduced ? false : { pathLength: 0 }}
-                        whileInView={{ pathLength: 1 }}
-                        viewport={{ once: true }}
-                        transition={reduced ? { duration: 0 } : { duration: 1.4, delay: 0.6, ease: EASE_EXPO }}
-                      />
-                    </svg>
+                    <Spark d={spark} reduced={Boolean(reduced)} />
                   ) : (
                     <span className="mt-2 block h-1.5 rounded-full bg-gray-10" style={{ width: `${72 - i * 14}%` }} />
                   )}
@@ -271,6 +260,30 @@ function buildSteps(t: Copy, lang: "en" | "es"): Step[] {
       ),
     },
   ];
+}
+
+/**
+ * The last step's reading line, drawn once the drawing is in view. It watches
+ * the svg, not the path: browsers don't reliably report when a bare SVG path
+ * comes into view, which left the line undrawn.
+ */
+function Spark({ d, reduced }: { d: string; reduced: boolean }) {
+  const svg = useRef<SVGSVGElement>(null);
+  const seen = useInView(svg, { once: true });
+  return (
+    <svg ref={svg} viewBox="0 0 180 30" className="mt-2.5 h-8 w-full" fill="none">
+      <motion.path
+        d={d}
+        stroke="#00bc70"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        inherit={false}
+        initial={reduced ? false : { pathLength: 0 }}
+        animate={{ pathLength: reduced || seen ? 1 : 0 }}
+        transition={reduced ? { duration: 0 } : { duration: 1.4, delay: 0.6, ease: EASE_EXPO }}
+      />
+    </svg>
+  );
 }
 
 export default function StayConnectedPage({ lang = "en" }: { lang?: "en" | "es" }) {

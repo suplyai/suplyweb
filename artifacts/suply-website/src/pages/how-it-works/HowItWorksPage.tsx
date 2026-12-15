@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import {
   AlertOctagon,
   AlertTriangle,
@@ -375,16 +375,21 @@ function Trace({ kind }: { kind: "defrost" | "spike" | "sustained" }) {
     sustained: "M0 47 C30 47 60 46 84 47 S100 44 110 30 S124 14 140 15 S200 16 230 14 S262 15 280 16",
   }[kind];
   const alert = kind === "sustained";
+  // The line draws once the drawing is in view. It watches the svg, not the path:
+  // browsers don't reliably report when a bare SVG path comes into view, which left
+  // the line undrawn. It takes no cue from the card's staggered reveal around it.
+  const svg = useRef<SVGSVGElement>(null);
+  const seen = useInView(svg, { once: true, margin: "0px 0px -10% 0px" });
   const draw = reduced
     ? {}
     : {
+        inherit: false,
         initial: { pathLength: 0 },
-        whileInView: { pathLength: 1 },
-        viewport: { once: true, margin: "0px 0px -10% 0px" },
+        animate: { pathLength: seen ? 1 : 0 },
         transition: { duration: 1.6, ease: EASE_EXPO, delay: 0.2 },
       };
   return (
-    <svg viewBox="0 0 280 80" fill="none" aria-hidden className="h-20 w-full overflow-visible">
+    <svg ref={svg} viewBox="0 0 280 80" fill="none" aria-hidden className="h-20 w-full overflow-visible">
       <rect x="0" y="28" width="280" height="32" rx="4" fill="currentColor" opacity="0.06" />
       <path d="M0 28H280M0 60H280" stroke="currentColor" strokeOpacity="0.28" strokeDasharray="2 4" />
       {alert && <rect x="110" y="6" width="170" height="22" fill="var(--color-error)" opacity="0.14" />}
