@@ -12,21 +12,14 @@ import {
   ArrowRight,
   ArrowRightLeft,
   BellRing,
-  FileMinus,
   FileSpreadsheet,
   FileText,
   Flag,
-  Handshake,
-  Hourglass,
   Leaf,
-  Lightbulb,
   Plane,
-  Receipt,
-  Scale,
   Ship,
   TriangleAlert,
   TrendingDown,
-  UsersRound,
   Wind,
   type LucideIcon,
 } from "lucide-react";
@@ -82,16 +75,6 @@ type SectionId = LeverId | "learn";
 
 /** The order of the calculator's lines, which is also the order of the header menu, with learning before carriers. */
 const ORDER: SectionId[] = ["claims", "deductions", "time", "demurrage", "audit", "learn", "carriers"];
-
-const ICONS: Record<SectionId, LucideIcon> = {
-  claims: Scale,
-  deductions: FileMinus,
-  time: UsersRound,
-  demurrage: Hourglass,
-  audit: Receipt,
-  learn: Lightbulb,
-  carriers: Handshake,
-};
 
 const COPY = {
   en: {
@@ -1023,19 +1006,13 @@ function Outcome({ id, index, lang, c }: { id: SectionId; index: number; lang: L
   const link = lever
     ? { href: "/calculator", label: c.calcLink }
     : { href: lang === "es" ? "/es/how-it-works#hiw-report" : "/how-it-works#hiw-report", label: c.learn.link };
-  const Icon = ICONS[id];
   const Visual = VISUALS[id];
   const flip = index % 2 === 1;
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="border-t border-gray-20">
       <div className="container-x grid items-center gap-10 py-20 md:py-28 lg:grid-cols-12 lg:gap-8">
         <div className={cn("lg:col-span-5", flip && "lg:order-2 lg:col-start-8")}>
-          <Reveal y={12}>
-            <span className="icon-btn h-12 w-12 bg-ink text-signal" aria-hidden>
-              <Icon className="h-5 w-5" strokeWidth={1.75} />
-            </span>
-          </Reveal>
-          <SplitReveal as="h2" id={`${id}-title`} text={lever ? lever.title("ocean") : c.learn.title} className="type-h2 mt-7" />
+          <SplitReveal as="h2" id={`${id}-title`} text={lever ? lever.title("ocean") : c.learn.title} className="type-h2" />
           <Reveal delay={0.1}>
             <p className="text-xl-body mt-6 text-ink">{own?.what ?? lever?.what("ocean")}</p>
             {/* One paragraph, or a few that each open on what they do, in ink. */}
