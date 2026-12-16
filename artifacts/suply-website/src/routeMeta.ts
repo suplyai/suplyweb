@@ -237,6 +237,30 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
     },
   ),
   ...pair(
+    "/el-nino",
+    "/es/el-nino",
+    {
+      name: "El Niño 2026–27 briefing",
+      title: "El Niño 2026–27: what it means for fruit exports | Suply",
+      description:
+        "What the strongest El Niño since 1950 does to fruit before and after loading, country by country, and what improves the outcome. Protect your cargo. Recover your margin.",
+      ogTitle: "El Niño doesn’t stop at the farm gate | Suply",
+      type: "Report",
+      ogType: "article",
+      card: "el-nino",
+    },
+    {
+      name: "Informe El Niño 2026–27",
+      title: "El Niño 2026–27 y la fruta de exportación | Suply",
+      description:
+        "Qué le hace El Niño más fuerte desde 1950 a la fruta antes y después de la carga, país por país, y qué mejora el resultado. Proteja su carga. Recupere su margen.",
+      ogTitle: "El Niño no se queda en el campo | Suply",
+      type: "Report",
+      ogType: "article",
+      card: "el-nino-es",
+    },
+  ),
+  ...pair(
     "/stay-connected",
     "/es/stay-connected",
     {

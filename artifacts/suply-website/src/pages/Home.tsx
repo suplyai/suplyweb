@@ -32,6 +32,7 @@ import { personalStory } from "../personalisation/story";
 import { exampleJourneyFrom, journeyFor } from "../personalisation/journey";
 import { companyCarriers } from "../personalisation/facts";
 import { COUNTRY_HINTS, DEFAULT_EXAMPLE, IMPORTER_EXAMPLE, importMarket, useVisitorCountry } from "../personalisation/countryHint";
+import { ElNinoBand } from "./el-nino/ElNinoBand";
 import { CompanyMark } from "../personalisation/CompanyMark";
 
 /*
@@ -234,6 +235,11 @@ function HomeContent() {
           </Reveal>
         </HeroMedia>
       </section>
+
+      {/* El Niño 2026–27: the briefing, for visitors browsing from Latin America only. */}
+      <SectionBoundary name="el-nino">
+        <ElNinoBand />
+      </SectionBoundary>
 
       {/* The brief: what we found about the company, or an example of it before they enter a website. */}
       <SectionBoundary name="brief">

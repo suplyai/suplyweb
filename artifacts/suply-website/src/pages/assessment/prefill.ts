@@ -4,6 +4,7 @@
  */
 import { COMMODITIES, MODE_LABEL } from "../../personalisation/commodities";
 import { COUNTRIES, countryName } from "../../personalisation/geo";
+import { latinAmerica } from "../../personalisation/countryHint";
 import { companyCarriers, exportPlaces, uniq } from "../../personalisation/facts";
 import { commodityLabel } from "../../personalisation/labels";
 import type { PersonalView } from "../../personalisation/resolve";
@@ -81,9 +82,6 @@ function destIndex(country: string): number {
 /** A researched destination only, never the illustrative default. */
 const destinationCountry = (view: PersonalView) => (view.lane && !view.lane.illustrative ? view.lane.destination.country : null);
 
-// Latin America by ISO code, for visitors whose company we don't know yet.
-const LATIN_AMERICA = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
-
 /**
  * The one answer a visitor's country settles before they say anything: where
  * their shipments start. Only for Latin America, where that is near certain;
@@ -91,7 +89,7 @@ const LATIN_AMERICA = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "
  * skew their report.
  */
 export function originFromVisitor(iso: string | null, lang: Lang): string | null {
-  return iso && LATIN_AMERICA.has(iso) ? COPY[lang].origins[0] : null;
+  return latinAmerica(iso) ? COPY[lang].origins[0] : null;
 }
 
 export function prefillSelections(view: PersonalView, lang: Lang): Partial<Selections> {
