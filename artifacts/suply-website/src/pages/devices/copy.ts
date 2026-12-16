@@ -12,7 +12,9 @@
  * keeps only the highest temperature it reaches between pickups and reports
  * it when next picked up (user, Dec 2026: it doesn't store each reading),
  * 10.1 g, temperature with humidity as an option. Both single use, both on
- * Suply's own firmware with edge AI. No prices: "costs less" is as far as it goes.
+ * Suply's own firmware with lightweight AI on the device (the user's claim;
+ * the page says no more about what the AI does until that's specified).
+ * No prices: "costs less" is as far as it goes.
  */
 import type { Lang } from "../../i18n/translations";
 
@@ -116,7 +118,7 @@ const en: DevicesCopy = {
   hero: {
     title: "Pulse for ocean.\nEcho for air.",
     intro:
-      "Suply supplies the device that travels in every shipment. Pulse reaches mobile networks, even from inside a container. Echo is picked up by 145 million phones and Bluetooth gateways, which makes it ideal for air. Both run our own firmware, with edge AI on the device.",
+      "Suply supplies the device that travels in every shipment. Pulse reaches mobile networks, even from inside a container. Echo is picked up by 145 million phones and Bluetooth gateways, which makes it ideal for air. Both run our own firmware, with lightweight AI on the device.",
     choose: "Which one do I need?",
     talk: "Talk to us",
   },
@@ -352,13 +354,13 @@ const en: DevicesCopy = {
       ["Battery", "Up to 60 days, lithium", "Up to 12 months, not dangerous goods"],
       ["Waterproofing", "IP65", "IP65"],
       ["Size and weight", "90 × 64 × 27 mm, 128 g", "50.5 × 29.6 × 7 mm, 10.1 g"],
-      ["Firmware", "Suply's own, with edge AI", "Suply's own, with edge AI"],
+      ["Firmware", "Suply's own, with lightweight AI on the device", "Suply's own, with lightweight AI on the device"],
       ["Use", "Single use", "Single use"],
     ],
   },
   edge: {
-    title: "Our own firmware, at the edge.",
-    body: "Both devices run firmware we write ourselves. Lightweight edge AI on the device refines the readings before they leave it, so every connection carries the best information we can get, as often as we can get it.",
+    title: "Our own firmware, on every device.",
+    body: "Both devices run our own firmware, with lightweight AI that runs on the device's own chip. The firmware decides what each device keeps while it's out of range and sends when it's back: every reading from Pulse, the highest temperature from Echo.",
   },
   start: {
     title: "Ready in three steps.",
@@ -383,7 +385,7 @@ const es: DevicesCopy = {
   hero: {
     title: "Pulse para el mar.\nEcho para el aire.",
     intro:
-      "Suply suministra el dispositivo que viaja en cada envío. Pulse se conecta a las redes móviles, incluso desde dentro de un contenedor. A Echo lo detectan 145 millones de teléfonos y gateways Bluetooth, por eso es ideal para carga aérea. Los dos funcionan con nuestro propio firmware, con IA en el propio dispositivo.",
+      "Suply suministra el dispositivo que viaja en cada envío. Pulse se conecta a las redes móviles, incluso desde dentro de un contenedor. A Echo lo detectan 145 millones de teléfonos y gateways Bluetooth, por eso es ideal para carga aérea. Los dos funcionan con nuestro propio firmware, con IA ligera en el propio dispositivo.",
     choose: "¿Cuál necesito?",
     talk: "Hable con nosotros",
   },
@@ -622,13 +624,13 @@ const es: DevicesCopy = {
       ["Batería", "Hasta 60 días, de litio", "Hasta 12 meses, no es mercancía peligrosa"],
       ["Estanqueidad", "IP65", "IP65"],
       ["Tamaño y peso", "90 × 64 × 27 mm, 128 g", "50,5 × 29,6 × 7 mm, 10,1 g"],
-      ["Firmware", "Propio de Suply, con IA en el dispositivo", "Propio de Suply, con IA en el dispositivo"],
+      ["Firmware", "Propio de Suply, con IA ligera en el dispositivo", "Propio de Suply, con IA ligera en el dispositivo"],
       ["Uso", "Un solo uso", "Un solo uso"],
     ],
   },
   edge: {
-    title: "Nuestro propio firmware, en el dispositivo.",
-    body: "Los dos dispositivos funcionan con firmware que escribimos nosotros. Una IA ligera en el propio dispositivo depura las lecturas antes de enviarlas, para que cada conexión lleve la mejor información posible, con la mayor frecuencia posible.",
+    title: "Nuestro propio firmware, en cada dispositivo.",
+    body: "Los dos dispositivos funcionan con nuestro propio firmware, con IA ligera que se ejecuta en el propio chip del dispositivo. El firmware decide qué guarda cada uno mientras no tiene cobertura y qué envía cuando la recupera: cada lectura de Pulse y la temperatura más alta de Echo.",
   },
   start: {
     title: "Listo en tres pasos.",
