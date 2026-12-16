@@ -33,6 +33,7 @@ import StayConnectedPage from "@/pages/StayConnectedPage";
 import ComparisonPage from "@/pages/ComparisonPage";
 import OutcomesPage from "@/pages/OutcomesPage";
 import DevicesPage from "@/pages/DevicesPage";
+import ElNinoPage from "@/pages/el-nino/ElNinoPage";
 import { LangProvider } from "@/i18n/LangContext";
 import { LangSwitch } from "@/components/LangSwitch";
 import { ScrollProgress } from "@/components/ScrollProgress";
@@ -163,6 +164,12 @@ function Router() {
       </Route>
       <Route path="/es/devices">
         <DevicesPage lang="es" />
+      </Route>
+      <Route path="/el-nino">
+        <ElNinoPage lang="en" />
+      </Route>
+      <Route path="/es/el-nino">
+        <ElNinoPage lang="es" />
       </Route>
       <Route path="/data-loggers-vs-cold-chain-intelligence">
         <ComparisonPage lang="en" />

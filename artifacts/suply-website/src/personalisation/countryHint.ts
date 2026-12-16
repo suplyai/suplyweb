@@ -228,6 +228,10 @@ export const IMPORTER_EXAMPLE = {
 const IMPORT_MARKETS = new Set(["GB", "IE", "NL", "BE", "DE", "FR", "LU", "CH", "AT", "DK", "SE", "NO", "FI", "IS"]);
 export const importMarket = (iso: string | null) => Boolean(iso && IMPORT_MARKETS.has(iso));
 
+/** Latin America by ISO code: the El Niño briefing's home-page band, and the assessment's likely origin. */
+export const LATIN_AMERICA = new Set(["AR", "BO", "BR", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
+export const latinAmerica = (iso: string | null) => Boolean(iso && LATIN_AMERICA.has(iso));
+
 const SPANISH = new Set(["AR", "BO", "CL", "CO", "CR", "CU", "DO", "EC", "ES", "GQ", "GT", "HN", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "UY", "VE"]);
 export const spanishCountry = (iso: string | null) => Boolean(iso && SPANISH.has(iso));
 

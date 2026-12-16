@@ -159,6 +159,16 @@ export const resourcesGroup: NavGroup = {
   },
   links: [
     {
+      label: { en: "El Niño 2026–27", es: "El Niño 2026–27" },
+      description: {
+        en: "What the strongest El Niño since 1950 means for fruit in the container, and what improves the outcome.",
+        es: "Qué significa El Niño más fuerte desde 1950 para la fruta en el contenedor, y qué mejora el resultado.",
+      },
+      href: "/el-nino",
+      hrefEs: "/es/el-nino",
+      wide: true,
+    },
+    {
       label: { en: "Cold chain assessment", es: "Evaluación de cadena de frío" },
       description: {
         en: "A free diagnostic of your monitoring and financial exposure.",
