@@ -7,8 +7,8 @@
  * device's drawing can be explored part by part. Specs come from the user's
  * spec sheets, and no prices appear anywhere.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
-import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
+import { useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   BatteryFull,
   Bluetooth,
@@ -17,10 +17,8 @@ import {
   Plane,
   Power,
   RadioTower,
-  Router,
   ShieldCheck,
   Ship,
-  Smartphone,
   Thermometer,
   ThermometerSun,
   type LucideIcon,
@@ -44,18 +42,12 @@ import { cn } from "@/lib/utils";
 
 const CAL_URL = "https://cal.com/suply/30min";
 
-function useSeen<T extends Element>() {
-  const ref = useRef<T>(null);
-  const seen = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
-  return [ref, seen] as const;
-}
-
 /** A device drawing at its own proportions, filling the height it's given. */
-function DeviceDrawing({ which, live, activate, idBrackets }: { which: DeviceId; live?: boolean; activate?: boolean; idBrackets?: boolean }) {
+function DeviceDrawing({ which, activate, idBrackets }: { which: DeviceId; activate?: boolean; idBrackets?: boolean }) {
   const view = which === "pulse" ? PULSE_VIEW : ECHO_VIEW;
   return (
     <div className="h-full" style={{ aspectRatio: `${view.w} / ${view.h}` }}>
-      {which === "pulse" ? <PulseFront live={live} activate={activate} /> : <EchoBack activate={activate} idBrackets={idBrackets} />}
+      {which === "pulse" ? <PulseFront activate={activate} /> : <EchoBack activate={activate} idBrackets={idBrackets} />}
     </div>
   );
 }
@@ -74,92 +66,12 @@ function Float({ children, delay = 0, className }: { children: React.ReactNode; 
   );
 }
 
-/**
- * What each device talks to: mobile masts for Pulse, phones and Bluetooth gateways
- * for Echo. One at a time lights up and its link to the device draws in.
- */
-const NODES: Record<DeviceId, { x: number; y: number; icon: LucideIcon }[]> = {
-  pulse: [
-    { x: 88, y: 16, icon: RadioTower },
-    { x: 10, y: 34, icon: RadioTower },
-    { x: 90, y: 76, icon: RadioTower },
-  ],
-  echo: [
-    { x: 12, y: 20, icon: Smartphone },
-    { x: 88, y: 14, icon: Router },
-    { x: 91, y: 62, icon: Smartphone },
-    { x: 9, y: 70, icon: Smartphone },
-    { x: 80, y: 92, icon: Router },
-  ],
-};
-
-function SignalNodes({ which, seen }: { which: DeviceId; seen: boolean }) {
-  const reduced = useReducedMotion();
-  const nodes = NODES[which];
-  const [active, setActive] = useState(0);
-  const [beat, setBeat] = useState(0);
-  useEffect(() => {
-    if (reduced || !seen) return;
-    const ms = which === "pulse" ? 2400 : 900;
-    const t = setInterval(() => {
-      setActive((a) => (a + 1) % nodes.length);
-      setBeat((b) => b + 1);
-    }, ms);
-    return () => clearInterval(t);
-  }, [reduced, seen, which, nodes.length]);
-  return (
-    <div className="pointer-events-none absolute inset-0" aria-hidden>
-      <svg className="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 100 100" preserveAspectRatio="none">
-        {nodes.map((n, i) => (
-          <line
-            key={i}
-            x1={n.x}
-            y1={n.y}
-            x2={50}
-            y2={52}
-            stroke={i === active && !reduced ? "#0c7a3d" : "#8c8988"}
-            strokeWidth={i === active && !reduced ? 1.6 : 1}
-            strokeDasharray="2 5"
-            strokeLinecap="round"
-            vectorEffect="non-scaling-stroke"
-            style={{ transition: "stroke 0.4s, opacity 0.4s", opacity: i === active || reduced ? 0.9 : 0.35 }}
-          />
-        ))}
-      </svg>
-      {nodes.map((n, i) => {
-        const Icon = n.icon;
-        const on = i === active && !reduced && seen;
-        return (
-          <span
-            key={i}
-            className={cn(
-              "absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white shadow-[0_8px_20px_-12px_rgb(7_7_7/0.45)] ring-1 transition-colors duration-300",
-              on ? "text-ink ring-ink/30" : "text-gray-50 ring-ink/10",
-            )}
-            style={{ left: `${n.x}%`, top: `${n.y}%` }}
-          >
-            {on && (
-              <span
-                key={beat}
-                className="absolute inset-0 animate-ping-slow rounded-full ring-2 ring-signal"
-                style={{ animationIterationCount: 1 }}
-              />
-            )}
-            <Icon className="h-[1.1rem] w-[1.1rem]" strokeWidth={1.6} />
-          </span>
-        );
-      })}
-    </div>
-  );
-}
-
 function HeroDevices({ c }: { c: DevicesCopy }) {
-  const [ref, seen] = useSeen<HTMLDivElement>();
   return (
     <section className="pb-20 md:pb-28">
       <div className="container-x">
         <Reveal y={24}>
-          <div ref={ref} className="surface-panel relative overflow-hidden bg-sage-10">
+          <div className="surface-panel relative overflow-hidden bg-sage-10">
             <div className="dot-grid pointer-events-none absolute inset-0 opacity-50 mask-fade-b" aria-hidden />
             <div className="relative grid md:grid-cols-2">
               {(["pulse", "echo"] as const).map((d, i) => {
@@ -173,9 +85,8 @@ function HeroDevices({ c }: { c: DevicesCopy }) {
                     )}
                   >
                     <div className="relative h-[19rem] w-full max-w-[24rem] md:h-[24rem]">
-                      <SignalNodes which={d} seen={seen} />
                       <Float delay={i * 1.6} className="absolute inset-x-0 inset-y-8 flex justify-center">
-                        <DeviceDrawing which={d} live={d === "pulse"} />
+                        <DeviceDrawing which={d} />
                       </Float>
                     </div>
                     <h2 className="type-h2 mt-6">{c.devices[d].name}</h2>
@@ -307,7 +218,7 @@ function Chooser({ c }: { c: DevicesCopy }) {
                       exit={reduced ? undefined : { opacity: 0, y: -10, rotate: 3, scale: 0.96 }}
                       transition={{ type: "spring", stiffness: 300, damping: 26 }}
                     >
-                      <DeviceDrawing which={r.device} live={r.device === "pulse"} />
+                      <DeviceDrawing which={r.device} />
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -589,105 +500,15 @@ function Compare({ c }: { c: DevicesCopy }) {
   );
 }
 
-/** Raw readings flow into the device's chip and leave as one clean line. */
-function EdgeFlow() {
-  const reduced = useReducedMotion();
-  const [ref, seen] = useSeen<HTMLDivElement>();
-  const play = seen && !reduced;
-  const dots = useMemo(
-    () =>
-      Array.from({ length: 24 }, (_, i) => ({
-        x: 24 + ((i * 53) % 210),
-        y: 112 + Math.sin(i * 1.7) * 42 + Math.cos(i * 3.1) * 16,
-        delay: (i * 0.137) % 2.4,
-      })),
-    [],
-  );
-  const out = "M372 112C404 112 418 92 446 92S490 128 522 124S576 98 612 104";
-  return (
-    <div ref={ref} className="w-full">
-      <svg viewBox="0 0 640 224" className="h-auto w-full" aria-hidden>
-        {dots.map((d, i) =>
-          play ? (
-            <motion.circle
-              key={i}
-              r="3.2"
-              fill="#8c8988"
-              initial={{ cx: d.x, cy: d.y, opacity: 0 }}
-              animate={{ cx: [d.x, 288], cy: [d.y, 112], opacity: [0, 0.9, 0.9, 0] }}
-              transition={{ duration: 2.4, times: [0, 0.15, 0.8, 1], repeat: Infinity, delay: d.delay, ease: "easeIn" }}
-            />
-          ) : (
-            <circle key={i} cx={d.x} cy={d.y} r="3.2" fill="#8c8988" opacity="0.8" />
-          ),
-        )}
-        {/* The chip */}
-        {[0, 1, 2, 3].map((k) => (
-          <g key={k} stroke="#070707" strokeWidth="2" strokeLinecap="round">
-            <line x1={300 + k * 13} y1="70" x2={300 + k * 13} y2="60" />
-            <line x1={300 + k * 13} y1="154" x2={300 + k * 13} y2="164" />
-          </g>
-        ))}
-        <rect x="286" y="70" width="68" height="84" rx="14" fill="#070707" />
-        <rect x="302" y="88" width="36" height="48" rx="7" fill="none" stroke="#fff" strokeOpacity="0.35" strokeWidth="1.5" />
-        {play ? (
-          <motion.circle
-            cx="320"
-            cy="112"
-            r="5"
-            fill="var(--color-signal)"
-            animate={{ opacity: [0.3, 1, 0.3] }}
-            transition={{ duration: 1.2, repeat: Infinity, ease: "easeInOut" }}
-          />
-        ) : (
-          <circle cx="320" cy="112" r="5" fill="var(--color-signal)" />
-        )}
-        <line x1="354" y1="112" x2="372" y2="112" stroke="#070707" strokeWidth="2.4" strokeLinecap="round" />
-        {play ? (
-          <motion.path
-            d={out}
-            fill="none"
-            stroke="#070707"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            initial={{ pathLength: 0 }}
-            animate={{ pathLength: [0, 1, 1], opacity: [1, 1, 0] }}
-            transition={{ duration: 2.4, times: [0, 0.7, 1], repeat: Infinity, ease: "easeInOut" }}
-          />
-        ) : (
-          <path d={out} fill="none" stroke="#070707" strokeWidth="2.6" strokeLinecap="round" />
-        )}
-        {play ? (
-          <motion.circle
-            cx="612"
-            cy="104"
-            r="5"
-            fill="#070707"
-            animate={{ opacity: [0, 0, 1, 1, 0] }}
-            transition={{ duration: 2.4, times: [0, 0.66, 0.7, 0.9, 1], repeat: Infinity, ease: "linear" }}
-          />
-        ) : (
-          <circle cx="612" cy="104" r="5" fill="#070707" />
-        )}
-      </svg>
-    </div>
-  );
-}
-
 function Edge({ c }: { c: DevicesCopy }) {
   return (
     <section className="section border-t border-gray-20">
-      <div className="container-x grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+      <div className="container-x grid gap-8 lg:grid-cols-12 lg:gap-16">
         <div className="lg:col-span-5">
           <SplitReveal as="h2" text={c.edge.title} className="type-h1" />
-          <Reveal delay={0.1}>
-            <p className="text-xl-body mt-6 text-gray-60">{c.edge.body}</p>
-          </Reveal>
         </div>
         <Reveal delay={0.1} className="lg:col-span-7">
-          <div className="surface-panel bg-sage-10 px-6 py-10 sm:px-10 md:py-14">
-            <EdgeFlow />
-          </div>
+          <p className="text-xl-body text-gray-60">{c.edge.body}</p>
         </Reveal>
       </div>
     </section>

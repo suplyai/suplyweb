@@ -118,7 +118,7 @@ export const productGroup: NavGroup = {
       hrefEs: "/es/outcomes#carriers",
     },
     {
-      label: { en: "The Suply devices", es: "Los dispositivos Suply" },
+      label: { en: "Our range of devices", es: "Nuestra gama de dispositivos" },
       description: {
         en: "Pulse for ocean, Echo for air, and how each one works.",
         es: "Pulse para marítimo, Echo para aéreo, y cómo funciona cada uno.",

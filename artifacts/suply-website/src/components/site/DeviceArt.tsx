@@ -116,9 +116,10 @@ export function EchoBack({ idBrackets = false, activate = false }: { idBrackets?
       <rect x="47" y="17" width="106" height="250" rx="50" fill="none" stroke="#e1e4e2" strokeWidth="1.2" />
       {/* The label */}
       <rect x="58" y="56" width="84" height="178" rx="12" fill="#f3f4f3" stroke="#d3d8d4" strokeWidth="1" />
-      <text x="100" y="74" fontSize="9" fontWeight="800" letterSpacing="0.8" textAnchor="middle" fill={INK}>
-        SUPLY
-      </text>
+      <g transform="translate(75 63.5) scale(0.058)" fill={INK}>
+        <path d={WORDMARK_LETTERS} fillRule="evenodd" />
+        <circle {...WORDMARK_DOT} />
+      </g>
       <QrCode x={74.8} y={84} s={2.4} />
       {/* The on button, between the QR code and the ID, with its LED beside it */}
       {play && (
