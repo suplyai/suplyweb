@@ -7,11 +7,13 @@ import { cn } from "@/lib/utils";
 import {
   Coverage,
   LoggerSheet,
+  MarketCircles,
   SplitBar,
   StakeBar,
   TemperatureTrace,
   type Part,
   type Stake,
+  type Tier,
 } from "./FundraisingVisuals";
 
 /*
@@ -19,7 +21,8 @@ import {
  *
  * One idea per slide. The figures on the traction and raise slides are
  * management figures; the shipment on the example slide is illustrative and
- * matches the one on the How it works page.
+ * matches the one on the How it works page. The market slide's workings are
+ * beside MARKET below.
  *
  * Breakpoints are container queries (@min-[768px]: and so on, the site's sm,
  * md and lg widths) against the slide area, not the window: the PDF copy is
@@ -159,6 +162,27 @@ const AT_STAKE: Stake[] = [
   { value: 2, figure: "$2m", label: "in cargo claims settled" },
   { value: 1.5, figure: "Up to $1.5m", label: "in buyer disputes over arrival quality" },
   { value: 1, figure: "$1m+", label: "in extra fees and charges: double invoicing, delays, out-of-contract and new fees" },
+];
+
+/*
+ * The market, as revenue to Suply a year. Each shipment is worth $50: the $35
+ * device plus 10% of $150 at stake, the low end of our customers' $150–450 a
+ * shipment ($4.5m a year over 10,000–30,000 shipments, AT_STAKE above).
+ * - TAM: 20m+ shipments a year already carry a temperature logger, a floor:
+ *   Sensitech alone says it monitors more than 16m a year.
+ * - SAM: 9m perishable shipments a year. About 6.5m refrigerated containers by
+ *   sea (Drewry: just under 141m tonnes of containerised reefer cargo in 2024,
+ *   at about 21 tonnes a container) and about 2.5m air shipments (Aevean at
+ *   IATA's World Cargo Symposium, 2026: about 5m tonnes of perishables flown in
+ *   2025, Latin America's 1.3m being 26%; at an assumed 2 tonnes a shipment).
+ * - SOM: 5% of the SAM within five years.
+ * Left out: pharma, road and the top of the customer range (at $450 at stake
+ * the three become $1.6bn, $720m and $36m).
+ */
+const MARKET: Array<Tier & { figure: string; label: string }> = [
+  { name: "TAM", value: 1000, figure: "$1bn+", label: "TAM: 20m+ shipments a year already carry a temperature logger." },
+  { name: "SAM", value: 450, figure: "$450m", label: "SAM: 9m perishable shipments a year, by sea and air." },
+  { name: "SOM", value: 22.5, figure: "$22.5m", label: "SOM: 5% of the SAM within five years." },
 ];
 
 const TEAM = [
@@ -473,6 +497,41 @@ const slides: SiteSlide[] = [
         <In delay={0.32} className="mt-10 rounded-2xl bg-sage-5 p-6 @min-[768px]:p-8">
           <p className="type-h4 max-w-[48rem]">
             For Suply: $350k to $1.05m a year in devices, $150k to $450k of it margin, plus 10% of everything it helps recover.
+          </p>
+        </In>
+      </Slide>
+    ),
+  },
+  {
+    id: "market",
+    label: "The market",
+    tone: "soft",
+    render: () => (
+      <Slide>
+        <div className="grid items-center gap-10 @min-[992px]:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] @min-[992px]:gap-16">
+          <In>
+            <Title className="max-w-[16ch]">A $1bn+ market that already pays for devices.</Title>
+            <Lead>
+              Each shipment is worth about $50 to Suply: the $35 device plus 10% of $150 at stake, the low end of our
+              customers’ range.
+            </Lead>
+          </In>
+          <In delay={0.14} className="grid items-center gap-8 @min-[640px]:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+            <MarketCircles
+              tiers={MARKET}
+              label="TAM $1bn+, SAM $450m and SOM $22.5m a year, drawn to scale."
+              className="max-w-[16rem] @min-[640px]:max-w-none"
+            />
+            <div className="grid gap-6">
+              {MARKET.map((m) => (
+                <Figure key={m.name} figure={m.figure} label={m.label} />
+              ))}
+            </div>
+          </In>
+        </div>
+        <In delay={0.3}>
+          <p className="text-body mt-10 text-gray-50">
+            Sources: Drewry, Aevean at IATA’s World Cargo Symposium, Sensitech. Value at stake: management figures.
           </p>
         </In>
       </Slide>

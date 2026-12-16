@@ -195,6 +195,53 @@ export function StakeBar({ parts }: { parts: Stake[] }) {
   );
 }
 
+/* ── The market, as nested circles ───────────────────────────────────────── */
+
+export interface Tier {
+  /** TAM, SAM or SOM, printed inside its circle. */
+  name: string;
+  /** Sets the circle's area, so the circles compare in proportion. */
+  value: number;
+}
+
+/** Largest first: white on the slide's sage, then sage, then ink for the part we aim to win. */
+const TIER_TONES = [
+  { circle: "fill-white", text: "fill-gray-60" },
+  { circle: "fill-sage-30", text: "fill-ink" },
+  { circle: "fill-ink", text: "fill-white" },
+];
+
+/**
+ * TAM, SAM and SOM as circles inside one another, each resting a little above
+ * the bottom of the one around it, with areas to scale.
+ */
+export function MarketCircles({ tiers, label, className }: { tiers: Tier[]; label: string; className?: string }) {
+  const size = 400;
+  const inset = 10;
+  const max = Math.max(...tiers.map((t) => t.value));
+  let bottom = size + inset;
+  return (
+    <svg viewBox={`0 0 ${size} ${size}`} className={cn("w-full", className)} role="img" aria-label={label}>
+      {tiers.map((t, i) => {
+        const r = (size / 2) * Math.sqrt(t.value / max);
+        bottom -= inset;
+        const cy = bottom - r;
+        // The name sits near the top of each circle, or in the middle of one too small for that.
+        const y = r < 60 ? cy + 7 : cy - r + 38;
+        const tone = TIER_TONES[Math.min(i, TIER_TONES.length - 1)];
+        return (
+          <g key={t.name}>
+            <circle cx={size / 2} cy={cy} r={r} className={tone.circle} />
+            <text x={size / 2} y={y} textAnchor="middle" fontSize={21} className={tone.text}>
+              {t.name}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
 /* ── How far each kind of product goes ───────────────────────────────────── */
 
 const STAGES = ["Device in the cargo", "Live tracking", "What happened, and who’s to blame", "Money back"];
