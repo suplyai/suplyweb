@@ -19,6 +19,8 @@ export type NavLink = {
   wide?: boolean;
   /** On a light sage tint, in one column. */
   tint?: boolean;
+  /** On ink with white text and a green arrow: for one time-bound item that must stand out. */
+  dark?: boolean;
 };
 
 /** Which illustration a menu's feature card shows (components/site/MenuArt). */
@@ -167,6 +169,7 @@ export const resourcesGroup: NavGroup = {
       href: "/el-nino",
       hrefEs: "/es/el-nino",
       wide: true,
+      dark: true,
     },
     {
       label: { en: "Cold chain assessment", es: "Evaluación de cadena de frío" },

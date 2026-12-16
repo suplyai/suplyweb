@@ -42,6 +42,44 @@ function write(rel: string, content: string) {
   writeFileSync(out, content, "utf-8");
 }
 
+/**
+ * The host, a Replit static deployment, answers a path that has no rewrite of its own from the
+ * "/*" catch-all, the home page, even when a prerendered page sits at that path. That page's link
+ * previews, search listing and AI crawlers would all get the home page's title, description and
+ * share image. So every page needs its rules ahead of the catch-all, and the build stops here
+ * when one is missing. Rules match exactly, or by a trailing "*", in file order: first match wins.
+ */
+function checkRewrites(routes: string[]) {
+  const file = resolve(__dirname, ".replit-artifact/artifact.toml");
+  let config: string;
+  try {
+    config = readFileSync(file, "utf-8");
+  } catch {
+    console.warn("No .replit-artifact/artifact.toml here: rewrite check skipped.");
+    return;
+  }
+  // from/to pairs in file order, whatever the table layout.
+  const rules = [...config.matchAll(/\bfrom\s*=\s*"([^"]*)"[\s\S]*?\bto\s*=\s*"([^"]*)"/g)].map((m) => ({
+    from: m[1],
+    to: m[2],
+  }));
+  const served = (path: string) =>
+    rules.find((r) => r.from === path || (r.from.endsWith("*") && path.startsWith(r.from.slice(0, -1))))?.to;
+  const missing = routes
+    .filter((route) => route !== "/")
+    .flatMap((route) => [`${route}/`, route].filter((p) => served(p) !== `${route}/index.html`).map((from) => ({ route, from })));
+  if (missing.length) {
+    const pages = [...new Set(missing.map((m) => m.route))];
+    const toml = missing
+      .map(({ route, from }) => `[[services.production.rewrites]]\nfrom = "${from}"\nto = "${route}/index.html"\n`)
+      .join("\n");
+    throw new Error(
+      `These pages have no rewrite in .replit-artifact/artifact.toml, so the host would serve them the home page: ${pages.join(", ")}.\n` +
+        `Add these rules above the "/*" rule:\n\n${toml}`,
+    );
+  }
+}
+
 async function run() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let ssrRender: ((url: string) => { html: string; helmet: any }) | null = null;
@@ -56,6 +94,7 @@ async function run() {
   }
 
   const routes = Object.keys(routeMeta);
+  checkRewrites(routes);
   const indexed = new Set(indexedRoutes());
   const markdown: { path: string; markdown: string }[] = [];
 

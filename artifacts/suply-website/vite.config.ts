@@ -33,11 +33,14 @@ export default defineConfig({
   base: basePath,
   plugins: [
     {
-      // Moves a visitor who reads Spanish to the Spanish page before anything is drawn.
+      // Moves a visitor who reads Spanish to the Spanish page before anything is drawn. It goes
+      // where index.html marks it: after <meta charset> and the page's title and share tags, which
+      // link previews read first, and before any stylesheet, so nothing holds it up.
       name: "suply-early-lang",
-      transformIndexHtml: () => [
-        { tag: "script", children: earlyLangScript(basePath), injectTo: "head-prepend" },
-      ],
+      transformIndexHtml: (html) => {
+        if (!html.includes("<!--early-lang-->")) throw new Error("index.html has lost its <!--early-lang--> marker.");
+        return html.replace("<!--early-lang-->", () => `<script>${earlyLangScript(basePath)}</script>`);
+      },
     },
     react(),
     tailwindcss({ optimize: false }),
