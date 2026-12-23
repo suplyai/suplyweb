@@ -7,17 +7,23 @@
  * it that way: no live data, no network statistics, no customer results.
  * Every capability under "Stronger together" is part of the platform today:
  * list them plainly, with no availability labels.
+ *
+ * The page comes in two versions, ocean and air, switched at the top. The air
+ * version tells the same story with flights: its temperature rises happen on
+ * the tarmac before take-off, never in flight. Sections that read the same for
+ * both (Stronger together, Private by design, the closing) are shared.
  */
 
 export type Lang = "en" | "es";
+export type Mode = "ocean" | "air";
 
 export const CI_PATH: Record<Lang, string> = { en: "/collective-intelligence", es: "/es/collective-intelligence" };
 
 /** The section ids, in page order, for in-page links. */
 export const CI_SECTION_IDS = ["world", "evidence", "scenarios", "together", "privacy"] as const;
 
-export type LayerKey = "climate" | "geopolitics" | "ports" | "schedules" | "ocean" | "regional";
-export type ScenarioKey = "elnino" | "redsea" | "congestion";
+export type LayerKey = "climate" | "geopolitics" | "congestion" | "schedules" | "conditions" | "regional";
+export type ScenarioKey = "elnino" | "redsea" | "congestion" | "heatwave" | "airspace" | "valentine";
 
 export interface Item {
   title: string;
@@ -58,6 +64,8 @@ export interface CollectiveCopy {
     intro: string;
     demo: string;
     see: string;
+    /** The switch at the top of the page between the ocean and air versions. */
+    modes: { label: string; ocean: string; air: string };
     views: { you: string; network: string };
     captions: { you: string; network: string };
     marks: { weather: string; congestion: string; diversion: string; storm: string; you: string };
@@ -112,6 +120,7 @@ const en: CollectiveCopy = {
       "What if you could learn from thousands of shipments beyond your own? Anticipate disruption before it reaches your supply chain and benefit from intelligence gathered around the world.",
     demo: "Book a demo",
     see: "See it in action",
+    modes: { label: "Shipping mode", ocean: "Ocean", air: "Air" },
     views: { you: "Your shipments", network: "The whole network" },
     captions: {
       you: "On your own: your lanes, your carriers, your history.",
@@ -138,7 +147,7 @@ const en: CollectiveCopy = {
         marks: ["Red Sea closed", "Diverted via the Cape"],
       },
       {
-        key: "ports",
+        key: "congestion",
         title: "Port congestion and industrial action",
         body: "Queues, crowded yards and strikes that strand containers and break onward connections.",
         marks: ["Congestion", "Strike"],
@@ -150,7 +159,7 @@ const en: CollectiveCopy = {
         marks: ["Draft limit, Panama Canal", "Port omitted"],
       },
       {
-        key: "ocean",
+        key: "conditions",
         title: "Ocean and atmospheric conditions",
         body: "Storms, swell, wind and air temperature that test the container and the cargo inside it.",
         marks: ["Typhoon", "Heavy swell"],
@@ -312,6 +321,7 @@ const es: CollectiveCopy = {
       "¿Y si pudiera aprender de miles de envíos además de los suyos? Anticípese a las disrupciones antes de que lleguen a su cadena de suministro y benefíciese de la inteligencia reunida en todo el mundo.",
     demo: "Reserve una demostración",
     see: "Véalo en acción",
+    modes: { label: "Modo de transporte", ocean: "Marítimo", air: "Aéreo" },
     views: { you: "Sus envíos", network: "Toda la red" },
     captions: {
       you: "Por su cuenta: sus rutas, sus navieras, su historial.",
@@ -338,7 +348,7 @@ const es: CollectiveCopy = {
         marks: ["Mar Rojo cerrado", "Desvío por el Cabo"],
       },
       {
-        key: "ports",
+        key: "congestion",
         title: "Congestión portuaria y huelgas",
         body: "Colas, patios saturados y huelgas que dejan contenedores varados y rompen las conexiones siguientes.",
         marks: ["Congestión", "Huelga"],
@@ -350,7 +360,7 @@ const es: CollectiveCopy = {
         marks: ["Calado limitado, canal de Panamá", "Escala omitida"],
       },
       {
-        key: "ocean",
+        key: "conditions",
         title: "Condiciones oceánicas y atmosféricas",
         body: "Tormentas, oleaje, viento y temperatura del aire que ponen a prueba el contenedor y la carga que lleva.",
         marks: ["Tifón", "Oleaje fuerte"],
@@ -451,7 +461,7 @@ const es: CollectiveCopy = {
       },
       {
         title: "Comparación con la industria",
-        body: "Cómo se comparan sus rutas, navieras y resultados con los de pares anónimos.",
+        body: "Cómo se comparan sus rutas, transportistas y resultados con los de pares anónimos.",
       },
       {
         title: "Aprendizaje compartido",
@@ -459,7 +469,7 @@ const es: CollectiveCopy = {
       },
       {
         title: "Mejora continua",
-        body: "Cada uno de sus viajes le enseña a Suply sus rutas, navieras y temporadas, para planificar mejor el siguiente.",
+        body: "Cada uno de sus viajes le enseña a Suply sus rutas, transportistas y temporadas, para planificar mejor el siguiente.",
       },
     ],
   },
@@ -498,4 +508,240 @@ const es: CollectiveCopy = {
   },
 };
 
+/* The air version: the same page told with flights. */
+
+const enAir: CollectiveCopy = {
+  ...en,
+  hero: {
+    ...en.hero,
+    captions: {
+      you: "On your own: your routes, your airlines, your history.",
+      network: "Together: what shipments across the network are learning, wherever they fly.",
+    },
+    marks: { weather: "Heatwave", congestion: "Hub congestion", diversion: "Airspace closed", storm: "Typhoon", you: "Your shipment" },
+  },
+  world: {
+    ...en.world,
+    layers: [
+      {
+        key: "climate",
+        title: "Weather at the hubs",
+        body: "Typhoons, thunderstorms, fog and snow that close runways, stop work on the ramp and leave cargo waiting.",
+        marks: ["Typhoon", "Thunderstorms"],
+      },
+      {
+        key: "geopolitics",
+        title: "Conflict and airspace closures",
+        body: "Conflicts and restrictions that close airspace overnight, send flights the long way round and leave less room for cargo.",
+        marks: ["Airspace closed", "Flights rerouted"],
+      },
+      {
+        key: "congestion",
+        title: "Airport congestion and industrial action",
+        body: "Crowded cargo terminals, handling backlogs and strikes that leave shipments waiting between flights.",
+        marks: ["Congestion", "Strike"],
+      },
+      {
+        key: "schedules",
+        title: "Flight schedules and capacity",
+        body: "Cancelled freighters, smaller aircraft and full holds that move cargo to a later flight, or leave it behind.",
+        marks: ["Freighter cancelled", "Fully booked"],
+      },
+      {
+        key: "conditions",
+        title: "Heat on the tarmac",
+        body: "Hours in the sun waiting to be loaded, for a connection or for customs: often the warmest part of the whole journey.",
+        marks: ["Heatwave", "46 °C on the tarmac"],
+      },
+      {
+        key: "regional",
+        title: "Regional events and seasonal peaks",
+        body: "Valentine’s Day, Mother’s Day and harvest peaks that fill every flight out of a country for weeks.",
+        marks: ["Valentine’s Day", "Harvest peak"],
+      },
+    ],
+  },
+  evidence: {
+    ...en.evidence,
+    caption: "Illustration: the temperature inside many shipments on one route. The same rise appears on the tarmac, before take-off.",
+    stages: ["Packhouse", "Cargo terminal", "Tarmac", "Flight", "Transfer hub", "Arrival"],
+    pattern: "The pattern: a rise on the tarmac",
+    items: [
+      en.evidence.items[0],
+      { title: "Airline and handler performance", body: "Which flights leave on time and which handlers keep cargo cool, measured rather than promised." },
+      { title: "Transit times and connection delays", body: "Where cargo waits between flights, for how long, and what the waiting costs." },
+      { title: "Product deterioration and lost shelf life", body: "How each product responds to what it went through on the way." },
+      en.evidence.items[4],
+      en.evidence.items[5],
+    ],
+  },
+  scenarios: {
+    ...en.scenarios,
+    items: [
+      {
+        key: "heatwave",
+        tab: "Heatwave in Miami",
+        title: "A heatwave hits Miami",
+        stages: [
+          "A heatwave keeps Miami above 38 °C for a week. On the tarmac it is hotter still, and afternoon storms keep stopping work on the ramp, so cargo waits longer in the open before it is loaded.",
+          "Across the network, flowers that changed planes in Miami during past heatwaves show the same pattern: a rise on the tarmac before take-off and less vase life on arrival, worst on afternoon departures.",
+          "Your 6 tonnes of roses from Bogotá change planes in Miami tomorrow for an afternoon flight to Toronto. With a three-hour connection in this heat, they are likely to wait on the tarmac.",
+          "Ask the handler to take the roses straight to the cool room, move them to the evening flight and keep them under thermal covers until loading. Suply keeps the temperature record in case a claim follows.",
+        ],
+        figure: { value: "US$60,000", label: "cargo value at stake in 6 tonnes of roses" },
+        outcome: "Roses that wait in the cool room, not on the tarmac, and arrive with their vase life intact.",
+        marks: { event: "Heatwave", hub: "Miami", you: "Your roses", plan: "Evening flight" },
+      },
+      {
+        key: "airspace",
+        tab: "Airspace closure",
+        title: "Conflict closes airspace over the Middle East",
+        stages: [
+          "Conflict closes airspace over part of the Middle East. Flights between Asia and Europe detour around it, adding two hours or more, and airlines carry less cargo to take on the extra fuel.",
+          "Suply’s own aircraft tracking shows flights turning away before schedules change, and past closures show what follows: cargo left behind to save weight, missed connections, and fresh produce waiting on the tarmac for the next flight.",
+          "Your 4 tonnes of mangoes from Mumbai to London are booked on tonight’s flight. The detour adds two hours, and with less room for cargo, part of the load is at risk of being left on the tarmac in Mumbai.",
+          "Move the load to a freighter with space confirmed, keep it in the cool room until loading, and agree the later arrival with your buyer today. Suply keeps the temperature and position record for any dispute.",
+        ],
+        figure: { value: "US$36,000", label: "cargo value at stake in 4 tonnes of mangoes" },
+        outcome: "A later arrival your buyer agreed to, not mangoes left behind in the heat.",
+        marks: { event: "Airspace closed", hub: "Flights rerouted", you: "Your mangoes", plan: "Freighter with space" },
+      },
+      {
+        key: "valentine",
+        tab: "Valentine’s Day rush",
+        title: "Valentine’s Day fills every flight to Europe",
+        stages: [
+          "In the weeks before Valentine’s Day, Kenya flies far more flowers than usual. Freighters fill up, airlines sell every position, and cargo that doesn’t fit moves to later flights.",
+          "In past peaks, flowers left behind waited on the tarmac in Nairobi for the next flight, missed the auction in Aalsmeer and arrived with days less vase life, most often on the busiest days.",
+          "Your 10 tonnes of roses for Valentine’s orders are booked on a freighter to Amsterdam on the busiest day of the season, and the airline has already started leaving cargo behind.",
+          "Split the load across two flights a day earlier, with cool-room space confirmed in Nairobi and Amsterdam. Suply follows every part of the load, so nothing is left behind without you knowing.",
+        ],
+        figure: { value: "US$120,000", label: "cargo value at stake in 10 tonnes of roses" },
+        outcome: "Every rose on a flight in time for Valentine’s Day, none waiting on the tarmac.",
+        marks: { event: "Valentine’s Day peak", hub: "Flights full", you: "Your roses", plan: "Two flights, a day earlier" },
+      },
+    ],
+  },
+};
+
+const esAir: CollectiveCopy = {
+  ...es,
+  hero: {
+    ...es.hero,
+    captions: {
+      you: "Por su cuenta: sus rutas, sus aerolíneas, su historial.",
+      network: "En conjunto: lo que aprenden los envíos de toda la red, vuelen por donde vuelen.",
+    },
+    marks: { weather: "Ola de calor", congestion: "Congestión aeroportuaria", diversion: "Espacio aéreo cerrado", storm: "Tifón", you: "Su envío" },
+  },
+  world: {
+    ...es.world,
+    layers: [
+      {
+        key: "climate",
+        title: "Clima en los aeropuertos",
+        body: "Tifones, tormentas eléctricas, niebla y nieve que cierran pistas, detienen el trabajo en plataforma y dejan la carga esperando.",
+        marks: ["Tifón", "Tormentas eléctricas"],
+      },
+      {
+        key: "geopolitics",
+        title: "Conflictos y cierres del espacio aéreo",
+        body: "Conflictos y restricciones que cierran el espacio aéreo de un día para otro, desvían los vuelos por rutas más largas y dejan menos espacio para la carga.",
+        marks: ["Espacio aéreo cerrado", "Vuelos desviados"],
+      },
+      {
+        key: "congestion",
+        title: "Congestión aeroportuaria y huelgas",
+        body: "Terminales de carga saturadas, retrasos en la manipulación y huelgas que dejan los envíos esperando entre vuelos.",
+        marks: ["Congestión", "Huelga"],
+      },
+      {
+        key: "schedules",
+        title: "Itinerarios de vuelo y capacidad",
+        body: "Cargueros cancelados, aviones más pequeños y bodegas llenas que pasan la carga a un vuelo posterior o la dejan en tierra.",
+        marks: ["Carguero cancelado", "Sin espacio"],
+      },
+      {
+        key: "conditions",
+        title: "Calor en la pista",
+        body: "Horas al sol a la espera del embarque, de una conexión o de la aduana: a menudo, el tramo más caluroso de todo el viaje.",
+        marks: ["Ola de calor", "46 °C en la pista"],
+      },
+      {
+        key: "regional",
+        title: "Eventos regionales y temporadas altas",
+        body: "San Valentín, el Día de la Madre y los picos de cosecha que llenan todos los vuelos de un país durante semanas.",
+        marks: ["San Valentín", "Pico de cosecha"],
+      },
+    ],
+  },
+  evidence: {
+    ...es.evidence,
+    caption: "Ilustración: la temperatura dentro de muchos envíos en una misma ruta. La misma subida aparece en la pista, antes del despegue.",
+    stages: ["Empacadora", "Terminal de carga", "Pista", "Vuelo", "Escala", "Llegada"],
+    pattern: "El patrón: una subida en la pista",
+    items: [
+      es.evidence.items[0],
+      { title: "Desempeño de aerolíneas y operadores en tierra", body: "Qué vuelos salen a tiempo y qué operadores mantienen fría la carga, medido y no prometido." },
+      { title: "Tiempos de tránsito y demoras en conexiones", body: "Dónde espera la carga entre vuelos, cuánto tiempo y cuánto cuesta esa espera." },
+      { title: "Deterioro del producto y pérdida de vida útil", body: "Cómo responde cada producto a lo que vivió en el camino." },
+      es.evidence.items[4],
+      es.evidence.items[5],
+    ],
+  },
+  scenarios: {
+    ...es.scenarios,
+    items: [
+      {
+        key: "heatwave",
+        tab: "Ola de calor en Miami",
+        title: "Una ola de calor llega a Miami",
+        stages: [
+          "Una ola de calor mantiene a Miami por encima de los 38 °C durante una semana. En la pista hace aún más calor, y las tormentas de la tarde detienen una y otra vez el trabajo en plataforma, así que la carga espera más tiempo a la intemperie antes de subir al avión.",
+          "En toda la red, las flores que hicieron escala en Miami durante olas de calor anteriores muestran el mismo patrón: una subida en la pista antes del despegue y menos vida en florero a la llegada, sobre todo en los vuelos de la tarde.",
+          "Sus 6 toneladas de rosas de Bogotá hacen escala mañana en Miami para un vuelo de la tarde a Toronto. Con una conexión de tres horas y este calor, lo más probable es que esperen en la pista.",
+          "Pida al operador que lleve las rosas directamente a la cámara fría, páselas al vuelo de la noche y manténgalas bajo mantas térmicas hasta el embarque. Suply guarda el registro de temperatura por si surge un reclamo.",
+        ],
+        figure: { value: "US$60.000", label: "en carga en juego en 6 toneladas de rosas" },
+        outcome: "Rosas que esperan en la cámara fría, no en la pista, y llegan con toda su vida en florero.",
+        marks: { event: "Ola de calor", hub: "Miami", you: "Sus rosas", plan: "Vuelo de la noche" },
+      },
+      {
+        key: "airspace",
+        tab: "Cierre del espacio aéreo",
+        title: "Un conflicto cierra el espacio aéreo sobre Oriente Medio",
+        stages: [
+          "Un conflicto cierra el espacio aéreo sobre parte de Oriente Medio. Los vuelos entre Asia y Europa lo rodean, lo que suma dos horas o más, y las aerolíneas reducen la carga para llevar el combustible extra.",
+          "El rastreo propio de aeronaves de Suply muestra los vuelos desviándose antes de que cambien los itinerarios, y los cierres anteriores muestran lo que viene después: carga que se queda en tierra para ahorrar peso, conexiones perdidas y productos frescos esperando en la pista el siguiente vuelo.",
+          "Sus 4 toneladas de mangos de Bombay a Londres van reservadas en el vuelo de esta noche. El desvío suma dos horas y, con menos espacio para la carga, parte del envío corre el riesgo de quedarse en la pista de Bombay.",
+          "Pase la carga a un carguero con espacio confirmado, manténgala en la cámara fría hasta el embarque y acuerde hoy con su comprador la llegada más tarde. Suply guarda el registro de temperatura y posición para cualquier disputa.",
+        ],
+        figure: { value: "US$36.000", label: "en carga en juego en 4 toneladas de mangos" },
+        outcome: "Una llegada más tarde que su comprador aceptó, no mangos olvidados al calor.",
+        marks: { event: "Espacio aéreo cerrado", hub: "Vuelos desviados", you: "Sus mangos", plan: "Carguero con espacio" },
+      },
+      {
+        key: "valentine",
+        tab: "San Valentín",
+        title: "San Valentín llena todos los vuelos a Europa",
+        stages: [
+          "En las semanas previas a San Valentín, Kenia envía por avión muchas más flores de lo habitual. Los cargueros se llenan, las aerolíneas venden todas las posiciones y la carga que no cabe pasa a vuelos posteriores.",
+          "En temporadas altas anteriores, las flores que se quedaron en tierra esperaron en la pista de Nairobi el siguiente vuelo, perdieron la subasta de Aalsmeer y llegaron con días menos de vida en florero, sobre todo en los días de más movimiento.",
+          "Sus 10 toneladas de rosas para los pedidos de San Valentín van reservadas en un carguero a Ámsterdam el día de más movimiento de la temporada, y la aerolínea ya ha empezado a dejar carga en tierra.",
+          "Divida la carga entre dos vuelos un día antes, con espacio confirmado en cámaras frías en Nairobi y Ámsterdam. Suply sigue cada parte de la carga, para que nada se quede atrás sin que usted lo sepa.",
+        ],
+        figure: { value: "US$120.000", label: "en carga en juego en 10 toneladas de rosas" },
+        outcome: "Todas las rosas en un vuelo a tiempo para San Valentín, ninguna esperando en la pista.",
+        marks: { event: "Temporada de San Valentín", hub: "Vuelos llenos", you: "Sus rosas", plan: "Dos vuelos, un día antes" },
+      },
+    ],
+  },
+};
+
 export const CI_COPY: Record<Lang, CollectiveCopy> = { en, es };
+/** The page as it reads for air shipments. */
+export const CI_AIR: Record<Lang, CollectiveCopy> = { en: enAir, es: esAir };
+
+export function ciCopy(lang: Lang, mode: Mode): CollectiveCopy {
+  return (mode === "air" ? CI_AIR : CI_COPY)[lang];
+}

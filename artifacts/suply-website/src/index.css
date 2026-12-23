@@ -918,3 +918,17 @@
   from { transform: scaleX(0); }
   to { transform: scaleX(1); }
 }
+
+/* Collective Intelligence: text that changes with the ocean / air switch comes in softly. */
+@keyframes ci-swap {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.ci-swap {
+  animation: ci-swap 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ci-swap {
+    animation: none;
+  }
+}

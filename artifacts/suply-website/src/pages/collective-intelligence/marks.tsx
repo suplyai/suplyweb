@@ -1,6 +1,7 @@
 /*
- * What the Collective Intelligence maps draw on the dotted world: sea lanes,
- * ships moving along them, and the events that put cargo at risk. Shapes are
+ * What the Collective Intelligence maps draw on the dotted world: sea lanes and
+ * flights, ships and aircraft moving along them, and the events that put cargo
+ * at risk. Shapes are
  * placed in map units and drawn at a steady size in screen pixels (the `px`
  * of the map's frame), so they stay crisp as the camera closes in.
  *
@@ -241,8 +242,8 @@ export function Storm({ at, px, color = WARN, size = 24 }: { at: Pt; px: number;
   );
 }
 
-/** Rain falling: short slanted streaks. */
-export function Rain({ at, px, color = WARN_DEEP }: { at: Pt; px: number; color?: string }) {
+/** Rain falling: short slanted streaks, with lightning for a thunderstorm. */
+export function Rain({ at, px, color = WARN_DEEP, lightning = false }: { at: Pt; px: number; color?: string; lightning?: boolean }) {
   const streaks = [
     [-14, -6],
     [-5, -12],
@@ -260,7 +261,55 @@ export function Rain({ at, px, color = WARN_DEEP }: { at: Pt; px: number; color?
           <animateTransform attributeName="transform" type="translate" values="1.5 -5;-1.5 5" dur="1.3s" begin={`${-i * 0.21}s`} repeatCount="indefinite" />
         </line>
       ))}
+      {lightning && (
+        <path d="M2 -17L-4 -3L1 -3L-3 10" fill="none" stroke={color} strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" opacity={0}>
+          <animate attributeName="opacity" values="0;0;1;0;1;0;0" keyTimes="0;0.55;0.58;0.62;0.66;0.72;1" dur="3.4s" repeatCount="indefinite" />
+        </path>
+      )}
     </AtPx>
+  );
+}
+
+/** Heat on the ground: a warm glow with haze rising from it. */
+export function Heat({ at, px, color = WARN_DEEP }: { at: Pt; px: number; color?: string }) {
+  const haze = "M0 0q3.2 -3.5 0 -7t0 -7";
+  return (
+    <AtPx at={at} px={px}>
+      <circle r={25} fill={WARN} fillOpacity={0.12}>
+        <animate attributeName="r" values="22;27;22" dur="3.6s" repeatCount="indefinite" />
+      </circle>
+      <circle r={12} fill={WARN} fillOpacity={0.28} />
+      {[-8, 0, 8].map((x, i) => (
+        <path key={x} d={haze} fill="none" stroke={color} strokeWidth={1.6} strokeLinecap="round" opacity={0}>
+          <animateTransform attributeName="transform" type="translate" values={`${x} 6;${x} -8`} dur="2.4s" begin={`${-i * 0.8}s`} repeatCount="indefinite" />
+          <animate attributeName="opacity" values="0;0.95;0" dur="2.4s" begin={`${-i * 0.8}s`} repeatCount="indefinite" />
+        </path>
+      ))}
+      <circle r={3.5} fill={WARN_DEEP} />
+    </AtPx>
+  );
+}
+
+/** Closed airspace: a dashed zone, sized in map units, with a cross in a ring at its heart. */
+export function ClosedAirspace({ at, px, rx, ry }: { at: Pt; px: number; rx: number; ry: number }) {
+  return (
+    <g>
+      <ellipse
+        cx={at.x}
+        cy={at.y}
+        rx={rx}
+        ry={ry}
+        fill={WARN}
+        fillOpacity={0.14}
+        stroke={WARN}
+        strokeOpacity={0.9}
+        strokeWidth={1.4 * px}
+        strokeDasharray={`${3 * px} ${3.5 * px}`}
+      >
+        <animate attributeName="fill-opacity" values="0.1;0.2;0.1" dur="4s" repeatCount="indefinite" />
+      </ellipse>
+      <Closed at={at} px={px} />
+    </g>
   );
 }
 
