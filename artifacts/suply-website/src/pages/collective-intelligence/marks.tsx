@@ -11,7 +11,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import type { MapFrame } from "@/components/maps/DotMap";
-import { arc, type Pt } from "@/lib/mercator";
+import type { Pt } from "@/lib/mercator";
 import { cn } from "@/lib/utils";
 import { laneLength, lanePath, seeded, smooth, type Lane } from "./geo";
 
@@ -341,42 +341,6 @@ export function Queue({ at, px, count = 9, seed = 3, color = INK }: { at: Pt; px
         );
       })}
     </AtPx>
-  );
-}
-
-/** A thread of intelligence from one place to another, with a spark running along it. */
-export function Thread({
-  from,
-  to,
-  px,
-  color = INK,
-  spark,
-  opacity = 0.28,
-  dur = 3.4,
-  begin = 0,
-  bow = 0.2,
-}: {
-  from: Pt;
-  to: Pt;
-  px: number;
-  color?: string;
-  spark?: string;
-  opacity?: number;
-  dur?: number;
-  begin?: number;
-  bow?: number;
-}) {
-  const { d } = arc(from, to, bow);
-  const timing = { dur: `${dur}s`, begin: `${begin}s`, repeatCount: "indefinite" as const };
-  return (
-    <g>
-      <path d={d} fill="none" stroke={color} strokeOpacity={opacity} strokeWidth={1.1 * px} strokeDasharray={`${1.6 * px} ${3.4 * px}`} strokeLinecap="round" />
-      <g fill={spark ?? color}>
-        <animateMotion {...timing} path={d} calcMode="spline" keyPoints="0;1" keyTimes="0;1" keySplines="0.45 0 0.55 1" />
-        <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.15;0.8;1" {...timing} />
-        <circle r={2.8 * px} />
-      </g>
-    </g>
   );
 }
 

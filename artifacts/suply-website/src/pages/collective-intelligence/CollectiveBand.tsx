@@ -15,9 +15,8 @@ const FOCUS_NARROW = box([-116, 64], [60, -40]);
 
 /**
  * Collective Intelligence on the home page: a short pitch beside a map of the
- * network, where ships move along their lanes and what the network sees (El
- * Niño, congested ports, a closed sea route) runs along threads to one
- * shipment.
+ * network, where ships move along their lanes, past what the network sees (El
+ * Niño, congested ports, a closed sea route), with your shipment among them.
  */
 export function CollectiveBand() {
   const { lang } = useLang();

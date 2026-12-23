@@ -7,6 +7,7 @@ import { inputsFor, type Assumptions } from "@/savings/model";
 import { capitalise, commodityLabel, commodityNoun } from "@/personalisation/labels";
 import type { PersonalView } from "@/personalisation/resolve";
 import { PaperShadow } from "@/components/site/PaperShadow";
+import { holdHeader } from "@/components/site/SiteHeader";
 
 type Lang = "en" | "es";
 type Mode = "ocean" | "air";
@@ -124,8 +125,10 @@ export interface JourneyReceiptProps {
  * of it. Two of them carry money, the cargo claim and the overbilled port
  * days, worked out from the calculator's own typical values for the
  * visitor's cargo and mode (or their own figures, where they gave them); the
- * rest are settled or filed for later. The total to recover counts up once
- * the receipt has printed.
+ * rest are settled or filed for later. Once the slot reaches the top of the
+ * screen the receipt hangs there a while, so its top stays in view as the
+ * page scrolls on. The total to recover counts up once the receipt has
+ * printed and the total is on screen.
  */
 export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, mark, lang, reduced, tuck, released }: JourneyReceiptProps) {
   const c = COPY[lang];
@@ -148,15 +151,24 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
   const y = useTransform(fed, [0, 1], ["-100%", "0%"]);
   const attached = useTransform(released, [-8, 0], [0, 1]);
 
-  // Once it has printed, the total counts up; scrolling back up resets it for next time.
+  // Once it has printed and the total is on screen, the total counts up; scrolling back up resets it for next time.
   const shown = useMotionValue(reduced ? total : 0);
   const totalText = useTransform(shown, (v) => money(v, lang));
   const totalOpacity = useMotionValue(reduced ? 1 : 0);
   const counted = useRef(reduced);
   const run = useRef<ReturnType<typeof animate> | null>(null);
-  useMotionValueEvent(fed, "change", (v) => {
+  const holdRef = useRef<HTMLDivElement>(null);
+  const hangRef = useRef<HTMLDivElement>(null);
+  const totalRef = useRef<HTMLSpanElement>(null);
+  useMotionValueEvent(released, "change", () => {
     if (reduced) return;
-    if (v >= 0.9 && !counted.current) {
+    // While it hangs from the top of the screen, the site header stays away, so it never covers the receipt's top.
+    const hold = holdRef.current?.getBoundingClientRect();
+    const hang = hangRef.current?.getBoundingClientRect();
+    if (hold && hang) holdHeader(hold.top <= 0.5 && hold.bottom - hang.bottom > 0.5, "receipt");
+    const v = fed.get();
+    const t = totalRef.current?.getBoundingClientRect();
+    if (v >= 0.9 && !counted.current && t && t.top >= 0 && t.bottom <= window.innerHeight) {
       counted.current = true;
       totalOpacity.set(1);
       run.current?.stop();
@@ -168,6 +180,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
       totalOpacity.set(0);
     }
   });
+  useEffect(() => () => holdHeader(false, "receipt"), []);
   // A different cargo or different figures reprint the total.
   useEffect(() => {
     if (reduced || counted.current) {
@@ -241,6 +254,7 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
           <span className="mt-0.5 block text-[0.8125rem] text-gray-60">{c.totalSub(mode)}</span>
         </span>
         <motion.span
+          ref={totalRef}
           style={{ opacity: totalOpacity }}
           className="shrink-0 self-end text-[2.25rem] leading-none tracking-[-0.03em] tabular-nums transition-opacity duration-500 sm:self-auto sm:text-[2.75rem]"
         >
@@ -268,23 +282,28 @@ export function JourneyReceipt({ view, mode, from, to, carrier, lines, savings, 
 
   return (
     // Lined up with the journey panel once it's pinned: under its map, with the outcomes column beside it on wide screens.
-    <div style={{ marginTop: -tuck }} className="relative mx-auto w-[calc(100%-16px)] lg:flex lg:w-[min(100%-48px,2240px)] lg:gap-3 lg:px-3">
-      <div aria-hidden className="hidden shrink-0 lg:block lg:w-[27rem] xl:w-[31rem] 2xl:w-[33rem]" />
-      <div className="flex min-w-0 flex-1 justify-center">
-        {/* On a phone the paper sits a little inside the slot, which spans the panel's width. */}
-        <motion.div style={{ opacity: attached }} className="w-full max-w-[28rem] px-3 sm:max-w-[32rem] sm:px-0 lg:max-w-[38rem] 2xl:max-w-[40rem]">
-          {/* The printer's mouth, right under the map */}
-          <div aria-hidden className="relative z-10 -mx-3 h-4 rounded-b-[1rem] bg-ink shadow-[0_10px_20px_-12px_rgb(7_7_7/0.6)]">
-            <span className="absolute inset-x-4 bottom-1 h-1 rounded-full bg-black" />
-          </div>
-          {/* Hides the paper above the slot, and only there: its shadow is free to fade out at the sides and below. */}
-          <div className="relative pb-14 [clip-path:polygon(-400px_0,calc(100%+400px)_0,calc(100%+400px)_calc(100%+400px),-400px_calc(100%+400px))]">
-            <motion.div style={{ y }}>
-              <PaperShadow>{paper}</PaperShadow>
-            </motion.div>
-          </div>
-        </motion.div>
+    // Once its slot reaches the top of the screen, it hangs there for the height of the space below it, so the report's
+    // top stays in view a while. The panel has gone on up out of sight by then, so nobody sees it leave the slot behind.
+    <div ref={holdRef} style={{ marginTop: -tuck }}>
+      <div ref={hangRef} className="sticky top-0 mx-auto w-[calc(100%-16px)] lg:flex lg:w-[min(100%-48px,2240px)] lg:gap-3 lg:px-3">
+        <div aria-hidden className="hidden shrink-0 lg:block lg:w-[27rem] xl:w-[31rem] 2xl:w-[33rem]" />
+        <div className="flex min-w-0 flex-1 justify-center">
+          {/* On a phone the paper sits a little inside the slot, which spans the panel's width. */}
+          <motion.div style={{ opacity: attached }} className="w-full max-w-[28rem] px-3 sm:max-w-[32rem] sm:px-0 lg:max-w-[38rem] 2xl:max-w-[40rem]">
+            {/* The printer's mouth, right under the map */}
+            <div aria-hidden className="relative z-10 -mx-3 h-4 rounded-b-[1rem] bg-ink shadow-[0_10px_20px_-12px_rgb(7_7_7/0.6)]">
+              <span className="absolute inset-x-4 bottom-1 h-1 rounded-full bg-black" />
+            </div>
+            {/* Hides the paper above the slot, and only there: its shadow is free to fade out at the sides and below. */}
+            <div className="relative pb-14 [clip-path:polygon(-400px_0,calc(100%+400px)_0,calc(100%+400px)_calc(100%+400px),-400px_calc(100%+400px))]">
+              <motion.div style={{ y }}>
+                <PaperShadow>{paper}</PaperShadow>
+              </motion.div>
+            </div>
+          </motion.div>
+        </div>
       </div>
+      <div aria-hidden className="h-[60svh]" />
     </div>
   );
 }

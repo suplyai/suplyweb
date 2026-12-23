@@ -40,7 +40,6 @@ import {
   Show,
   Skipped,
   Spot,
-  Thread,
   WARN,
   WARN_DEEP,
   WarmPool,
@@ -140,8 +139,6 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
               </g>
             ))}
           </AtPx>
-          <Thread from={warm} to={posorja} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} />
-          <Thread from={balboa} to={posorja} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} begin={1.3} bow={-0.25} />
           <YourShipment at={posorja} px={f.px} dark />
         </Show>
         <Show on={s === 3}>
@@ -174,7 +171,6 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
           <Evidence at={cape} px={f.px} ring={INK} spread={14} seed={21} />
         </Show>
         <Show on={s >= 2}>
-          <Thread from={bab} to={vessel} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} bow={-0.3} />
           <YourShipment at={vessel} px={f.px} dark />
         </Show>
         <Show on={s === 3}>
@@ -205,7 +201,6 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
           <Skipped at={along(FEEDER_GOTHENBURG, 0.45)} px={f.px} color={WARN} ring={INK} />
         </Show>
         <Show on={s >= 2}>
-          <Thread from={antwerp} to={rotterdam} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} />
           <YourShipment at={rotterdam} px={f.px} dark />
         </Show>
         <Show on={s === 3}>
@@ -231,8 +226,6 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
         </Show>
         <Show on={s >= 2}>
           <Route lane={BOGOTA_MIAMI_TORONTO} px={f.px} color="#ffffff" opacity={0.3} width={1.4} />
-          <Thread from={florida} to={bogota} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} bow={0.25} />
-          <Thread from={miami} to={bogota} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} begin={1.3} bow={-0.25} />
           <YourShipment at={bogota} px={f.px} dark />
         </Show>
         <Show on={s === 3}>
@@ -265,7 +258,6 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
           <Evidence at={detoured} px={f.px} ring={INK} spread={14} seed={51} />
         </Show>
         <Show on={s >= 2}>
-          <Thread from={closed} to={mumbai} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} bow={-0.3} />
           <YourShipment at={mumbai} px={f.px} dark />
         </Show>
         <Show on={s === 3}>
@@ -293,7 +285,6 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
           <Skipped at={full} px={f.px} color={WARN} ring={INK} />
         </Show>
         <Show on={s >= 2}>
-          <Thread from={amsterdam} to={nairobi} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} bow={0.25} />
           <YourShipment at={nairobi} px={f.px} dark />
         </Show>
         <Show on={s === 3}>

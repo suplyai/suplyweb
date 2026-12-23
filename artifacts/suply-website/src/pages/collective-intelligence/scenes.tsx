@@ -1,8 +1,9 @@
 /*
  * The network scene shared by the home page band and the page's hero: lanes
  * with ships moving along them (or flights, for the air version), the events
- * that put cargo at risk, and the threads that carry what the network learns
- * to one shipment.
+ * that put cargo at risk, and your shipment among them. Every moving dot is a
+ * shipment on its own route, heading where it's going: nothing travels to
+ * your shipment.
  */
 import type { ComponentProps } from "react";
 import type { MapFrame } from "@/components/maps/DotMap";
@@ -23,7 +24,7 @@ import {
   type LaneKey,
   type RouteKey,
 } from "./geo";
-import { Closed, ClosedAirspace, Heat, INK, MapLabel, Movers, Pulse, Queue, Route, Show, Storm, Thread, WARN, WARN_DEEP, WarmPool, YourShipment } from "./marks";
+import { Closed, ClosedAirspace, Heat, INK, MapLabel, Movers, Pulse, Queue, Route, Show, Storm, WARN, WarmPool, YourShipment } from "./marks";
 
 /** Routes that cross the Pacific are drawn twice, so they show at both edges of the map. */
 const WRAPPED: RouteKey[] = ["transpacific", "seattleTokyo"];
@@ -96,32 +97,20 @@ export interface SceneMarks {
   storm?: string;
 }
 
-/** The events, and the threads that bring what they mean to your shipment. */
+/** The events that put cargo at risk: El Niño, a crowded port, and a closed sea route with the long way round. */
 export function NetworkEvents({
   frame,
   on = true,
   dark = false,
   storm = false,
-  threads = true,
-  you = SCENE.you,
 }: {
   frame: MapFrame;
   on?: boolean;
   dark?: boolean;
   storm?: boolean;
-  threads?: boolean;
-  you?: Pt;
 }) {
   const px = frame.px;
   const ink = dark ? "#ffffff" : INK;
-  const feeds: { from: Pt; spark: string; begin: number }[] = [
-    { from: SCENE.warm, spark: WARN_DEEP, begin: 0 },
-    { from: SCENE.rotterdam, spark: WARN_DEEP, begin: 1.1 },
-    { from: SCENE.bab, spark: WARN_DEEP, begin: 2.2 },
-    { from: along(LANES.brazilEurope, 0.45), spark: ink, begin: 0.6 },
-    { from: along(LANES.usEurope, 0.35), spark: ink, begin: 1.7 },
-    { from: along(LANES.chileUsEast, 0.7), spark: ink, begin: 2.8 },
-  ];
   return (
     <g>
       <Show on={on} delay={0.5}>
@@ -148,13 +137,6 @@ export function NetworkEvents({
           </g>
         </>
       )}
-      {threads && (
-        <Show on={on} delay={1.6}>
-          {feeds.map((f, i) => (
-            <Thread key={i} from={f.from} to={you} px={px} color={ink} spark={f.spark} begin={f.begin} dur={3.3} opacity={dark ? 0.32 : 0.26} />
-          ))}
-        </Show>
-      )}
     </g>
   );
 }
@@ -165,26 +147,14 @@ export function AirEvents({
   on = true,
   dark = false,
   storm = false,
-  threads = true,
-  you = AIR_SCENE.you,
 }: {
   frame: MapFrame;
   on?: boolean;
   dark?: boolean;
   storm?: boolean;
-  threads?: boolean;
-  you?: Pt;
 }) {
   const px = frame.px;
   const ink = dark ? "#ffffff" : INK;
-  const feeds: { from: Pt; spark: string; begin: number }[] = [
-    { from: AIR_SCENE.heat, spark: WARN_DEEP, begin: 0 },
-    { from: AIR_SCENE.hub, spark: WARN_DEEP, begin: 1.1 },
-    { from: AIR_SCENE.closed, spark: WARN_DEEP, begin: 2.2 },
-    { from: along(FLIGHTS.limaMiami, 0.5), spark: ink, begin: 0.6 },
-    { from: along(FLIGHTS.saoPauloFrankfurt, 0.45), spark: ink, begin: 1.7 },
-    { from: along(FLIGHTS.nairobiAmsterdam, 0.55), spark: ink, begin: 2.8 },
-  ];
   return (
     <g>
       <Show on={on} delay={0.5}>
@@ -202,13 +172,6 @@ export function AirEvents({
       {storm && (
         <Show on={on} delay={1.3}>
           <Storm at={AIR_SCENE.storm} px={px} />
-        </Show>
-      )}
-      {threads && (
-        <Show on={on} delay={1.6}>
-          {feeds.map((f, i) => (
-            <Thread key={i} from={f.from} to={you} px={px} color={ink} spark={f.spark} begin={f.begin} dur={3.3} opacity={dark ? 0.32 : 0.26} />
-          ))}
         </Show>
       )}
     </g>
