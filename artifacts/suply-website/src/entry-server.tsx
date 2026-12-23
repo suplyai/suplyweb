@@ -28,6 +28,7 @@ import ComparisonPage from "@/pages/ComparisonPage";
 import OutcomesPage from "@/pages/OutcomesPage";
 import DevicesPage from "@/pages/DevicesPage";
 import ElNinoPage from "@/pages/el-nino/ElNinoPage";
+import { CollectiveIntelligencePage } from "@/pages/collective-intelligence/CollectiveIntelligencePage";
 import EchoPilotPage from "@/pages/EchoPilotPage";
 
 function SSRRouter() {
@@ -78,6 +79,12 @@ function SSRRouter() {
       </Route>
       <Route path="/es/el-nino">
         <ElNinoPage lang="es" />
+      </Route>
+      <Route path="/collective-intelligence">
+        <CollectiveIntelligencePage lang="en" />
+      </Route>
+      <Route path="/es/collective-intelligence">
+        <CollectiveIntelligencePage lang="es" />
       </Route>
       <Route path="/data-loggers-vs-cold-chain-intelligence">
         <ComparisonPage lang="en" />

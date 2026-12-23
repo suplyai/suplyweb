@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Hold the Bridge | Suply</title>
+<meta name="description" content="Pirates want this container ship, and you're the security on board. A first-person game from Suply for desktop browsers. Protect your cargo. Recover your margin.">
+<script>/* lets the page work at /hold-the-bridge as well as /hold-the-bridge/ */
+if (!/\/$|\.[a-z]+$/i.test(location.pathname)) document.write('<base href="' + location.pathname.replace(/"/g, '') + '/">');</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://suply.ai/hold-the-bridge">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Suply">
+<meta property="og:url" content="https://suply.ai/hold-the-bridge">
+<meta property="og:title" content="Hold the Bridge: a game from Suply">
+<meta property="og:description" content="Pirates want this container ship, and you're the security on board. Protect your cargo. Recover your margin.">
+<meta property="og:image" content="https://suply.ai/og/hold-the-bridge.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:alt" content="A Suply container ship at sunset, from the game Hold the Bridge">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hold the Bridge: a game from Suply">
+<meta name="twitter:description" content="Pirates want this container ship, and you're the security on board. Protect your cargo. Recover your margin.">
+<meta name="twitter:image" content="https://suply.ai/og/hold-the-bridge.jpg">
+<meta name="theme-color" content="#07141b">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="preload" as="image" href="img/ship.webp" imagesrcset="img/ship-960.webp 960w, img/ship.webp 1920w" imagesizes="100vw">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="css/game.css">
+<style>
+/* The intro: who made the game, then into it. It covers the game while it loads, then lets the live scene show through. */
+#intro{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;justify-content:space-between;gap:36px;padding:4.5vh 5.5vw 7vh;overflow-y:auto;color:var(--bone);transition:opacity .7s ease,visibility 0s linear .7s}
+#intro .still{position:absolute;inset:0;z-index:-2;background:linear-gradient(#0a2029,#07141b 60%,#0d2c33);transition:opacity 1.6s ease}
+#intro .still img{display:block;width:100%;height:100%;object-fit:cover;object-position:66% 50%}
+#intro::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(5,14,20,.9),rgba(5,14,20,.62) 34%,rgba(5,14,20,.14) 62%,rgba(5,14,20,0) 80%)}
+#intro.gone{opacity:0;visibility:hidden;pointer-events:none}
+#intro .mark{align-self:flex-start;display:block;padding:6px 0;border-radius:2px}
+#intro .mark img{display:block;width:auto;height:26px}
+#intro .main{max-width:680px}
+#intro h1{margin:0;font:800 clamp(64px,min(13vw,17vh),200px)/.8 var(--cond);text-transform:uppercase;letter-spacing:-.012em;text-shadow:0 4px 60px rgba(0,0,0,.35)}
+#intro .lede{margin:24px 0 0;max-width:36ch;text-wrap:pretty;font-size:clamp(19px,1.55vw,24px);line-height:1.38;color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.6)}
+#intro .about{margin:14px 0 0;max-width:44ch;text-wrap:pretty;font-size:clamp(16px,1.2vw,19px);line-height:1.5;color:var(--dim);text-shadow:0 1px 14px rgba(0,0,0,.6)}
+#intro .start{margin-top:32px;min-height:58px;padding:12px 30px;border-radius:3px;background:var(--bone);color:var(--ink);font:700 clamp(27px,2.1vw,33px)/1 var(--cond);text-align:center;transition:background-color .2s,color .2s}
+#intro .start:hover,#intro .start:focus-visible{background:var(--hot);color:#fff}
+#intro .start:focus-visible,#intro .mark:focus-visible{outline:2px solid var(--bone);outline-offset:4px}
+#intro .note{margin:16px 0 0;font-size:15px;line-height:1.45;color:var(--dim)}
+html.intro-on #menu,html.intro-on #small{visibility:hidden}
+/* Wide screens: once the game has loaded, the live scene takes over from the still. */
+@media (min-width:701px){#intro.live .still{opacity:0}}
+/* Phones: the ship in the top part of the screen, the words below it. */
+@media (max-width:700px){#intro{padding:20px 20px 30px;background:#07141b}#intro::after{display:none}#intro .still{bottom:auto;height:60%}#intro .still::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,20,27,.45),rgba(7,20,27,0) 24%,rgba(7,20,27,0) 46%,rgba(7,20,27,.75) 78%,#07141b)}#intro .still img{object-position:70% 50%}#intro .mark img{height:22px}}
+@media (prefers-reduced-motion:reduce){#intro,#intro .still{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<section id="intro" aria-labelledby="introTitle">
+  <div class="still"><img src="img/ship.webp" srcset="img/ship-960.webp 960w, img/ship.webp 1920w" sizes="100vw" alt="" width="1920" height="1080"></div>
+  <a class="mark" href="https://suply.ai"><img src="img/suply.svg" alt="Suply" width="862" height="212"></a>
+  <div class="main">
+    <h1 id="introTitle">Hold <br>the bridge</h1>
+    <p class="lede">Pirates want this container ship. You're the security on board, and her crew are counting on you.</p>
+    <p class="about">A game from Suply. On real voyages, our device travels inside the cargo, and Suply turns what it senses into early warnings and margin recovered.</p>
+    <button class="start" id="introGo" type="button">Start the game</button>
+    <p class="note">Best on a desktop or laptop, with a mouse, a keyboard and the sound on.</p>
+  </div>
+</section>
+<canvas id="view" tabindex="-1" aria-label="Game view"></canvas>
+
+<div id="load"><h1>Hold the bridge</h1><p id="loadmsg" role="status">Raising steam</p><div class="bar"><i id="loadbar"></i></div></div>
+
+<div id="hud" class="layer" hidden>
+  <div id="scope" hidden><svg viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="sg" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="330"><stop offset=".9" stop-opacity="0"/><stop offset="1" stop-opacity=".95"/></radialGradient></defs><circle r="331" fill="url(#sg)"/><path d="M-2000-2000H2000V2000H-2000ZM330 0A330 330 0 1 0-330 0A330 330 0 1 0 330 0Z" fill="#030506" fill-rule="evenodd"/><g id="ret" stroke="#050607" fill="none"></g></svg><p id="zoomTxt"></p><p id="zoomKeys"></p></div>
+  <div id="binoc" hidden><svg viewBox="-500 -500 1000 1000" preserveAspectRatio="xMidYMid slice"><defs><mask id="bm"><rect x="-2000" y="-2000" width="4000" height="4000" fill="#fff"/><g fill="#000" filter="url(#bb)"><circle cx="-205" r="365"/><circle cx="205" r="365"/></g></mask><filter id="bb"><feGaussianBlur stdDeviation="7"/></filter></defs><rect x="-2000" y="-2000" width="4000" height="4000" fill="#030506" mask="url(#bm)"/><path d="M-60 0H60M0-14V14M-30-7V7M30-7V7" stroke="#0a0c0d" stroke-width="1.6"/></svg><p id="binTxt"></p></div>
+  <canvas id="compass" width="920" height="84"></canvas>
+  <div id="tl"><b id="hWave"></b><span id="hVessels"></span><span id="hBoarders"></span></div>
+  <div id="tr"><b id="hCash"></b><ul id="feed"></ul></div>
+  <div id="bl"><canvas id="radar" width="400" height="400"></canvas>
+    <dl><div class="who">Maritime Security Operator</div><div class="st"><dt>Health</dt><dd id="hHp"></dd><i id="bHp"></i></div><div class="st" id="arm"><dt>Armour</dt><dd id="hAr"></dd><i id="bAr"></i></div><div class="st"><dt>Ship</dt><dd id="hIn"></dd><i id="bIn"></i></div><div class="kit" id="hKit"></div><div class="kit" id="hSup"><kbd id="supKey"></kbd><span id="supTxt"></span></div></dl></div>
+  <div id="br"><span id="hGun"></span><p><b id="hAmmo"></b><em id="hRes"></em></p><div id="heat"><i id="bHeat"></i></div><span id="hSlots"></span><div id="hZoom"><kbd id="zKey"></kbd><span id="zTxt"></span></div></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><u></u></div><div id="hitm"><i></i><i></i><i></i><i></i></div><div id="dirs"></div><div id="marks"></div><div id="pip"></div>
+  <div id="prompt" hidden><kbd id="pKey"></kbd><span id="pTxt"></span><i id="pBar"></i></div>
+  <div id="warn" role="alert"></div><div id="banner"><b></b><span></span></div><div id="titlecard"><b></b><span></span></div><div id="cleared"></div>
+  <div id="radio"><b></b><span></span></div><div id="toast"></div>
+  <p id="fps" hidden></p>
+</div>
+
+<div id="tac" class="layer" hidden><canvas id="tacc" width="1200" height="1200"></canvas><div><h2>Tactical plot</h2><table><thead><tr><th>Contact</th><th>Bearing</th><th>Range</th><th>Speed</th></tr></thead><tbody id="taclist"></tbody></table><p id="tacnote"></p></div></div>
+
+<div id="menu" class="layer" hidden>
+  <header><h1>Hold<br>the bridge</h1><p class="where">Indian Ocean, 180 nautical miles off Mogadishu</p><p class="role"><b>You are a Maritime Security Operator (MSO).</b> Pirates want this ship. You are the armed protection on board, and her crew are counting on you.</p></header>
+  <nav id="mainnav"></nav>
+  <fieldset id="diff"><legend>Difficulty</legend><div id="diffs"></div><p id="diffnote"></p></fieldset>
+  <div class="tag"><p>One ship. One MSO. An entire horizon of trouble.</p><a id="visit" href="https://suply.ai" target="_blank" rel="noopener">Visit Suply.ai</a></div>
+</div>
+
+<div id="panel" class="layer" hidden><section role="dialog" aria-modal="true" aria-labelledby="ptitle"><header><h2 id="ptitle"></h2><button id="pclose">Back</button></header><div id="pbody"></div></section></div>
+<div id="armoury" class="layer" hidden><div id="armlist"></div><div id="arminfo"></div><button id="armclose">Back</button></div>
+<div id="pause" class="layer" hidden><section><h2>Paused</h2><nav id="pnav"></nav></section></div>
+<div id="shop" class="layer" hidden><header><h2>Quartermaster</h2><p id="shopnext"></p><b id="shopcash"></b></header><div id="shopcols"></div><footer><p id="shopnote"></p><button id="shopclose" class="go">Back to the bridge</button></footer></div>
+<div id="end" class="layer" hidden><section><h1 id="etitle"></h1><p id="ewhy"></p><div id="escore"></div><dl id="estats"></dl><nav id="enav"></nav></section></div>
+<div id="small" hidden><p>Hold the Bridge needs a mouse and keyboard. Open it on a desktop or laptop to play.</p><button id="smallgo">Show me the ship anyway</button></div>
+<script>
+(function () {
+  var intro = document.getElementById('intro'), go = document.getElementById('introGo'), root = document.documentElement;
+  // The game stays out of reach (keyboard, screen readers) until the visitor starts it.
+  var rest = [].filter.call(document.body.children, function (el) { return el !== intro && el.tagName !== 'SCRIPT'; });
+  rest.forEach(function (el) { el.inert = true; });
+  root.classList.add('intro-on');
+  // Once the game has loaded, the still gives way to the live scene behind the text.
+  var poll = setInterval(function () {
+    var load = document.getElementById('load');
+    if (!load || load.style.opacity === '0') { clearInterval(poll); intro.classList.add('live'); }
+  }, 250);
+  go.addEventListener('click', function () {
+    clearInterval(poll);
+    rest.forEach(function (el) { el.inert = false; });
+    root.classList.remove('intro-on');
+    intro.classList.add('gone');
+    setTimeout(function () {
+      intro.remove();
+      var menu = document.getElementById('menu'), first = menu && !menu.hidden && menu.querySelector('#mainnav button');
+      if (first && document.activeElement === document.body) first.focus({ preventScroll: true });
+    }, 750);
+  });
+})();
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

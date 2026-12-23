@@ -135,6 +135,22 @@ from = "/es/el-nino"
 to = "/es/el-nino/index.html"
 
 [[services.production.rewrites]]
+from = "/collective-intelligence/"
+to = "/collective-intelligence/index.html"
+
+[[services.production.rewrites]]
+from = "/collective-intelligence"
+to = "/collective-intelligence/index.html"
+
+[[services.production.rewrites]]
+from = "/es/collective-intelligence/"
+to = "/es/collective-intelligence/index.html"
+
+[[services.production.rewrites]]
+from = "/es/collective-intelligence"
+to = "/es/collective-intelligence/index.html"
+
+[[services.production.rewrites]]
 from = "/stay-connected/"
 to = "/stay-connected/index.html"
 
@@ -301,6 +317,16 @@ to = "/es/pilot/10/index.html"
 [[services.production.rewrites]]
 from = "/es/pilot/10"
 to = "/es/pilot/10/index.html"
+
+# Hold the Bridge, the game: a page of its own outside the app, linked from nowhere
+# (public/hold-the-bridge). Its files are served as they are; only the page needs a rule.
+[[services.production.rewrites]]
+from = "/hold-the-bridge/"
+to = "/hold-the-bridge/index.html"
+
+[[services.production.rewrites]]
+from = "/hold-the-bridge"
+to = "/hold-the-bridge/index.html"
 
 # Every other path (the investor deck, admin pages, old links) loads the app, which routes it.
 [[services.production.rewrites]]

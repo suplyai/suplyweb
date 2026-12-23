@@ -111,14 +111,22 @@ export function robotsTxt(): string {
 const LLMS_SECTIONS: { title: string; paths: string[] }[] = [
   {
     title: "What Suply does",
-    paths: ["/", "/outcomes", "/how-it-works", "/data-loggers-vs-cold-chain-intelligence", "/calculator"],
+    paths: ["/", "/outcomes", "/how-it-works", "/collective-intelligence", "/data-loggers-vs-cold-chain-intelligence", "/calculator"],
   },
   { title: "Answers and research", paths: ["/faq", "/cold-chain-2026", "/assessment", "/sustainability"] },
   { title: "Coverage", paths: ["/carriers", "/stay-connected", "/connectivity", "/scan"] },
   { title: "Company", paths: ["/partners", "/trust"] },
   {
     title: "En español",
-    paths: ["/es", "/es/outcomes", "/es/how-it-works", "/es/data-loggers-vs-cold-chain-intelligence", "/es/faq", "/es/stay-connected"],
+    paths: [
+      "/es",
+      "/es/outcomes",
+      "/es/how-it-works",
+      "/es/collective-intelligence",
+      "/es/data-loggers-vs-cold-chain-intelligence",
+      "/es/faq",
+      "/es/stay-connected",
+    ],
   },
 ];
 
