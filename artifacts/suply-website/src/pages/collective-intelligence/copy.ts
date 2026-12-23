@@ -5,8 +5,8 @@
  * The scenarios are illustrative: the shipments, figures and network findings
  * in them are invented to show how the pieces fit, and the page says so. Keep
  * it that way: no live data, no network statistics, no customer results.
- * Which capabilities are available today and which are in development is set
- * in `together.items[].status`; check it with the team before changing it.
+ * Every capability under "Stronger together" is part of the platform today:
+ * list them plainly, with no availability labels.
  */
 
 export type Lang = "en" | "es";
@@ -18,7 +18,6 @@ export const CI_SECTION_IDS = ["world", "evidence", "scenarios", "together", "pr
 
 export type LayerKey = "climate" | "geopolitics" | "ports" | "schedules" | "ocean" | "regional";
 export type ScenarioKey = "elnino" | "redsea" | "congestion";
-export type Status = "now" | "dev";
 
 export interface Item {
   title: string;
@@ -86,9 +85,7 @@ export interface CollectiveCopy {
   together: {
     title: string;
     intro: string;
-    status: Record<Status, string>;
-    items: (Item & { status: Status })[];
-    note: string;
+    items: Item[];
   };
   privacy: {
     title: string;
@@ -243,35 +240,28 @@ const en: CollectiveCopy = {
     title: "Stronger together",
     intro:
       "Every shipment adds to what the network knows. The more journeys Suply sees, the earlier it can warn, the sharper its comparisons and the better its advice.",
-    status: { now: "Available now", dev: "In development" },
     items: [
-      {
-        title: "Early warnings",
-        body: "Alerts about a shipment while there is still time to act, from its own readings, its position and the events around it.",
-        status: "now",
-      },
-      {
-        title: "Continuous improvement",
-        body: "Each of your journeys teaches Suply your lanes, carriers and seasons, so the next one is better planned.",
-        status: "now",
-      },
       {
         title: "Predictive insights",
         body: "Risks forecast from patterns across the network, before they show up in your own shipments.",
-        status: "dev",
+      },
+      {
+        title: "Early warnings",
+        body: "Alerts about a shipment while there is still time to act, from its own readings, its position and the events around it.",
       },
       {
         title: "Industry benchmarking",
         body: "How your lanes, carriers and outcomes compare with anonymised peers.",
-        status: "dev",
       },
       {
         title: "Shared learning",
         body: "Interventions that worked for one shipment, suggested for the next one in the same situation.",
-        status: "dev",
+      },
+      {
+        title: "Continuous improvement",
+        body: "Each of your journeys teaches Suply your lanes, carriers and seasons, so the next one is better planned.",
       },
     ],
-    note: "Capabilities marked in development are not available yet.",
   },
   privacy: {
     title: "Private by design",
@@ -450,35 +440,28 @@ const es: CollectiveCopy = {
     title: "Más fuertes juntos",
     intro:
       "Cada envío suma a lo que sabe la red. Cuantos más viajes ve Suply, antes puede avisar, más precisas son sus comparaciones y mejores sus recomendaciones.",
-    status: { now: "Disponible hoy", dev: "En desarrollo" },
     items: [
-      {
-        title: "Alertas tempranas",
-        body: "Avisos sobre un envío mientras aún hay tiempo para actuar, a partir de sus lecturas, su posición y los eventos a su alrededor.",
-        status: "now",
-      },
-      {
-        title: "Mejora continua",
-        body: "Cada uno de sus viajes le enseña a Suply sus rutas, navieras y temporadas, para planificar mejor el siguiente.",
-        status: "now",
-      },
       {
         title: "Predicciones",
         body: "Riesgos anticipados a partir de patrones de toda la red, antes de que aparezcan en sus propios envíos.",
-        status: "dev",
+      },
+      {
+        title: "Alertas tempranas",
+        body: "Avisos sobre un envío mientras aún hay tiempo para actuar, a partir de sus lecturas, su posición y los eventos a su alrededor.",
       },
       {
         title: "Comparación con la industria",
         body: "Cómo se comparan sus rutas, navieras y resultados con los de pares anónimos.",
-        status: "dev",
       },
       {
         title: "Aprendizaje compartido",
         body: "Las intervenciones que funcionaron en un envío, sugeridas para el siguiente en la misma situación.",
-        status: "dev",
+      },
+      {
+        title: "Mejora continua",
+        body: "Cada uno de sus viajes le enseña a Suply sus rutas, navieras y temporadas, para planificar mejor el siguiente.",
       },
     ],
-    note: "Las capacidades marcadas en desarrollo aún no están disponibles.",
   },
   privacy: {
     title: "Privacidad desde el diseño",
