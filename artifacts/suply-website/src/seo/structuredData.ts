@@ -142,9 +142,10 @@ function trail(path: string): string[] {
 
 const PAGE_TYPE: Record<RouteMeta["type"], string> = {
   WebPage: "WebPage",
-  // The page's own FAQPage and Report entries carry those types; this one is the page.
+  // The page's own FAQPage, Report and Article entries carry those types; this one is the page.
   FAQPage: "WebPage",
   Report: "WebPage",
+  Article: "WebPage",
   AboutPage: "AboutPage",
   CollectionPage: "CollectionPage",
 };
@@ -170,7 +171,7 @@ export function structuredDataFor(path: string): object | null {
   };
   if (isHome) webPage.about = { "@id": ORG_ID };
   if (isHome) webPage.mainEntity = { "@id": `${url}#service` };
-  if (m.type === "Report") webPage.mainEntity = { "@id": url };
+  if (m.type === "Report" || m.type === "Article") webPage.mainEntity = { "@id": url };
   if (crumbs.length > 1) webPage.breadcrumb = { "@id": `${url}#breadcrumb` };
 
   const graph: object[] = [organization, website, webPage];

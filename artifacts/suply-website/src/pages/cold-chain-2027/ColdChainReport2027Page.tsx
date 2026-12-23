@@ -1,8 +1,9 @@
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Helmet } from "react-helmet-async";
 import { Layout } from "@/components/site/Layout";
 import { ButtonLink, SmartLink } from "@/components/site/primitives";
 import { Reveal, ScrollFill, SplitReveal } from "@/components/site/motion";
+import { useActiveSection } from "@/components/site/useActiveSection";
 import { routeMeta } from "@/routeMeta";
 import { ORG_ID, pageUrl } from "@/seo/site";
 import { CutToSail, Settlement, TwoLots } from "./figures";
@@ -50,36 +51,6 @@ const SOURCES = [
   "https://www.maersk.com/~/media_sc9/maersk/local-information/files/asia-pacific/philippines/export/claims-guide-04192017.pdf",
   "https://www.maersk.com/local-information/europe/united-kingdom/import",
 ];
-
-/** Tracks which section the reader is in, for the contents rail. */
-function useActiveSection(ids: readonly string[]) {
-  const [active, setActive] = useState(ids[0]);
-  useEffect(() => {
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const line = window.innerHeight * 0.3;
-      let current = ids[0];
-      for (const id of ids) {
-        const el = document.getElementById(id);
-        if (el && el.getBoundingClientRect().top <= line) current = id;
-      }
-      setActive(current);
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf) cancelAnimationFrame(raf);
-    };
-  }, [ids]);
-  return active;
-}
 
 function Section({ id, children }: { id: SectionId; children: ReactNode }) {
   return (

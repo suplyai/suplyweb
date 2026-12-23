@@ -200,6 +200,15 @@ export const resourcesGroup: NavGroup = {
       href: "/cold-chain-2027",
     },
     {
+      label: { en: "Field guide", es: "Guía de campo" },
+      description: {
+        en: "Where perishable shipments lose money: articles on deductions, claims, reefers, air cargo and freight bills.",
+        es: "Dónde pierden dinero los envíos perecederos: artículos sobre deducciones, reclamos, contenedores refrigerados, carga aérea y facturas de flete.",
+      },
+      href: "/field-guide",
+      wide: true,
+    },
+    {
       label: { en: "Savings calculator", es: "Calculadora de ahorros" },
       description: {
         en: "See where Suply finds value in your shipments.",

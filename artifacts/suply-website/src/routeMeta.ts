@@ -1,4 +1,5 @@
 import { assetUrl, pageUrl, TAGLINE } from "./seo/site";
+import { FIELD_GUIDE_PATH, GUIDE_ARTICLES } from "./content/field-guide/catalog";
 
 /**
  * Every public page's metadata, in one place: the prerender writes it into each
@@ -12,7 +13,7 @@ import { assetUrl, pageUrl, TAGLINE } from "./seo/site";
  * Suply does beyond the readings.
  */
 
-export type PageType = "WebPage" | "FAQPage" | "AboutPage" | "CollectionPage" | "Report";
+export type PageType = "WebPage" | "FAQPage" | "AboutPage" | "CollectionPage" | "Report" | "Article";
 
 export interface RouteMeta {
   /** The page's short name, for breadcrumbs and llms.txt. */
@@ -312,6 +313,26 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
     type: "CollectionPage",
     card: "carriers",
   }),
+  // The Field guide: its index, then each article in the guide's order (content/field-guide/catalog.ts).
+  page(FIELD_GUIDE_PATH, "en", {
+    name: "Field guide",
+    title: "Field guide: where perishable shipments lose money | Suply",
+    description:
+      "Articles for importers, exporters and the people who move perishable goods, from buyer deductions to reefer bills. Protect your cargo. Recover your margin.",
+    type: "CollectionPage",
+    card: "field-guide",
+  }),
+  ...GUIDE_ARTICLES.map((a) =>
+    page(a.path, "en", {
+      name: a.title,
+      title: `${a.title} | Suply`,
+      description: a.description,
+      type: "Article",
+      ogType: "article",
+      card: "field-guide",
+      parent: FIELD_GUIDE_PATH,
+    }),
+  ),
   page("/cold-chain-2027", "en", {
     name: "The State of the Cold Chain 2027",
     title: "The State of the Cold Chain 2027: outlook for exporters | Suply",
