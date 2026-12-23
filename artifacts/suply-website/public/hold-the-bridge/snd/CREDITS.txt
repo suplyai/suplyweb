@@ -1,0 +1,14 @@
+Recordings used for the weapons and bullet strikes. All are released under Creative Commons Zero (CC0 1.0): no rights reserved.
+
+The Free Firearm Sound Library, Still North Media
+  AK-47, Tikka T3 .30-06, Winchester Model 12, Benelli Nova, Walther PPQ: every shot, reload, bolt, pump and dry fire.
+  The Gatling is built from individual AK-47 and Tikka shots laid out at fifty rounds a second.
+  https://github.com/buddingmonkey/FreeFirearmsSFXLibrary
+
+Medieval Weapons Sound Library, Still North Media
+  Steel-on-steel blows, slowed down for heavy plate.
+  https://github.com/PanderMusubi/sound-effects-library-weapons
+
+ricochet.mp3, cedarstudios
+  Recorded ricochets, used directly and as the reference for the modelled ones.
+  https://freesound.org/people/cedarstudios/sounds/148840/
