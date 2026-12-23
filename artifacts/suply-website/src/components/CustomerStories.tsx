@@ -135,7 +135,7 @@ export function CustomerStories({ exclude = null, lead = null }: { exclude?: num
   const nextLabel = es ? "Siguiente historia" : "Next story";
 
   return (
-    <section className="section overflow-hidden bg-white" aria-labelledby="customer-stories-title">
+    <section id="customer-stories" className="section overflow-hidden bg-white" aria-labelledby="customer-stories-title">
       <div className="container-x">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[48rem]">

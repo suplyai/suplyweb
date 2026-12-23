@@ -183,6 +183,14 @@ from = "/carriers"
 to = "/carriers/index.html"
 
 [[services.production.rewrites]]
+from = "/cold-chain-2027/"
+to = "/cold-chain-2027/index.html"
+
+[[services.production.rewrites]]
+from = "/cold-chain-2027"
+to = "/cold-chain-2027/index.html"
+
+[[services.production.rewrites]]
 from = "/cold-chain-2026/"
 to = "/cold-chain-2026/index.html"
 

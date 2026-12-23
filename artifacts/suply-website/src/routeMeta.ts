@@ -312,6 +312,15 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
     type: "CollectionPage",
     card: "carriers",
   }),
+  page("/cold-chain-2027", "en", {
+    name: "The State of the Cold Chain 2027",
+    title: "The State of the Cold Chain 2027: outlook for exporters | Suply",
+    description:
+      "The temperature was right. The payment was short. Suply's 2027 outlook for exporters: El Niño, African trade, earlier arrivals and what to pay for.",
+    type: "Report",
+    ogType: "article",
+    card: "report-2027",
+  }),
   page("/cold-chain-2026", "en", {
     name: "The State of Cold Chain 2026",
     title: "The State of Cold Chain 2026: industry report | Suply",
