@@ -912,3 +912,9 @@
     animation: none;
   }
 }
+
+/* Collective Intelligence: the bar under a world layer fills while the map waits to move on. */
+@keyframes ci-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

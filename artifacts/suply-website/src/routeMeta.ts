@@ -261,6 +261,26 @@ export const routeMeta: Record<string, RouteMeta> = Object.fromEntries([
     },
   ),
   ...pair(
+    "/collective-intelligence",
+    "/es/collective-intelligence",
+    {
+      name: "Collective Intelligence",
+      title: "Collective Intelligence: learn from every shipment | Suply",
+      description:
+        "Suply combines global events, environmental conditions and what its shipment network learns, to spot risk early and recommend what to do for each shipment. Protect your cargo. Recover your margin.",
+      ogTitle: "Individually informed. Collectively stronger. | Suply",
+      card: "collective-intelligence",
+    },
+    {
+      name: "Inteligencia Colectiva",
+      title: "Inteligencia Colectiva: aprenda de cada envío | Suply",
+      description:
+        "Suply combina eventos globales, condiciones ambientales y lo que aprende su red de envíos para detectar riesgos a tiempo y recomendar qué hacer con cada envío. Proteja su carga. Recupere su margen.",
+      ogTitle: "Información individual. Fuerza colectiva. | Suply",
+      card: "collective-intelligence-es",
+    },
+  ),
+  ...pair(
     "/stay-connected",
     "/es/stay-connected",
     {

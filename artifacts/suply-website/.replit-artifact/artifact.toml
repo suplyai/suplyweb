@@ -135,6 +135,22 @@ from = "/es/el-nino"
 to = "/es/el-nino/index.html"
 
 [[services.production.rewrites]]
+from = "/collective-intelligence/"
+to = "/collective-intelligence/index.html"
+
+[[services.production.rewrites]]
+from = "/collective-intelligence"
+to = "/collective-intelligence/index.html"
+
+[[services.production.rewrites]]
+from = "/es/collective-intelligence/"
+to = "/es/collective-intelligence/index.html"
+
+[[services.production.rewrites]]
+from = "/es/collective-intelligence"
+to = "/es/collective-intelligence/index.html"
+
+[[services.production.rewrites]]
 from = "/stay-connected/"
 to = "/stay-connected/index.html"
 

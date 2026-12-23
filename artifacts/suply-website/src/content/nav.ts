@@ -139,6 +139,16 @@ export const productGroup: NavGroup = {
       hrefEs: "/es/data-loggers-vs-cold-chain-intelligence",
       tint: true,
     },
+    {
+      label: { en: "Collective Intelligence", es: "Inteligencia Colectiva" },
+      description: {
+        en: "What the whole network sees, brought to each of your shipments.",
+        es: "Lo que ve toda la red, aplicado a cada uno de sus envíos.",
+      },
+      href: "/collective-intelligence",
+      hrefEs: "/es/collective-intelligence",
+      wide: true,
+    },
   ],
   feature: {
     eyebrow: { en: "Savings calculator", es: "Calculadora de ahorros" },

@@ -23,6 +23,7 @@ import aviancaIcon from "@/assets/compat/avianca.png";
 import unitedIcon from "@/assets/compat/united-airlines.png";
 import { worldDots } from "@/components/explainers/VoyageMap";
 import { WORLD_DOT_COLS, WORLD_DOT_ROWS } from "@/lib/voyageMap";
+import { fineDots, fineLand, loadFineLand } from "@/lib/mapDots";
 import { countryName, type Place } from "@/personalisation/geo";
 import type { PersonalView } from "@/personalisation/resolve";
 import { capitalise, commodityNoun } from "@/personalisation/labels";
@@ -201,38 +202,6 @@ function between(a: ViewBox, b: ViewBox, t: number): ViewBox {
   return { x: cx - w / 2, y: cy - h / 2, w, h };
 }
 
-/** The land at twice the detail, one bit array per half-row, decoded once for every map on the page. */
-let fineBits: Uint8Array[] | null = null;
-let fineLoad: Promise<Uint8Array[]> | null = null;
-function loadFineLand() {
-  return (fineLoad ??= import("@/lib/voyageMapFine").then(({ FINE_DOT_ROWS }) => {
-    fineBits = FINE_DOT_ROWS.map((row) => Uint8Array.from(atob(row), (ch) => ch.charCodeAt(0)));
-    return fineBits;
-  }));
-}
-
-/**
- * The dots between the coarse ones inside part of the map: the detail that
- * appears as the map closes in. Coarse dots are left out, since the world map
- * already draws them. Columns wrap round the globe, so any stretch of map works.
- */
-function fineDots(bits: Uint8Array[], box: ViewBox): string {
-  let d = "";
-  const r0 = Math.max(0, Math.floor(box.y * 2));
-  const r1 = Math.min(bits.length - 1, Math.ceil((box.y + box.h) * 2));
-  for (let r = r0; r <= r1; r++) {
-    const off = r % 2 ? 0.25 : 0;
-    const row = bits[r];
-    const c1 = Math.ceil((box.x + box.w - off) * 2);
-    for (let c = Math.floor((box.x - off) * 2); c <= c1; c++) {
-      // On the coarse grid: even half-rows, on every other column, alternating row by row.
-      if (r % 2 === 0 && (((c - r / 2) % 2) + 2) % 2 === 0) continue;
-      const k = (((c - 56) % 360) + 360) % 360;
-      if ((row[k >> 3] >> (7 - (k & 7))) & 1) d += `M${c / 2 + off} ${r / 2}h0`;
-    }
-  }
-  return d;
-}
 
 /* ------------------------------------------------------------------ */
 /* The journey and its four outcomes.                                   */
@@ -926,7 +895,7 @@ function JourneyMap({
   const dotPx = Math.min(0.5 / (whole.w / size.w), 6.5);
   const port = portViewBoxFor(route, size, whole);
   const zoom = Math.min(1, Math.max(0, Math.log(whole.w / vb.w) / Math.log(whole.w / port.w)));
-  const [fine, setFine] = useState(fineBits);
+  const [fine, setFine] = useState(fineLand);
   useEffect(() => {
     if (!fine && !reduced) loadFineLand().then(setFine, () => {});
   }, [fine, reduced]);

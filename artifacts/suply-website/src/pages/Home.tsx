@@ -18,6 +18,7 @@ import { CarrierMarquee } from "../components/CarrierMarquee";
 import { CustomerStories } from "../components/CustomerStories";
 import { BriefChosen, BriefExample, BriefSection } from "../brief/BriefSection";
 import { PilotPlan } from "../brief/PilotPlan";
+import { CollectiveBand } from "./collective-intelligence/CollectiveBand";
 import { storyIndex } from "../brief/stories";
 import { shipmentsFor } from "../brief/lead";
 import { DEFAULT_SHIPMENTS } from "../savings/model";
@@ -296,6 +297,11 @@ function HomeContent() {
           </Reveal>
         </div>
       </section>
+
+      {/* Collective Intelligence: what the whole network sees, brought to one shipment. */}
+      <SectionBoundary name="collective">
+        <CollectiveBand />
+      </SectionBoundary>
 
       {/* The ask, straight after the four stages show how value is found and recovered. */}
       <SectionBoundary name="pilot">
