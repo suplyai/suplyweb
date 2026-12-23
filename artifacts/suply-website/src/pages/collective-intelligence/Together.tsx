@@ -1,7 +1,6 @@
 import { motion, useInView } from "framer-motion";
 import { useEffect, useMemo, useRef } from "react";
-import { cn } from "@/lib/utils";
-import type { CollectiveCopy, Status } from "./copy";
+import type { CollectiveCopy } from "./copy";
 import { seeded } from "./geo";
 import { INK, SIGNAL } from "./marks";
 
@@ -112,21 +111,7 @@ function NetworkGrowth({ reduced }: { reduced: boolean }) {
   );
 }
 
-function StatusPill({ status, label }: { status: Status; label: string }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[0.8125rem] font-medium leading-tight",
-        status === "now" ? "bg-signal-soft text-signal-deep" : "bg-gray-10 text-gray-60",
-      )}
-    >
-      <span aria-hidden className={cn("h-2 w-2 rounded-full", status === "now" ? "bg-signal-deep" : "ring-[1.5px] ring-inset ring-gray-50")} />
-      {label}
-    </span>
-  );
-}
-
-/** "Stronger together": the network growing round your shipment, and what it makes possible, with what is available today. */
+/** "Stronger together": the network growing round your shipment, and what it makes possible. */
 export function Together({ c, reduced }: { c: CollectiveCopy["together"]; reduced: boolean }) {
   return (
     <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
@@ -137,15 +122,11 @@ export function Together({ c, reduced }: { c: CollectiveCopy["together"]; reduce
         <ul className="border-b border-gray-20">
           {c.items.map((item) => (
             <li key={item.title} className="border-t border-gray-20 py-5">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-                <h3 className="text-[1.125rem] font-medium leading-snug tracking-[-0.01em] text-ink md:text-[1.25rem]">{item.title}</h3>
-                <StatusPill status={item.status} label={c.status[item.status]} />
-              </div>
+              <h3 className="text-[1.125rem] font-medium leading-snug tracking-[-0.01em] text-ink md:text-[1.25rem]">{item.title}</h3>
               <p className="mt-2 max-w-[34rem] text-[1rem] leading-[1.6] text-gray-60">{item.body}</p>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[0.875rem] leading-snug text-gray-50">{c.note}</p>
       </div>
     </div>
   );

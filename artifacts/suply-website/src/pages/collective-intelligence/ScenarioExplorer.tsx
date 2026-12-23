@@ -5,8 +5,46 @@ import { stickyTop, useHeaderVisible } from "@/hooks/useHeaderVisible";
 import type { Pt, ViewBox } from "@/lib/mercator";
 import { cn } from "@/lib/utils";
 import type { CollectiveCopy, ScenarioKey } from "./copy";
-import { CAPE_DIVERSION, FEEDER_FELIXSTOWE, FEEDER_GDANSK, FEEDER_GOTHENBURG, LANES, PLACES, TRUCK_GOTHENBURG, along, at, box, type Lane } from "./geo";
-import { AtPx, Closed, Evidence, INK, MapLabel, Movers, Pulse, Queue, Rain, Route, SIGNAL, Show, Skipped, Spot, Thread, WARN, WARN_DEEP, WarmPool, YourShipment } from "./marks";
+import {
+  BOGOTA_MIAMI_TORONTO,
+  CAPE_DIVERSION,
+  CLOSED_AIRSPACE,
+  DETOUR_MUMBAI_LONDON,
+  FEEDER_FELIXSTOWE,
+  FEEDER_GDANSK,
+  FEEDER_GOTHENBURG,
+  FLIGHTS,
+  LANES,
+  PLACES,
+  TRUCK_GOTHENBURG,
+  along,
+  at,
+  box,
+  laneLength,
+  type Lane,
+} from "./geo";
+import {
+  AtPx,
+  Closed,
+  ClosedAirspace,
+  Evidence,
+  Heat,
+  INK,
+  MapLabel,
+  Movers,
+  Pulse,
+  Queue,
+  Rain,
+  Route,
+  SIGNAL,
+  Show,
+  Skipped,
+  Spot,
+  WARN,
+  WARN_DEEP,
+  WarmPool,
+  YourShipment,
+} from "./marks";
 import { LaneSet } from "./scenes";
 
 type Stage = 0 | 1 | 2 | 3;
@@ -38,11 +76,11 @@ function Extra({ lane, f, seed = 1, color = "#ffffff", opacity = 0.2 }: { lane: 
 }
 
 /** The recommended plan: a green route with your cargo moving along it. */
-function Plan({ lane, f }: { lane: Lane; f: MapFrame }) {
+function Plan({ lane, f, spacing = 14 }: { lane: Lane; f: MapFrame; spacing?: number }) {
   return (
     <>
       <Route lane={lane} px={f.px} color={SIGNAL} opacity={0.95} width={2.2} />
-      <Movers lane={lane} px={f.px} color={SIGNAL} opacity={1} size={2.8} spacing={14} speed={2.4} seed={9} />
+      <Movers lane={lane} px={f.px} color={SIGNAL} opacity={1} size={2.8} spacing={spacing} speed={2.4} seed={9} />
     </>
   );
 }
@@ -58,6 +96,19 @@ const vessel = along(CAPE_DIVERSION, 0.045);
 const rotterdam = at(P.rotterdam);
 const antwerp = at(P.antwerp);
 const gothenburg = at(P.gothenburg);
+
+// The air scenarios
+const miami = at(P.miami);
+const florida = at([-81.6, 28.6]);
+const bogota = at(P.bogota);
+const toronto = at(P.toronto);
+const mumbai = at(P.mumbai);
+const london = at(P.london);
+const closed = CLOSED_AIRSPACE.at;
+const detoured = along(DETOUR_MUMBAI_LONDON, 0.42);
+const nairobi = at(P.nairobi);
+const amsterdam = at(P.amsterdam);
+const full = along(FLIGHTS.nairobiAmsterdam, 0.4);
 
 const MAPS: Record<ScenarioKey, ScenarioMap> = {
   elnino: {
@@ -88,8 +139,6 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
               </g>
             ))}
           </AtPx>
-          <Thread from={warm} to={posorja} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} />
-          <Thread from={balboa} to={posorja} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} begin={1.3} bow={-0.25} />
           <YourShipment at={posorja} px={f.px} dark />
         </Show>
         <Show on={s === 3}>
@@ -122,7 +171,6 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
           <Evidence at={cape} px={f.px} ring={INK} spread={14} seed={21} />
         </Show>
         <Show on={s >= 2}>
-          <Thread from={bab} to={vessel} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} bow={-0.3} />
           <YourShipment at={vessel} px={f.px} dark />
         </Show>
         <Show on={s === 3}>
@@ -153,12 +201,95 @@ const MAPS: Record<ScenarioKey, ScenarioMap> = {
           <Skipped at={along(FEEDER_GOTHENBURG, 0.45)} px={f.px} color={WARN} ring={INK} />
         </Show>
         <Show on={s >= 2}>
-          <Thread from={antwerp} to={rotterdam} px={f.px} color="#ffffff" spark={WARN} opacity={0.35} />
           <YourShipment at={rotterdam} px={f.px} dark />
         </Show>
         <Show on={s === 3}>
           <Plan lane={TRUCK_GOTHENBURG} f={f} />
           <Spot at={gothenburg} px={f.px} color={SIGNAL} ring={INK} r={4.5} />
+        </Show>
+      </>
+    ),
+  },
+  heatwave: {
+    focus: [box([-100, 38], [-62, 14]), box([-94, 34], [-68, 18]), box([-92, 36], [-64, 0]), box([-98, 48], [-60, 0])],
+    event: [florida, "t"],
+    hub: [miami, "l"],
+    you: [bogota, "b"],
+    plan: [along(BOGOTA_MIAMI_TORONTO, 0.74), "r"],
+    draw: (f, s) => (
+      <>
+        <LaneSet frame={f} lanes={["limaMiami", "quitoAmsterdam", "santiagoLosAngeles"]} dark />
+        <WarmPool frame={f} at={florida} rx={6} ry={4} name="ex-heat" />
+        <Heat at={miami} px={f.px} />
+        <Show on={s >= 1}>
+          <Evidence at={miami} px={f.px} ring={INK} count={12} spread={16} seed={41} />
+        </Show>
+        <Show on={s >= 2}>
+          <Route lane={BOGOTA_MIAMI_TORONTO} px={f.px} color="#ffffff" opacity={0.3} width={1.4} />
+          <YourShipment at={bogota} px={f.px} dark />
+        </Show>
+        <Show on={s === 3}>
+          <Plan lane={BOGOTA_MIAMI_TORONTO} f={f} spacing={18} />
+          <Spot at={miami} px={f.px} color={SIGNAL} ring={INK} r={4.5} />
+          <Spot at={toronto} px={f.px} color={SIGNAL} ring={INK} r={4.5} />
+        </Show>
+      </>
+    ),
+  },
+  airspace: {
+    focus: [box([22, 48], [80, 12]), box([-12, 58], [84, 4]), box([44, 38], [90, 4]), box([-12, 58], [84, 4])],
+    event: [closed, "t"],
+    hub: [detoured, "b"],
+    you: [mumbai, "r"],
+    plan: [london, "r"],
+    draw: (f, s) => (
+      <>
+        <Show on={s < 1}>
+          <LaneSet frame={f} lanes={["mumbaiLondon"]} dark />
+        </Show>
+        <Show on={s >= 1}>
+          <Route lane={FLIGHTS.mumbaiLondon} px={f.px} color="#ffffff" opacity={0.12} dashed />
+        </Show>
+        <LaneSet frame={f} lanes={["nairobiHongKong", "capeTownLondon", "nairobiAmsterdam"]} dark />
+        <ClosedAirspace at={closed} rx={CLOSED_AIRSPACE.rx} ry={CLOSED_AIRSPACE.ry} px={f.px} />
+        <Show on={s >= 1}>
+          <Route lane={DETOUR_MUMBAI_LONDON} px={f.px} color={WARN} opacity={0.9} width={1.5} />
+          <Movers lane={DETOUR_MUMBAI_LONDON} px={f.px} color="#ffffff" opacity={0.85} spacing={14} seed={5} />
+          <Evidence at={detoured} px={f.px} ring={INK} spread={14} seed={51} />
+        </Show>
+        <Show on={s >= 2}>
+          <YourShipment at={mumbai} px={f.px} dark />
+        </Show>
+        <Show on={s === 3}>
+          <Plan lane={DETOUR_MUMBAI_LONDON} f={f} spacing={laneLength(DETOUR_MUMBAI_LONDON) / 2} />
+          <Spot at={london} px={f.px} color={SIGNAL} ring={INK} r={4.5} />
+        </Show>
+      </>
+    ),
+  },
+  valentine: {
+    focus: [box([10, 24], [62, -20]), box([-8, 58], [58, -10]), box([14, 20], [58, -18]), box([-8, 58], [58, -10])],
+    event: [nairobi, "r"],
+    hub: [full, "r"],
+    you: [nairobi, "l"],
+    plan: [amsterdam, "l"],
+    draw: (f, s) => (
+      <>
+        <LaneSet frame={f} lanes={["nairobiAmsterdam", "nairobiHongKong", "capeTownLondon"]} dark />
+        <Queue at={nairobi} px={f.px} count={16} seed={13} color="#ffffff" />
+        <Pulse at={nairobi} px={f.px} from={6} to={26} />
+        <Pulse at={nairobi} px={f.px} from={6} to={26} begin={1.4} />
+        <Show on={s >= 1}>
+          <Evidence at={nairobi} px={f.px} ring={INK} count={10} spread={14} seed={61} />
+          <Evidence at={amsterdam} px={f.px} ring={INK} count={8} spread={11} seed={62} />
+          <Skipped at={full} px={f.px} color={WARN} ring={INK} />
+        </Show>
+        <Show on={s >= 2}>
+          <YourShipment at={nairobi} px={f.px} dark />
+        </Show>
+        <Show on={s === 3}>
+          <Plan lane={FLIGHTS.nairobiAmsterdam} f={f} spacing={laneLength(FLIGHTS.nairobiAmsterdam) / 2} />
+          <Spot at={amsterdam} px={f.px} color={SIGNAL} ring={INK} r={4.5} />
         </Show>
       </>
     ),

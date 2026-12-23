@@ -581,13 +581,14 @@ export function JourneyOutcomes({ view, mark, receiptMark, savings, className }:
     travel.set(along(keys, j));
     const n = times.filter((t) => j >= t).length;
     setReached((prev) => (prev === n ? prev : n));
-    // While it's pinned on a phone, scrolling back a little doesn't bring the header down over it.
-    holdHeader(narrow && m.w.top <= m.top + 1 && m.w.bottom >= m.p.bottom - 1);
+    // While it's pinned on a phone, scrolling back a little doesn't bring the header down over it. Once the panel
+    // moves on, the header comes and goes as usual again.
+    holdHeader(narrow && m.w.top <= m.top + 1 && m.p.top >= m.top - 1, "journey");
     released.set(m.top + m.p.height - m.w.bottom);
   }, [reduced, measure, width, height, travel, pro, opening, times, keys, narrow, released]);
 
   useMotionValueEvent(scrollY, "change", update);
-  useEffect(() => () => holdHeader(false), []);
+  useEffect(() => () => holdHeader(false, "journey"), []);
 
   // The gap under the pinned panel, so the receipt's slot sits right against it when the panel moves on.
   const [tuck, setTuck] = useState(0);

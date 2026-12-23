@@ -1,9 +1,10 @@
 /*
- * Places and sea routes for the Collective Intelligence maps, in the units of
- * the dotted world map (lib/mercator.ts). Routes follow real sea lanes through
- * waypoints (the Panama and Suez canals, the Malacca Strait, round the Cape)
- * and are drawn as smooth curves through them. Everything here is drawn for
- * illustration: no route is a real vessel's track.
+ * Places, sea routes and flights for the Collective Intelligence maps, in the
+ * units of the dotted world map (lib/mercator.ts). Sea routes follow real sea
+ * lanes through waypoints (the Panama and Suez canals, the Malacca Strait,
+ * round the Cape) and are drawn as smooth curves through them; flights arc
+ * between airports, leg by leg. Everything here is drawn for illustration: no
+ * route is a real vessel's or aircraft's track.
  */
 import { project, type Pt, type ViewBox } from "@/lib/mercator";
 
@@ -49,6 +50,18 @@ export const PLACES = {
   babElMandeb: [43.4, 12.6],
   panama: [-79.7, 9.15],
   capeOfGoodHope: [18.47, -34.36],
+  // Airports
+  quito: [-78.36, -0.13],
+  lima: [-77.11, -12.02],
+  santiago: [-70.79, -33.39],
+  saoPaulo: [-46.47, -23.43],
+  toronto: [-79.63, 43.68],
+  seattle: [-122.31, 47.45],
+  london: [-0.45, 51.47],
+  frankfurt: [8.57, 50.03],
+  madrid: [-3.57, 40.47],
+  dubai: [55.36, 25.25],
+  mumbai: [72.87, 19.09],
 } as const satisfies Record<string, LL>;
 
 // Shared stretches of sea, so routes that meet run together.
@@ -62,8 +75,10 @@ const RED_SEA_NORTH: LL[] = [[45, 12.2], [43.4, 12.6], [41, 15.5], [38.5, 19.5],
 export interface Lane {
   key: string;
   points: Pt[];
-  /** Flown, not sailed: drawn as a dashed arc. */
+  /** Flown, not sailed: drawn dashed, as an arc from each airport to the next. */
   air?: boolean;
+  /** A flight that goes round something, through waypoints: drawn as a smooth curve through them. */
+  via?: boolean;
 }
 
 function lane(key: string, lls: LL[], west = false): Lane {
@@ -94,6 +109,44 @@ export const LANES = {
 } satisfies Record<string, Lane>;
 
 export type LaneKey = keyof typeof LANES;
+
+function fly(key: string, lls: LL[], west = false): Lane {
+  return { key, points: lls.map((ll) => at(ll, west)), air: true };
+}
+
+/** Flights for the air version of the page: perishables that travel by air, from the farms to the markets. */
+export const FLIGHTS = {
+  bogotaMiami: fly("bogotaMiami", [P.bogota, P.miami]),
+  quitoAmsterdam: fly("quitoAmsterdam", [P.quito, P.amsterdam]),
+  limaMiami: fly("limaMiami", [P.lima, P.miami]),
+  santiagoLosAngeles: fly("santiagoLosAngeles", [P.santiago, P.losAngeles]),
+  saoPauloFrankfurt: fly("saoPauloFrankfurt", [P.saoPaulo, P.frankfurt]),
+  nairobiAmsterdam: fly("nairobiAmsterdam", [P.nairobi, P.amsterdam]),
+  capeTownLondon: fly("capeTownLondon", [P.capeTown, P.london]),
+  mumbaiLondon: fly("mumbaiLondon", [P.mumbai, P.london]),
+  nairobiHongKong: fly("nairobiHongKong", [P.nairobi, P.dubai, P.hongKong]),
+  melbourneHongKong: fly("melbourneHongKong", [P.melbourne, P.hongKong]),
+  seattleTokyo: fly("seattleTokyo", [P.seattle, P.tokyo], true),
+} satisfies Record<string, Lane>;
+
+export type FlightKey = keyof typeof FLIGHTS;
+
+/** Every sea lane and flight, by key. */
+export const ROUTES: Record<LaneKey | FlightKey, Lane> = { ...LANES, ...FLIGHTS };
+export type RouteKey = LaneKey | FlightKey;
+
+/** Where the airspace is closed over the Middle East, and how far it reaches (in map units). */
+export const CLOSED_AIRSPACE = { at: at([51, 34]), rx: 7, ry: 4 };
+
+/** Mumbai to London the long way: south of the closed airspace, over Arabia, Egypt and the Mediterranean. */
+export const DETOUR_MUMBAI_LONDON: Lane = {
+  ...lane("detourMumbaiLondon", [P.mumbai, [66, 17.6], [58.5, 19.8], [51, 21.6], [43, 24.2], [36.5, 27.6], [31.5, 31.2], [25, 35.2], [16, 40.2], [8, 44.8], [2.5, 48.8], P.london]),
+  air: true,
+  via: true,
+};
+
+/** Roses from Bogotá to Toronto, changing planes in Miami. */
+export const BOGOTA_MIAMI_TORONTO = fly("bogotaMiamiToronto", [P.bogota, P.miami, P.toronto]);
 
 /** Asia–Europe the long way: India round the Cape of Good Hope when the Red Sea is closed. */
 export const CAPE_DIVERSION = lane("capeDiversion", [
@@ -126,8 +179,8 @@ export function smooth(points: Pt[]): string {
   return d;
 }
 
-/** A flight: a gentle arc lifted to the north. */
-export function flight(a: Pt, b: Pt): string {
+/** Where a flight's arc between two airports bends: a gentle lift to the north. */
+function lift(a: Pt, b: Pt): Pt {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const len = Math.hypot(dx, dy) || 1;
@@ -137,36 +190,67 @@ export function flight(a: Pt, b: Pt): string {
     nx = -nx;
     ny = -ny;
   }
-  const c = { x: (a.x + b.x) / 2 + nx * len * 0.18, y: (a.y + b.y) / 2 + ny * len * 0.18 };
-  return `M${f(a.x)} ${f(a.y)}Q${f(c.x)} ${f(c.y)} ${f(b.x)} ${f(b.y)}`;
+  return { x: (a.x + b.x) / 2 + nx * len * 0.18, y: (a.y + b.y) / 2 + ny * len * 0.18 };
+}
+
+/** A flight: one arc for each leg, from airport to airport. */
+export function flight(points: Pt[]): string {
+  let d = `M${f(points[0].x)} ${f(points[0].y)}`;
+  for (let i = 1; i < points.length; i++) {
+    const c = lift(points[i - 1], points[i]);
+    d += `Q${f(c.x)} ${f(c.y)} ${f(points[i].x)} ${f(points[i].y)}`;
+  }
+  return d;
 }
 
 export function lanePath(l: Lane): string {
-  return l.air ? flight(l.points[0], l.points[l.points.length - 1]) : smooth(l.points);
+  return l.air && !l.via ? flight(l.points) : smooth(l.points);
 }
 
-/** The length of the route through its points, in map units: enough to pace the moving dots. */
-export function laneLength(l: Lane): number {
-  let s = 0;
-  for (let i = 1; i < l.points.length; i++) s += Math.hypot(l.points[i].x - l.points[i - 1].x, l.points[i].y - l.points[i - 1].y);
-  return l.air ? s * 1.06 : s;
-}
-
-/** A point partway along the route's straight legs (t from 0 to 1). */
-export function along(l: Lane, t: number): Pt {
-  const total = laneLength(l) / (l.air ? 1.06 : 1);
-  let goal = Math.max(0, Math.min(1, t)) * total;
+const traced = new WeakMap<Lane, Pt[]>();
+/** The route as short straight steps: a flight's arcs traced closely, a sea route through its waypoints. */
+function trace(l: Lane): Pt[] {
+  if (!l.air || l.via) return l.points;
+  let pts = traced.get(l);
+  if (pts) return pts;
+  pts = [l.points[0]];
   for (let i = 1; i < l.points.length; i++) {
     const a = l.points[i - 1];
     const b = l.points[i];
+    const c = lift(a, b);
+    for (let k = 1; k <= 24; k++) {
+      const t = k / 24;
+      const u = 1 - t;
+      pts.push({ x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y });
+    }
+  }
+  traced.set(l, pts);
+  return pts;
+}
+
+/** The length of the route, in map units: enough to pace the moving dots. */
+export function laneLength(l: Lane): number {
+  const pts = trace(l);
+  let s = 0;
+  for (let i = 1; i < pts.length; i++) s += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  return s;
+}
+
+/** A point partway along the route (t from 0 to 1): on a flight's arc, or on a sea route's straight legs. */
+export function along(l: Lane, t: number): Pt {
+  const pts = trace(l);
+  let goal = Math.max(0, Math.min(1, t)) * laneLength(l);
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
     const seg = Math.hypot(b.x - a.x, b.y - a.y);
-    if (goal <= seg || i === l.points.length - 1) {
+    if (goal <= seg || i === pts.length - 1) {
       const k = seg ? Math.min(1, goal / seg) : 0;
       return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k };
     }
     goal -= seg;
   }
-  return l.points[l.points.length - 1];
+  return pts[pts.length - 1];
 }
 
 /** A box in map units from two corners given as [lon, lat]. */

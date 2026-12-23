@@ -346,15 +346,20 @@ function MobileMenu({ lang, onClose }: { lang: Lang; onClose: () => void }) {
 }
 
 /**
- * A section that needs the whole screen (the home journey, pinned on a phone)
- * keeps the header away while it's there, so scrolling back a little doesn't
- * bring the header down over it.
+ * A section that needs the whole screen (the home journey, pinned on a phone,
+ * or its receipt hanging from the top of the screen) keeps the header away
+ * while it's there, so scrolling back a little doesn't bring the header down
+ * over it. Each section holds it under its own name, and it stays away while
+ * any of them does.
  */
+const holders = new Set<string>();
 let held = false;
 const onHold = new Set<() => void>();
-export function holdHeader(on: boolean) {
-  if (held === on) return;
-  held = on;
+export function holdHeader(on: boolean, who = "page") {
+  if (on) holders.add(who);
+  else holders.delete(who);
+  if (held === holders.size > 0) return;
+  held = holders.size > 0;
   onHold.forEach((f) => f());
 }
 
