@@ -3,7 +3,7 @@ import { Helmet } from "react-helmet-async";
 import { motion, useReducedMotion } from "framer-motion";
 import { Plane, Ship, Truck } from "lucide-react";
 import { Layout, stripArrow } from "@/components/site/Layout";
-import { Arrow, ButtonLink, MediaFrame } from "@/components/site/primitives";
+import { Arrow, ButtonLink, MediaFrame, SmartLink } from "@/components/site/primitives";
 import { ORG_ID, pageUrl } from "@/seo/site";
 import {
   ClipReveal,
@@ -393,6 +393,14 @@ export default function ColdChainReport2026Page() {
       {/* Cover */}
       <section className="pb-14 pt-14 md:pb-20 md:pt-24">
         <div className="container-x">
+          {/* This edition stays up for its links; the newer one is the report we feature. */}
+          <SmartLink
+            href="/cold-chain-2027"
+            className="group mb-10 inline-flex max-w-full items-center gap-3 rounded-full bg-gray-5 py-2.5 pl-4 pr-3.5 text-[0.9375rem] leading-snug text-ink transition-colors hover:bg-gray-10 md:mb-14"
+          >
+            <span>There’s a newer edition: The State of the Cold Chain 2027</span>
+            <Arrow className="transition-transform duration-300 group-hover:translate-x-0.5" />
+          </SmartLink>
           <div className="grid gap-8 lg:grid-cols-12 lg:items-end lg:gap-10">
             <SplitReveal
               as="h1"

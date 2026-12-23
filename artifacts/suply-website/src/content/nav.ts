@@ -192,12 +192,12 @@ export const resourcesGroup: NavGroup = {
       highlight: true,
     },
     {
-      label: { en: "State of Cold Chain 2026", es: "Estado de la cadena de frío 2026" },
+      label: { en: "State of the Cold Chain 2027", es: "Estado de la cadena de frío 2027" },
       description: {
-        en: "Why the next decade belongs to intelligence, not hardware.",
-        es: "Por qué la próxima década pertenece a la inteligencia, no al hardware.",
+        en: "The temperature was right. The payment was short.",
+        es: "La temperatura fue la correcta. El pago llegó incompleto.",
       },
-      href: "/cold-chain-2026",
+      href: "/cold-chain-2027",
     },
     {
       label: { en: "Savings calculator", es: "Calculadora de ahorros" },
@@ -235,9 +235,9 @@ export const resourcesGroup: NavGroup = {
   ],
   feature: {
     eyebrow: { en: "Industry report", es: "Informe del sector" },
-    title: { en: "The State of Cold Chain 2026", es: "El estado de la cadena de frío 2026" },
+    title: { en: "The State of the Cold Chain 2027", es: "El estado de la cadena de frío 2027" },
     cta: { en: "Read the report", es: "Leer el informe" },
-    href: "/cold-chain-2026",
+    href: "/cold-chain-2027",
     art: "report",
   },
 };

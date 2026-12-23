@@ -932,3 +932,26 @@
     animation: none;
   }
 }
+
+/* The State of the Cold Chain 2027: on the cover, each lot's temperature line draws across the
+   voyage, then its payment lands. Plays from the prerendered HTML; still for reduced motion. */
+@keyframes report-draw {
+  from { clip-path: inset(-8px 100% -8px 0); }
+  to { clip-path: inset(-8px -8px -8px 0); }
+}
+.report-draw {
+  animation: report-draw 1.5s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes report-land {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.report-land {
+  animation: report-land 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-draw,
+  .report-land {
+    animation: none;
+  }
+}

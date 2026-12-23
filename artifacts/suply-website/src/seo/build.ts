@@ -113,7 +113,7 @@ const LLMS_SECTIONS: { title: string; paths: string[] }[] = [
     title: "What Suply does",
     paths: ["/", "/outcomes", "/how-it-works", "/collective-intelligence", "/data-loggers-vs-cold-chain-intelligence", "/calculator"],
   },
-  { title: "Answers and research", paths: ["/faq", "/cold-chain-2026", "/assessment", "/sustainability"] },
+  { title: "Answers and research", paths: ["/faq", "/cold-chain-2027", "/assessment", "/sustainability"] },
   { title: "Coverage", paths: ["/carriers", "/stay-connected", "/connectivity", "/scan"] },
   { title: "Company", paths: ["/partners", "/trust"] },
   {

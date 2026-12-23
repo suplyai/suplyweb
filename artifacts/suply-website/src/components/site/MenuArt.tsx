@@ -97,7 +97,7 @@ function Report({ still }: { still: boolean }) {
         />
         <circle cx="212" cy="82" r="3.5" fill={SIGNAL} />
         <text x="125" y="160" fill="#fff" fontSize="30" letterSpacing="-1.2" style={{ fontFamily: "inherit" }}>
-          2026
+          2027
         </text>
       </g>
     </>
