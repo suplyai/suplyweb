@@ -6,6 +6,7 @@
  */
 import { indexedRoutes, routeMeta, type RouteMeta } from "../routeMeta";
 import { assetUrl, pageUrl, SITE, TAGLINE } from "./site";
+import { FIELD_GUIDE_PATH, GUIDE_ARTICLES } from "../content/field-guide/catalog";
 
 const CAL_URL = "https://cal.com/suply/30min";
 
@@ -114,6 +115,8 @@ const LLMS_SECTIONS: { title: string; paths: string[] }[] = [
     paths: ["/", "/outcomes", "/how-it-works", "/collective-intelligence", "/data-loggers-vs-cold-chain-intelligence", "/calculator"],
   },
   { title: "Answers and research", paths: ["/faq", "/cold-chain-2027", "/assessment", "/sustainability"] },
+  // Every article, in the guide's own order, under its index.
+  { title: "Field guide", paths: [FIELD_GUIDE_PATH, ...GUIDE_ARTICLES.map((a) => a.path)] },
   { title: "Coverage", paths: ["/carriers", "/stay-connected", "/connectivity", "/scan"] },
   { title: "Company", paths: ["/partners", "/trust"] },
   {
@@ -315,8 +318,11 @@ export function htmlToMarkdown(html: string): string {
   return tight.join("\n").replace(/\n{3,}/g, "\n\n").trim() + "\n";
 }
 
-/** A page's Markdown copy, headed with where it lives. */
-export function pageMarkdown(path: string, html: string): string {
+/**
+ * A page's Markdown copy, headed with where it lives. Pages written in Markdown
+ * (the Field guide's articles) pass their own text, tables and all, as `body`.
+ */
+export function pageMarkdown(path: string, html: string, body?: string): string {
   const m = routeMeta[path];
   return `---
 title: ${JSON.stringify(m.title)}
@@ -325,7 +331,7 @@ url: ${m.canonical}
 language: ${m.lang}
 ---
 
-${htmlToMarkdown(html)}`;
+${body ?? htmlToMarkdown(html)}`;
 }
 
 export function llmsFullTxt(pages: { path: string; markdown: string }[]): string {

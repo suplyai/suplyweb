@@ -9,11 +9,12 @@
  *   tsx prerender.ts
  */
 
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { indexedRoutes, routeMeta } from "./src/routeMeta.js";
 import { structuredDataFor } from "./src/seo/structuredData.js";
+import { FIELD_GUIDE_INTRO, GUIDE_ARTICLES } from "./src/content/field-guide/catalog.js";
 import {
   headBlock,
   llmsFullTxt,
@@ -80,6 +81,36 @@ function checkRewrites(routes: string[]) {
   }
 }
 
+const guideDir = resolve(__dirname, "src/content/field-guide/articles");
+
+/**
+ * The Field guide lists its articles in content/field-guide/catalog.ts and keeps
+ * each one's text in content/field-guide/articles/<slug>.md. Stop the build if
+ * the two disagree, so no listed article goes out empty and no text goes unlisted.
+ */
+function checkFieldGuide() {
+  const files = new Set(
+    readdirSync(guideDir)
+      .filter((f) => f.endsWith(".md"))
+      .map((f) => f.slice(0, -3)),
+  );
+  const slugs = GUIDE_ARTICLES.map((a) => a.slug);
+  const problems = [
+    ...slugs.filter((s) => !files.has(s)).map((s) => `${s}: listed in catalog.ts, but articles/${s}.md is missing`),
+    ...[...files].filter((s) => !slugs.includes(s)).map((s) => `articles/${s}.md: not listed in catalog.ts`),
+    ...slugs.filter((s, i) => slugs.indexOf(s) !== i).map((s) => `${s}: listed twice in catalog.ts`),
+  ];
+  if (problems.length) throw new Error(`The Field guide's catalog and its article files disagree:\n${problems.join("\n")}`);
+}
+
+/** An article's Markdown copy: its own text, as written. */
+function guideMarkdown(route: string): string | undefined {
+  const article = GUIDE_ARTICLES.find((a) => a.path === route);
+  if (!article) return undefined;
+  const text = readFileSync(resolve(guideDir, `${article.slug}.md`), "utf-8").trim();
+  return `# ${article.title}\n\n${text}\n\n${FIELD_GUIDE_INTRO.note}\n`;
+}
+
 async function run() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let ssrRender: ((url: string) => { html: string; helmet: any }) | null = null;
@@ -95,6 +126,7 @@ async function run() {
 
   const routes = Object.keys(routeMeta);
   checkRewrites(routes);
+  checkFieldGuide();
   const indexed = new Set(indexedRoutes());
   const markdown: { path: string; markdown: string }[] = [];
 
@@ -129,7 +161,7 @@ async function run() {
           // The page's own structured data (FAQs, the carrier list, the report).
           if (ld) scripts.push(...ld.map((s) => s.replace(/\s*data-rh="[^"]*"/g, "")));
         }
-        if (indexed.has(route)) markdown.push({ path: route, markdown: pageMarkdown(route, appHtml) });
+        if (indexed.has(route)) markdown.push({ path: route, markdown: pageMarkdown(route, appHtml, guideMarkdown(route)) });
       } catch (e) {
         console.warn(`SSR render failed for ${route} — metadata-only:`, (e as Error).message);
       }

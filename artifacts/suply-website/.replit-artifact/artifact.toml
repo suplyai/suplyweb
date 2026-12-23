@@ -336,6 +336,255 @@ to = "/hold-the-bridge/index.html"
 from = "/hold-the-bridge"
 to = "/hold-the-bridge/index.html"
 
+# The Field guide: its index and each article (content/field-guide/catalog.ts).
+[[services.production.rewrites]]
+from = "/field-guide/"
+to = "/field-guide/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide"
+to = "/field-guide/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/was-the-deduction-fair/"
+to = "/field-guide/was-the-deduction-fair/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/was-the-deduction-fair"
+to = "/field-guide/was-the-deduction-fair/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/first-ten-minutes-at-the-loading-bay/"
+to = "/field-guide/first-ten-minutes-at-the-loading-bay/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/first-ten-minutes-at-the-loading-bay"
+to = "/field-guide/first-ten-minutes-at-the-loading-bay/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/we-sold-it-fob/"
+to = "/field-guide/we-sold-it-fob/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/we-sold-it-fob"
+to = "/field-guide/we-sold-it-fob/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/weak-market-or-quality-problem/"
+to = "/field-guide/weak-market-or-quality-problem/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/weak-market-or-quality-problem"
+to = "/field-guide/weak-market-or-quality-problem/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/when-the-cargo-claim-clock-starts/"
+to = "/field-guide/when-the-cargo-claim-clock-starts/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/when-the-cargo-claim-clock-starts"
+to = "/field-guide/when-the-cargo-claim-clock-starts/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/bananas-longest-voyage-el-nino/"
+to = "/field-guide/bananas-longest-voyage-el-nino/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/bananas-longest-voyage-el-nino"
+to = "/field-guide/bananas-longest-voyage-el-nino/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/blueberry-complaint-picking-day/"
+to = "/field-guide/blueberry-complaint-picking-day/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/blueberry-complaint-picking-day"
+to = "/field-guide/blueberry-complaint-picking-day/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/ready-to-eat-avocado-cost/"
+to = "/field-guide/ready-to-eat-avocado-cost/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/ready-to-eat-avocado-cost"
+to = "/field-guide/ready-to-eat-avocado-cost/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/mangoes-to-europe-first/"
+to = "/field-guide/mangoes-to-europe-first/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/mangoes-to-europe-first"
+to = "/field-guide/mangoes-to-europe-first/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/cherries-reach-the-same-market/"
+to = "/field-guide/cherries-reach-the-same-market/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/cherries-reach-the-same-market"
+to = "/field-guide/cherries-reach-the-same-market/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/roses-landed-on-time/"
+to = "/field-guide/roses-landed-on-time/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/roses-landed-on-time"
+to = "/field-guide/roses-landed-on-time/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/orchids-looked-fine-at-the-airport/"
+to = "/field-guide/orchids-looked-fine-at-the-airport/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/orchids-looked-fine-at-the-airport"
+to = "/field-guide/orchids-looked-fine-at-the-airport/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/roses-by-sea/"
+to = "/field-guide/roses-by-sea/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/roses-by-sea"
+to = "/field-guide/roses-by-sea/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/one-missing-flower-4000-bouquets/"
+to = "/field-guide/one-missing-flower-4000-bouquets/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/one-missing-flower-4000-bouquets"
+to = "/field-guide/one-missing-flower-4000-bouquets/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/last-space-on-tonights-flight/"
+to = "/field-guide/last-space-on-tonights-flight/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/last-space-on-tonights-flight"
+to = "/field-guide/last-space-on-tonights-flight/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/did-your-container-sail/"
+to = "/field-guide/did-your-container-sail/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/did-your-container-sail"
+to = "/field-guide/did-your-container-sail/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/three-temperatures-one-reefer/"
+to = "/field-guide/three-temperatures-one-reefer/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/three-temperatures-one-reefer"
+to = "/field-guide/three-temperatures-one-reefer/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/same-corner-of-every-container/"
+to = "/field-guide/same-corner-of-every-container/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/same-corner-of-every-container"
+to = "/field-guide/same-corner-of-every-container/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/did-the-frozen-shrimp-thaw/"
+to = "/field-guide/did-the-frozen-shrimp-thaw/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/did-the-frozen-shrimp-thaw"
+to = "/field-guide/did-the-frozen-shrimp-thaw/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/early-ship-storage-bill/"
+to = "/field-guide/early-ship-storage-bill/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/early-ship-storage-bill"
+to = "/field-guide/early-ship-storage-bill/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/one-air-waybill-two-flights/"
+to = "/field-guide/one-air-waybill-two-flights/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/one-air-waybill-two-flights"
+to = "/field-guide/one-air-waybill-two-flights/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/direct-flight-salmon-exporter/"
+to = "/field-guide/direct-flight-salmon-exporter/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/direct-flight-salmon-exporter"
+to = "/field-guide/direct-flight-salmon-exporter/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/air-freight-on-empty-space/"
+to = "/field-guide/air-freight-on-empty-space/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/air-freight-on-empty-space"
+to = "/field-guide/air-freight-on-empty-space/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/one-bill-of-lading-seven-charges/"
+to = "/field-guide/one-bill-of-lading-seven-charges/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/one-bill-of-lading-seven-charges"
+to = "/field-guide/one-bill-of-lading-seven-charges/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/empty-container-back-on-tuesday/"
+to = "/field-guide/empty-container-back-on-tuesday/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/empty-container-back-on-tuesday"
+to = "/field-guide/empty-container-back-on-tuesday/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/paying-extra-for-a-reliable-sailing/"
+to = "/field-guide/paying-extra-for-a-reliable-sailing/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/paying-extra-for-a-reliable-sailing"
+to = "/field-guide/paying-extra-for-a-reliable-sailing/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/temperature-alert-arrived-on-friday/"
+to = "/field-guide/temperature-alert-arrived-on-friday/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/temperature-alert-arrived-on-friday"
+to = "/field-guide/temperature-alert-arrived-on-friday/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/ai-agent-reefer-power-bill/"
+to = "/field-guide/ai-agent-reefer-power-bill/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/ai-agent-reefer-power-bill"
+to = "/field-guide/ai-agent-reefer-power-bill/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/is-everybody-missing-the-connection/"
+to = "/field-guide/is-everybody-missing-the-connection/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/is-everybody-missing-the-connection"
+to = "/field-guide/is-everybody-missing-the-connection/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/would-you-renew-the-service/"
+to = "/field-guide/would-you-renew-the-service/index.html"
+
+[[services.production.rewrites]]
+from = "/field-guide/would-you-renew-the-service"
+to = "/field-guide/would-you-renew-the-service/index.html"
+
 # Every other path (the investor deck, admin pages, old links) loads the app, which routes it.
 [[services.production.rewrites]]
 from = "/*"

@@ -26,6 +26,8 @@ import AssessmentPage from "@/pages/assessment/AssessmentPage";
 import CalculatorPage from "@/pages/CalculatorPage";
 import ColdChainReport2026Page from "@/pages/ColdChainReport2026Page";
 import ColdChainReport2027Page from "@/pages/cold-chain-2027/ColdChainReport2027Page";
+import FieldGuidePage from "@/pages/field-guide/FieldGuidePage";
+import FieldGuideArticlePage from "@/pages/field-guide/FieldGuideArticlePage";
 import FaqPage from "@/pages/FaqPage";
 import SustainabilityPage from "@/pages/SustainabilityPage";
 import HowItWorksPage from "@/pages/how-it-works/HowItWorksPage";
@@ -127,6 +129,8 @@ function Router() {
       <Route path="/sign-up/*?" component={SignUpPage} />
       <Route path="/assessment" component={AssessmentPage} />
       <Route path="/calculator" component={CalculatorPage} />
+      <Route path="/field-guide" component={FieldGuidePage} />
+      <Route path="/field-guide/:slug">{(params) => <FieldGuideArticlePage slug={params.slug} />}</Route>
       <Route path="/cold-chain-2027" component={ColdChainReport2027Page} />
       <Route path="/cold-chain-2026" component={ColdChainReport2026Page} />
       <Route path="/faq">
